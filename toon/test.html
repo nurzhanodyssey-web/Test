@@ -1,0 +1,91 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Mont';src:url(fonts/Montserrat.ttf);font-weight:100 900}
+body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body>
+<canvas id="out" width="720" height="1280"></canvas>
+<script type="module">
+import {THREE, toonChar, stripeTex, clothTex} from './toon.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const W=720,H=1280;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setPixelRatio(1);
+r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.0;
+const out=document.getElementById('out'),ctx=out.getContext('2d');
+const s=new THREE.Scene();s.background=new THREE.Color('#120d0a');
+const pm=new THREE.PMREMGenerator(r);s.environment=pm.fromScene(new RoomEnvironment(),.04).texture;s.environmentIntensity=.35;
+const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const tex=(w,h,draw,rep)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep)}return t};
+const M=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.8},o));
+const add=(geo,mat,x,y,z,rx=0,ry=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,0);m.castShadow=m.receiveShadow=true;s.add(m);return m};
+
+// пол: восьмиугольная плитка
+const floorT=tex(512,512,(c,w,h)=>{c.fillStyle='#1c1410';c.fillRect(0,0,w,h);const n=4,cs=w/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=i*cs+cs/2,y=j*cs+cs/2,v=hash(i*9+j);c.fillStyle=`rgb(${190+v*30|0},${120+v*20|0},${80+v*15|0})`;c.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4+Math.PI/8,R=cs*.53;c.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R)}c.fill();for(let q=0;q<30;q++){c.fillStyle=`rgba(60,30,10,${hash(q+i*7+j)*.12})`;c.beginPath();c.arc(x+(hash(q*3+i)-.5)*cs*.8,y+(hash(q*5+j)-.5)*cs*.8,3+hash(q)*10,0,7);c.fill()}}},[5,5]);
+add(new THREE.PlaneGeometry(8,8),M({map:floorT,roughness:.45}),0,0,0,-Math.PI/2);
+// стены: снизу тёмно-зелёные обои с облезлостями, сверху бежевая штукатурка
+const wallT=tex(512,512,(c,w,h)=>{c.fillStyle='#c9b394';c.fillRect(0,0,w,h*.55);for(let i=0;i<400;i++){c.fillStyle=`rgba(90,60,30,${hash(i)*.08})`;c.beginPath();c.arc(hash(i+1)*w,hash(i+2)*h*.55,4+hash(i+3)*30,0,7);c.fill()}
+ c.fillStyle='#22301f';c.fillRect(0,h*.55,w,h*.45);c.fillStyle='#6e5a3a';c.fillRect(0,h*.55-6,w,8);
+ for(let i=0;i<14;i++){const x=hash(i*4)*w,y=h*.6+hash(i*5)*h*.38;c.fillStyle='#bfa47a';c.beginPath();for(let k=0;k<9;k++){const a=k/9*7,R=8+hash(i*9+k)*14;c.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R*.8)}c.fill()}
+ for(let i=0;i<60;i++){c.fillStyle='rgba(180,170,120,.12)';c.beginPath();c.arc(hash(i+40)*w,h*.6+hash(i+41)*h*.4,3+hash(i+42)*6,0,7);c.fill()}},[3,1]);
+const wallM=M({map:wallT});
+add(new THREE.PlaneGeometry(8,3.2),wallM,0,1.6,-2);
+add(new THREE.PlaneGeometry(8,3.2),wallM,-2.6,1.6,1,0,Math.PI/2);
+add(new THREE.PlaneGeometry(8,3.2),wallM,2.6,1.6,1,0,-Math.PI/2);
+add(new THREE.PlaneGeometry(8,8),M({color:'#d8ccb4'}),0,3.2,0,Math.PI/2);
+// окно с ночью
+const frameM=M({color:'#e4dccb',roughness:.6});
+add(new THREE.PlaneGeometry(1.3,1.5),M({color:'#05070c',roughness:.15,metalness:.2,emissive:'#0a1020',emissiveIntensity:.5}),-.7,1.75,-1.99);
+for(const x of[-1.35,-.7,-.05])add(new THREE.BoxGeometry(.06,1.6,.06),frameM,x,1.75,-1.96);
+for(const y of[1.0,1.5,2.0,2.5])add(new THREE.BoxGeometry(1.36,.06,.06),frameM,-.7,y,-1.96);
+add(new THREE.BoxGeometry(1.6,.06,.22),frameM,-.7,.97,-1.9);
+// луна-фонарь за окном
+add(new THREE.SphereGeometry(.05,12,8),M({color:'#fff',emissive:'#fff6d0',emissiveIntensity:6}),-1.1,2.2,-1.98);
+// свечи на подоконнике
+for(const x of[-.95,-.7,-.45]){add(new THREE.CylinderGeometry(.035,.035,.14,16),M({color:'#efe6d2',emissive:'#ffcc80',emissiveIntensity:.25}),x,1.07,-1.86)}
+// шторы
+const curtM=M({color:'#e9e2d2',roughness:.95});
+add(new THREE.BoxGeometry(.5,.55,.04),curtM,-1.25,2.75,-1.9);add(new THREE.BoxGeometry(.5,.55,.04),curtM,-.15,2.75,-1.9);
+// плита
+const stoveM=M({map:tex(256,256,(c,w,h)=>{c.fillStyle='#ece6da';c.fillRect(0,0,w,h);for(let i=0;i<40;i++){c.fillStyle='rgba(40,30,25,.7)';c.beginPath();c.arc(hash(i)*w,hash(i+1)*h,1+hash(i+2)*4,0,7);c.fill()}})});
+add(new THREE.BoxGeometry(.9,.9,.7),stoveM,1.9,.45,-1.55);add(new THREE.BoxGeometry(.92,.04,.72),M({color:'#1f2430',roughness:.4}),1.9,.92,-1.55);
+const kettle=add(new THREE.SphereGeometry(.13,20,14),M({color:'#3a3e44',metalness:.7,roughness:.35}),1.75,1.04,-1.5);kettle.scale.y=.8;
+// стол с клетчатой скатертью
+const clothT=tex(512,512,(c,w,h)=>{c.fillStyle='#f4efe6';c.fillRect(0,0,w,h);c.fillStyle='rgba(205,40,40,.55)';const n=16,s=w/n;for(let i=0;i<n;i+=2){c.fillRect(i*s,0,s,h);c.fillRect(0,i*s,w,s)}for(let i=0;i<3000;i++){c.fillStyle=`rgba(0,0,0,${hash(i)*.05})`;c.fillRect(hash(i+1)*w,hash(i+2)*h,2,2)}},[1.5,1.5]);
+const tableM=M({map:clothT,roughness:.9});
+add(new THREE.BoxGeometry(1.5,.04,1.0),tableM,0,.78,.25);
+for(const[x,z]of[[-.7,-.2],[.7,-.2],[-.7,.7],[.7,.7]])add(new THREE.BoxGeometry(.06,.78,.06),M({color:'#1a1410'}),x,.39,z);
+add(new THREE.BoxGeometry(1.5,.2,.02),tableM,0,.69,.75);add(new THREE.BoxGeometry(1.5,.2,.02),tableM,0,.69,-.25);
+// тарелки, бутылка, перечница
+const plateM=M({color:'#f3efe8',roughness:.3});
+add(new THREE.CylinderGeometry(.16,.13,.02,32),plateM,.05,.81,.05);add(new THREE.CylinderGeometry(.16,.13,.02,32),plateM,.35,.81,.55);
+add(new THREE.CylinderGeometry(.06,.07,.32,20),M({color:'#1d2226',roughness:.15,metalness:.1}),-.2,.96,.35);
+add(new THREE.CylinderGeometry(.04,.045,.1,16),M({color:'#7a2a1c',roughness:.3}),-.38,.85,.1);
+const bread=add(new THREE.SphereGeometry(.14,20,14),M({color:'#9a5a24',roughness:.7}),.55,.86,.15);bread.scale.set(1.3,.6,.9);
+// стул
+const chairM=M({color:'#3a2a1e',roughness:.6});
+add(new THREE.BoxGeometry(.5,.05,.45),chairM,0,.48,-.45);add(new THREE.BoxGeometry(.5,.6,.05),chairM,0,.8,-.68);
+
+// сосед: кучерявый, полосатая майка, подтяжки, веснушки, полуприкрытые глаза
+const neighbor=toonChar({skin:'#f2c79c',shirtTex:stripeTex('#f0eee8','#23304f',16),collar:'#f0eee8',pants:'#2a3348',suspenders:'#6a3a1c',hair:'curly',hairCol:'#9a948c',
+ face:{freckles:true,stubble:true,lid:.42,brow:.12,browCol:'#5a4636',browThick:1.15,eyeR:33,smile:0,mouthW:12}});
+neighbor.root.position.set(0,0,-.42);neighbor.sit(.5);s.add(neighbor.root);
+// правая рука на столе, левая поднята (жест)
+neighbor.arms[0].sh.rotation.set(-.9,0,-.15);neighbor.arms[0].el.rotation.set(-.6,0,0);
+neighbor.arms[1].sh.rotation.set(-.5,0,.35);neighbor.arms[1].el.rotation.set(-1.9,0,0);
+
+// свет: лампа под потолком + тёплый заполняющий
+const lampShade=add(new THREE.CylinderGeometry(.25,.25,.04,32),M({color:'#fff',emissive:'#ffe2a8',emissiveIntensity:4}),0,3.15,.1);
+const key=new THREE.PointLight('#ffd9a0',9,9,1.6);key.position.set(0,2.9,.4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.002;s.add(key);
+const fill=new THREE.DirectionalLight('#ffc890',.6);fill.position.set(1.5,2.5,3);s.add(fill);
+s.add(new THREE.HemisphereLight('#ffe0b8','#2a1a10',.45));
+
+const cam=new THREE.PerspectiveCamera(42,W/H,.05,30);
+window.renderAt=t=>{
+ neighbor.live(t,(t%5)<3.2?.8:0,0);
+ if(t<5){cam.fov=42;cam.position.set(.7+Math.sin(t*.3)*.05,1.95,3.4-t*.05);cam.lookAt(0,.95,-.4);}
+ else{cam.fov=35;cam.position.set(.3+(t-5)*.03,1.4,.75);cam.lookAt(0,1.36,-.42);}
+ cam.updateProjectionMatrix();
+ r.render(s,cam);ctx.drawImage(r.domElement,0,0);
+ // субтитр
+ ctx.font='900 64px Mont';ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=14;ctx.strokeStyle='#000';ctx.strokeText('ТВОЙ СОСЕД',W/2,H*.72);ctx.fillStyle='#fff';ctx.fillText('ТВОЙ СОСЕД',W/2,H*.72);
+};
+document.fonts.load('900 64px Mont').then(()=>{window.ready=true});
+</script></body></html>

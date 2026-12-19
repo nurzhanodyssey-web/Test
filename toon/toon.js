@@ -1,0 +1,202 @@
+// Мультяшные 3D-персонажи в стиле референса: объёмное тело, нарисованное лицо (canvas-текстура),
+// моргание, речь (открытие рта), позы рук. Всё процедурно, без внешних моделей.
+import * as THREE from 'three';
+export {THREE};
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+function canvasTex(w, h, draw, rep) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const c = cv.getContext('2d'); draw(c, w, h);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
+  t.userData = { cv, c }; return t;
+}
+const std = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: .75, metalness: 0 }, o));
+
+// ---------- одежда ----------
+export function stripeTex(a = '#f2f0ea', b = '#24304e', n = 14) {
+  return canvasTex(256, 256, (c, w, h) => {
+    c.fillStyle = a; c.fillRect(0, 0, w, h);
+    c.fillStyle = b; const s = h / n;
+    for (let i = 0; i < n; i += 2) c.fillRect(0, i * s, w, s * .8);
+    // ткань: лёгкий шум
+    for (let i = 0; i < 1500; i++) { c.fillStyle = `rgba(0,0,0,${hash(i) * .06})`; c.fillRect(hash(i + 1) * w, hash(i + 2) * h, 2, 2); }
+  });
+}
+export function clothTex(col, dark = .08) {
+  return canvasTex(256, 256, (c, w, h) => {
+    c.fillStyle = col; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(0,0,0,${hash(i) * dark})`; c.fillRect(hash(i + 1) * w, hash(i + 2) * h, 2, 3); }
+    for (let i = 0; i < 800; i++) { c.fillStyle = `rgba(255,255,255,${hash(i + 9) * .05})`; c.fillRect(hash(i + 4) * w, hash(i + 5) * h, 2, 2); }
+  });
+}
+
+// ---------- лицо ----------
+// Текстура на сфере головы: перед головы (+z) — это u=0.25 в SphereGeometry.
+// Рисуем на холсте 1024x512, центр лица x=256.
+function drawFace(c, W, H, f, st) {
+  c.fillStyle = f.skin; c.fillRect(0, 0, W, H);
+  // румянец/веснушки/щетина
+  const cx = 256, ey = H * .47;
+  const blush = (x, y) => { const g = c.createRadialGradient(x, y, 0, x, y, 34); g.addColorStop(0, f.blush); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - 40, y - 40, 80, 80); };
+  blush(cx - 70, ey + 52); blush(cx + 70, ey + 52);
+  if (f.freckles) for (let i = 0; i < 22; i++) { const s = i % 2 ? 1 : -1; c.fillStyle = `rgba(150,70,40,${.3 + hash(i) * .25})`; c.beginPath(); c.arc(cx + s * (40 + hash(i + 3) * 60), ey + 30 + hash(i + 7) * 50, 1.6 + hash(i + 2) * 1.6, 0, 7); c.fill(); }
+  if (f.stubble) for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(60,40,30,${.12 + hash(i) * .15})`; const a = hash(i + 5) * Math.PI, r = 70 + hash(i + 6) * 40; c.fillRect(cx + Math.cos(a) * r * .9, ey + 70 + Math.sin(a) * r * .55, 2, 2); }
+  if (f.wrinkles) { c.strokeStyle = 'rgba(80,40,30,.35)'; c.lineWidth = 3; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(cx - 50, H * .26 + i * 11); c.quadraticCurveTo(cx, H * .25 + i * 11 - 4, cx + 50, H * .26 + i * 11); c.stroke(); } }
+
+  // глаза
+  const ex = 52, er = f.eyeR || 30;
+  const look = st.look || [0, 0];
+  for (const s of [-1, 1]) {
+    const x = cx + s * ex, y = ey;
+    c.save();
+    c.beginPath(); c.ellipse(x, y, er * .82, er, 0, 0, 7); c.closePath();
+    c.fillStyle = '#fbf8ef'; c.fill();
+    c.clip();
+    // зрачок
+    const px = x + look[0] * er * .35, py = y + look[1] * er * .3 + er * .1;
+    c.fillStyle = f.iris || '#2a1a10'; c.beginPath(); c.ellipse(px, py, er * .42, er * .5, 0, 0, 7); c.fill();
+    c.fillStyle = '#000'; c.beginPath(); c.ellipse(px, py, er * .24, er * .3, 0, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(px - er * .14, py - er * .18, er * .11, 0, 7); c.fill();
+    // верхнее веко (полуприкрытые глаза = подозрительный взгляд); blink 0..1 закрывает полностью
+    const lid = clamp((f.lid ?? .35) + (st.lidAdd || 0) + (st.blink || 0) * (1 - (f.lid ?? .35)));
+    const ly = y - er + lid * er * 2.05;
+    c.fillStyle = f.lidCol || f.skin;
+    c.beginPath(); c.moveTo(x - er * 1.2, y - er * 1.3); c.lineTo(x + er * 1.2, y - er * 1.3); c.lineTo(x + er * 1.2, ly); c.quadraticCurveTo(x, ly + er * .18, x - er * 1.2, ly); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(40,20,10,.9)'; c.lineWidth = 4; c.beginPath(); c.moveTo(x - er * 1.0, ly); c.quadraticCurveTo(x, ly + er * .18, x + er * 1.0, ly); c.stroke();
+    // нижнее веко (лёгкая тень)
+    c.strokeStyle = 'rgba(120,60,40,.35)'; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y + 2, er * .8, er, 0, .25, Math.PI - .25); c.stroke();
+    c.restore();
+    c.strokeStyle = 'rgba(40,20,10,.8)'; c.lineWidth = 3.5; c.beginPath(); c.ellipse(x, y, er * .82, er, 0, 0, 7); c.stroke();
+    // брови
+    const ba = (st.brow ?? f.brow ?? .15) * s; // наклон: + = злые (внутрь вниз)
+    const by = y - er - 16 - (st.browUp || 0) * 14;
+    c.save(); c.translate(x, by); c.rotate(-ba);
+    c.fillStyle = f.browCol || '#3a2416';
+    c.beginPath(); c.ellipse(0, 0, er * 1.05, 8 * (f.browThick || 1), 0, 0, 7); c.fill();
+    c.restore();
+  }
+  // нос — маленький мазок тени
+  c.fillStyle = 'rgba(150,70,50,.35)'; c.beginPath(); c.ellipse(cx, ey + 46, 9, 6, 0, 0, 7); c.fill();
+  // рот
+  const mo = clamp(st.mouth || 0), my = ey + 84, mw = f.mouthW || 18;
+  if (mo < .05) {
+    c.strokeStyle = '#5a2418'; c.lineWidth = 4; c.lineCap = 'round';
+    const curve = st.smile ?? f.smile ?? -.1;
+    c.beginPath(); c.moveTo(cx - mw, my); c.quadraticCurveTo(cx, my + curve * 26, cx + mw, my); c.stroke();
+  } else {
+    c.fillStyle = '#4a1410'; c.beginPath(); c.ellipse(cx, my, mw * (.55 + mo * .35), 4 + mo * 16, 0, 0, 7); c.fill();
+    c.fillStyle = '#c4544a'; c.beginPath(); c.ellipse(cx, my + 3 + mo * 8, mw * .45, 2 + mo * 5, 0, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(60,20,10,.8)'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(cx, my, mw * (.55 + mo * .35), 4 + mo * 16, 0, 0, 7); c.stroke();
+  }
+  if (f.mustache) { c.fillStyle = f.mustache; c.beginPath(); c.ellipse(cx - 24, my - 16, 30, 13, .25, 0, 7); c.ellipse(cx + 24, my - 16, 30, 13, -.25, 0, 7); c.fill(); }
+}
+
+// ---------- персонаж ----------
+// opts: skin, shirt (texture|color), pants, shoes, hair ('curly'|'short'|'bald'|'none'), hairCol, face{...}, suspenders, scale
+export function toonChar(o = {}) {
+  const f = Object.assign({ skin: '#f1c9a0', blush: 'rgba(230,110,90,.35)' }, o.face || {}, { skin: o.skin || '#f1c9a0' });
+  const g = new THREE.Group();
+  const skinM = std({ color: f.skin, roughness: .6 });
+  const shirtM = o.shirtTex ? std({ map: o.shirtTex }) : std({ color: o.shirt || '#888' });
+  const pantsM = o.pantsTex ? std({ map: o.pantsTex }) : std({ color: o.pants || '#2b3446' });
+  const shoeM = std({ color: o.shoes || '#1d1612', roughness: .45 });
+  const mk = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m; };
+
+  // туловище: тело вращения (плечи скруглённые, к поясу чуть уже)
+  const prof = [[0, 0], [.2, 0], [.235, .06], [.235, .3], [.25, .46], [.24, .53], [.18, .6], [.08, .62], [0, .62]].map(p => new THREE.Vector2(p[0], p[1]));
+  const torsoGeo = new THREE.LatheGeometry(prof, 40);
+  const torso = mk(torsoGeo, shirtM, 0, .62, 0); torso.scale.set(1.12, 1, .78);
+  g.add(torso);
+  // воротник
+  const collar = mk(new THREE.TorusGeometry(.085, .025, 10, 24), std({ color: o.collar || '#f2f0ea' }), 0, 1.23, 0); collar.rotation.x = Math.PI / 2; g.add(collar);
+  if (o.suspenders) {
+    const sm = std({ color: o.suspenders, roughness: .5 });
+    for (const s of [-1, 1]) {
+      const strap = mk(new THREE.BoxGeometry(.04, .62, .012), sm, s * .11, .93, .2); strap.rotation.x = -.06; g.add(strap);
+      const back = mk(new THREE.BoxGeometry(.04, .62, .012), sm, s * .11, .93, -.19); g.add(back);
+      const btn = mk(new THREE.CylinderGeometry(.018, .018, .01, 12), std({ color: '#b8a070', metalness: .6, roughness: .3 }), s * .11, .66, .205); btn.rotation.x = Math.PI / 2; g.add(btn);
+    }
+  }
+  // шея и голова
+  g.add(mk(new THREE.CylinderGeometry(.06, .07, .12, 16), skinM, 0, 1.27, 0));
+  const head = new THREE.Group(); head.position.set(0, 1.5, 0); g.add(head);
+  const faceTex = canvasTex(1024, 512, (c, w, h) => drawFace(c, w, h, f, {}));
+  const headM = std({ map: faceTex, roughness: .62 });
+  const skull = mk(new THREE.SphereGeometry(.22, 48, 32), headM); skull.scale.set(1.02, 1.12, .98); head.add(skull);
+  // уши
+  for (const s of [-1, 1]) { const e = mk(new THREE.SphereGeometry(.055, 16, 12), skinM, s * .215, -.01, -.01); e.scale.set(.5, 1, .8); head.add(e); }
+  // волосы
+  const hairCol = o.hairCol || '#8a8580';
+  if (o.hair === 'curly') {
+    const hm = std({ color: hairCol, roughness: .95 });
+    const geo = new THREE.SphereGeometry(.038, 10, 8);
+    const inst = new THREE.InstancedMesh(geo, hm, 420); inst.castShadow = true;
+    const d = new THREE.Object3D(); let n = 0;
+    for (let i = 0; i < 2000 && n < 420; i++) {
+      const th = hash(i * 3.1) * Math.PI * 2, ph = Math.acos(1 - hash(i * 7.7) * 1.7);
+      const v = new THREE.Vector3(Math.sin(ph) * Math.sin(th), Math.cos(ph), Math.sin(ph) * Math.cos(th));
+      if (v.z > .35 && v.y < .78) continue;       // не закрывать лицо
+      if (v.y < -.25) continue;
+      if (Math.abs(v.x) > .8 && v.y < .25 && v.z > -.3) continue; // открыть уши/виски
+      d.position.set(v.x * .226 * 1.02, v.y * .226 * 1.12 + .005, v.z * .226 * .98);
+      const s = .8 + hash(i) * .6; d.scale.set(s, s, s); d.updateMatrix(); inst.setMatrixAt(n, d.matrix); inst.setColorAt(n++, new THREE.Color(hairCol).multiplyScalar(.75 + hash(i + 11) * .4));
+    }
+    inst.count = n; head.add(inst);
+  } else if (o.hair === 'short') {
+    const cap = mk(new THREE.SphereGeometry(.232, 40, 24, 0, Math.PI * 2, 0, Math.PI * .45), std({ color: hairCol, roughness: .9 }), 0, .02, -.01);
+    cap.scale.set(1.02, 1.12, 1.0); cap.rotation.x = -.35; head.add(cap);
+  }
+  // руки: плечо -> локоть -> кисть (группы для поз)
+  const arms = [];
+  for (const s of [-1, 1]) {
+    const sh = new THREE.Group(); sh.position.set(s * .27, 1.12, 0); g.add(sh);
+    sh.add(mk(new THREE.SphereGeometry(.068, 16, 12), shirtM));
+    const up = mk(new THREE.CapsuleGeometry(.062, .2, 6, 16), shirtM, 0, -.14, 0); sh.add(up);
+    const el = new THREE.Group(); el.position.set(0, -.28, 0); sh.add(el);
+    const fore = mk(new THREE.CapsuleGeometry(.055, .18, 6, 16), o.sleeves === 'short' ? skinM : shirtM, 0, -.12, 0); el.add(fore);
+    const hand = new THREE.Group(); hand.position.set(0, -.27, 0); el.add(hand);
+    const palm = mk(new THREE.SphereGeometry(.058, 16, 12), skinM); palm.scale.set(.85, 1.05, .6); hand.add(palm);
+    const thumb = mk(new THREE.CapsuleGeometry(.018, .035, 4, 8), skinM, s * -.045, .01, .025); thumb.rotation.z = s * .7; hand.add(thumb);
+    sh.rotation.z = s * .08;
+    arms.push({ sh, el, hand });
+  }
+  // ноги
+  const legs = [];
+  for (const s of [-1, 1]) {
+    const hip = new THREE.Group(); hip.position.set(s * .11, .64, 0); g.add(hip);
+    hip.add(mk(new THREE.CapsuleGeometry(.085, .45, 6, 16), pantsM, 0, -.3, 0));
+    const shoe = mk(new THREE.SphereGeometry(.09, 16, 12), shoeM, 0, -.6, .04); shoe.scale.set(.9, .55, 1.5); hip.add(shoe);
+    legs.push(hip);
+  }
+  // таз (связывает ноги и корпус)
+  const pelvis = mk(new THREE.SphereGeometry(.21, 24, 16), pantsM, 0, .64, 0); pelvis.scale.set(1.15, .45, .8); g.add(pelvis);
+  if (o.scale) g.scale.setScalar(o.scale);
+
+  const st = { blink: 0, mouth: 0, look: [0, 0] };
+  let lastKey = '';
+  const api = {
+    root: g, head, arms, legs, face: f,
+    // обновить лицо: {blink, mouth, look:[x,y], brow, browUp, smile, lidAdd}
+    setFace(s) {
+      Object.assign(st, s);
+      const key = JSON.stringify(st);
+      if (key === lastKey) return; lastKey = key;
+      const { c } = faceTex.userData; drawFace(c, 1024, 512, f, st); faceTex.needsUpdate = true;
+    },
+    // стандартная «жизнь»: моргание, дыхание, лёгкие покачивания головы. talk 0..1 — громкость речи
+    live(t, talk = 0, seed = 0) {
+      const bp = (t + seed * 1.7) % 3.7; const blink = bp < .12 ? Math.sin(bp / .12 * Math.PI) : 0;
+      const mouth = talk > 0 ? clamp(talk * (.45 + .55 * Math.abs(Math.sin(t * 13 + seed)))) : 0;
+      api.setFace({ blink, mouth: Math.round(mouth * 8) / 8 });
+      torso.scale.y = 1 + Math.sin(t * 2.2 + seed) * .012;
+      head.rotation.z = Math.sin(t * .9 + seed) * .04 + (talk ? Math.sin(t * 5.3) * .03 : 0);
+      head.rotation.y = Math.sin(t * .6 + seed * 2) * .08;
+      head.rotation.x = talk ? Math.sin(t * 4.1 + seed) * .04 : 0;
+    },
+    sit(h = .5) { for (const l of legs) { l.rotation.x = -Math.PI / 2; } g.position.y = h - .64 + .085; },
+  };
+  return api;
+}
