@@ -137,5 +137,46 @@
    "start": 890.6,
    "still": true
   }
- ]
+ ],
+ "46": [
+  {
+   "src": "assets/footage/nasa/earth4k_exp65.mp4",
+   "start": 1180,
+   "len": 2.6
+  },
+  {
+   "src": "blender",
+   "start": 2.6
+  }
+ ],
+ "114": [
+  {
+   "src": "assets/footage/nasa/earth4k_exp65.mp4",
+   "start": 1380,
+   "len": 2.2
+  },
+  {
+   "src": "blender",
+   "start": 2.2
+  }
+ ],
+ "131": [
+  {
+   "src": "assets/footage/nasa/earth4k_exp65.mp4",
+   "start": 460
+  }
+ ],
+ "155": [
+  {
+   "src": "assets/footage/nasa/earth4k_exp65.mp4",
+   "start": 180
+  }
+ ],
+ "156": [
+  {
+   "src": "assets/footage/nasa/earth4k_exp65.mp4",
+   "start": 1660
+  }
+ ],
+ "_note_nasa": "NASA ISS footage (public domain): images.nasa.gov jsc2022m000172 'Earth from Space in 4K - Expedition 65'"
 }
