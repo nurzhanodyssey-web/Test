@@ -16,7 +16,8 @@ BLOCKBUSTER_BLUE = (0.10, 0.22, 0.60)
 
 def _big_word(text, color=(0.85, 0.05, 0.08), size=1.6):
     _base("black")
-    t = lib.label(text, (0, 0, 1.3), size=size, color=color, font=lib.FONT_IMPACT, depth=0.15)
+    font = lib.FONT_IMPACT if len(text) <= 3 else lib.FONT_BOLD
+    t = lib.label(text, (0, 0, 1.3), size=size, color=color, font=font, depth=0.08)
     t.rotation_euler = (math.radians(90), 0, 0)
     t.data.materials[0] = lib.material(f"Word{color}", color, rough=0.3, spec=0.5, emission=0.4)
     lib.spotlight_on((0, 0, 1.3), energy=1500, height=6, cone=40)
@@ -29,8 +30,8 @@ def _meeting(left="casual", right="suit", left_expr="smile", right_expr="flat", 
     """Two people facing each other across a desk."""
     _base("white")
     P.desk((0, 0, 0), w=1.8, d=0.9)
-    A = hero.create(loc=(-1.25, 0, 0), rot_z=math.radians(-90), name=names[0], outfit=left, glasses=False)
-    B = hero.create(loc=(1.25, 0, 0), rot_z=math.radians(90), name=names[1], outfit=right, glasses=False)
+    A = hero.create(loc=(-1.25, 0, 0), rot_z=math.radians(90), name=names[0], outfit=left, glasses=False)
+    B = hero.create(loc=(1.25, 0, 0), rot_z=math.radians(-90), name=names[1], outfit=right, glasses=False)
     hero.expression(A, left_expr)
     hero.expression(B, right_expr)
     hero.pose(A, shoulder_L=(-30, -10, 0), elbow_L=(-40, 0, 0))
@@ -96,7 +97,7 @@ def shot_39(dur):
     # Netflix turns and walks out of frame
     hero.expression(A, "sad", frame=1)
     A["root"].keyframe_insert("rotation_euler", frame=int(N * 0.2))
-    A["root"].rotation_euler.z = math.radians(90)
+    A["root"].rotation_euler.z = math.radians(-90)
     A["root"].keyframe_insert("rotation_euler", frame=int(N * 0.3))
     A["root"].keyframe_insert("location", frame=int(N * 0.3))
     A["root"].location.x = -4.5
@@ -159,7 +160,7 @@ def _founders(expr="smile"):
     A, B, cam = _meeting(left="casual", right="suit", left_expr=expr,
                          left_tag=("GOOGLE", (0.20, 0.45, 0.85)), right_tag=("EXCITE", (0.45, 0.45, 0.5)),
                          names=("F1", "Ex"))
-    F2 = hero.create(loc=(-2.0, 0.95, 0), rot_z=math.radians(-60), name="F2", outfit="casual", glasses=True,
+    F2 = hero.create(loc=(-2.0, 0.95, 0), rot_z=math.radians(60), name="F2", outfit="casual", glasses=True,
                      skin_tone=(0.95, 0.75, 0.62))
     hero.expression(F2, expr)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.11, location=(-0.78, -0.12, 1.12))

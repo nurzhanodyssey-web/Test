@@ -145,6 +145,9 @@ OUTFITS = {
     # casual founder / young guy: blue tee, jeans
     "casual": dict(top=(0.20, 0.45, 0.85), top_dark=(0.16, 0.36, 0.70), pants=(0.15, 0.22, 0.40),
                    shoe=SNEAKER, hair=(0.10, 0.07, 0.05), hoodie=False, tie=None),
+    # 17th-century king: crimson robe, gold trim (crown added in the shot)
+    "royal": dict(top=(0.55, 0.04, 0.10), top_dark=(0.95, 0.75, 0.25), pants=(0.40, 0.03, 0.08),
+                  shoe=(0.15, 0.08, 0.04), hair=(0.35, 0.22, 0.10), hoodie=False, tie=None),
     # executive: dark suit jacket
     "suit": dict(top=(0.13, 0.14, 0.18), top_dark=(0.10, 0.11, 0.14), pants=(0.13, 0.14, 0.18),
                  shoe=(0.06, 0.06, 0.07), hair=(0.45, 0.42, 0.40), hoodie=False, tie=(0.75, 0.08, 0.10)),
