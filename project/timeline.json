@@ -1,0 +1,1672 @@
+[
+ {
+  "n": 1,
+  "a0": 0.0,
+  "a1": 4.995,
+  "pause": 0.0,
+  "dur": 4.995,
+  "anim": false,
+  "vo": "If you made one embarrassing mistake every single day for your entire life,",
+  "t0": 0.0
+ },
+ {
+  "n": 2,
+  "a0": 4.995,
+  "a1": 9.205,
+  "pause": 0.5,
+  "dur": 4.71,
+  "anim": false,
+  "vo": "you still wouldn't come close to the most expensive mistake ever made.",
+  "t0": 4.995
+ },
+ {
+  "n": 3,
+  "a0": 9.205,
+  "a1": 14.52,
+  "pause": 0.0,
+  "dur": 5.315,
+  "anim": true,
+  "vo": "But to find that mistake, we need to travel through a graveyard of catastrophic decisions,",
+  "t0": 9.705
+ },
+ {
+  "n": 4,
+  "a0": 14.52,
+  "a1": 17.66,
+  "pause": 0.0,
+  "dur": 3.14,
+  "anim": false,
+  "vo": "all starting with something you've definitely done before.",
+  "t0": 15.02
+ },
+ {
+  "n": 5,
+  "a0": 17.66,
+  "a1": 20.125,
+  "pause": 0.0,
+  "dur": 2.465,
+  "anim": false,
+  "vo": "You've sent a text to the wrong person.",
+  "t0": 18.16
+ },
+ {
+  "n": 6,
+  "a0": 20.125,
+  "a1": 23.835,
+  "pause": 0.0,
+  "dur": 3.71,
+  "anim": false,
+  "vo": "Maybe hit 'reply all' instead of just one coworker.",
+  "t0": 20.625
+ },
+ {
+  "n": 7,
+  "a0": 23.835,
+  "a1": 28.51,
+  "pause": 0.0,
+  "dur": 4.675,
+  "anim": false,
+  "vo": "Annoying, sure. Cost you? Your dignity — and maybe zero dollars.",
+  "t0": 24.335
+ },
+ {
+  "n": 8,
+  "a0": 28.51,
+  "a1": 34.45,
+  "pause": 1.0,
+  "dur": 6.94,
+  "anim": true,
+  "vo": "But somewhere out there, the exact same slip cost someone $340 million.",
+  "t0": 29.01
+ },
+ {
+  "n": 9,
+  "a0": 34.45,
+  "a1": 36.75,
+  "pause": 1.1,
+  "dur": 3.4,
+  "anim": false,
+  "vo": "And it happened because of a single click.",
+  "t0": 35.95
+ },
+ {
+  "n": 10,
+  "a0": 36.75,
+  "a1": 41.17,
+  "pause": 0.0,
+  "dur": 4.42,
+  "anim": false,
+  "vo": "It's December 8th, 2005, on a trading floor in Tokyo.",
+  "t0": 39.35
+ },
+ {
+  "n": 11,
+  "a0": 41.17,
+  "a1": 45.665,
+  "pause": 0.0,
+  "dur": 4.495,
+  "anim": false,
+  "vo": "A junior trader at Mizuho Securities has one simple job today.",
+  "t0": 43.77
+ },
+ {
+  "n": 12,
+  "a0": 45.665,
+  "a1": 50.59,
+  "pause": 0.0,
+  "dur": 4.925,
+  "anim": false,
+  "vo": "Sell one share of a small company, priced at 610,000 yen.",
+  "t0": 48.265
+ },
+ {
+  "n": 13,
+  "a0": 50.59,
+  "a1": 53.1,
+  "pause": 0.0,
+  "dur": 2.51,
+  "anim": false,
+  "vo": "Instead, he types the order backwards.",
+  "t0": 53.19
+ },
+ {
+  "n": 14,
+  "a0": 53.1,
+  "a1": 57.62,
+  "pause": 0.0,
+  "dur": 4.52,
+  "anim": true,
+  "vo": "Sell 610,000 shares. Priced at 1 yen each.",
+  "t0": 55.7
+ },
+ {
+  "n": 15,
+  "a0": 57.62,
+  "a1": 60.77,
+  "pause": 0.0,
+  "dur": 3.15,
+  "anim": false,
+  "vo": "He notices instantly. He tries to cancel it.",
+  "t0": 60.22
+ },
+ {
+  "n": 16,
+  "a0": 60.77,
+  "a1": 63.855,
+  "pause": 0.0,
+  "dur": 3.085,
+  "anim": false,
+  "vo": "But Japan's stock exchange software has a bug.",
+  "t0": 63.37
+ },
+ {
+  "n": 17,
+  "a0": 63.855,
+  "a1": 65.855,
+  "pause": 0.0,
+  "dur": 2.0,
+  "anim": false,
+  "vo": "The cancel button doesn't work.",
+  "t0": 66.455
+ },
+ {
+  "n": 18,
+  "a0": 65.855,
+  "a1": 67.77,
+  "pause": 0.0,
+  "dur": 1.915,
+  "anim": false,
+  "vo": "The order goes through anyway.",
+  "t0": 68.455
+ },
+ {
+  "n": 19,
+  "a0": 67.77,
+  "a1": 72.895,
+  "pause": 0.0,
+  "dur": 5.125,
+  "anim": false,
+  "vo": "Mizuho now owes 41 times more shares than the company had ever issued.",
+  "t0": 70.37
+ },
+ {
+  "n": 20,
+  "a0": 72.895,
+  "a1": 77.9,
+  "pause": 0.7,
+  "dur": 5.705,
+  "anim": true,
+  "vo": "By the time the dust settles, they've lost around $340 million.",
+  "t0": 75.495
+ },
+ {
+  "n": 21,
+  "a0": 77.9,
+  "a1": 83.04,
+  "pause": 1.1,
+  "dur": 6.24,
+  "anim": false,
+  "vo": "One typo. One broken button. $340 million gone.",
+  "t0": 81.2
+ },
+ {
+  "n": 22,
+  "a0": 83.04,
+  "a1": 86.265,
+  "pause": 0.0,
+  "dur": 3.225,
+  "anim": false,
+  "vo": "Seven years later, at Knight Capital in New York.",
+  "t0": 87.44
+ },
+ {
+  "n": 23,
+  "a0": 86.265,
+  "a1": 89.995,
+  "pause": 0.0,
+  "dur": 3.73,
+  "anim": false,
+  "vo": "Engineers roll out new trading software to eight servers.",
+  "t0": 90.665
+ },
+ {
+  "n": 24,
+  "a0": 89.995,
+  "a1": 92.09,
+  "pause": 0.0,
+  "dur": 2.095,
+  "anim": false,
+  "vo": "Seven of them update perfectly.",
+  "t0": 94.395
+ },
+ {
+  "n": 25,
+  "a0": 92.09,
+  "a1": 97.065,
+  "pause": 0.0,
+  "dur": 4.975,
+  "anim": false,
+  "vo": "On the eighth, old dead code — dormant for years — wakes back up.",
+  "t0": 96.49
+ },
+ {
+  "n": 26,
+  "a0": 97.065,
+  "a1": 99.415,
+  "pause": 0.0,
+  "dur": 2.35,
+  "anim": true,
+  "vo": "9:30 AM. The market opens.",
+  "t0": 101.465
+ },
+ {
+  "n": 27,
+  "a0": 99.415,
+  "a1": 102.12,
+  "pause": 0.0,
+  "dur": 2.705,
+  "anim": false,
+  "vo": "That eighth server starts trading on its own.",
+  "t0": 103.815
+ },
+ {
+  "n": 28,
+  "a0": 102.12,
+  "a1": 106.84,
+  "pause": 0.0,
+  "dur": 4.72,
+  "anim": false,
+  "vo": "Buying high. Selling low. On 150 different stocks.",
+  "t0": 106.52
+ },
+ {
+  "n": 29,
+  "a0": 106.84,
+  "a1": 109.99,
+  "pause": 0.0,
+  "dur": 3.15,
+  "anim": false,
+  "vo": "Completely out of control. Nobody notices.",
+  "t0": 111.24
+ },
+ {
+  "n": 30,
+  "a0": 109.99,
+  "a1": 111.87,
+  "pause": 0.0,
+  "dur": 1.88,
+  "anim": false,
+  "vo": "Not for 45 minutes.",
+  "t0": 114.39
+ },
+ {
+  "n": 31,
+  "a0": 111.87,
+  "a1": 114.975,
+  "pause": 0.0,
+  "dur": 3.105,
+  "anim": false,
+  "vo": "By the time someone pulls the plug, it's too late.",
+  "t0": 116.27
+ },
+ {
+  "n": 32,
+  "a0": 114.975,
+  "a1": 118.77,
+  "pause": 0.7,
+  "dur": 4.495,
+  "anim": false,
+  "vo": "Knight Capital has lost $440 million.",
+  "t0": 119.375
+ },
+ {
+  "n": 33,
+  "a0": 118.77,
+  "a1": 121.13,
+  "pause": 0.0,
+  "dur": 2.36,
+  "anim": true,
+  "vo": "More than the entire company was worth.",
+  "t0": 123.87
+ },
+ {
+  "n": 34,
+  "a0": 121.13,
+  "a1": 124.845,
+  "pause": 1.1,
+  "dur": 4.815,
+  "anim": false,
+  "vo": "Gone in less time than it takes to watch this video twice.",
+  "t0": 126.23
+ },
+ {
+  "n": 35,
+  "a0": 124.845,
+  "a1": 129.375,
+  "pause": 0.0,
+  "dur": 4.53,
+  "anim": false,
+  "vo": "But some of the most expensive mistakes were never about doing something wrong.",
+  "t0": 131.045
+ },
+ {
+  "n": 36,
+  "a0": 129.375,
+  "a1": 131.155,
+  "pause": 0.0,
+  "dur": 1.78,
+  "anim": false,
+  "vo": "They were about saying no.",
+  "t0": 135.575
+ },
+ {
+  "n": 37,
+  "a0": 131.155,
+  "a1": 137.98,
+  "pause": 0.0,
+  "dur": 6.825,
+  "anim": false,
+  "vo": "In 2000, a small DVD-by-mail startup called Netflix walks into Blockbuster's headquarters.",
+  "t0": 137.355
+ },
+ {
+  "n": 38,
+  "a0": 137.98,
+  "a1": 142.18,
+  "pause": 0.7,
+  "dur": 4.9,
+  "anim": false,
+  "vo": "They offer to sell the entire company. For $50 million.",
+  "t0": 144.18
+ },
+ {
+  "n": 39,
+  "a0": 142.18,
+  "a1": 145.285,
+  "pause": 0.0,
+  "dur": 3.105,
+  "anim": true,
+  "vo": "Blockbuster's CEO laughs them out of the room.",
+  "t0": 149.08
+ },
+ {
+  "n": 40,
+  "a0": 145.285,
+  "a1": 148.655,
+  "pause": 0.0,
+  "dur": 3.37,
+  "anim": false,
+  "vo": "Netflix is worth over a thousand times that today.",
+  "t0": 152.185
+ },
+ {
+  "n": 41,
+  "a0": 148.655,
+  "a1": 153.635,
+  "pause": 0.0,
+  "dur": 4.98,
+  "anim": true,
+  "vo": "Blockbuster is a single store in Oregon, kept alive as a tourist attraction.",
+  "t0": 155.555
+ },
+ {
+  "n": 42,
+  "a0": 153.635,
+  "a1": 156.3,
+  "pause": 0.0,
+  "dur": 2.665,
+  "anim": false,
+  "vo": "And it's not even the worst 'no' in history.",
+  "t0": 160.535
+ },
+ {
+  "n": 43,
+  "a0": 156.3,
+  "a1": 160.79,
+  "pause": 0.0,
+  "dur": 4.49,
+  "anim": false,
+  "vo": "In 1999, Google's founders offer to sell their search engine.",
+  "t0": 163.2
+ },
+ {
+  "n": 44,
+  "a0": 160.79,
+  "a1": 166.08,
+  "pause": 0.7,
+  "dur": 5.99,
+  "anim": false,
+  "vo": "To a company called Excite. Asking price: $750,000.",
+  "t0": 167.69
+ },
+ {
+  "n": 45,
+  "a0": 166.08,
+  "a1": 167.93,
+  "pause": 0.0,
+  "dur": 1.85,
+  "anim": false,
+  "vo": "Excite says no too.",
+  "t0": 173.68
+ },
+ {
+  "n": 46,
+  "a0": 167.93,
+  "a1": 172.44,
+  "pause": 1.1,
+  "dur": 5.61,
+  "anim": false,
+  "vo": "Google is worth more than the entire economy of most countries on Earth.",
+  "t0": 175.53
+ },
+ {
+  "n": 47,
+  "a0": 172.44,
+  "a1": 177.1,
+  "pause": 0.0,
+  "dur": 4.66,
+  "anim": false,
+  "vo": "Some mistakes don't need malice. Just two teams using different math.",
+  "t0": 181.14
+ },
+ {
+  "n": 48,
+  "a0": 177.1,
+  "a1": 183.47,
+  "pause": 0.7,
+  "dur": 7.07,
+  "anim": false,
+  "vo": "In 1999, NASA sends a $327 million satellite to Mars.",
+  "t0": 185.8
+ },
+ {
+  "n": 49,
+  "a0": 183.47,
+  "a1": 187.735,
+  "pause": 0.0,
+  "dur": 4.265,
+  "anim": false,
+  "vo": "One engineering team calculates thruster force in pound-seconds.",
+  "t0": 192.87
+ },
+ {
+  "n": 50,
+  "a0": 187.735,
+  "a1": 189.135,
+  "pause": 0.0,
+  "dur": 1.4,
+  "anim": false,
+  "vo": "The imperial unit.",
+  "t0": 197.135
+ },
+ {
+  "n": 51,
+  "a0": 189.135,
+  "a1": 194.005,
+  "pause": 0.0,
+  "dur": 4.87,
+  "anim": true,
+  "vo": "Another team, expecting metric, reads that same number as newton-seconds.",
+  "t0": 198.535
+ },
+ {
+  "n": 52,
+  "a0": 194.005,
+  "a1": 195.725,
+  "pause": 0.0,
+  "dur": 1.72,
+  "anim": false,
+  "vo": "Nobody catches the difference.",
+  "t0": 203.405
+ },
+ {
+  "n": 53,
+  "a0": 195.725,
+  "a1": 198.885,
+  "pause": 0.0,
+  "dur": 3.16,
+  "anim": false,
+  "vo": "The spacecraft approaches Mars at the wrong angle.",
+  "t0": 205.125
+ },
+ {
+  "n": 54,
+  "a0": 198.885,
+  "a1": 201.11,
+  "pause": 0.0,
+  "dur": 2.225,
+  "anim": false,
+  "vo": "Dips too low into the atmosphere.",
+  "t0": 208.285
+ },
+ {
+  "n": 55,
+  "a0": 201.11,
+  "a1": 202.3,
+  "pause": 0.0,
+  "dur": 1.19,
+  "anim": true,
+  "vo": "And disintegrates.",
+  "t0": 210.51
+ },
+ {
+  "n": 56,
+  "a0": 202.3,
+  "a1": 206.655,
+  "pause": 0.7,
+  "dur": 5.055,
+  "anim": false,
+  "vo": "$327 million. Nine months of travel.",
+  "t0": 211.7
+ },
+ {
+  "n": 57,
+  "a0": 206.655,
+  "a1": 210.565,
+  "pause": 1.1,
+  "dur": 5.01,
+  "anim": false,
+  "vo": "Gone, because two teams never agreed on a unit of measurement.",
+  "t0": 216.755
+ },
+ {
+  "n": 58,
+  "a0": 210.565,
+  "a1": 213.14,
+  "pause": 0.0,
+  "dur": 2.575,
+  "anim": false,
+  "vo": "Not every mistake needs an explosion.",
+  "t0": 221.765
+ },
+ {
+  "n": 59,
+  "a0": 213.14,
+  "a1": 215.735,
+  "pause": 0.0,
+  "dur": 2.595,
+  "anim": false,
+  "vo": "Sometimes all it takes is a microphone.",
+  "t0": 224.34
+ },
+ {
+  "n": 60,
+  "a0": 215.735,
+  "a1": 220.84,
+  "pause": 0.0,
+  "dur": 5.105,
+  "anim": false,
+  "vo": "1991. Gerald Ratner runs the biggest jewelry chain in Britain.",
+  "t0": 226.935
+ },
+ {
+  "n": 61,
+  "a0": 220.84,
+  "a1": 223.735,
+  "pause": 0.0,
+  "dur": 2.895,
+  "anim": false,
+  "vo": "He's giving a speech to hundreds of business leaders.",
+  "t0": 232.04
+ },
+ {
+  "n": 62,
+  "a0": 223.735,
+  "a1": 226.78,
+  "pause": 0.0,
+  "dur": 3.045,
+  "anim": false,
+  "vo": "Feeling confident. Maybe a little too confident.",
+  "t0": 234.935
+ },
+ {
+  "n": 63,
+  "a0": 226.78,
+  "a1": 230.51,
+  "pause": 0.0,
+  "dur": 3.73,
+  "anim": false,
+  "vo": "He jokes that one of his products is, quote, 'total crap.'",
+  "t0": 237.98
+ },
+ {
+  "n": 64,
+  "a0": 230.51,
+  "a1": 233.655,
+  "pause": 0.0,
+  "dur": 3.145,
+  "anim": false,
+  "vo": "He says his earrings are cheaper than a prawn sandwich.",
+  "t0": 241.71
+ },
+ {
+  "n": 65,
+  "a0": 233.655,
+  "a1": 236.045,
+  "pause": 0.0,
+  "dur": 2.39,
+  "anim": false,
+  "vo": "And probably won't last as long either.",
+  "t0": 244.855
+ },
+ {
+  "n": 66,
+  "a0": 236.045,
+  "a1": 237.335,
+  "pause": 0.0,
+  "dur": 1.29,
+  "anim": true,
+  "vo": "The room laughs.",
+  "t0": 247.245
+ },
+ {
+  "n": 67,
+  "a0": 237.335,
+  "a1": 241.165,
+  "pause": 0.0,
+  "dur": 3.83,
+  "anim": false,
+  "vo": "The next morning, every newspaper in the country runs the quote.",
+  "t0": 248.535
+ },
+ {
+  "n": 68,
+  "a0": 241.165,
+  "a1": 242.83,
+  "pause": 0.0,
+  "dur": 1.665,
+  "anim": false,
+  "vo": "Customers stop buying.",
+  "t0": 252.365
+ },
+ {
+  "n": 69,
+  "a0": 242.83,
+  "a1": 247.775,
+  "pause": 0.7,
+  "dur": 5.645,
+  "anim": true,
+  "vo": "In days, his company loses nearly £500 million in value.",
+  "t0": 254.03
+ },
+ {
+  "n": 70,
+  "a0": 247.775,
+  "a1": 251.655,
+  "pause": 0.0,
+  "dur": 3.88,
+  "anim": false,
+  "vo": "His name is still used as a warning in business schools today.",
+  "t0": 259.675
+ },
+ {
+  "n": 71,
+  "a0": 251.655,
+  "a1": 253.04,
+  "pause": 1.1,
+  "dur": 2.485,
+  "anim": false,
+  "vo": "'Don't do a Ratner.'",
+  "t0": 263.555
+ },
+ {
+  "n": 72,
+  "a0": 253.04,
+  "a1": 255.505,
+  "pause": 0.0,
+  "dur": 2.465,
+  "anim": false,
+  "vo": "Art has its own expensive mistakes.",
+  "t0": 266.04
+ },
+ {
+  "n": 73,
+  "a0": 255.505,
+  "a1": 258.875,
+  "pause": 0.0,
+  "dur": 3.37,
+  "anim": false,
+  "vo": "And one of the best involves a Picasso, and an elbow.",
+  "t0": 268.505
+ },
+ {
+  "n": 74,
+  "a0": 258.875,
+  "a1": 265.33,
+  "pause": 0.0,
+  "dur": 6.455,
+  "anim": false,
+  "vo": "2006. Casino owner Steve Wynn just agreed, with a handshake, to sell his Picasso.",
+  "t0": 271.875
+ },
+ {
+  "n": 75,
+  "a0": 265.33,
+  "a1": 270.885,
+  "pause": 0.7,
+  "dur": 6.255,
+  "anim": false,
+  "vo": "For $139 million. The most expensive art sale in history.",
+  "t0": 278.33
+ },
+ {
+  "n": 76,
+  "a0": 270.885,
+  "a1": 274.245,
+  "pause": 0.0,
+  "dur": 3.36,
+  "anim": false,
+  "vo": "That same week, he's showing the painting off to friends.",
+  "t0": 284.585
+ },
+ {
+  "n": 77,
+  "a0": 274.245,
+  "a1": 277.11,
+  "pause": 0.0,
+  "dur": 2.865,
+  "anim": false,
+  "vo": "He's telling a story. Gesturing with his hands.",
+  "t0": 287.945
+ },
+ {
+  "n": 78,
+  "a0": 277.11,
+  "a1": 278.925,
+  "pause": 0.0,
+  "dur": 1.815,
+  "anim": false,
+  "vo": "Standing a little too close.",
+  "t0": 290.81
+ },
+ {
+  "n": 79,
+  "a0": 278.925,
+  "a1": 281.365,
+  "pause": 0.0,
+  "dur": 2.44,
+  "anim": true,
+  "vo": "His elbow goes straight through the canvas.",
+  "t0": 292.625
+ },
+ {
+  "n": 80,
+  "a0": 281.365,
+  "a1": 285.19,
+  "pause": 0.0,
+  "dur": 3.825,
+  "anim": false,
+  "vo": "A six-inch tear, right through eighty years of art history.",
+  "t0": 295.065
+ },
+ {
+  "n": 81,
+  "a0": 285.19,
+  "a1": 287.225,
+  "pause": 0.0,
+  "dur": 2.035,
+  "anim": false,
+  "vo": "The sale collapses instantly.",
+  "t0": 298.89
+ },
+ {
+  "n": 82,
+  "a0": 287.225,
+  "a1": 291.395,
+  "pause": 0.0,
+  "dur": 4.17,
+  "anim": false,
+  "vo": "It takes years, and a full restoration, before he sells it again.",
+  "t0": 300.925
+ },
+ {
+  "n": 83,
+  "a0": 291.395,
+  "a1": 295.045,
+  "pause": 0.7,
+  "dur": 4.35,
+  "anim": true,
+  "vo": "This time, for $155 million.",
+  "t0": 305.095
+ },
+ {
+  "n": 84,
+  "a0": 295.045,
+  "a1": 298.7,
+  "pause": 1.1,
+  "dur": 4.755,
+  "anim": false,
+  "vo": "A $16 million typo. Made with an elbow.",
+  "t0": 309.445
+ },
+ {
+  "n": 85,
+  "a0": 298.7,
+  "a1": 302.135,
+  "pause": 0.0,
+  "dur": 3.435,
+  "anim": false,
+  "vo": "Go back further. Stockholm, 1628.",
+  "t0": 314.2
+ },
+ {
+  "n": 86,
+  "a0": 302.135,
+  "a1": 305.765,
+  "pause": 0.0,
+  "dur": 3.63,
+  "anim": false,
+  "vo": "A king wants to build the most powerful warship in the world.",
+  "t0": 317.635
+ },
+ {
+  "n": 87,
+  "a0": 305.765,
+  "a1": 309.925,
+  "pause": 0.0,
+  "dur": 4.16,
+  "anim": false,
+  "vo": "He orders extra cannons. Extra decks. Extra everything.",
+  "t0": 321.265
+ },
+ {
+  "n": 88,
+  "a0": 309.925,
+  "a1": 313.16,
+  "pause": 0.0,
+  "dur": 3.235,
+  "anim": false,
+  "vo": "His shipbuilders warn him: it's too heavy on top.",
+  "t0": 325.425
+ },
+ {
+  "n": 89,
+  "a0": 313.16,
+  "a1": 314.305,
+  "pause": 0.0,
+  "dur": 1.145,
+  "anim": false,
+  "vo": "He doesn't listen.",
+  "t0": 328.66
+ },
+ {
+  "n": 90,
+  "a0": 314.305,
+  "a1": 317.32,
+  "pause": 0.0,
+  "dur": 3.015,
+  "anim": false,
+  "vo": "His name was King Gustav II Adolf.",
+  "t0": 329.805
+ },
+ {
+  "n": 91,
+  "a0": 317.32,
+  "a1": 319.995,
+  "pause": 0.0,
+  "dur": 2.675,
+  "anim": true,
+  "vo": "And he was not a man used to hearing 'no.'",
+  "t0": 332.82
+ },
+ {
+  "n": 92,
+  "a0": 319.995,
+  "a1": 322.375,
+  "pause": 0.0,
+  "dur": 2.38,
+  "anim": false,
+  "vo": "The ship launches on its maiden voyage.",
+  "t0": 335.495
+ },
+ {
+  "n": 93,
+  "a0": 322.375,
+  "a1": 324.205,
+  "pause": 0.0,
+  "dur": 1.83,
+  "anim": false,
+  "vo": "It sails less than a mile.",
+  "t0": 337.875
+ },
+ {
+  "n": 94,
+  "a0": 324.205,
+  "a1": 325.895,
+  "pause": 0.0,
+  "dur": 1.69,
+  "anim": true,
+  "vo": "A gust of wind hits it.",
+  "t0": 339.705
+ },
+ {
+  "n": 95,
+  "a0": 325.895,
+  "a1": 329.22,
+  "pause": 0.0,
+  "dur": 3.325,
+  "anim": false,
+  "vo": "And the most powerful warship in the world tips over.",
+  "t0": 341.395
+ },
+ {
+  "n": 96,
+  "a0": 329.22,
+  "a1": 331.285,
+  "pause": 0.0,
+  "dur": 2.065,
+  "anim": true,
+  "vo": "It sinks in the middle of the harbor.",
+  "t0": 344.72
+ },
+ {
+  "n": 97,
+  "a0": 331.285,
+  "a1": 333.055,
+  "pause": 0.0,
+  "dur": 1.77,
+  "anim": false,
+  "vo": "In front of the entire city.",
+  "t0": 346.785
+ },
+ {
+  "n": 98,
+  "a0": 333.055,
+  "a1": 338.175,
+  "pause": 0.0,
+  "dur": 5.12,
+  "anim": false,
+  "vo": "The cost? An estimated 5% of Sweden's entire economy that year.",
+  "t0": 348.555
+ },
+ {
+  "n": 99,
+  "a0": 338.175,
+  "a1": 342.375,
+  "pause": 1.1,
+  "dur": 5.3,
+  "anim": false,
+  "vo": "It stayed at the bottom of the sea for 333 years.",
+  "t0": 353.675
+ },
+ {
+  "n": 100,
+  "a0": 342.375,
+  "a1": 343.855,
+  "pause": 0.0,
+  "dur": 1.48,
+  "anim": false,
+  "vo": "Now let's go to war.",
+  "t0": 358.975
+ },
+ {
+  "n": 101,
+  "a0": 343.855,
+  "a1": 346.8,
+  "pause": 0.0,
+  "dur": 2.945,
+  "anim": false,
+  "vo": "Because militaries make expensive mistakes too.",
+  "t0": 360.455
+ },
+ {
+  "n": 102,
+  "a0": 346.8,
+  "a1": 350.05,
+  "pause": 0.0,
+  "dur": 3.25,
+  "anim": false,
+  "vo": "Just with bigger price tags, and higher stakes.",
+  "t0": 363.4
+ },
+ {
+  "n": 103,
+  "a0": 350.05,
+  "a1": 354.565,
+  "pause": 0.0,
+  "dur": 4.515,
+  "anim": false,
+  "vo": "After World War I, France is terrified of another German invasion.",
+  "t0": 366.65
+ },
+ {
+  "n": 104,
+  "a0": 354.565,
+  "a1": 358.94,
+  "pause": 0.7,
+  "dur": 5.075,
+  "anim": true,
+  "vo": "So they spend billions building the most advanced defensive wall in the world.",
+  "t0": 371.165
+ },
+ {
+  "n": 105,
+  "a0": 358.94,
+  "a1": 363.365,
+  "pause": 0.0,
+  "dur": 4.425,
+  "anim": false,
+  "vo": "The Maginot Line. Underground bunkers. Retractable gun turrets.",
+  "t0": 376.24
+ },
+ {
+  "n": 106,
+  "a0": 363.365,
+  "a1": 365.995,
+  "pause": 0.0,
+  "dur": 2.63,
+  "anim": false,
+  "vo": "Air conditioning. Its own railway system.",
+  "t0": 380.665
+ },
+ {
+  "n": 107,
+  "a0": 365.995,
+  "a1": 367.71,
+  "pause": 0.0,
+  "dur": 1.715,
+  "anim": false,
+  "vo": "There's just one problem.",
+  "t0": 383.295
+ },
+ {
+  "n": 108,
+  "a0": 367.71,
+  "a1": 370.2,
+  "pause": 0.0,
+  "dur": 2.49,
+  "anim": false,
+  "vo": "The wall doesn't cover the border with Belgium.",
+  "t0": 385.01
+ },
+ {
+  "n": 109,
+  "a0": 370.2,
+  "a1": 373.135,
+  "pause": 0.0,
+  "dur": 2.935,
+  "anim": false,
+  "vo": "Because that stretch runs through the Ardennes forest.",
+  "t0": 387.5
+ },
+ {
+  "n": 110,
+  "a0": 373.135,
+  "a1": 377.63,
+  "pause": 0.0,
+  "dur": 4.495,
+  "anim": false,
+  "vo": "And French generals are certain no army could move tanks through those trees.",
+  "t0": 390.435
+ },
+ {
+  "n": 111,
+  "a0": 377.63,
+  "a1": 381.735,
+  "pause": 0.0,
+  "dur": 4.105,
+  "anim": true,
+  "vo": "In 1940, the German army moves tanks through those trees.",
+  "t0": 394.93
+ },
+ {
+  "n": 112,
+  "a0": 381.735,
+  "a1": 385.305,
+  "pause": 0.0,
+  "dur": 3.57,
+  "anim": false,
+  "vo": "They simply walk around the most expensive wall ever built.",
+  "t0": 399.035
+ },
+ {
+  "n": 113,
+  "a0": 385.305,
+  "a1": 387.37,
+  "pause": 1.1,
+  "dur": 3.165,
+  "anim": false,
+  "vo": "France falls in six weeks.",
+  "t0": 402.605
+ },
+ {
+  "n": 114,
+  "a0": 387.37,
+  "a1": 391.91,
+  "pause": 0.0,
+  "dur": 4.54,
+  "anim": false,
+  "vo": "Fast forward to April 20th, 2010. The Gulf of Mexico.",
+  "t0": 405.77
+ },
+ {
+  "n": 115,
+  "a0": 391.91,
+  "a1": 396.515,
+  "pause": 0.0,
+  "dur": 4.605,
+  "anim": false,
+  "vo": "On BP's Deepwater Horizon drilling rig, warning signs are flashing.",
+  "t0": 410.31
+ },
+ {
+  "n": 116,
+  "a0": 396.515,
+  "a1": 398.745,
+  "pause": 0.0,
+  "dur": 2.23,
+  "anim": false,
+  "vo": "Pressure tests are coming back wrong.",
+  "t0": 414.915
+ },
+ {
+  "n": 117,
+  "a0": 398.745,
+  "a1": 400.56,
+  "pause": 0.0,
+  "dur": 1.815,
+  "anim": false,
+  "vo": "Workers raise concerns.",
+  "t0": 417.145
+ },
+ {
+  "n": 118,
+  "a0": 400.56,
+  "a1": 403.78,
+  "pause": 0.0,
+  "dur": 3.22,
+  "anim": false,
+  "vo": "Management decides the warnings aren't worth the delay.",
+  "t0": 418.96
+ },
+ {
+  "n": 119,
+  "a0": 403.78,
+  "a1": 404.96,
+  "pause": 0.0,
+  "dur": 1.18,
+  "anim": false,
+  "vo": "They keep drilling.",
+  "t0": 422.18
+ },
+ {
+  "n": 120,
+  "a0": 404.96,
+  "a1": 406.38,
+  "pause": 0.0,
+  "dur": 1.42,
+  "anim": true,
+  "vo": "The well blows out.",
+  "t0": 423.36
+ },
+ {
+  "n": 121,
+  "a0": 406.38,
+  "a1": 408.0,
+  "pause": 0.0,
+  "dur": 1.62,
+  "anim": false,
+  "vo": "Eleven workers die.",
+  "t0": 424.78
+ },
+ {
+  "n": 122,
+  "a0": 408.0,
+  "a1": 411.445,
+  "pause": 0.0,
+  "dur": 3.445,
+  "anim": true,
+  "vo": "And for 87 days, oil pours into the ocean.",
+  "t0": 426.4
+ },
+ {
+  "n": 123,
+  "a0": 411.445,
+  "a1": 414.675,
+  "pause": 0.0,
+  "dur": 3.23,
+  "anim": false,
+  "vo": "Non-stop. At a rate no one can fully stop.",
+  "t0": 429.845
+ },
+ {
+  "n": 124,
+  "a0": 414.675,
+  "a1": 419.955,
+  "pause": 0.7,
+  "dur": 5.98,
+  "anim": false,
+  "vo": "By the time it's over, the spill costs BP more than $65 billion.",
+  "t0": 433.075
+ },
+ {
+  "n": 125,
+  "a0": 419.955,
+  "a1": 422.395,
+  "pause": 0.0,
+  "dur": 2.44,
+  "anim": false,
+  "vo": "In cleanup, fines, and settlements.",
+  "t0": 439.055
+ },
+ {
+  "n": 126,
+  "a0": 422.395,
+  "a1": 427.575,
+  "pause": 1.1,
+  "dur": 6.28,
+  "anim": false,
+  "vo": "All because a handful of executives decided a delay was more expensive than the risk.",
+  "t0": 441.495
+ },
+ {
+  "n": 127,
+  "a0": 427.575,
+  "a1": 431.43,
+  "pause": 0.0,
+  "dur": 3.855,
+  "anim": true,
+  "vo": "Some mistakes are so big, no single person gets the blame.",
+  "t0": 447.775
+ },
+ {
+  "n": 128,
+  "a0": 431.43,
+  "a1": 436.25,
+  "pause": 0.7,
+  "dur": 5.52,
+  "anim": false,
+  "vo": "Early 2000s. Banks across America hand out millions of home loans.",
+  "t0": 451.63
+ },
+ {
+  "n": 129,
+  "a0": 436.25,
+  "a1": 438.525,
+  "pause": 0.0,
+  "dur": 2.275,
+  "anim": false,
+  "vo": "To people who can't actually afford them.",
+  "t0": 457.15
+ },
+ {
+  "n": 130,
+  "a0": 438.525,
+  "a1": 442.365,
+  "pause": 0.0,
+  "dur": 3.84,
+  "anim": false,
+  "vo": "They bundle these risky loans into complex financial products.",
+  "t0": 459.425
+ },
+ {
+  "n": 131,
+  "a0": 442.365,
+  "a1": 445.585,
+  "pause": 0.0,
+  "dur": 3.22,
+  "anim": false,
+  "vo": "And sell them as safe investments to the entire world.",
+  "t0": 463.265
+ },
+ {
+  "n": 132,
+  "a0": 445.585,
+  "a1": 448.445,
+  "pause": 0.0,
+  "dur": 2.86,
+  "anim": false,
+  "vo": "Everyone up the chain knows the loans are shaky.",
+  "t0": 466.485
+ },
+ {
+  "n": 133,
+  "a0": 448.445,
+  "a1": 450.7,
+  "pause": 0.0,
+  "dur": 2.255,
+  "anim": false,
+  "vo": "Nobody wants to be the one to say so.",
+  "t0": 469.345
+ },
+ {
+  "n": 134,
+  "a0": 450.7,
+  "a1": 452.57,
+  "pause": 0.0,
+  "dur": 1.87,
+  "anim": false,
+  "vo": "Because everyone's making money.",
+  "t0": 471.6
+ },
+ {
+  "n": 135,
+  "a0": 452.57,
+  "a1": 456.045,
+  "pause": 0.0,
+  "dur": 3.475,
+  "anim": true,
+  "vo": "Then, in 2008, it all collapses at once.",
+  "t0": 473.47
+ },
+ {
+  "n": 136,
+  "a0": 456.045,
+  "a1": 458.51,
+  "pause": 0.0,
+  "dur": 2.465,
+  "anim": false,
+  "vo": "Banks fail. Markets crash.",
+  "t0": 476.945
+ },
+ {
+  "n": 137,
+  "a0": 458.51,
+  "a1": 461.015,
+  "pause": 0.7,
+  "dur": 3.205,
+  "anim": false,
+  "vo": "Millions lose their homes and jobs.",
+  "t0": 479.41
+ },
+ {
+  "n": 138,
+  "a0": 461.015,
+  "a1": 463.2,
+  "pause": 0.7,
+  "dur": 2.885,
+  "anim": false,
+  "vo": "The total cost to the global economy?",
+  "t0": 482.615
+ },
+ {
+  "n": 139,
+  "a0": 463.2,
+  "a1": 466.225,
+  "pause": 0.7,
+  "dur": 3.725,
+  "anim": true,
+  "vo": "Estimated at over $22 trillion.",
+  "t0": 485.5
+ },
+ {
+  "n": 140,
+  "a0": 466.225,
+  "a1": 469.675,
+  "pause": 1.1,
+  "dur": 4.55,
+  "anim": false,
+  "vo": "The most expensive game of pretend in financial history.",
+  "t0": 489.225
+ },
+ {
+  "n": 141,
+  "a0": 469.675,
+  "a1": 475.73,
+  "pause": 0.0,
+  "dur": 6.055,
+  "anim": false,
+  "vo": "April 26th, 1986. Chernobyl Nuclear Power Plant, Soviet Ukraine.",
+  "t0": 493.775
+ },
+ {
+  "n": 142,
+  "a0": 475.73,
+  "a1": 478.43,
+  "pause": 0.0,
+  "dur": 2.7,
+  "anim": false,
+  "vo": "Engineers are running a late-night safety test.",
+  "t0": 499.83
+ },
+ {
+  "n": 143,
+  "a0": 478.43,
+  "a1": 481.92,
+  "pause": 0.0,
+  "dur": 3.49,
+  "anim": false,
+  "vo": "To run it, they disable several of the plant's safety systems.",
+  "t0": 502.53
+ },
+ {
+  "n": 144,
+  "a0": 481.92,
+  "a1": 483.435,
+  "pause": 0.0,
+  "dur": 1.515,
+  "anim": false,
+  "vo": "The test goes wrong.",
+  "t0": 506.02
+ },
+ {
+  "n": 145,
+  "a0": 483.435,
+  "a1": 485.865,
+  "pause": 0.0,
+  "dur": 2.43,
+  "anim": true,
+  "vo": "Power surges. There's an explosion.",
+  "t0": 507.535
+ },
+ {
+  "n": 146,
+  "a0": 485.865,
+  "a1": 488.18,
+  "pause": 0.0,
+  "dur": 2.315,
+  "anim": false,
+  "vo": "Reactor Number 4 is destroyed.",
+  "t0": 509.965
+ },
+ {
+  "n": 147,
+  "a0": 488.18,
+  "a1": 492.59,
+  "pause": 0.0,
+  "dur": 4.41,
+  "anim": false,
+  "vo": "The graphite core underneath is now burning, openly, into the sky.",
+  "t0": 512.28
+ },
+ {
+  "n": 148,
+  "a0": 492.59,
+  "a1": 496.78,
+  "pause": 0.0,
+  "dur": 4.19,
+  "anim": false,
+  "vo": "It takes the government 36 hours to evacuate the nearby town.",
+  "t0": 516.69
+ },
+ {
+  "n": 149,
+  "a0": 496.78,
+  "a1": 499.845,
+  "pause": 0.0,
+  "dur": 3.065,
+  "anim": false,
+  "vo": "It takes days for other countries to even find out.",
+  "t0": 520.88
+ },
+ {
+  "n": 150,
+  "a0": 499.845,
+  "a1": 503.245,
+  "pause": 0.0,
+  "dur": 3.4,
+  "anim": false,
+  "vo": "Because radiation detectors in Sweden pick it up first.",
+  "t0": 523.945
+ },
+ {
+  "n": 151,
+  "a0": 503.245,
+  "a1": 508.435,
+  "pause": 0.7,
+  "dur": 5.89,
+  "anim": false,
+  "vo": "The long-term cost of Chernobyl? Estimated at more than $700 billion.",
+  "t0": 527.345
+ },
+ {
+  "n": 152,
+  "a0": 508.435,
+  "a1": 511.475,
+  "pause": 1.1,
+  "dur": 4.14,
+  "anim": true,
+  "vo": "An entire city remains abandoned to this day.",
+  "t0": 533.235
+ },
+ {
+  "n": 153,
+  "a0": 511.475,
+  "a1": 516.855,
+  "pause": 0.7,
+  "dur": 6.08,
+  "anim": true,
+  "vo": "But even $700 billion isn't the most expensive mistake being made right now.",
+  "t0": 537.375
+ },
+ {
+  "n": 154,
+  "a0": 516.855,
+  "a1": 523.275,
+  "pause": 0.7,
+  "dur": 7.12,
+  "anim": false,
+  "vo": "Right now, humanity is making a mistake economists say could cost over $100 trillion.",
+  "t0": 543.455
+ },
+ {
+  "n": 155,
+  "a0": 523.275,
+  "a1": 524.63,
+  "pause": 0.0,
+  "dur": 1.355,
+  "anim": false,
+  "vo": "By the end of the century.",
+  "t0": 550.575
+ },
+ {
+  "n": 156,
+  "a0": 524.63,
+  "a1": 527.43,
+  "pause": 0.0,
+  "dur": 2.8,
+  "anim": false,
+  "vo": "Burning fuel we know is warming the planet.",
+  "t0": 551.93
+ },
+ {
+  "n": 157,
+  "a0": 527.43,
+  "a1": 530.585,
+  "pause": 0.0,
+  "dur": 3.155,
+  "anim": true,
+  "vo": "Because stopping felt more expensive than continuing.",
+  "t0": 554.73
+ },
+ {
+  "n": 158,
+  "a0": 530.585,
+  "a1": 532.66,
+  "pause": 0.0,
+  "dur": 2.075,
+  "anim": false,
+  "vo": "Nobody knows the final price.",
+  "t0": 557.885
+ },
+ {
+  "n": 159,
+  "a0": 532.66,
+  "a1": 536.18,
+  "pause": 0.0,
+  "dur": 3.52,
+  "anim": false,
+  "vo": "Just like World War II, the bill is still being written.",
+  "t0": 559.96
+ },
+ {
+  "n": 160,
+  "a0": 536.18,
+  "a1": 537.72,
+  "pause": 0.0,
+  "dur": 1.54,
+  "anim": false,
+  "vo": "But here's the strange part.",
+  "t0": 563.48
+ },
+ {
+  "n": 161,
+  "a0": 537.72,
+  "a1": 542.795,
+  "pause": 0.0,
+  "dur": 5.075,
+  "anim": false,
+  "vo": "Every mistake in this video — the typo, the collapsed bank, the sunken warship —",
+  "t0": 565.02
+ },
+ {
+  "n": 162,
+  "a0": 542.795,
+  "a1": 544.96,
+  "pause": 0.0,
+  "dur": 2.165,
+  "anim": false,
+  "vo": "they all have one thing in common.",
+  "t0": 570.095
+ },
+ {
+  "n": 163,
+  "a0": 544.96,
+  "a1": 549.68,
+  "pause": 0.0,
+  "dur": 4.72,
+  "anim": true,
+  "vo": "Someone, at some point, was too afraid to say: 'wait, this might be wrong.'",
+  "t0": 572.26
+ },
+ {
+  "n": 164,
+  "a0": 549.68,
+  "a1": 553.55,
+  "pause": 0.0,
+  "dur": 3.87,
+  "anim": false,
+  "vo": "The most expensive mistake in history was never really about money.",
+  "t0": 576.98
+ },
+ {
+  "n": 165,
+  "a0": 553.55,
+  "a1": 557.42,
+  "pause": 0.0,
+  "dur": 3.87,
+  "anim": false,
+  "vo": "It was the fear of admitting one, before it got too big to fix.",
+  "t0": 580.85
+ },
+ {
+  "n": 166,
+  "a0": 557.42,
+  "a1": 561.64,
+  "pause": 1.5,
+  "dur": 5.72,
+  "anim": true,
+  "vo": "So maybe the real question isn't how expensive your next mistake could be.",
+  "t0": 584.72
+ },
+ {
+  "n": 167,
+  "a0": 561.64,
+  "a1": 565.4,
+  "pause": 2.5,
+  "dur": 6.26,
+  "anim": false,
+  "vo": "It's how much more expensive it gets, the longer you wait to notice it.",
+  "t0": 590.44
+ }
+]

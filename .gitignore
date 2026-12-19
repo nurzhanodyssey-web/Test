@@ -1,2 +1,6 @@
 __pycache__/
 *.blend1
+renders/shots/
+renders/_vo/
+renders/_clips.txt
+renders/log_*.txt

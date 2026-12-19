@@ -36,13 +36,23 @@ def srgb(c):
 
 
 # ---- scene ---------------------------------------------------------------
-def reset(bg="white", res=(1920, 1080), samples=48, fps=30):
+def reset(bg="white", res=(1920, 1080), samples=64, fps=24):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
+    sc.cycles.use_adaptive_sampling = True
+    sc.cycles.adaptive_threshold = 0.04
+    sc.cycles.max_bounces = 4
+    sc.cycles.diffuse_bounces = 2
+    sc.cycles.glossy_bounces = 2
+    sc.cycles.transmission_bounces = 2
+    sc.cycles.transparent_max_bounces = 4
+    sc.cycles.caustics_reflective = False
+    sc.cycles.caustics_refractive = False
+    sc.render.use_persistent_data = True
     sc.render.resolution_x, sc.render.resolution_y = res
     sc.render.resolution_percentage = 100
     sc.render.fps = fps
@@ -61,7 +71,7 @@ def reset(bg="white", res=(1920, 1080), samples=48, fps=30):
     mix = nt.nodes.new("ShaderNodeMixShader")
     dome = nt.nodes.new("ShaderNodeBackground")
     dome.inputs[0].default_value = (1, 1, 1, 1)
-    dome.inputs[1].default_value = 0.55 if bg == "white" else 0.06
+    dome.inputs[1].default_value = 0.55 if bg == "white" else 0.0
     cam_bg = nt.nodes.new("ShaderNodeBackground")
     v = 1.0 if bg == "white" else 0.0
     cam_bg.inputs[0].default_value = (v, v, v, 1)
@@ -101,8 +111,11 @@ def floor(bg="white", size=200):
     f.name = "Floor"
     v = 1.0 if bg == "white" else 0.02
     f.data.materials.append(material("Floor_" + bg, (v, v, v), rough=0.9, spec=0.1))
-    f.is_shadow_catcher = True
-    bpy.context.scene.render.film_transparent = True
+    if bg == "white":
+        f.is_shadow_catcher = True
+        bpy.context.scene.render.film_transparent = True
+    else:
+        f.data.materials[0] = material("FloorDark", (0.03, 0.03, 0.033), rough=0.5, spec=0.25)
     return f
 
 
@@ -344,8 +357,7 @@ def render_still(path):
     sc.render.filepath = path
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.render.render(write_still=True)
-    if sc.render.film_transparent:
-        finish(path, sc.get("bg", "white"))
+    finish(path, sc.get("bg", "white"))
 
 
 def finish(path, bg="white", vignette=0.55):
@@ -369,6 +381,7 @@ def render_anim(path_prefix, start, end):
     sc = bpy.context.scene
     sc.frame_start, sc.frame_end = start, end
     sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGBA"
     sc.render.filepath = path_prefix
     os.makedirs(os.path.dirname(path_prefix), exist_ok=True)
     bpy.ops.render.render(animation=True)
@@ -377,3 +390,37 @@ def render_anim(path_prefix, start, end):
 def save_blend(path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=path)
+
+
+def tag(text, loc, face, size=0.35, plate=(0.08, 0.08, 0.09), ink=(1, 1, 1), tilt=-4):
+    """Channel-style price tag: rounded colour plate with bold white text,
+    slightly tilted, with a small hole like a shop price tag."""
+    t = label(text, (0, 0, 0), size=size, color=ink, font=FONT_BOLD, depth=0.004)
+    t.data.materials[0] = material(f"TagInk_{ink}", ink, rough=0.5, emission=0.3)
+    bpy.context.view_layer.update()
+    w = len(text) * size * 0.62 + size * 0.9
+    h = size * 1.45
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    p = bpy.context.object
+    p.name = "TagPlate_" + text
+    p.scale = (w, size * 0.12, h)
+    bpy.ops.object.transform_apply(scale=True)
+    bev = p.modifiers.new("bev", "BEVEL")
+    bev.width = h * 0.3
+    bev.segments = 6
+    p.data.materials.append(material(f"Tag_{plate}", plate, rough=0.35, spec=0.4))
+    bpy.ops.object.shade_smooth()
+    # hole
+    bpy.ops.mesh.primitive_cylinder_add(radius=size * 0.1, depth=size * 0.2,
+                                        location=(-w / 2 + size * 0.32, 0, 0),
+                                        rotation=(math.radians(90), 0, 0))
+    hole = bpy.context.object
+    hole.data.materials.append(material("TagHole", (1, 1, 1)))
+    hole.parent = p
+    t.parent = p
+    t.location = (size * 0.12, -size * 0.07, 0)
+    t.rotation_euler = (math.radians(90), 0, 0)
+    p.location = loc
+    d = Vector(face.location) - Vector(loc)
+    p.rotation_euler = (0, math.radians(tilt), math.atan2(d.y, d.x) + math.radians(90))
+    return p
