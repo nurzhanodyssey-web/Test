@@ -195,5 +195,22 @@
    "src": "blender",
    "start": 3.3
   }
+ ],
+ "85": [
+  {
+   "src": "renders/clips_2d/stockholm.mp4",
+   "start": 0
+  }
+ ],
+ "41": [
+  {
+   "src": "renders/clips_2d/oregon.mp4",
+   "start": 0,
+   "len": 2.6
+  },
+  {
+   "src": "blender",
+   "start": 2.6
+  }
  ]
 }

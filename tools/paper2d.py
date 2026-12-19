@@ -288,7 +288,35 @@ def scene_gulf():
     return draw, 2.4, (1.03, 1.08)
 
 
-SCENES = {"maginot": scene_maginot, "chernobyl": scene_chernobyl, "gulf": scene_gulf}
+def pin_scene(bbox, names, hi, where, pin_label, title, dur, seed, region=None, zoom=(1.0, 1.06), lab_dx=260, lab_dy=-70):
+    """generic: country map, one highlighted country, an optional region strip, a pin + label, a dated headline"""
+    def make():
+        P = Proj(*bbox)
+        base = paper(SEA, seed)
+        base.paste(Image.alpha_composite(base.convert("RGBA"), cutout_layer(country_shapes(P, names, hi, bbox))))
+        at = P(*where)
+
+        def draw(t):
+            img = base.convert("RGBA")
+            if region:
+                strip(img, region[0], P(*region[1]), 40, rot=-3, scale=ease_back((t - 0.2) / 0.25))
+            pin(img, at, (t - 0.45) / 0.45)
+            strip(img, pin_label, (at[0] + lab_dx * S, at[1] + lab_dy * S), 44, rot=2, bg=RED, scale=ease_back((t - 0.85) / 0.25))
+            if title:
+                headline(img, title, (90 * S, 80 * S), (t - 1.1) / 0.35)
+            return img
+        return draw, dur, zoom
+    return make
+
+
+SCENES = {"maginot": scene_maginot, "chernobyl": scene_chernobyl, "gulf": scene_gulf,
+          "stockholm": pin_scene((5.0, 32.0, 53.5, 67.0),
+                                 ["Sweden", "Norway", "Finland", "Denmark", "Estonia", "Latvia", "Lithuania", "Germany",
+                                  "Poland", "Russia"], "Sweden", (18.07, 59.33), "stockholm", "Stockholm, 1628", 3.4, 4),
+          "oregon": pin_scene((-131.0, -63.0, 18.0, 58.0), ["United States of America", "Canada", "Mexico", "Cuba", "Bahamas"],
+                              "United States of America", (-121.31, 44.06), "the last blockbuster", "Bend, Oregon", 2.6, 5,
+                              lab_dx=300, lab_dy=60),
+          }
 
 
 def render(name):
