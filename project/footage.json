@@ -1,12 +1,141 @@
 {
-  "_note": "Real footage replacing (parts of) Blender shots. Pieces play in order and fill the shot exactly. src 'blender' = the rendered Blender clip (from its start). Lent footage: assets/footage/mizuho_lent.mp4 (used with the author's permission, kept out of git).",
-  "10": [{"src": "assets/footage/mizuho_lent.mp4", "start": 16.6}],
-  "12": [{"src": "assets/footage/mizuho_lent.mp4", "start": 27.5}],
-  "13": [{"src": "assets/footage/mizuho_lent.mp4", "start": 43.5}],
-  "14": [{"src": "assets/footage/mizuho_lent.mp4", "start": 46.0, "len": 2.8},
-         {"src": "assets/footage/mizuho_lent.mp4", "start": 66.4}],
-  "15": [{"src": "assets/footage/mizuho_lent.mp4", "start": 104.0, "len": 1.6},
-         {"src": "assets/footage/mizuho_lent.mp4", "start": 106.0}],
-  "17": [{"src": "assets/footage/mizuho_lent.mp4", "start": 107.0}],
-  "19": [{"src": "assets/footage/mizuho_lent.mp4", "start": 59.8}]
+ "_note": "Real footage replacing (parts of) Blender shots. Pieces play in order and fill the shot exactly. src 'blender' = the rendered Blender clip (from its start). Lent footage: assets/footage/mizuho_lent.mp4 (used with the author's permission, kept out of git).",
+ "10": [
+  {
+   "src": "assets/footage/mizuho_lent.mp4",
+   "start": 16.6
+  }
+ ],
+ "12": [
+  {
+   "src": "assets/footage/mizuho_lent.mp4",
+   "start": 27.5
+  }
+ ],
+ "13": [
+  {
+   "src": "assets/footage/mizuho_lent.mp4",
+   "start": 43.5
+  }
+ ],
+ "14": [
+  {
+   "src": "assets/footage/mizuho_lent.mp4",
+   "start": 46.0,
+   "len": 2.8
+  },
+  {
+   "src": "assets/footage/mizuho_lent.mp4",
+   "start": 66.4
+  }
+ ],
+ "15": [
+  {
+   "src": "assets/footage/mizuho_lent.mp4",
+   "start": 104.0,
+   "len": 1.6
+  },
+  {
+   "src": "assets/footage/mizuho_lent.mp4",
+   "start": 106.0
+  }
+ ],
+ "17": [
+  {
+   "src": "assets/footage/mizuho_lent.mp4",
+   "start": 107.0
+  }
+ ],
+ "19": [
+  {
+   "src": "assets/footage/mizuho_lent.mp4",
+   "start": 59.8
+  }
+ ],
+ "22": [
+  {
+   "src": "assets/footage/knight_lent.mp4",
+   "start": 28.3
+  }
+ ],
+ "28": [
+  {
+   "src": "assets/footage/knight_lent.mp4",
+   "start": 100.2,
+   "len": 2.4
+  },
+  {
+   "src": "assets/footage/knight_lent.mp4",
+   "start": 228.0
+  }
+ ],
+ "29": [
+  {
+   "src": "assets/footage/knight_lent.mp4",
+   "start": 153.2
+  }
+ ],
+ "33": [
+  {
+   "src": "assets/footage/knight_lent.mp4",
+   "start": 48.2
+  }
+ ],
+ "60": [
+  {
+   "src": "blender",
+   "start": 0,
+   "len": 2.2
+  },
+  {
+   "src": "assets/footage/ratner_1991.mp4",
+   "start": 45.0,
+   "crop": "620:349:117:22"
+  }
+ ],
+ "62": [
+  {
+   "src": "assets/footage/ratner_1991.mp4",
+   "start": 735.0,
+   "crop": "620:349:117:22"
+  }
+ ],
+ "63": [
+  {
+   "src": "assets/footage/ratner_1991.mp4",
+   "start": 248.4,
+   "crop": "620:349:117:22"
+  }
+ ],
+ "66": [
+  {
+   "src": "assets/footage/ratner_1991.mp4",
+   "start": 225.1,
+   "crop": "620:349:117:22"
+  }
+ ],
+ "72": [
+  {
+   "src": "assets/footage/wynn_lent.mp4",
+   "start": 505.2
+  }
+ ],
+ "74": [
+  {
+   "src": "assets/footage/wynn_lent.mp4",
+   "start": 919.6,
+   "len": 3.2
+  },
+  {
+   "src": "blender",
+   "start": 3.2
+  }
+ ],
+ "76": [
+  {
+   "src": "assets/footage/wynn_lent.mp4",
+   "start": 890.6,
+   "still": true
+  }
+ ]
 }

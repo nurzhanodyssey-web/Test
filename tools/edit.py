@@ -46,8 +46,19 @@ def footage_clip(n):
         nf = N - used if last else round(pc["len"] * FPS)
         src = f"{BLENDER}/{n:03d}.mp4" if pc["src"] == "blender" else f"{R}/{pc['src']}"
         p = f"{tmp}/{n:03d}_{i}.mp4"
+        if pc.get("still"):  # freeze one frame of the source and push in slowly
+            png = f"{tmp}/{n:03d}_{i}.png"
+            run(["-ss", str(pc.get("start", 0)), "-i", src, "-frames:v", "1", png])
+            run(["-loop", "1", "-i", png, "-vf",
+                 "scale=3840:2160:force_original_aspect_ratio=increase,crop=3840:2160,"
+                 f"zoompan=z='1+0.10*on/{nf}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={nf}:s=1920x1080:fps={FPS}",
+                 "-frames:v", str(nf)] + ENC + [p])
+            pieces.append(p)
+            used += nf
+            continue
+        pre = f"crop={pc['crop']}," if pc.get("crop") else ""  # e.g. cut pillarbox bars out of 4:3 archive video
         run(["-ss", str(pc.get("start", 0)), "-i", src, "-vf",
-             f"fps={FPS},scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,"
+             f"{pre}fps={FPS},scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,"
              f"tpad=stop_mode=clone:stop_duration=10", "-frames:v", str(nf), "-an"] + ENC + [p])
         pieces.append(p)
         used += nf
