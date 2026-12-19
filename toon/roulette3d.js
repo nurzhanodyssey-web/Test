@@ -90,9 +90,11 @@ function capsule(name, ch, i, isSil) {
 export function buildRoulette({ cast, winner, pool, env, RW = 576, RH = 1024, spin = 3.8, count = 26 }) {
   const s = new THREE.Scene(); s.background = new THREE.Color('#040304'); s.fog = new THREE.Fog('#0e0406', 9, 24);
   if (env) { s.environment = env; s.environmentIntensity = .4; }
-  const SP = 1.45, N = count, L = N * SP + 30, CX = N * SP / 2;
+  const SP = 1.45, N = count, L = N * SP + 40, CX = N * SP / 2;
   pool = pool || Object.keys(cast).filter(k => k !== winner && k !== 'sil');
-  const seq = []; for (let i = 0; i < N - 1; i++) seq.push(i % 4 === 2 ? 'sil' : pool[(i * 5 + 1) % pool.length]); seq.push(winner);
+  // по кругу через всех персонажей пула, каждая 4-я — силуэт; после победителя ещё AFTER колб, чтобы он стоял в середине ряда
+  const AFTER = 4, seq = []; let pi = 0;
+  for (let i = 0; i < N - 1 + AFTER; i++) { if (i === N - 1) { seq.push(winner); continue; } seq.push(i % 4 === 2 ? 'sil' : pool[pi++ % pool.length]); }
   // пол: тёмный глянец, жёлто-чёрная полоса
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(L, 20), M('#09090b', { metalness: .55, roughness: .32 })); floor.rotation.x = -Math.PI / 2; floor.position.x = CX; s.add(floor);
   const hz = ctex(256, 64, (c, w, h) => { c.fillStyle = '#0e0e0e'; c.fillRect(0, 0, w, h); c.fillStyle = '#b08a1a'; for (let x = -64; x < w + 64; x += 44) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + 20, h); c.lineTo(x + 56, 0); c.lineTo(x + 36, 0); c.fill(); } }, [L / 1.2, 1]);
