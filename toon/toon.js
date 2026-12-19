@@ -5,6 +5,14 @@ export {THREE};
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// Плавность «как у живых»: значение догоняет ключи затухающей пружиной (перелёт и оседание), детерминированно для любого t.
+// keys: [[t0, v0], [t1, v1], ...] — с момента ti цель = vi. hz — частота (чем больше, тем резче), z — затухание (<1 — с перелётом).
+export function spr(keys, t, hz = 2.2, z = .55, delay = 0) {
+  if (!keys.length) return 0; let x = keys[0][1], v = 0, tgt = x, k = 0; const dt = 1 / 240, w = 2 * Math.PI * hz, end = t - delay;
+  for (let tt = 0; tt < end; tt += dt) { while (k < keys.length && keys[k][0] <= tt) tgt = keys[k++][1]; const a = w * w * (tgt - x) - 2 * z * w * v; v += a * dt; x += v * dt; }
+  return x;
+}
+export const ease5 = x => { x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10); };
 
 function canvasTex(w, h, draw, rep) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
@@ -210,6 +218,16 @@ export function toonChar(o = {}) {
     const vm = std({ color: o.hatCol || '#7a5a6a', roughness: .95, side: THREE.DoubleSide });
     const v = mk(new THREE.SphereGeometry(.25, 32, 20, 0, Math.PI * 2, 0, Math.PI * .62), vm, 0, .04, -.02); v.scale.set(1.02, 1.3, 1.06); v.rotation.x = -.45; head.add(v);
   }
+  if (o.hat === 'mao') { // мягкая кепка с козырьком
+    const hm = std({ color: o.hatCol || '#16161a', roughness: .95 });
+    const cp = mk(new THREE.SphereGeometry(.245, 32, 16, 0, Math.PI * 2, 0, Math.PI * .5), hm, 0, .1, -.01); cp.scale.set(1.04, .9, 1.06); head.add(cp);
+    const vz = mk(new THREE.CylinderGeometry(.16, .16, .02, 24, 1, false, -Math.PI / 2, Math.PI), hm, 0, .1, .2); vz.scale.set(1, 1, .7); vz.rotation.x = .18; head.add(vz);
+  }
+  if (o.krama) { // клетчатый шарф-крама на шее
+    const kt = canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#b8ae9c'; c.fillRect(0, 0, w, h); c.fillStyle = o.krama; for (let i = 0; i < 8; i += 2) { c.globalAlpha = .75; c.fillRect(i * 16, 0, 9, h); c.fillRect(0, i * 16, w, 9); } }, [6, 1]);
+    const kr = mk(new THREE.TorusGeometry(.115, .038, 12, 28), std({ map: kt, roughness: .95 }), 0, 1.24, .01); kr.rotation.x = Math.PI / 2 + .15; kr.scale.set(1.15, 1, 1); g.add(kr);
+    const tail = mk(new THREE.BoxGeometry(.09, .3, .03), std({ map: kt, roughness: .95 }), .06, 1.06, .19); tail.rotation.z = .2; g.add(tail);
+  }
   if (o.cape) { const cp = mk(new THREE.CylinderGeometry(.3, .4, 1.05, 24, 1, true, Math.PI * .6, Math.PI * .8), std({ color: o.cape, roughness: .9, side: THREE.DoubleSide }), 0, .7, -.02); cp.scale.z = .75; g.add(cp); }
   // руки: плечо -> локоть -> кисть (группы для поз)
   const arms = [];
@@ -253,7 +271,7 @@ export function toonChar(o = {}) {
   const st = { blink: 0, mouth: 0, look: [0, 0] };
   let lastKey = '';
   const api = {
-    root: g, head, arms, legs, face: f,
+    root: g, head, arms, legs, face: f, torso, look: null,
     // обновить лицо: {blink, mouth, look:[x,y], brow, browUp, smile, lidAdd}
     setFace(s) {
       Object.assign(st, s);
@@ -263,12 +281,17 @@ export function toonChar(o = {}) {
     },
     // стандартная «жизнь»: моргание, дыхание, лёгкие покачивания головы. talk 0..1 — громкость речи
     live(t, talk = 0, seed = 0) {
-      const bp = (t + seed * 1.7) % 3.7; const blink = bp < .12 ? Math.sin(bp / .12 * Math.PI) : 0;
+      // моргание: интервалы 0.6–2.4 с, форма 4 кадра (полу-, закрыт, закрыт, полу-)
+      let blink = 0; { let tb = .3 + hash(seed * 3.3) * 1.2, i = 0; while (tb <= t && i < 400) { const d = t - tb; if (d < .14) { const k = d / .14; blink = k < .25 ? .55 : k < .75 ? 1 : .55; break; } tb += .6 + hash(seed * 7.1 + i++) * 1.8; } }
+      // глаза двигаются первыми: быстрые саккады к новой точке
+      const sc = Math.floor((t + seed * .7) / 1.3), sk = clamp(((t + seed * .7) % 1.3) / .07);
+      const lx0 = (hash(sc + seed * 11) - .5) * .7, lx1 = (hash(sc + 1 + seed * 11) - .5) * .7, ly0 = (hash(sc * 3 + seed) - .5) * .3, ly1 = (hash(sc * 3 + 3 + seed) - .5) * .3;
+      const L = api.look || [lx0 + (lx1 - lx0) * sk, ly0 + (ly1 - ly0) * sk];
       const mouth = talk > 0 ? clamp(talk * (.45 + .55 * Math.abs(Math.sin(t * 13 + seed)))) : 0;
-      api.setFace({ blink, mouth: Math.round(mouth * 8) / 8 });
-      torso.scale.y = 1 + Math.sin(t * 2.2 + seed) * .012;
+      api.setFace({ blink, mouth: Math.round(mouth * 8) / 8, look: [Math.round(L[0] * 20) / 20, Math.round(L[1] * 20) / 20] });
+      torso.scale.y = 1 + Math.sin(t * 2.2 + seed) * .014;
       head.rotation.z = Math.sin(t * .9 + seed) * .04 + (talk ? Math.sin(t * 5.3) * .03 : 0);
-      head.rotation.y = Math.sin(t * .6 + seed * 2) * .08 * api.pose.sway + api.pose.yaw;
+      head.rotation.y = Math.sin(t * .6 + seed * 2) * .08 * api.pose.sway + api.pose.yaw + L[0] * .08;
       head.rotation.x = (talk ? Math.sin(t * 4.1 + seed) * .04 : 0) + api.pose.pitch;
     },
     pose: { yaw: 0, pitch: 0, sway: 1 },

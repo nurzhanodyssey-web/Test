@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Mont';src:url(fonts/Montserrat.ttf);font-weight:100 900}
+@font-face{font-family:'Russo';src:url(fonts/RussoOne-Regular.ttf)}
+@font-face{font-family:'Osw';src:url(fonts/Oswald.ttf);font-weight:200 700}
+@font-face{font-family:'Marck';src:url(fonts/MarckScript-Regular.ttf)}
+html,body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body>
+<canvas id="out" width="720" height="1280"></canvas>
+<script type="module">
+import {THREE,clamp,lerp,sm,eo,eio,hash} from './kit_p.js';
+import {SHOTS,W,H,RW,RH,setRenderer} from './shots_p.js';
+import {preloadCast} from './roulette3d.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const SPEED=1.0;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(RW,RH);r.setPixelRatio(1);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.92;setRenderer(r);
+const comp=new EffectComposer(r);const rp=new RenderPass(new THREE.Scene(),new THREE.PerspectiveCamera());comp.addPass(rp);const bloom=new UnrealBloomPass(new THREE.Vector2(RW/2,RH/2),.6,.5,.86);comp.addPass(bloom);comp.addPass(new OutputPass());
+const out=document.getElementById('out'),c=out.getContext('2d');
+function txt(s,x,y,font,fill,o={}){c.save();c.font=font;c.textAlign='center';c.textBaseline='middle';if(o.ls)c.letterSpacing=o.ls+'px';if(o.shadow){c.shadowColor=o.shadow;c.shadowBlur=o.blur||20}if(o.stroke){c.lineJoin='round';c.strokeStyle=o.stroke;c.lineWidth=o.sw||8;c.strokeText(s,x,y);c.shadowBlur=o.shadow?(o.blur||20):0}c.fillStyle=fill;c.fillText(s,x,y);c.restore()}
+function title(lines,y,lt){const a=eo(lt/.18),ps=1+Math.max(0,.22-lt)*2.2,gl=lt<.3?Math.sin(lt*250)*5:0;lines.forEach((L,i)=>{c.save();c.translate(W/2+(i%2?-gl:gl),y+i*(L[2]||90));c.scale(ps,ps);c.globalAlpha=a;txt(L[0],0,0,L[3]||'900 84px Mont',L[1],{stroke:'#000',sw:14,shadow:L[1]==='#ff2222'?'#f00':'rgba(0,0,0,.8)',blur:30});c.restore()})}
+function rouletteOV(sh,lt){const st=sh.st,v=st.v,ph=st.phase;
+  if(ph==='spin'&&v>1){const k=Math.min(1,(v-1)/5)*40;c.save();c.globalAlpha=.3;c.drawImage(out,-k,0);c.drawImage(out,k,0);c.globalAlpha=.16;c.drawImage(out,-k*2,0);c.drawImage(out,k*2,0);c.restore()}
+  if(st.blink){c.fillStyle='rgba(255,0,0,.32)';c.fillRect(0,0,W,H)}
+  const pointer=()=>{c.save();c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,200,40,.35)';c.fillRect(W/2-6,236,12,872);c.restore();c.fillStyle='#f2c53d';c.fillRect(W/2-2.5,236,5,872);
+   for(const[y,d]of[[222,1],[1122,-1]]){c.fillStyle='#f2c53d';c.beginPath();c.moveTo(W/2-17,y-d*12);c.lineTo(W/2+17,y-d*12);c.lineTo(W/2,y+d*12);c.closePath();c.fill();c.strokeStyle='#000';c.lineWidth=2;c.stroke()}};
+  const header=()=>{c.save();c.globalAlpha=hash(Math.floor(lt*14))>.95?.45:1;txt('ДЕНЬ ИЗ ИСТОРИИ',W/2,104,'52px Russo','#ff3030',{shadow:'#f00',blur:34,stroke:'#2a0000',sw:4,ls:2});c.restore()};
+  if(ph==='spin'){c.fillStyle=`rgba(255,0,0,${.03+.03*Math.sin(lt*22)})`;c.fillRect(0,0,W,H);header();pointer();return}
+  if(ph==='flash'){c.fillStyle=`rgba(255,255,255,${Math.min(1,st.flashK*1.1)})`;c.fillRect(0,0,W,H);header();pointer();return}
+  const rt=st.rt;
+  // красные «гиперпространственные» линии: летят из центра к краям
+  c.save();c.translate(W/2,H*.43);c.globalCompositeOperation='lighter';
+  for(let i=0;i<90;i++){const a=hash(i)*Math.PI*2,spd=900+hash(i+4)*900,len=90+hash(i+3)*260,r=(hash(i+5)*900+rt*spd)%900+260;
+   const al=Math.min(1,(r-260)/200)*(.35+hash(i+2)*.5);c.strokeStyle=`rgba(255,${20+hash(i+9)*70|0},${20+hash(i+9)*50|0},${al})`;c.lineWidth=1.5+hash(i+7)*4.5;
+   c.beginPath();c.moveTo(Math.cos(a)*r,Math.sin(a)*r*1.6);c.lineTo(Math.cos(a)*(r+len),Math.sin(a)*(r+len)*1.6);c.stroke()}c.restore();
+  const g=c.createRadialGradient(W/2,H*.43,200,W/2,H*.43,760);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(120,0,0,.45)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const a=eo(rt/.25),ps=1+Math.max(0,.25-rt)*2.4,gl=rt<.35?Math.sin(lt*80)*6:0;c.save();c.translate(W/2+gl,905);c.scale(ps,ps);c.globalAlpha=a;c.font='112px Russo';c.textBaseline='middle';c.textAlign='center';c.lineJoin='round';c.lineWidth=16;c.strokeStyle='#000';c.font='84px Russo';c.font='132px Russo';const w1=c.measureText('ПОЛ ').width,w2=c.measureText('ПОТ').width,x0=-(w1+w2)/2;c.textAlign='left';c.strokeText('ПОЛ ',x0,0);c.strokeText('ПОТ',x0+w1,0);c.shadowColor='#f00';c.shadowBlur=30;c.fillStyle='#fff';c.fillText('ПОЛ ',x0,0);c.fillStyle='#ff2222';c.fillText('ПОТ',x0+w1,0);c.restore();
+  c.save();c.globalAlpha=eo((rt-.15)/.3);txt('НЕ ПОКАЗЫВАЙ, ЧТО УМЕЕШЬ ЧИТАТЬ',W/2,1020,'800 26px Mont','#fff',{ls:3,stroke:'#000',sw:7});c.restore();
+  c.save();c.globalAlpha=Math.max(0,1-rt*4);header();c.restore();
+  c.fillStyle=`rgba(255,255,255,${.6*Math.max(0,1-rt/.25)})`;c.fillRect(0,0,W,H)}
+/* captions */
+const SEG=[[0, 2.32, "Один из этих диктаторов сбежал из клетки!"], [2.61, 4.6, "Посмотрим, к кому ты попадёшь сегодня!"], [4.91, 5.99, "Пол Пот."], [6.29, 6.99, "Камбоджа."], [7.29, 8.9, "Тысяча девятьсот семьдесят пятый."], [9.21, 10.65, "Солдаты в чёрном говорят:"], [10.93, 12.0, "«Уходите из города."], [12.32, 13.05, "На три дня»."], [13.36, 15.62, "Ты больше никогда не увидишь свой дом."], [15.92, 17.02, "Деньги отменили."], [17.32, 18.48, "Школы закрыли."], [18.77, 20.16, "Время начали с нуля."], [20.51, 23.23, "Теперь ты сажаешь рис от рассвета до темноты."], [23.55, 24.94, "Всем правит Ангка."], [25.23, 26.68, "Её лица не видел никто."], [27.02, 28.58, "Но Ангка видит всё."], [28.88, 30.25, "И есть одно правило."], [30.53, 34.04, "Никто не должен знать, что ты умеешь читать."], [34.31, 35.58, "Очки — приговор."], [36.18, 38.51, "Ты закопал свои под пальмой в первую же ночь."], [38.8, 40.15, "Теперь мир размыт."], [40.46, 42.64, "Рядом с тобой работает учитель Сок."], [42.94, 45.4, "Мальчик-солдат держит листовку вверх ногами."], [45.7, 47.51, "Сок тихо её переворачивает."], [47.8, 49.26, "Вечером за ним приходят:"], [49.55, 51.12, "«Ангка зовёт тебя учиться»."], [51.42, 52.92, "Утром его гамак пуст."], [53.22, 55.95, "Через неделю ты находишь в рисе обрывок газеты."], [56.23, 57.05, "Одно слово."], [57.35, 58.17, "Ты читаешь его."], [58.46, 59.85, "Губы сами шевелятся."], [60.16, 61.68, "Напротив сидит тот мальчик."], [61.99, 63.19, "Он смотрит на твои губы."], [63.5, 63.87, "Ночь."], [64.19, 66.0, "Фонарь идёт от хижины к хижине."], [66.31, 67.65, "Останавливается у твоей."], [67.96, 69.52, "Мальчик протягивает тебе руку."], [69.84, 70.82, "В ней твои очки."], [71.12, 72.9, "С землёй на стёклах."]];
+const RED=/пол пот|никогда|ангка|видит всё|правило|читать|приговор|закопал|размыт|переворачивает|учиться|пуст\.|газеты|читаешь|губы|твоей|очки|землёй|стёклах/i;
+const CAPS=[];for(const[s,e,text]of SEG){const toks=text.split(' ').filter(w=>w!=='—');const wt=toks.map(w=>{const v=(w.match(/[аеёиоуыэюя]/gi)||[]).length;return Math.max(1,v)+(/[,:—…]$/.test(w)?.8:0)});const tot=wt.reduce((a,b)=>a+b,0);let acc=0;const ws=toks.map((w,i)=>{const a=s+(e-s)*acc/tot;acc+=wt[i];return{w,a,b:s+(e-s)*acc/tot}});let cur=[];const fl=()=>{if(cur.length){CAPS.push({t:cur.map(x=>x.w).join(' '),a:cur[0].a,b:cur[cur.length-1].b});cur=[]}};for(const w of ws){const len=cur.reduce((a,x)=>a+x.w.length+1,0)+w.w.length;if(cur.length&&(len>14||cur.length>=2))fl();cur.push(w);if(/[.,!?:…]$/.test(w.w))fl()}fl()}
+for(let i=0;i<CAPS.length;i++){const n=CAPS[i+1];CAPS[i].end=n&&n.a-CAPS[i].b<.45?n.a:CAPS[i].b+.15}
+function caption(rt){const cp=CAPS.find(x=>rt>=x.a&&rt<x.end);if(!cp)return;const k=rt-cp.a,pop=1+Math.max(0,.12-k)*2,u=cp.t.toUpperCase();let fs=66;c.font=`900 ${fs}px Mont`;const mw=c.measureText(u).width;if(mw>650)fs=Math.floor(fs*650/mw);const red=RED.test(cp.t);
+  c.save();c.translate(W/2,900);c.scale(pop,pop);c.font=`900 ${fs}px Mont`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=18;c.strokeStyle='#000';c.lineWidth=14;c.strokeText(u,0,0);c.shadowBlur=red?24:0;c.shadowColor='#f00';c.fillStyle=red?'#ff2a2a':'#fff';c.fillText(u,0,0);c.restore()}
+const NOISE=document.createElement('canvas');NOISE.width=NOISE.height=256;{const n=NOISE.getContext('2d'),d=n.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}n.putImageData(d,0,0)}
+const OV={
+ cambodia(sh,lt,rt){title([['КАМБОДЖА','#fff',0,'900 92px Mont']],230,rt-6.29);if(rt>7.29)title([['1975','#ff2222',0,'150px Russo']],380,rt-7.29)},
+ exodus(sh,lt,rt){if(rt>12.32)title([['«НА 3 ДНЯ»','#fff',0,'900 80px Mont']],240,rt-12.32)},
+ home(sh,lt){c.fillStyle='rgba(20,30,60,.12)';c.fillRect(0,0,W,H)},
+ zero(sh,lt,rt){const items=[[15.92,'ДЕНЬГИ'],[17.32,'ШКОЛЫ']];if(rt<18.77)items.forEach(([t0,w],i)=>{if(rt>t0){c.save();c.globalAlpha=eo((rt-t0)/.15);txt('✕ '+w,W/2,200+i*84,'900 58px Mont','#fff',{stroke:'#000',sw:12});c.restore()}});
+   if(rt>18.77){const k=rt-18.77;c.fillStyle=`rgba(90,0,0,${Math.min(.35,k*.6)})`;c.fillRect(0,0,W,H);title([['ГОД','#fff',0,'900 72px Mont'],['НОЛЬ','#ff2222',150,'170px Russo']],220,k)}},
+ rice(sh,lt){c.fillStyle='rgba(255,150,60,.06)';c.fillRect(0,0,W,H)},
+ angka(sh,lt,rt){c.fillStyle='rgba(60,0,0,.15)';c.fillRect(0,0,W,H);title([['АНГКА','#ff2222',0,'150px Russo']],250,rt-23.7)},
+ sees(sh,lt){c.fillStyle=`rgba(150,0,0,${.12+.06*Math.sin(lt*9)})`;c.fillRect(0,0,W,H)},
+ rule(sh,lt,rt){if(rt<30.53){c.save();c.globalAlpha=eo((rt-28.95)/.2);txt('ПРАВИЛО',W/2,270,'110px Russo','#ff2222',{shadow:'#f00',blur:30,stroke:'#000',sw:12});c.restore()}
+   else title([['НЕ ПОКАЗЫВАЙ,','#fff',0,'900 64px Mont'],['ЧТО УМЕЕШЬ','#ff2222',76,'900 64px Mont'],['ЧИТАТЬ','#ff2222',76,'900 64px Mont']],200,rt-30.53)},
+ bury(sh,lt){c.fillStyle='rgba(10,20,60,.16)';c.fillRect(0,0,W,H)},
+ sok(sh,lt,rt){title([['УЧИТЕЛЬ СОК','#fff',0,'900 62px Mont']],230,rt-40.6)},
+ flip(sh,lt,rt){if(rt>46.15&&rt<46.4){c.fillStyle=`rgba(255,0,0,${.35*(1-(rt-46.15)/.25)})`;c.fillRect(0,0,W,H)}},
+ taken(sh,lt){c.fillStyle='rgba(0,0,30,.12)';c.fillRect(0,0,W,H)},
+ empty(sh,lt){c.fillStyle='rgba(200,200,210,.08)';c.fillRect(0,0,W,H)},
+ watch(sh,lt){c.fillStyle=`rgba(140,0,0,${.05+lt*.06})`;c.fillRect(0,0,W,H)},
+ inside(sh,lt){},
+ glasses(sh,lt,rt){if(rt>72.95){c.fillStyle='#000';c.fillRect(0,0,W,H)}}
+};
+const BLUR={blur:(lt)=>clamp(lt/.9)*7,find:()=>2.5,word:(lt)=>lerp(7,3.5,clamp(lt/1.6)),lips:()=>0,glasses:(lt)=>lt<3.05?6:lerp(6,0,clamp((lt-3.05)/.5))};
+const FLASH={1:'w',2:'k',3:'k',4:'r',5:'w',6:'k',7:'r',8:'k',9:'k',10:'w',11:'k',12:'k',13:'r',14:'k',15:'w',16:'k',17:'w',18:'r',19:'k',20:'k',21:'r'};
+let cur=-1,sh=null;function dispose(s){s.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())}})}
+window.renderAt=function(vt){const rt=vt*SPEED;let i=SHOTS.findIndex(s=>rt>=s.t0&&rt<s.t1);if(i<0)i=SHOTS.length-1;const S=SHOTS[i];const lt=rt-S.t0;
+  {if(i!==cur){if(sh)dispose(sh.s);sh=S.build();cur=i}sh.u(lt,rt);rp.scene=sh.s;rp.camera=sh.cam;comp.render();c.clearRect(0,0,W,H);c.imageSmoothingQuality='high';const bf=BLUR[S.ov];const bp=bf?bf(lt):0;if(bp>.2)c.filter=`blur(${bp.toFixed(1)}px)`;c.drawImage(r.domElement,0,0,W,H);c.filter='none'}
+  const g=c.createRadialGradient(W/2,H/2,330,W/2,H/2,980);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.globalCompositeOperation='overlay';c.globalAlpha=.08;const ox=Math.floor(hash(Math.floor(vt*30))*256),oy=Math.floor(hash(Math.floor(vt*30)+7)*256);for(let x=-ox;x<W;x+=256)for(let y=-oy;y<H;y+=256)c.drawImage(NOISE,x,y);c.restore();
+  if(i===0)rouletteOV(sh,lt);else if(S.ov&&OV[S.ov])OV[S.ov](sh,lt,rt);
+  const f=FLASH[i];if(f&&lt<.16){const a=(1-lt/.16)*(f==='k'?.8:.55);c.fillStyle=f==='w'?`rgba(255,255,255,${a})`:f==='r'?`rgba(255,0,0,${a})`:`rgba(0,0,0,${a})`;c.fillRect(0,0,W,H)}
+  if(!(i===0&&sh.st.phase!=='spin')&&rt<72.95)caption(rt);return true};
+(async()=>{await Promise.all([document.fonts.load('44px Russo'),document.fonts.load('600 20px Osw'),document.fonts.load('900 60px Mont'),document.fonts.load('700 30px Mont'),document.fonts.load('30px Marck'),preloadCast('./cast/')]);window.ready=true})();
+</script></body></html>

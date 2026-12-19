@@ -27,6 +27,8 @@ export const CAST = {
     face: { eyeR: 29, lid: .48, brow: .42, browCol: '#0c0a08', browThick: 1.3, mustache: '#14100c', mouthW: 11, smile: -.2 } }) },
   ivan: { name: 'ИВАН ГРОЗНЫЙ', make: () => toonChar({ skin: '#e4bf98', shirt: '#8a1a14', robe: '#8a1a14', trim: '#f0e8d8', buttons: '#c9a032', collar: '#f0e8d8', hat: 'kolpak', hatCol: '#c9a032', furCol: '#4a3424', hair: 'short', hairCol: '#2a1a12',
     beard: { col: '#3a2418', type: 'pointed' }, face: { eyeR: 30, lid: .5, brow: .38, browCol: '#2a1a10', browThick: 1.25, iris: '#140a04', mustache: '#3a2418', mouthW: 11, smile: -.2, wrinkles: true } }) },
+  polpot: { name: 'ПОЛ ПОТ', make: () => toonChar({ skin: '#d8a47a', shirtTex: clothTex('#1c1c20'), collar: '#1c1c20', pants: '#1c1c20', shoes: '#0e0e10', hair: 'short', hairCol: '#3a3632', krama: '#b8161c',
+    face: { eyeR: 27, lid: .42, brow: -.05, browCol: '#2a2420', mouthW: 15, smile: .45, wrinkles: true } }) },
   sil: { name: '???', make: () => toonChar({ silhouette: true, hat: 'fur', hair: 'short' }) },
 };
 
