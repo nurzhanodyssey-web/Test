@@ -50,10 +50,13 @@ def main():
         frames = max(1, round(dur * sc.render.fps))
         if preview:
             sc.frame_step = 3
+        sc.render.use_overwrite = False  # resume: frames left by an interrupted run are kept
         lib.render_anim(os.path.join(out, f"{n:03d}", ""), 1, frames)
         d = os.path.join(out, f"{n:03d}")
+        from PIL import Image
         for f in sorted(os.listdir(d)):
-            lib.finish(os.path.join(d, f), sc.get("bg", "white"))
+            if Image.open(os.path.join(d, f)).mode == "RGBA":  # raw render, not finished yet
+                lib.finish(os.path.join(d, f), sc.get("bg", "white"))
 
 
 main()
