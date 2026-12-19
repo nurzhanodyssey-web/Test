@@ -1,0 +1,6 @@
+node_modules/
+*/parts/
+*/s_*.jpg
+*/voice*.mp3
+*.mp4
+!refs/*.mp4

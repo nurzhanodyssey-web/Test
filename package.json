@@ -1,0 +1,8 @@
+{
+  "name": "den-iz-istorii",
+  "private": true,
+  "description": "TikTok-серия «День из истории»: рендер роликов three.js + Playwright + ffmpeg",
+  "dependencies": {
+    "three": "0.160.0"
+  }
+}

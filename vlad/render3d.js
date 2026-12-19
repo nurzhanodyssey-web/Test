@@ -1,0 +1,8 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');const {spawn}=require('child_process');
+const root=__dirname;const port=8770+Math.floor(Math.random()*100);const srv=http.createServer((q,s)=>{const p=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(p,(e,d)=>{if(e){s.writeHead(404);s.end();return}const ext=path.extname(p);s.writeHead(200,{'Content-Type':ext==='.js'?'text/javascript':ext==='.html'?'text/html':ext==='.ttf'?'font/ttf':'application/octet-stream'});s.end(d)})}).listen(port);
+const FPS=30,start=+process.argv[2],end=+process.argv[3],out=process.argv[4],budget=+(process.argv[5]||270)*1000;
+(async()=>{const T0=Date.now();const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:720,height:1280}});p.on('pageerror',e=>console.log('ERR:',e.message));
+ await p.goto(`http://localhost:${port}/ep.html`);await p.waitForFunction(()=>window.ready===true,null,{timeout:90000});
+ const ff=spawn('ffmpeg',['-y','-v','error','-f','image2pipe','-framerate',String(FPS),'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p',out],{stdio:['pipe','inherit','inherit']});
+ let f=start;for(;f<end;f++){if(Date.now()-T0>budget)break;const d=await p.evaluate(t=>{window.renderAt(t);return document.getElementById('out').toDataURL('image/jpeg',.92).slice(23)},f/FPS);if(!ff.stdin.write(Buffer.from(d,'base64')))await new Promise(r=>ff.stdin.once('drain',r))}
+ ff.stdin.end();await new Promise(r=>ff.on('close',r));console.log('DONE',start,f,((Date.now()-T0)/1000).toFixed(0)+'s');await b.close();srv.close()})();

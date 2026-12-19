@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Mont';src:url(fonts/Montserrat.ttf);font-weight:100 900}
+@font-face{font-family:'Russo';src:url(fonts/RussoOne-Regular.ttf)}
+@font-face{font-family:'Osw';src:url(fonts/Oswald.ttf);font-weight:200 700}
+@font-face{font-family:'Marck';src:url(fonts/MarckScript-Regular.ttf)}
+html,body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body>
+<canvas id="out" width="720" height="1280"></canvas>
+<script type="module">
+import {THREE,clamp,lerp,sm,eo,eio,hash} from './kit.js';
+import {SHOTS,TS,W,H,RW,RH} from './shots.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const SPEED=1.12;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(RW,RH);r.setPixelRatio(1);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.85;
+const comp=new EffectComposer(r);const rp=new RenderPass(new THREE.Scene(),new THREE.PerspectiveCamera());comp.addPass(rp);const bloom=new UnrealBloomPass(new THREE.Vector2(RW/2,RH/2),.75,.5,.85);comp.addPass(bloom);comp.addPass(new OutputPass());
+const out=document.getElementById('out'),c=out.getContext('2d');
+function txt(s,x,y,font,fill,o={}){c.save();c.font=font;c.textAlign='center';c.textBaseline='middle';if(o.ls)c.letterSpacing=o.ls+'px';if(o.shadow){c.shadowColor=o.shadow;c.shadowBlur=o.blur||20}if(o.stroke){c.lineJoin='round';c.strokeStyle=o.stroke;c.lineWidth=o.sw||8;c.strokeText(s,x,y);c.shadowBlur=0}c.fillStyle=fill;c.fillText(s,x,y);c.restore()}
+function title(lines,y,lt,o={}){const a=eo(lt/.18),ps=1+Math.max(0,.22-lt)*2.2,gl=lt<.3?Math.sin(lt*250)*5:0;lines.forEach((L,i)=>{c.save();c.translate(W/2+(i%2?-gl:gl),y+i*(L[2]||90));c.scale(ps,ps);c.globalAlpha=a*(o.a??1);txt(L[0],0,0,L[3]||'900 84px Mont',L[1],{stroke:'#000',sw:14,shadow:L[1]==='#ff2222'?'#f00':'rgba(0,0,0,.8)',blur:30});c.restore()})}
+/* captions */
+const SEG=[[0,1.83,"Один из этих монстров сбежал!"],[2.35,4.70,"Посмотрим, кто придёт за тобой сегодня ночью!"],[5.12,6.95,"Джек-потрошитель."],[7.61,8.17,"Лондон."],[8.57,10.73,"1888 год."],[11.33,12.04,"Уайтчепел —"],[12.34,14.69,"самый бедный и грязный район города."],[15.31,17.53,"Ночью здесь горят только газовые фонари."],[18.07,21.13,"А туман такой густой, что не видно собственной руки."],[21.83,23.52,"И каждый здесь знает правило:"],[24.06,26.56,"после полуночи не выходи на улицу один."],[27.06,28.14,"Потому что в тумане"],[28.39,29.30,"ходит он."],[29.86,31.35,"Он охотится только ночью."],[31.70,33.11,"Только в тёмных переулках."],[33.49,34.49,"Всегда бесшумно."],[35.08,37.20,"Его жертвы не успевают даже закричать."],[37.64,39.20,"Всё длится несколько секунд."],[39.82,41.63,"Утром тела находят на мостовой."],[42.02,43.44,"И даже полиция в ужасе:"],[43.97,46.11,"похоже, он знает анатомию как хирург."],[46.56,47.75,"Говорят, он врач."],[48.09,48.77,"Или мясник."],[49.11,49.90,"Никто не знает."],[50.50,51.54,"За десять недель —"],[51.89,52.50,"пять жертв."],[53.07,55.79,"Потом он начинает писать письма и подписывается:"],[56.09,57.23,"«Джек-потрошитель»."],[57.88,60.70,"Однажды тому, кто его ищет, приходит посылка."],[61.22,62.53,"Письмо «Из ада»…"],[62.99,64.74,"и половина человеческой почки."],[65.29,66.65,"Город сходит с ума."],[66.93,68.21,"Люди запирают двери."],[68.41,70.29,"Никто не выходит после заката."],[70.75,71.23,"А ты"],[71.44,73.12,"возвращаешься домой поздно."],[73.65,75.38,"Часы на башне бьют полночь."],[75.93,76.97,"Ты нарушил правило."],[77.46,78.90,"Фонарь над тобой гаснет."],[79.41,80.82,"Позади тихие шаги."],[81.44,82.25,"Ты ускоряешься."],[82.58,83.27,"Шаги тоже."],[83.77,84.96,"Ты сворачиваешь за угол…"],[85.41,86.52,"и упираешься в стену."],[87.05,87.45,"Тупик."],[87.94,88.84,"Шаги стихают."],[89.35,89.84,"Тишина."],[90.31,90.73,"А потом"],[90.98,91.75,"прямо над ухом:"],[92.34,92.92,"«Не бойся."],[93.33,94.84,"Это займёт всего секунду»."]];
+const RED=/потрошител|правило|полуночи|не выходи|пять жертв|из ада|почки|нарушил|тупик|не бойся|секунду|хирург/i;
+const CAPS=[];for(const[s,e,text]of SEG){const toks=text.split(' ').filter(w=>w!=='—');const wt=toks.map(w=>{if(/^\d/.test(w))return 7;const v=(w.match(/[аеёиоуыэюя]/gi)||[]).length;return Math.max(1,v)+(/[,:—…]$/.test(w)?.8:0)});const tot=wt.reduce((a,b)=>a+b,0);let acc=0;const ws=toks.map((w,i)=>{const a=s+(e-s)*acc/tot;acc+=wt[i];return{w,a,b:s+(e-s)*acc/tot}});let cur=[];const fl=()=>{if(cur.length){CAPS.push({t:cur.map(x=>x.w).join(' '),a:cur[0].a,b:cur[cur.length-1].b});cur=[]}};for(const w of ws){const len=cur.reduce((a,x)=>a+x.w.length+1,0)+w.w.length;if(cur.length&&(len>14||cur.length>=2))fl();cur.push(w);if(/[.,!?:…]$/.test(w.w))fl()}fl()}
+for(let i=0;i<CAPS.length;i++){const n=CAPS[i+1];CAPS[i].end=n&&n.a-CAPS[i].b<.45?n.a:CAPS[i].b+.15}
+function caption(rt){const cp=CAPS.find(x=>rt>=x.a&&rt<x.end);if(!cp)return;const k=rt-cp.a,pop=1+Math.max(0,.12-k)*2,u=cp.t.toUpperCase();let fs=66;c.font=`900 ${fs}px Mont`;const mw=c.measureText(u).width;if(mw>650)fs=Math.floor(fs*650/mw);const red=RED.test(cp.t);
+  c.save();c.translate(W/2,960);c.scale(pop,pop);c.font=`900 ${fs}px Mont`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=18;c.strokeStyle='#000';c.lineWidth=14;c.strokeText(u,0,0);c.shadowBlur=red?24:0;c.shadowColor='#f00';c.fillStyle=red?'#ff2a2a':'#fff';c.fillText(u,0,0);c.restore()}
+const NOISE=document.createElement('canvas');NOISE.width=NOISE.height=256;{const n=NOISE.getContext('2d'),d=n.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}n.putImageData(d,0,0)}
+/* overlays */
+const OV={
+ roulette(sh,lt){const reveal=lt>TS+.45,rt=lt-TS-.45,L=sh.L(lt),vel=sh.vel(lt);
+  if(!reveal){sh.caps.forEach((cp,i)=>{const p=new THREE.Vector3(0,4.6,0);cp.g.localToWorld(p);const wz=p.z;p.project(sh.cam);if(p.z>1||wz<2.5)return;const x=(p.x+1)/2*W,y=(1-p.y)/2*H;const near=clamp((wz-2.5)/2.5);c.save();c.globalAlpha=near*(L>.5?1:.3);c.fillStyle='rgba(8,8,12,.92)';c.beginPath();c.roundRect(x-105,y-18,210,36,5);c.fill();c.strokeStyle='rgba(255,60,60,.5)';c.lineWidth=1.5;c.stroke();txt(['ВЕНДИГО','СЛЕНДЕРМЕН','БАНШИ','ГОБЛИН','ДЖИНН','ЖНЕЦ','ВУРДАЛАК','БОЛОТНИК','ДРАКУЛА','ДЖЕК-ПОТРОШИТЕЛЬ','ЛОРЕЛЕЯ','ЧУПАКАБРА'][i],x,y+1,'600 20px Osw','#eee',{ls:1.5});c.restore()})}
+  const ha=reveal?Math.max(0,1-rt*5):1;c.save();c.globalAlpha=ha*(hash(Math.floor(lt*14))>.94?.4:1);txt('ДЕНЬ ИЗ ИСТОРИИ',W/2,96,'44px Russo','#ff3b3b',{shadow:'#f00',blur:28,ls:3});c.restore();
+  c.save();c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,200,40,.3)';c.fillRect(W/2-7,190,14,700);c.restore();c.fillStyle='#f2c53d';c.fillRect(W/2-2.5,190,5,700);c.fillStyle='#fff3b0';c.beginPath();c.arc(W/2,890,10,0,7);c.fill();
+  if(!reveal&&vel>.6){c.fillStyle=`rgba(255,255,255,${Math.min(.07,vel*.01)})`;c.fillRect(0,0,W,H);c.fillStyle=`rgba(255,0,0,${.06+.05*Math.sin(lt*20)})`;c.fillRect(0,0,W,H)}
+  if(L<.5){c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,0,W,H)}
+  if(reveal){c.save();c.translate(W/2,H*.42);for(let i=0;i<80;i++){const a=hash(i)*Math.PI*2+Math.floor(lt*12)*.37,len=180+hash(i+3)*520,r0=380+hash(i+5)*240;c.strokeStyle=`rgba(255,${40+hash(i+9)*70|0},${40+hash(i+9)*70|0},${.35+hash(i+2)*.45})`;c.lineWidth=1+hash(i+7)*4;c.beginPath();c.moveTo(Math.cos(a)*r0,Math.sin(a)*r0*1.6);c.lineTo(Math.cos(a)*(r0+len),Math.sin(a)*(r0+len)*1.6);c.stroke()}c.restore();
+    const a=eo(rt/.3),ps=1+Math.max(0,.3-rt)*2,gl=rt<.4?Math.sin(lt*80)*6:0;c.save();c.translate(W/2+gl,880);c.scale(ps,ps);c.globalAlpha=a;txt('ДЖЕК',0,0,'100px Russo','#fff',{stroke:'#000',sw:14,shadow:'#f00',blur:30});c.restore();
+    c.save();c.translate(W/2-gl,975);c.scale(ps,ps);c.globalAlpha=a;txt('ПОТРОШИТЕЛЬ',0,0,'80px Russo','#ff2222',{stroke:'#000',sw:14,shadow:'#f00',blur:30});c.restore();
+    c.save();c.globalAlpha=a;txt('НЕ ВЫХОДИ ПОСЛЕ ПОЛУНОЧИ',W/2,1042,'600 24px Osw','rgba(255,255,255,.92)',{ls:8,shadow:'#000',blur:8});c.restore();c.fillStyle=`rgba(255,255,255,${.95*Math.max(0,1-rt/.3)})`;c.fillRect(0,0,W,H)}},
+ london(sh,lt,rt){title([['ЛОНДОН','#fff',0]],260,lt);if(rt>8.57)title([['1888','#ff2222',0,'150px Russo']],400,rt-8.57)},
+ white(sh,lt){title([['УАЙТЧЕПЕЛ','#fff']],250,lt)},
+ rule(sh,lt,rt){if(rt>21.9){const k=rt-21.9;c.save();c.globalAlpha=eo(k/.2)*(rt>24.1?0:1);txt('ПРАВИЛО',W/2,300,'44px Russo','#ff2a2a',{ls:10,shadow:'#f00',blur:24});c.restore()}if(rt>24.1)title([['ПОСЛЕ ПОЛУНОЧИ','#fff',0,'900 58px Mont'],['НЕ ВЫХОДИ ОДИН','#ff2222',80,'900 58px Mont']],320,rt-24.1)},
+ surgeon(sh,lt,rt){if(rt>44.9)title([['ХИРУРГ?','#ff2222',0,'110px Russo']],300,rt-44.9)},
+ doctor(sh,lt){title([['ВРАЧ?','#fff',0,'120px Russo']],280,lt-.2)},butcher(sh,lt){title([['МЯСНИК?','#ff2222',0,'110px Russo']],280,lt)},unknown(sh,lt){title([['???','#fff',0,'150px Russo']],300,lt)},
+ five(sh,lt,rt){if(rt>51.85)title([['5 ЖЕРТВ','#ff2222',0,'120px Russo']],260,rt-51.85);if(rt>50.5){c.save();c.globalAlpha=eo((rt-50.5)/.2)*(rt>51.85?0:1);txt('10 НЕДЕЛЬ',W/2,260,'90px Russo','#fff',{stroke:'#000',sw:12});c.restore()}},
+ hell(sh,lt){title([['«ИЗ АДА»','#ff2222',0,'110px Russo']],280,lt-.1)},
+ kidney(sh,lt){c.fillStyle=`rgba(160,0,0,${.12+.08*Math.sin(lt*9)})`;c.fillRect(0,0,W,H)},
+ midnight(sh,lt){if(lt>.8){title([['00:00','#ff2222',0,'140px Russo']],300,lt-.8);c.fillStyle=`rgba(255,255,255,${Math.max(0,.6-(lt-.8)*2)})`;c.fillRect(0,0,W,H)}},
+ broken(sh,lt){c.fillStyle=`rgba(170,0,0,${.35+.1*Math.sin(lt*14)})`;c.fillRect(0,0,W,H);title([['ТЫ НАРУШИЛ','#fff',0,'900 70px Mont'],['ПРАВИЛО','#ff2222',90,'110px Russo']],300,lt)},
+ deadend(sh,lt,rt){if(rt>87.05)title([['ТУПИК','#ff2222',0,'140px Russo']],300,rt-87.05)},
+ face(sh,lt,rt){if(rt>94.95){const k=clamp((rt-94.95)/.15);c.fillStyle=`rgba(0,0,0,${k})`;c.fillRect(0,0,W,H)}}
+};
+const FLASH={1:'w',2:'k',4:'k',6:'r',10:'k',12:'w',13:'k',14:'w',17:'r',18:'k',22:'w',24:'k',26:'w',27:'r',29:'k',31:'r',33:'k'};
+let cur=-1,sh=null;
+function dispose(s){s.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())}})}
+window.renderAt=function(vt){const rt=vt*SPEED;let i=SHOTS.findIndex(s=>rt>=s.t0&&rt<s.t1);if(i<0)i=SHOTS.length-1;const S=SHOTS[i];
+  if(i!==cur){if(sh)dispose(sh.s);sh=S.build();cur=i}
+  const lt=rt-S.t0;sh.u(lt,rt);rp.scene=sh.s;rp.camera=sh.cam;bloom.strength=i===0?.85:.7;comp.render();
+  c.clearRect(0,0,W,H);c.imageSmoothingQuality='high';c.drawImage(r.domElement,0,0,W,H);
+  // grade + vignette + grain
+  const g=c.createRadialGradient(W/2,H/2,330,W/2,H/2,980);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.globalCompositeOperation='overlay';c.globalAlpha=.08;const ox=Math.floor(hash(Math.floor(vt*30))*256),oy=Math.floor(hash(Math.floor(vt*30)+7)*256);for(let x=-ox;x<W;x+=256)for(let y=-oy;y<H;y+=256)c.drawImage(NOISE,x,y);c.restore();
+  if(S.ov&&OV[S.ov])OV[S.ov](sh,lt,rt);
+  const f=FLASH[i];if(f&&lt<.16){const a=(1-lt/.16)*(f==='k'?.8:.55);c.fillStyle=f==='w'?`rgba(255,255,255,${a})`:f==='r'?`rgba(255,0,0,${a})`:`rgba(0,0,0,${a})`;c.fillRect(0,0,W,H)}
+  if(!(i===0&&lt>TS+.45))caption(rt);return true};
+(async()=>{await Promise.all([document.fonts.load('44px Russo'),document.fonts.load('600 20px Osw'),document.fonts.load('900 60px Mont'),document.fonts.load('60px Marck')]);window.ready=true})();
+</script></body></html>

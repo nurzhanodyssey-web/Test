@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Mont';src:url(fonts/Montserrat.ttf);font-weight:100 900}
+@font-face{font-family:'Russo';src:url(fonts/RussoOne-Regular.ttf)}
+@font-face{font-family:'Osw';src:url(fonts/Oswald.ttf);font-weight:200 700}
+html,body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body>
+<canvas id="out" width="720" height="1280"></canvas>
+<script type="module">
+import {THREE,clamp,lerp,sm,eo,eio,hash} from './kit.js';
+import {SHOTS,W,H,RW,RH} from './shots_v.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const SPEED=1.1;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(RW,RH);r.setPixelRatio(1);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;
+const comp=new EffectComposer(r);const rp=new RenderPass(new THREE.Scene(),new THREE.PerspectiveCamera());comp.addPass(rp);const bloom=new UnrealBloomPass(new THREE.Vector2(RW/2,RH/2),.6,.5,.86);comp.addPass(bloom);comp.addPass(new OutputPass());
+const out=document.getElementById('out'),c=out.getContext('2d');
+function txt(s,x,y,font,fill,o={}){c.save();c.font=font;c.textAlign='center';c.textBaseline='middle';if(o.ls)c.letterSpacing=o.ls+'px';if(o.shadow){c.shadowColor=o.shadow;c.shadowBlur=o.blur||20}if(o.stroke){c.lineJoin='round';c.strokeStyle=o.stroke;c.lineWidth=o.sw||8;c.strokeText(s,x,y);c.shadowBlur=o.shadow?(o.blur||20):0}c.fillStyle=fill;c.fillText(s,x,y);c.restore()}
+function title(lines,y,lt){const a=eo(lt/.18),ps=1+Math.max(0,.22-lt)*2.2,gl=lt<.3?Math.sin(lt*250)*5:0;lines.forEach((L,i)=>{c.save();c.translate(W/2+(i%2?-gl:gl),y+i*(L[2]||90));c.scale(ps,ps);c.globalAlpha=a;txt(L[0],0,0,L[3]||'900 84px Mont',L[1],{stroke:'#000',sw:14,shadow:L[1]==='#ff2222'?'#f00':'rgba(0,0,0,.8)',blur:30});c.restore()})}
+/* ---------- roulette (from user capsule art) ---------- */
+const IMG={};const load=n=>new Promise(res=>{const im=new Image();im.onload=()=>{IMG[n]=im;res()};im.src='caps/'+n+'.png'});
+const SLOTS=['stalin','napoleon','tsar','roman','sil','stalin','napoleon','tsar','roman','sil','napoleon','vlad'];
+const NAMES={stalin:'СТАЛИН',napoleon:'НАПОЛЕОН',tsar:'ИВАН ГРОЗНЫЙ',roman:'КАЛИГУЛА',sil:'???',vlad:'ВЛАД ЦЕПЕШ'};
+const TS=4.4,NS=12;
+function rp_(lt){const u=clamp(lt/TS),fin=11+NS*3,st=fin-28;let p=lerp(st,fin,1-Math.pow(1-u,3));if(lt>TS)p+=.06*Math.sin((lt-TS)*20)*Math.exp(-(lt-TS)*6);return p}
+function roulette(lt){const reveal=lt>TS+.45,rt=lt-TS-.45,p=rp_(lt),v=Math.abs(rp_(lt+.03)-rp_(lt-.03))/.06;
+  c.fillStyle='#0a0204';c.fillRect(0,0,W,H);
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3a0508');g.addColorStop(.5,'#16030a');g.addColorStop(1,'#050204');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const drawCap=(name,x,s,dark,alpha=1)=>{const im=IMG[name];const h=1000*s,w=h*im.width/im.height;c.save();c.globalAlpha=alpha;c.drawImage(im,x-w/2,1150-h,w,h);if(dark>0){c.fillStyle=`rgba(10,0,2,${dark})`;c.fillRect(x-w/2,1150-h,w,h)}c.restore();return{w,h,top:1150-h}};
+  if(!reveal){const list=[];for(let i=0;i<NS;i++){let d=((i-p)%NS+NS)%NS;if(d>NS/2)d-=NS;list.push({i,d})}list.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+    for(const e of list){const ad=Math.abs(e.d);if(ad>2.2)continue;const s=1.0-.2*Math.min(ad,1.5),x=360+e.d*390,dark=clamp(ad*.45,0,.75);
+      if(v>3){const k=Math.min(1,(v-3)/6)*40;drawCap(SLOTS[e.i],x-k,s,dark,.25);drawCap(SLOTS[e.i],x+k,s,dark,.25)}const q=drawCap(SLOTS[e.i],x,s,dark);
+      c.save();c.globalAlpha=1-dark;c.fillStyle='rgba(8,8,12,.92)';c.beginPath();c.roundRect(x-120*s,q.top+8,240*s,40*s,6);c.fill();c.strokeStyle='rgba(255,60,60,.6)';c.lineWidth=2;c.stroke();txt(NAMES[SLOTS[e.i]],x,q.top+8+20*s,`600 ${Math.round(24*s)}px Osw`,'#eee',{ls:2});c.restore()}
+    // beat flash
+    const ph=((p+.5)%1+1)%1;c.fillStyle=`rgba(255,255,255,${.12*Math.max(0,1-ph*3.5)*Math.min(1,v/3)})`;c.fillRect(0,0,W,H);c.fillStyle=`rgba(255,0,0,${.05+.04*Math.sin(lt*22)})`;c.fillRect(0,0,W,H);
+    // header + pointer
+    c.save();c.globalAlpha=hash(Math.floor(lt*14))>.94?.4:1;txt('ДЕНЬ ИЗ ИСТОРИИ',W/2,92,'44px Russo','#ff3b3b',{shadow:'#f00',blur:28,ls:3});c.restore();
+    c.save();c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,200,40,.3)';c.fillRect(W/2-7,170,14,980);c.restore();c.fillStyle='#f2c53d';c.fillRect(W/2-2.5,170,5,980);c.fillStyle='#fff3b0';c.beginPath();c.arc(W/2,1150,11,0,7);c.fill();
+    if(lt>TS&&lt<TS+.45){const L=hash(Math.floor(lt*30))>.5;c.fillStyle=`rgba(0,0,0,${L?.15:.85})`;c.fillRect(0,0,W,H)}}
+  else{const z=lerp(1.0,1.3,eo(rt/.6));const im=IMG.vlad;const h=1000*z,w=h*im.width/im.height;c.drawImage(im,W/2-w/2,1150-h+(z-1)*120,w,h);
+    c.fillStyle=`rgba(255,0,0,${.08+.06*Math.sin(lt*7)})`;c.fillRect(0,0,W,H);
+    c.save();c.translate(W/2,H*.42);for(let i=0;i<80;i++){const a=hash(i)*Math.PI*2+Math.floor(lt*12)*.37,len=160+hash(i+3)*520,r0=360+hash(i+5)*240;c.strokeStyle=`rgba(255,${40+hash(i+9)*70|0},${40+hash(i+9)*70|0},${.35+hash(i+2)*.45})`;c.lineWidth=1+hash(i+7)*4;c.beginPath();c.moveTo(Math.cos(a)*r0,Math.sin(a)*r0*1.6);c.lineTo(Math.cos(a)*(r0+len),Math.sin(a)*(r0+len)*1.6);c.stroke()}c.restore();
+    const a=eo(rt/.3),ps=1+Math.max(0,.3-rt)*2,gl=rt<.4?Math.sin(lt*80)*6:0;c.save();c.translate(W/2+gl,930);c.scale(ps,ps);c.globalAlpha=a;c.font='100px Russo';c.textBaseline='middle';c.textAlign='left';const w1=c.measureText('ДРА').width,w2=c.measureText('КУЛА').width,x0=-(w1+w2)/2;c.lineJoin='round';c.lineWidth=16;c.strokeStyle='#000';c.strokeText('ДРАКУЛА',x0,0);c.shadowColor='#f00';c.shadowBlur=30;c.fillStyle='#fff';c.fillText('ДРА',x0,0);c.fillStyle='#ff2222';c.fillText('КУЛА',x0+w1,0);c.restore();
+    c.save();c.globalAlpha=a;txt('НЕ ТРОГАЙ ЗОЛОТУЮ ЧАШУ',W/2,1020,'700 27px Mont','#fff',{ls:9,stroke:'#000',sw:6});c.restore();
+    c.save();c.globalAlpha=Math.max(0,1-rt*5);txt('ДЕНЬ ИЗ ИСТОРИИ',W/2,92,'44px Russo','#ff3b3b',{shadow:'#f00',blur:28,ls:3});c.restore();
+    c.fillStyle=`rgba(255,255,255,${.95*Math.max(0,1-rt/.3)})`;c.fillRect(0,0,W,H)}}
+/* captions */
+const SEG=[[0,1.98,"Один из этих правителей сбежал!"],[2.45,4.48,"Посмотрим, к кому ты попадёшь сегодня!"],[4.99,6.52,"Влад Цепеш."],[7.09,7.89,"Дракула."],[8.6,9.34,"Валахия."],[9.9,11.87,"1460 год."],[12.54,16.3,"Здесь правит князь, которого боятся даже турецкие султаны."],[16.96,19.72,"Однажды к нему пришли послы и не сняли шапки."],[20.29,22.44,"Он приказал прибить их шапки к головам."],[23.44,25.59,"Вдоль дорог стоит лес из кольев."],[25.96,27.6,"Это его предупреждение врагам."],[28.32,31.95,"Говорят, армия султана развернулась, только увидев этот лес."],[32.95,34.84,"В стране почти не осталось воров."],[35.22,37.33,"Потому что за любую кражу — кол."],[38.11,39.97,"И каждый знает главное правило:"],[40.4,42.09,"не трогай золотую чашу."],[43.19,46.42,"На площади у колодца стоит чаша из чистого золота."],[46.98,48.27,"Пить из неё может любой."],[48.66,49.98,"Унести — никто."],[50.95,52.85,"Однажды в город приезжает купец."],[53.22,54.96,"Он смеётся над страхом местных."],[55.54,57.72,"Ночью он прячет чашу под плащ."],[58.34,60.35,"Утром чаша снова стоит у колодца."],[60.87,62.83,"А у дороги появляется новый кол."],[63.87,64.7,"Жаркий полдень."],[65.2,66.36,"Ты подходишь к колодцу."],[66.92,67.78,"Пьёшь из чаши."],[68.48,69.32,"Рука дрожит."],[69.89,71.14,"Чаша падает на камни."],[71.54,73.0,"Ты быстро ставишь её на место."],[73.22,73.93,"Никто не видел."],[74.56,76.6,"Но на золоте осталась вмятина."],[77.41,79.33,"Ночью ты слышишь стук копыт."],[79.92,81.65,"Он останавливается у твоего дома."],[82.19,84.92,"А утром на твоей двери нарисован дракон."]];
+const RED=/дракула|влад цепеш|кол\.|правило|золотую чашу|никто\.|новый кол|падает|вмятина|копыт|дракон/i;
+const CAPS=[];for(const[s,e,text]of SEG){const toks=text.split(' ').filter(w=>w!=='—');const wt=toks.map(w=>{const v=(w.match(/[аеёиоуыэюя]/gi)||[]).length;return Math.max(1,v)+(/[,:—…]$/.test(w)?.8:0)});const tot=wt.reduce((a,b)=>a+b,0);let acc=0;const ws=toks.map((w,i)=>{const a=s+(e-s)*acc/tot;acc+=wt[i];return{w,a,b:s+(e-s)*acc/tot}});let cur=[];const fl=()=>{if(cur.length){CAPS.push({t:cur.map(x=>x.w).join(' '),a:cur[0].a,b:cur[cur.length-1].b});cur=[]}};for(const w of ws){const len=cur.reduce((a,x)=>a+x.w.length+1,0)+w.w.length;if(cur.length&&(len>14||cur.length>=2))fl();cur.push(w);if(/[.,!?:…]$/.test(w.w))fl()}fl()}
+for(let i=0;i<CAPS.length;i++){const n=CAPS[i+1];CAPS[i].end=n&&n.a-CAPS[i].b<.45?n.a:CAPS[i].b+.15}
+function caption(rt){const cp=CAPS.find(x=>rt>=x.a&&rt<x.end);if(!cp)return;const k=rt-cp.a,pop=1+Math.max(0,.12-k)*2,u=cp.t.toUpperCase();let fs=66;c.font=`900 ${fs}px Mont`;const mw=c.measureText(u).width;if(mw>650)fs=Math.floor(fs*650/mw);const red=RED.test(cp.t);
+  c.save();c.translate(W/2,900);c.scale(pop,pop);c.font=`900 ${fs}px Mont`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=18;c.strokeStyle='#000';c.lineWidth=14;c.strokeText(u,0,0);c.shadowBlur=red?24:0;c.shadowColor='#f00';c.fillStyle=red?'#ff2a2a':'#fff';c.fillText(u,0,0);c.restore()}
+const NOISE=document.createElement('canvas');NOISE.width=NOISE.height=256;{const n=NOISE.getContext('2d'),d=n.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}n.putImageData(d,0,0)}
+const OV={
+ castle(sh,lt,rt){title([['ВАЛАХИЯ','#fff',0,'900 84px Mont']],240,lt-.2);if(rt>9.9)title([['1460','#ff2222',0,'150px Russo']],380,rt-9.9)},
+ throne(sh,lt){if(lt>.3)title([['КНЯЗЬ','#fff',0,'900 70px Mont']],230,lt-.3)},
+ nail(sh,lt){[.8,1.5,2.2].forEach(h=>{const d=lt-h;if(d>=0&&d<.12){c.fillStyle=`rgba(255,40,20,${.4*(1-d/.12)})`;c.fillRect(0,0,W,H)}})},
+ stakes(sh,lt){if(lt>.3)title([['ЛЕС КОЛЬЕВ','#ff2222',0,'900 76px Mont']],240,lt-.3)},
+ rule(sh,lt,rt){if(rt>38.2&&rt<40.35){c.save();c.globalAlpha=eo((rt-38.2)/.2);txt('ПРАВИЛО',W/2,280,'110px Russo','#ff2222',{shadow:'#f00',blur:30,stroke:'#000',sw:12});c.restore()}if(rt>40.35)title([['НЕ ТРОГАЙ','#fff',0,'900 80px Mont'],['ЗОЛОТУЮ ЧАШУ','#ff2222',90,'900 60px Mont']],240,rt-40.35)},
+ stake(sh,lt){if(lt>2.8){c.fillStyle=`rgba(160,0,0,${Math.min(.25,(lt-2.8)*.3)})`;c.fillRect(0,0,W,H)}},
+ heat(sh,lt){c.fillStyle='rgba(255,200,120,.10)';c.fillRect(0,0,W,H)},
+ fall(sh,lt){if(lt>1.9&&lt<2.1){c.fillStyle=`rgba(255,255,255,${.6*(1-(lt-1.9)/.2)})`;c.fillRect(0,0,W,H)}},
+ dent(sh,lt){c.fillStyle=`rgba(160,0,0,${.08+.06*Math.sin(lt*6)})`;c.fillRect(0,0,W,H)},
+ hooves(sh,lt){const b=(lt*3.2)%1;c.fillStyle=`rgba(140,0,0,${.15*Math.max(0,1-b*4)})`;c.fillRect(0,0,W,H)},
+ dragon(sh,lt){if(lt>3.1){c.fillStyle=`rgba(0,0,0,${clamp((lt-3.1)/.3)})`;c.fillRect(0,0,W,H)}}
+};
+const FLASH={1:'w',2:'k',4:'r',5:'k',6:'k',8:'w',9:'k',11:'k',12:'w',13:'w',14:'k',16:'r',17:'k',19:'r'};
+let cur=-1,sh=null;function dispose(s){s.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())}})}
+window.renderAt=function(vt){const rt=vt*SPEED;let i=SHOTS.findIndex(s=>rt>=s.t0&&rt<s.t1);if(i<0)i=SHOTS.length-1;const S=SHOTS[i];const lt=rt-S.t0;
+  if(i===0){roulette(lt)}else{if(i!==cur){if(sh)dispose(sh.s);sh=S.build();cur=i}sh.u(lt,rt);rp.scene=sh.s;rp.camera=sh.cam;comp.render();c.clearRect(0,0,W,H);c.imageSmoothingQuality='high';c.drawImage(r.domElement,0,0,W,H)}
+  const g=c.createRadialGradient(W/2,H/2,330,W/2,H/2,980);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.globalCompositeOperation='overlay';c.globalAlpha=.08;const ox=Math.floor(hash(Math.floor(vt*30))*256),oy=Math.floor(hash(Math.floor(vt*30)+7)*256);for(let x=-ox;x<W;x+=256)for(let y=-oy;y<H;y+=256)c.drawImage(NOISE,x,y);c.restore();
+  if(S.ov&&OV[S.ov])OV[S.ov](sh,lt,rt);
+  const f=FLASH[i];if(f&&lt<.16){const a=(1-lt/.16)*(f==='k'?.8:.55);c.fillStyle=f==='w'?`rgba(255,255,255,${a})`:f==='r'?`rgba(255,0,0,${a})`:`rgba(0,0,0,${a})`;c.fillRect(0,0,W,H)}
+  if(!(i===0&&lt>TS+.45))caption(rt);return true};
+(async()=>{await Promise.all([document.fonts.load('44px Russo'),document.fonts.load('600 20px Osw'),document.fonts.load('900 60px Mont'),document.fonts.load('700 30px Mont'),...['stalin','napoleon','tsar','roman','sil','vlad'].map(load)]);window.ready=true})();
+</script></body></html>
