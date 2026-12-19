@@ -156,8 +156,8 @@
    "len": 2.2
   },
   {
-   "src": "blender",
-   "start": 2.2
+   "src": "renders/clips_2d/gulf.mp4",
+   "start": 0
   }
  ],
  "131": [
@@ -178,5 +178,22 @@
    "start": 1660
   }
  ],
- "_note_nasa": "NASA ISS footage (public domain): images.nasa.gov jsc2022m000172 'Earth from Space in 4K - Expedition 65'"
+ "_note_nasa": "NASA ISS footage (public domain): images.nasa.gov jsc2022m000172 'Earth from Space in 4K - Expedition 65'",
+ "108": [
+  {
+   "src": "renders/clips_2d/maginot.mp4",
+   "start": 0
+  }
+ ],
+ "141": [
+  {
+   "src": "renders/clips_2d/chernobyl.mp4",
+   "start": 0,
+   "len": 3.3
+  },
+  {
+   "src": "blender",
+   "start": 3.3
+  }
+ ]
 }
