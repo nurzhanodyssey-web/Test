@@ -4,3 +4,7 @@ renders/shots/
 renders/_vo/
 renders/_clips.txt
 renders/log_*.txt
+.claude/kit/node_modules/
+.claude/kit/.venv/
+.claude/kit/models/
+.claude/kit/vendor/
