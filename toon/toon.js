@@ -99,7 +99,7 @@ function drawFace(c, W, H, f, st) {
 export function toonChar(o = {}) {
   const f = Object.assign({ skin: '#f1c9a0', blush: 'rgba(230,110,90,.35)' }, o.face || {}, { skin: o.skin || '#f1c9a0' });
   const g = new THREE.Group();
-  const skinM = std({ color: f.skin, roughness: .6 });
+  const skinM = std({ color: f.skin, roughness: .88, envMapIntensity: .5 });
   const shirtM = o.shirtTex ? std({ map: o.shirtTex }) : std({ color: o.shirt || '#888' });
   const pantsM = o.pantsTex ? std({ map: o.pantsTex }) : std({ color: o.pants || '#2b3446' });
   const shoeM = std({ color: o.shoes || '#1d1612', roughness: .45 });
@@ -120,11 +120,25 @@ export function toonChar(o = {}) {
       const btn = mk(new THREE.CylinderGeometry(.018, .018, .01, 12), std({ color: '#b8a070', metalness: .6, roughness: .3 }), s * .11, .66, .205); btn.rotation.x = Math.PI / 2; g.add(btn);
     }
   }
+  const bulk = o.bulk || 1;
+  torso.scale.x *= bulk; torso.scale.z *= Math.sqrt(bulk);
+  // длинный кафтан / ряса до пола
+  if (o.robe) {
+    const rm = o.robeTex ? std({ map: o.robeTex }) : std({ color: o.robe, roughness: .85 });
+    const rp = [[0, .02], [.31, .02], [.3, .08], [.27, .35], [.245, .62], [.2, .7], [0, .7]].map(p => new THREE.Vector2(p[0], p[1]));
+    const robe = mk(new THREE.LatheGeometry(rp, 40), rm, 0, 0, 0); robe.scale.set(1.12 * bulk, 1, .82); g.add(robe);
+    if (o.trim) { const tr = mk(new THREE.TorusGeometry(.305, .022, 8, 40), std({ color: o.trim, roughness: .9 }), 0, .04, 0); tr.rotation.x = Math.PI / 2; tr.scale.set(1.12 * bulk, .82, 1); g.add(tr);
+      const st = mk(new THREE.BoxGeometry(.05, 1.18, .02), std({ color: o.trim, roughness: .9 }), 0, .63, .215); st.rotation.x = .05; g.add(st); }
+    if (o.buttons) for (let i = 0; i < 6; i++) g.add(mk(new THREE.SphereGeometry(.016, 10, 8), std({ color: o.buttons, metalness: .8, roughness: .25 }), 0, .78 + i * .075, .205 - i * .002));
+  }
+  if (o.apron) { const ap = mk(new THREE.BoxGeometry(.38, .75, .02), std({ color: o.apron, roughness: .55 }), 0, .62, .19); ap.rotation.x = -.04; g.add(ap); }
+  if (o.belt) { const b = mk(new THREE.TorusGeometry(.245, .022, 8, 40), std({ color: o.belt, roughness: .7 }), 0, .7, 0); b.rotation.x = Math.PI / 2; b.scale.set(1.12 * bulk, .8, 1); g.add(b);
+    const knot = mk(new THREE.BoxGeometry(.04, .14, .02), std({ color: o.belt }), .12 * bulk, .62, .19); knot.rotation.z = .2; g.add(knot); }
   // шея и голова
   g.add(mk(new THREE.CylinderGeometry(.06, .07, .12, 16), skinM, 0, 1.27, 0));
   const head = new THREE.Group(); head.position.set(0, 1.5, 0); g.add(head);
   const faceTex = canvasTex(1024, 512, (c, w, h) => drawFace(c, w, h, f, {}));
-  const headM = std({ map: faceTex, roughness: .62 });
+  const headM = std({ map: faceTex, roughness: .9, envMapIntensity: .5 });
   const skull = mk(new THREE.SphereGeometry(.22, 48, 32), headM); skull.scale.set(1.02, 1.12, .98); head.add(skull);
   // уши
   for (const s of [-1, 1]) { const e = mk(new THREE.SphereGeometry(.055, 16, 12), skinM, s * .215, -.01, -.01); e.scale.set(.5, 1, .8); head.add(e); }
@@ -149,10 +163,28 @@ export function toonChar(o = {}) {
     const cap = mk(new THREE.SphereGeometry(.232, 40, 24, 0, Math.PI * 2, 0, Math.PI * .45), std({ color: hairCol, roughness: .9 }), 0, .02, -.01);
     cap.scale.set(1.02, 1.12, 1.0); cap.rotation.x = -.35; head.add(cap);
   }
+  // борода
+  if (o.beard) {
+    const bm = std({ color: o.beard.col || '#4a2e1c', roughness: .95 });
+    const b = mk(new THREE.SphereGeometry(.17, 24, 16), bm, 0, -.25, .075); b.scale.set(1.18, 1.0, .85); head.add(b);
+    if (o.beard.type === 'pointed') { const cn = mk(new THREE.ConeGeometry(.11, .3, 20), bm, 0, -.48, .1); cn.rotation.x = Math.PI + .25; head.add(cn); }
+    if (o.beard.type === 'big') { const b2 = mk(new THREE.SphereGeometry(.16, 20, 14), bm, 0, -.4, .1); b2.scale.set(1.15, 1, .8); head.add(b2); }
+  }
+  // шапки
+  if (o.hat === 'fur') {
+    const hm = std({ color: o.hatCol || '#121214', roughness: .9 });
+    head.add(mk(new THREE.CylinderGeometry(.2, .23, .22, 28), hm, 0, .25, -.01));
+    const ring = mk(new THREE.TorusGeometry(.235, .055, 12, 32), std({ color: o.furCol || '#2a2420', roughness: 1 }), 0, .15, -.01); ring.rotation.x = Math.PI / 2; head.add(ring);
+  } else if (o.hat === 'skufia') {
+    head.add(mk(new THREE.SphereGeometry(.235, 32, 16, 0, Math.PI * 2, 0, Math.PI * .42), std({ color: o.hatCol || '#0d0d10', roughness: .8 }), 0, .06, -.015));
+  } else if (o.hat === 'kolpak') {
+    const k = mk(new THREE.SphereGeometry(.23, 28, 16, 0, Math.PI * 2, 0, Math.PI * .5), std({ color: o.hatCol || '#6a4a2a', roughness: .95 }), 0, .1, -.01); k.scale.y = 1.25; head.add(k);
+    const ring = mk(new THREE.TorusGeometry(.232, .045, 10, 32), std({ color: o.furCol || '#5a3e28', roughness: 1 }), 0, .1, -.01); ring.rotation.x = Math.PI / 2; head.add(ring);
+  }
   // руки: плечо -> локоть -> кисть (группы для поз)
   const arms = [];
   for (const s of [-1, 1]) {
-    const sh = new THREE.Group(); sh.position.set(s * .27, 1.12, 0); g.add(sh);
+    const sh = new THREE.Group(); sh.position.set(s * .27 * bulk, 1.12, 0); g.add(sh);
     sh.add(mk(new THREE.SphereGeometry(.068, 16, 12), shirtM));
     const up = mk(new THREE.CapsuleGeometry(.062, .2, 6, 16), shirtM, 0, -.14, 0); sh.add(up);
     const el = new THREE.Group(); el.position.set(0, -.28, 0); sh.add(el);
@@ -168,7 +200,7 @@ export function toonChar(o = {}) {
   for (const s of [-1, 1]) {
     const hip = new THREE.Group(); hip.position.set(s * .11, .64, 0); g.add(hip);
     hip.add(mk(new THREE.CapsuleGeometry(.085, .45, 6, 16), pantsM, 0, -.3, 0));
-    const shoe = mk(new THREE.SphereGeometry(.09, 16, 12), shoeM, 0, -.6, .04); shoe.scale.set(.9, .55, 1.5); hip.add(shoe);
+    const shoe = mk(new THREE.SphereGeometry(.09, 16, 12), shoeM, 0, -.6, o.robe ? .12 : .04); shoe.scale.set(.9, .55, 1.5); hip.add(shoe);
     legs.push(hip);
   }
   // таз (связывает ноги и корпус)
@@ -193,10 +225,15 @@ export function toonChar(o = {}) {
       api.setFace({ blink, mouth: Math.round(mouth * 8) / 8 });
       torso.scale.y = 1 + Math.sin(t * 2.2 + seed) * .012;
       head.rotation.z = Math.sin(t * .9 + seed) * .04 + (talk ? Math.sin(t * 5.3) * .03 : 0);
-      head.rotation.y = Math.sin(t * .6 + seed * 2) * .08;
-      head.rotation.x = talk ? Math.sin(t * 4.1 + seed) * .04 : 0;
+      head.rotation.y = Math.sin(t * .6 + seed * 2) * .08 * api.pose.sway + api.pose.yaw;
+      head.rotation.x = (talk ? Math.sin(t * 4.1 + seed) * .04 : 0) + api.pose.pitch;
     },
+    pose: { yaw: 0, pitch: 0, sway: 1 },
     sit(h = .5) { for (const l of legs) { l.rotation.x = -Math.PI / 2; } g.position.y = h - .64 + .085; },
+    // верхом: ноги вниз-вперёд и в стороны
+    ride() { legs.forEach((l, i) => { const s = i ? 1 : -1; l.rotation.set(-.55, 0, s * .45); }); },
+    // руки вперёд (держит поводья / молот)
+    armsFront(a = -1.1, e = -.6) { for (const A of arms) { A.sh.rotation.x = a; A.el.rotation.x = e; } },
   };
   return api;
 }

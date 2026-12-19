@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Mont';src:url(fonts/Montserrat.ttf);font-weight:100 900}
+@font-face{font-family:'Russo';src:url(fonts/RussoOne-Regular.ttf)}
+@font-face{font-family:'Osw';src:url(fonts/Oswald.ttf);font-weight:200 700}
+@font-face{font-family:'Marck';src:url(fonts/MarckScript-Regular.ttf)}
+html,body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body>
+<canvas id="out" width="720" height="1280"></canvas>
+<script type="module">
+import {THREE,clamp,lerp,sm,eo,eio,hash} from './kit_r.js';
+import {SHOTS,W,H,RW,RH,setRenderer} from './shots_i.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const SPEED=1.0;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(RW,RH);r.setPixelRatio(1);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.92;setRenderer(r);
+const comp=new EffectComposer(r);const rp=new RenderPass(new THREE.Scene(),new THREE.PerspectiveCamera());comp.addPass(rp);const bloom=new UnrealBloomPass(new THREE.Vector2(RW/2,RH/2),.6,.5,.86);comp.addPass(bloom);comp.addPass(new OutputPass());
+const out=document.getElementById('out'),c=out.getContext('2d');
+function txt(s,x,y,font,fill,o={}){c.save();c.font=font;c.textAlign='center';c.textBaseline='middle';if(o.ls)c.letterSpacing=o.ls+'px';if(o.shadow){c.shadowColor=o.shadow;c.shadowBlur=o.blur||20}if(o.stroke){c.lineJoin='round';c.strokeStyle=o.stroke;c.lineWidth=o.sw||8;c.strokeText(s,x,y);c.shadowBlur=o.shadow?(o.blur||20):0}c.fillStyle=fill;c.fillText(s,x,y);c.restore()}
+function title(lines,y,lt){const a=eo(lt/.18),ps=1+Math.max(0,.22-lt)*2.2,gl=lt<.3?Math.sin(lt*250)*5:0;lines.forEach((L,i)=>{c.save();c.translate(W/2+(i%2?-gl:gl),y+i*(L[2]||90));c.scale(ps,ps);c.globalAlpha=a;txt(L[0],0,0,L[3]||'900 84px Mont',L[1],{stroke:'#000',sw:14,shadow:L[1]==='#ff2222'?'#f00':'rgba(0,0,0,.8)',blur:30});c.restore()})}
+/* ---------- roulette (from user capsule art) ---------- */
+const IMG={};const load=n=>new Promise(res=>{const im=new Image();im.onload=()=>{IMG[n]=im;res()};im.src='caps/'+n+'.png'});
+const SLOTS=['stalin','napoleon','vlad','roman','sil','stalin','napoleon','vlad','roman','sil','napoleon','tsar'];
+const NAMES={stalin:'СТАЛИН',napoleon:'НАПОЛЕОН',tsar:'ИВАН ГРОЗНЫЙ',roman:'КАЛИГУЛА',sil:'???',vlad:'ВЛАД ЦЕПЕШ'};
+const TS=4.2,NS=12;
+function rp_(lt){const u=clamp(lt/TS),fin=11+NS*3,st=fin-28;let p=lerp(st,fin,1-Math.pow(1-u,3));if(lt>TS)p+=.06*Math.sin((lt-TS)*20)*Math.exp(-(lt-TS)*6);return p}
+function roulette(lt){const reveal=lt>TS+.45,rt=lt-TS-.45,p=rp_(lt),v=Math.abs(rp_(lt+.03)-rp_(lt-.03))/.06;
+  c.fillStyle='#0a0204';c.fillRect(0,0,W,H);
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3a0508');g.addColorStop(.5,'#16030a');g.addColorStop(1,'#050204');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const drawCap=(name,x,s,dark,alpha=1)=>{const im=IMG[name];const h=1000*s,w=h*im.width/im.height;c.save();c.globalAlpha=alpha;c.drawImage(im,x-w/2,1150-h,w,h);if(dark>0){c.fillStyle=`rgba(10,0,2,${dark})`;c.fillRect(x-w/2,1150-h,w,h)}c.restore();return{w,h,top:1150-h}};
+  if(!reveal){const list=[];for(let i=0;i<NS;i++){let d=((i-p)%NS+NS)%NS;if(d>NS/2)d-=NS;list.push({i,d})}list.sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+    for(const e of list){const ad=Math.abs(e.d);if(ad>2.2)continue;const s=1.0-.2*Math.min(ad,1.5),x=360+e.d*390,dark=clamp(ad*.45,0,.75);
+      if(v>3){const k=Math.min(1,(v-3)/6)*40;drawCap(SLOTS[e.i],x-k,s,dark,.25);drawCap(SLOTS[e.i],x+k,s,dark,.25)}const q=drawCap(SLOTS[e.i],x,s,dark);
+      c.save();c.globalAlpha=1-dark;c.fillStyle='rgba(8,8,12,.92)';c.beginPath();c.roundRect(x-120*s,q.top+8,240*s,40*s,6);c.fill();c.strokeStyle='rgba(255,60,60,.6)';c.lineWidth=2;c.stroke();txt(NAMES[SLOTS[e.i]],x,q.top+8+20*s,`600 ${Math.round(24*s)}px Osw`,'#eee',{ls:2});c.restore()}
+    // beat flash
+    const ph=((p+.5)%1+1)%1;c.fillStyle=`rgba(255,255,255,${.12*Math.max(0,1-ph*3.5)*Math.min(1,v/3)})`;c.fillRect(0,0,W,H);c.fillStyle=`rgba(255,0,0,${.05+.04*Math.sin(lt*22)})`;c.fillRect(0,0,W,H);
+    // header + pointer
+    c.save();c.globalAlpha=hash(Math.floor(lt*14))>.94?.4:1;txt('ДЕНЬ ИЗ ИСТОРИИ',W/2,92,'44px Russo','#ff3b3b',{shadow:'#f00',blur:28,ls:3});c.restore();
+    c.save();c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,200,40,.3)';c.fillRect(W/2-7,170,14,980);c.restore();c.fillStyle='#f2c53d';c.fillRect(W/2-2.5,170,5,980);c.fillStyle='#fff3b0';c.beginPath();c.arc(W/2,1150,11,0,7);c.fill();
+    if(lt>TS&&lt<TS+.45){const L=hash(Math.floor(lt*30))>.5;c.fillStyle=`rgba(0,0,0,${L?.15:.85})`;c.fillRect(0,0,W,H)}}
+  else{const z=lerp(1.0,1.3,eo(rt/.6));const im=IMG.tsar;const h=1000*z,w=h*im.width/im.height;c.drawImage(im,W/2-w/2,1150-h+(z-1)*120,w,h);
+    c.fillStyle=`rgba(255,0,0,${.08+.06*Math.sin(lt*7)})`;c.fillRect(0,0,W,H);
+    c.save();c.translate(W/2,H*.42);for(let i=0;i<80;i++){const a=hash(i)*Math.PI*2+Math.floor(lt*12)*.37,len=160+hash(i+3)*520,r0=360+hash(i+5)*240;c.strokeStyle=`rgba(255,${40+hash(i+9)*70|0},${40+hash(i+9)*70|0},${.35+hash(i+2)*.45})`;c.lineWidth=1+hash(i+7)*4;c.beginPath();c.moveTo(Math.cos(a)*r0,Math.sin(a)*r0*1.6);c.lineTo(Math.cos(a)*(r0+len),Math.sin(a)*(r0+len)*1.6);c.stroke()}c.restore();
+    const a=eo(rt/.3),ps=1+Math.max(0,.3-rt)*2,gl=rt<.4?Math.sin(lt*80)*6:0;c.save();c.translate(W/2+gl,890);c.scale(ps,ps);c.globalAlpha=a;c.font='112px Russo';c.textBaseline='middle';c.textAlign='center';c.lineJoin='round';c.lineWidth=16;c.strokeStyle='#000';c.strokeText('ИВАН',0,-52);c.strokeText('ГРОЗНЫЙ',0,58);c.shadowColor='#f00';c.shadowBlur=30;c.fillStyle='#fff';c.fillText('ИВАН',0,-52);c.fillStyle='#ff2222';c.fillText('ГРОЗНЫЙ',0,58);c.restore();
+    c.save();c.globalAlpha=a;txt('НЕ СМОТРИ ОПРИЧНИКУ В ГЛАЗА',W/2,1050,'700 25px Mont','#fff',{ls:6,stroke:'#000',sw:6});c.restore();
+    c.save();c.globalAlpha=Math.max(0,1-rt*5);txt('ДЕНЬ ИЗ ИСТОРИИ',W/2,92,'44px Russo','#ff3b3b',{shadow:'#f00',blur:28,ls:3});c.restore();
+    c.fillStyle=`rgba(255,255,255,${.95*Math.max(0,1-rt/.3)})`;c.fillRect(0,0,W,H)}}
+/* captions */
+const SEG=[[0, 1.87, "Один из этих правителей сбежал!"], [2.14, 4.14, "Посмотрим, к кому ты попадёшь сегодня!"], [4.64, 5.31, "Иван..."], [5.57, 6.4, "Грозный."], [6.66, 7.23, "Москва."], [7.51, 9.13, "1570 год."], [9.4, 11.59, "Деревянные дома, колокольный звон"], [11.79, 12.82, "и грязь по колено."], [13.09, 14.16, "Ты молодой торговец."], [14.43, 15.77, "Утром открываешь лавку,"], [15.97, 17.79, "вечером запираешь ворота на засов."], [18.06, 19.49, "Царю Ивану почти сорок."], [19.77, 23.18, "Пять лет назад он разделил страну надвое и создал опричнину,"], [23.44, 24.6, "своё личное войско."], [24.87, 26.19, "Опричники ходят в чёрном."], [26.46, 29.01, "К седлу у них привязаны собачья голова и метла:"], [29.3, 31.21, "выгрызать и выметать измену."], [31.48, 33.23, "Этой зимой они пришли в Новгород."], [33.52, 35.0, "Город громили несколько недель."], [35.28, 38.11, "А годы спустя царь велит составить списки убитых,"], [38.36, 40.08, "чтобы монахи молились за их души."], [40.35, 42.43, "В Москве все знают одно правило."], [42.7, 44.25, "Когда едут чёрные всадники,"], [44.49, 45.42, "опусти голову."], [45.69, 47.73, "Никогда не смотри опричнику в глаза."], [48.02, 49.57, "Твой сосед, кузнец Фома,"], [49.72, 50.62, "это правило знал."], [50.89, 52.59, "Но в тот день он поднял голову."], [52.87, 53.67, "Всего на секунду."], [53.95, 54.99, "Всадник остановился..."], [55.28, 56.22, "и посмотрел в ответ."], [56.49, 58.51, "Утром ворота Фомы распахнуты."], [58.79, 59.84, "В доме никого."], [60.11, 61.66, "А у порога лежит метла."], [61.92, 64.68, "25 июля на площади готовят казни."], [64.96, 68.59, "Люди прячутся по домам, но царь велит всем выйти и смотреть."], [68.87, 71.13, "Ты стоишь в толпе и смотришь только в землю."], [71.4, 71.86, "А ночью"], [72.05, 72.8, "стук копыт."], [73.07, 74.2, "Прямо у твоего забора."], [74.46, 76.61, "Ты не выдерживаешь и смотришь в щель ставни."], [76.88, 78.8, "Чёрный всадник уже смотрит на тебя."], [79.25, 80.39, "Стук в ворота."], [80.8, 81.33, "Открывай."], [81.76, 82.74, "По государеву делу."]];
+const RED=/грозный|опричнин|чёрном|собачья голова|метла|измену|новгород|убитых|правило|опричнику в глаза|поднял голову|в ответ|никого|метла|казни|стук копыт|чёрный всадник|на тебя|стук в ворота|открывай|государеву/i;
+const CAPS=[];for(const[s,e,text]of SEG){const toks=text.split(' ').filter(w=>w!=='—');const wt=toks.map(w=>{const v=(w.match(/[аеёиоуыэюя]/gi)||[]).length;return Math.max(1,v)+(/[,:—…]$/.test(w)?.8:0)});const tot=wt.reduce((a,b)=>a+b,0);let acc=0;const ws=toks.map((w,i)=>{const a=s+(e-s)*acc/tot;acc+=wt[i];return{w,a,b:s+(e-s)*acc/tot}});let cur=[];const fl=()=>{if(cur.length){CAPS.push({t:cur.map(x=>x.w).join(' '),a:cur[0].a,b:cur[cur.length-1].b});cur=[]}};for(const w of ws){const len=cur.reduce((a,x)=>a+x.w.length+1,0)+w.w.length;if(cur.length&&(len>14||cur.length>=2))fl();cur.push(w);if(/[.,!?:…]$/.test(w.w))fl()}fl()}
+for(let i=0;i<CAPS.length;i++){const n=CAPS[i+1];CAPS[i].end=n&&n.a-CAPS[i].b<.45?n.a:CAPS[i].b+.15}
+function caption(rt){const cp=CAPS.find(x=>rt>=x.a&&rt<x.end);if(!cp)return;const k=rt-cp.a,pop=1+Math.max(0,.12-k)*2,u=cp.t.toUpperCase();let fs=66;c.font=`900 ${fs}px Mont`;const mw=c.measureText(u).width;if(mw>650)fs=Math.floor(fs*650/mw);const red=RED.test(cp.t);
+  c.save();c.translate(W/2,900);c.scale(pop,pop);c.font=`900 ${fs}px Mont`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=18;c.strokeStyle='#000';c.lineWidth=14;c.strokeText(u,0,0);c.shadowBlur=red?24:0;c.shadowColor='#f00';c.fillStyle=red?'#ff2a2a':'#fff';c.fillText(u,0,0);c.restore()}
+const NOISE=document.createElement('canvas');NOISE.width=NOISE.height=256;{const n=NOISE.getContext('2d'),d=n.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}n.putImageData(d,0,0)}
+const OV={
+ moscow(sh,lt,rt){title([['МОСКВА','#fff',0,'900 84px Mont']],240,rt-6.66);if(rt>7.51)title([['1570','#ff2222',0,'150px Russo']],380,rt-7.51)},
+ tsar(sh,lt,rt){if(rt>18.06)title([['ЦАРЬ ИВАН IV','#fff',0,'900 64px Mont']],230,rt-18.06);if(rt>21.6)title([['ОПРИЧНИНА','#ff2222',0,'900 72px Mont']],320,rt-21.6)},
+ riders(sh,lt){c.fillStyle=`rgba(0,0,0,${.15+.1*Math.sin(lt*9)})`;c.fillRect(0,0,W,H)},
+ dog(sh,lt,rt){if(rt>29.3)title([['ВЫГРЫЗАТЬ','#fff',0,'900 64px Mont'],['И ВЫМЕТАТЬ','#ff2222',80,'900 64px Mont']],230,rt-29.3)},
+ novgorod(sh,lt,rt){title([['НОВГОРОД','#ff2222',0,'900 80px Mont']],240,lt-.15);c.fillStyle=`rgba(255,40,0,${.06+.05*Math.sin(lt*7)})`;c.fillRect(0,0,W,H)},
+ list(sh,lt){c.fillStyle='rgba(255,150,60,.05)';c.fillRect(0,0,W,H)},
+ rule(sh,lt,rt){if(rt>40.6&&rt<42.6){c.save();c.globalAlpha=eo((rt-40.6)/.2);txt('ПРАВИЛО',W/2,280,'110px Russo','#ff2222',{shadow:'#f00',blur:30,stroke:'#000',sw:12});c.restore()}if(rt>42.6)title([['НЕ СМОТРИ','#fff',0,'900 80px Mont'],['ОПРИЧНИКУ В ГЛАЗА','#ff2222',86,'900 54px Mont']],240,rt-42.6)},
+ eyes(sh,lt){c.fillStyle=`rgba(160,0,0,${.1+lt*.06})`;c.fillRect(0,0,W,H)},
+ foma(sh,lt,rt){if(rt>51.7&&rt<51.9){c.fillStyle=`rgba(255,255,255,${.5*(1-(rt-51.7)/.2)})`;c.fillRect(0,0,W,H)}},
+ stare(sh,lt,rt){const k=clamp((rt-54)/1.6);c.fillStyle=`rgba(170,0,0,${.05+k*.2})`;c.fillRect(0,0,W,H)},
+ broom(sh,lt){if(lt>4.2){c.fillStyle=`rgba(140,0,0,${Math.min(.2,(lt-4.2)*.25)})`;c.fillRect(0,0,W,H)}},
+ square(sh,lt,rt){title([['25 ИЮЛЯ 1570','#fff',0,'900 62px Mont']],240,lt-.1)},
+ faces(sh,lt){c.fillStyle='rgba(0,10,30,.12)';c.fillRect(0,0,W,H)},
+ ground(sh,lt){c.fillStyle='rgba(0,10,30,.12)';c.fillRect(0,0,W,H)},
+ night(sh,lt){const b=(lt*2.6)%1;c.fillStyle=`rgba(140,0,0,${.18*Math.max(0,1-b*4)})`;c.fillRect(0,0,W,H)},
+ shutter(sh,lt){},
+ slit(sh,lt){const k=eio(lt/2.3),gw=lerp(70,330,k);c.fillStyle='#000';c.fillRect(0,0,W/2-gw/2,H);c.fillRect(W/2+gw/2,0,W/2-gw/2,H);const g=c.createLinearGradient(W/2-gw/2,0,W/2-gw/2+40,0);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(W/2-gw/2,0,40,H);const g2=c.createLinearGradient(W/2+gw/2,0,W/2+gw/2-40,0);g2.addColorStop(0,'#000');g2.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g2;c.fillRect(W/2+gw/2-40,0,40,H)},
+ knock(sh,lt,rt){for(const kt of[79.3,79.75,80.15]){const d=rt-kt;if(d>0&&d<.14){c.fillStyle=`rgba(255,0,0,${.35*(1-d/.14)})`;c.fillRect(0,0,W,H)}}if(rt>82.85){c.fillStyle='#000';c.fillRect(0,0,W,H)}}
+};
+const FLASH={1:'w',2:'k',3:'w',4:'k',5:'r',6:'k',7:'w',8:'r',9:'k',10:'w',11:'r',12:'k',13:'r',14:'w',15:'k',16:'k',17:'k',18:'k',19:'r',20:'k'};
+let cur=-1,sh=null;function dispose(s){s.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())}})}
+window.renderAt=function(vt){const rt=vt*SPEED;let i=SHOTS.findIndex(s=>rt>=s.t0&&rt<s.t1);if(i<0)i=SHOTS.length-1;const S=SHOTS[i];const lt=rt-S.t0;
+  if(i===0){roulette(lt)}else{if(i!==cur){if(sh)dispose(sh.s);sh=S.build();cur=i}sh.u(lt,rt);rp.scene=sh.s;rp.camera=sh.cam;comp.render();c.clearRect(0,0,W,H);c.imageSmoothingQuality='high';c.drawImage(r.domElement,0,0,W,H)}
+  const g=c.createRadialGradient(W/2,H/2,330,W/2,H/2,980);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.globalCompositeOperation='overlay';c.globalAlpha=.08;const ox=Math.floor(hash(Math.floor(vt*30))*256),oy=Math.floor(hash(Math.floor(vt*30)+7)*256);for(let x=-ox;x<W;x+=256)for(let y=-oy;y<H;y+=256)c.drawImage(NOISE,x,y);c.restore();
+  if(S.ov&&OV[S.ov])OV[S.ov](sh,lt,rt);
+  const f=FLASH[i];if(f&&lt<.16){const a=(1-lt/.16)*(f==='k'?.8:.55);c.fillStyle=f==='w'?`rgba(255,255,255,${a})`:f==='r'?`rgba(255,0,0,${a})`:`rgba(0,0,0,${a})`;c.fillRect(0,0,W,H)}
+  if(!(i===0&&lt>TS+.45)&&rt<82.85)caption(rt);return true};
+(async()=>{await Promise.all([document.fonts.load('44px Russo'),document.fonts.load('600 20px Osw'),document.fonts.load('900 60px Mont'),document.fonts.load('700 30px Mont'),document.fonts.load('30px Marck'),...['stalin','napoleon','tsar','roman','sil','vlad'].map(load)]);window.ready=true})();
+</script></body></html>
