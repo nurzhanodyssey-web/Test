@@ -15,7 +15,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "segments"))
 import lib  # noqa: E402
 
-SEGMENTS = ["seg01", "seg02", "seg03", "seg04", "seg05", "seg06", "seg07", "seg08"]
+SEGMENTS = ["seg01", "seg02", "seg03", "seg04", "seg05", "seg06", "seg07", "seg08", "seg09", "seg10", "seg11", "seg12", "seg13"]
 
 
 def find(n):
