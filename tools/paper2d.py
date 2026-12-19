@@ -263,7 +263,7 @@ def scene_chernobyl():
         strip(img, "soviet ukraine", P(33.5, 47.6), 40, rot=-3, scale=ease_back((t - 0.2) / 0.25))
         pin(img, ch, (t - 0.55) / 0.45)
         strip(img, "chernobyl", (ch[0] + 250 * S, ch[1] - 70 * S), 46, rot=2, bg=RED, scale=ease_back((t - 1.0) / 0.25))
-        headline(img, "April 26, 1986", (90 * S, 80 * S), (t - 1.3) / 0.35)
+        headline(img, "April 26, 1986", (170 * S, 130 * S), (t - 1.3) / 0.35)
         return img
     return draw, 3.3, (1.0, 1.06)
 
@@ -283,7 +283,7 @@ def scene_gulf():
         pin(img, rig, (t - 0.45) / 0.45)
         strip(img, "deepwater horizon", (rig[0] + 300 * S, rig[1] - 60 * S), 40, rot=2, bg=RED,
               scale=ease_back((t - 0.85) / 0.25))
-        headline(img, "April 20, 2010", (90 * S, 80 * S), (t - 1.1) / 0.35)
+        headline(img, "April 20, 2010", (170 * S, 130 * S), (t - 1.1) / 0.35)
         return img
     return draw, 2.4, (1.03, 1.08)
 
@@ -303,7 +303,7 @@ def pin_scene(bbox, names, hi, where, pin_label, title, dur, seed, region=None, 
             pin(img, at, (t - 0.45) / 0.45)
             strip(img, pin_label, (at[0] + lab_dx * S, at[1] + lab_dy * S), 44, rot=2, bg=RED, scale=ease_back((t - 0.85) / 0.25))
             if title:
-                headline(img, title, (90 * S, 80 * S), (t - 1.1) / 0.35)
+                headline(img, title, (170 * S, 130 * S), (t - 1.1) / 0.35)
             return img
         return draw, dur, zoom
     return make
