@@ -10,3 +10,11 @@ renders/log_*.txt
 .claude/kit/vendor/
 assets/footage/
 renders/clips_blender/
+renders/_ff/
+renders/clips/010.mp4
+renders/clips/012.mp4
+renders/clips/013.mp4
+renders/clips/014.mp4
+renders/clips/015.mp4
+renders/clips/017.mp4
+renders/clips/019.mp4
