@@ -9,6 +9,7 @@ html,body{margin:0;background:#000}</style>
 <script type="module">
 import {THREE,clamp,lerp,sm,eo,eio,hash} from './kit_r.js';
 import {SHOTS,W,H,RW,RH,setRenderer} from './shots_i.js';
+import {preloadCast} from './roulette3d.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -102,5 +103,5 @@ window.renderAt=function(vt){const rt=vt*SPEED;let i=SHOTS.findIndex(s=>rt>=s.t0
   if(i===0)rouletteOV(sh,lt);else if(S.ov&&OV[S.ov])OV[S.ov](sh,lt,rt);
   const f=FLASH[i];if(f&&lt<.16){const a=(1-lt/.16)*(f==='k'?.8:.55);c.fillStyle=f==='w'?`rgba(255,255,255,${a})`:f==='r'?`rgba(255,0,0,${a})`:`rgba(0,0,0,${a})`;c.fillRect(0,0,W,H)}
   if(!(i===0&&sh.st.phase!=='spin')&&rt<82.85)caption(rt);return true};
-(async()=>{await Promise.all([document.fonts.load('44px Russo'),document.fonts.load('600 20px Osw'),document.fonts.load('900 60px Mont'),document.fonts.load('700 30px Mont'),document.fonts.load('30px Marck'),...['stalin','napoleon','tsar','roman','sil','vlad'].map(load)]);window.ready=true})();
+(async()=>{await Promise.all([document.fonts.load('44px Russo'),document.fonts.load('600 20px Osw'),document.fonts.load('900 60px Mont'),document.fonts.load('700 30px Mont'),document.fonts.load('30px Marck'),...['stalin','napoleon','tsar','roman','sil','vlad'].map(load),preloadCast('./cast/')]);window.ready=true})();
 </script></body></html>

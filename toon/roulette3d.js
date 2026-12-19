@@ -30,6 +30,22 @@ export const CAST = {
   sil: { name: '???', make: () => toonChar({ silhouette: true, hat: 'fur', hair: 'short' }) },
 };
 
+/* ---------- персонажи-картинки из ChatGPT (toon/cast/*.png, фон вырезан) ---------- */
+const CARDS = {};
+export function preloadCast(base = './cast/', keys = ['ivan', 'stalin', 'napoleon', 'caligula', 'nero', 'dracula', 'sil']) {
+  return Promise.all(keys.map(k => new Promise(res => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; CARDS[k] = { t, ar: im.width / im.height }; res(); }; im.onerror = () => res(); im.src = base + k + '.png'; })));
+}
+function cardChar(key, h = 1.78) {
+  const { t, ar } = CARDS[key]; const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .45, color: '#f2eaea', side: THREE.DoubleSide });
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(h * ar, h), mat); pl.position.y = h / 2; body.add(pl);
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(.42, 32), new THREE.MeshBasicMaterial({ map: soft(), color: '#000', transparent: true, opacity: .5, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(0, .01, .05); sh.scale.y = .5; g.add(sh);
+  const api = { root: g, body, mat, card: true, pose: { yaw: 0, pitch: 0, sway: 1 }, setFace() {},
+    live(tt, talk, seed = 0) { body.scale.set(1, 1 + Math.sin(tt * 2.2 + seed) * .008, 1); body.rotation.y = Math.sin(tt * .7 + seed) * .06 * api.pose.sway; } };
+  return api;
+}
+const makeChar = (cast, key) => CARDS[key] ? cardChar(key) : cast[key].make();
+
 /* ---------- матовое стекло: вертикальные разводы, светлее книзу ---------- */
 let FROST = null;
 const frostTex = () => FROST || (FROST = ctex(512, 512, (c, w, h) => {
@@ -46,7 +62,7 @@ function capsule(name, ch, i, isSil) {
   const rim = new THREE.Mesh(new THREE.TorusGeometry(.6, .02, 8, 64), new THREE.MeshBasicMaterial({ color: '#dfe8ff' })); rim.rotation.x = Math.PI / 2; rim.position.y = .17; g.add(rim);
   const pool = new THREE.Mesh(new THREE.CircleGeometry(1.05, 48), new THREE.MeshBasicMaterial({ map: soft(), color: '#c8d6ee', transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.set(0, .006, .45); g.add(pool);
   // задняя стенка стекла темнее, передняя — разводы
-  const frontM = new THREE.MeshStandardMaterial({ color: '#c4d0de', map: frostTex(), transparent: true, opacity: .7, roughness: .15, metalness: .1, envMapIntensity: .8, depthWrite: false });
+  const frontM = new THREE.MeshStandardMaterial({ color: '#c4d0de', map: frostTex(), transparent: true, opacity: .5, roughness: .15, metalness: .1, envMapIntensity: .8, depthWrite: false });
   const backM = new THREE.MeshStandardMaterial({ color: '#7a8698', map: frostTex(), transparent: true, roughness: .3, depthWrite: false, side: THREE.BackSide });
   const geo = new THREE.CylinderGeometry(.6, .6, 2.3, 48, 1, true);
   const tb = new THREE.Mesh(geo, backM); tb.position.y = 1.32; tb.renderOrder = 1; g.add(tb);
@@ -63,7 +79,7 @@ function capsule(name, ch, i, isSil) {
   const lab = ctex(256, 48, (c, w, h) => { c.font = '600 28px Osw'; c.fillStyle = 'rgba(235,240,250,.9)'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '3px'; c.fillText('КАМЕРА ' + (101 + i), w / 2, h / 2); });
   const labM = new THREE.Mesh(new THREE.PlaneGeometry(.4, .075), new THREE.MeshBasicMaterial({ map: lab, transparent: true, depthWrite: false })); labM.position.set(0, 2.2, .615); labM.renderOrder = 6; g.add(labM);
   // персонаж (меньше и ниже, как в референсе; силуэт — в глубине)
-  ch.root.position.set(0, .17, isSil ? -.15 : 0); ch.root.scale.setScalar(.92); g.add(ch.root);
+  ch.root.position.set(0, .17, isSil ? -.15 : 0); ch.root.scale.setScalar(ch.card ? 1 : .92); g.add(ch.root);
   // табличка на общей полке
   const tex = ctex(512, 120, (c, w, h) => { c.fillStyle = '#0a0a0d'; c.fillRect(0, 0, w, h); c.shadowColor = '#ff2020'; c.shadowBlur = 14; c.strokeStyle = '#e02424'; c.lineWidth = 5; c.strokeRect(8, 8, w - 16, h - 16); c.shadowBlur = 0; c.font = `800 ${name.length > 9 ? 46 : 56}px Mont`; c.fillStyle = '#e4e4e8'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '3px'; c.fillText(name, w / 2, h / 2 + 3); });
   const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .28), new THREE.MeshBasicMaterial({ map: tex })); pl.position.set(0, 3.2, .07); g.add(pl);
@@ -95,7 +111,7 @@ export function buildRoulette({ cast, winner, pool, env, RW = 576, RH = 1024, sp
   const fill = new THREE.PointLight('#c8d4ff', 1.6, 8, 1.5); s.add(fill);
   // низкий туман
   const fogS = []; for (let k = 0; k < N * 3; k++) { const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft(), color: '#b4c0d4', transparent: true, opacity: .12, depthWrite: false })); f.scale.set(2.4, .5, 1); f.position.set(-2 + k * SP / 2.6, .18 + hash(k) * .22, .7 + hash(k + 2) * .7); f.userData.o = hash(k + 9) * 6; s.add(f); fogS.push(f); }
-  const caps = seq.map((key, i) => { const c = capsule(cast[key].name, cast[key].make(), i, key === 'sil'); c.g.position.x = i * SP; s.add(c.g); return c; });
+  const caps = seq.map((key, i) => { const c = capsule(cast[key].name, makeChar(cast, key), i, key === 'sil'); c.g.position.x = i * SP; s.add(c.g); return c; });
   const cam = new THREE.PerspectiveCamera(36, RW / RH, .05, 100);
   const st = { v: 0, phase: 'spin', rt: 0, blink: 0, flashK: 0 };
   const FL = .3, FD = .36; // вспышка через FL после остановки, длится FD
@@ -114,9 +130,10 @@ export function buildRoulette({ cast, winner, pool, env, RW = 576, RH = 1024, sp
     // перед остановкой — красное мигание
     st.blink = lt > spin - .2 && lt < spin + FL ? (Math.floor(lt * 16) % 2) : 0;
     keys.forEach(Lt => { Lt.intensity = st.blink ? 1 : 3.2; Lt.color.set(st.blink ? '#ff3030' : '#fff2e4'); }); redTop.intensity = st.blink ? 30 : 12;
-    caps.forEach((c, i) => { c.ch.live(lt + i * .7, 0, i); c.dust.forEach(d => { const u = d.userData; d.position.set(u.x * .9, .3 + ((lt * u.v + u.o) % 2.1), u.z * .9); }); });
+    caps.forEach((c, i) => { if (c.ch.card) c.ch.mat.color.set(st.blink ? '#ff8080' : '#f2eaea'); c.ch.live(lt + i * .7, 0, i); c.dust.forEach(d => { const u = d.userData; d.position.set(u.x * .9, .3 + ((lt * u.v + u.o) % 2.1), u.z * .9); }); });
     // победитель: машет рукой и ухмыляется
-    if (st.phase === 'reveal') { const a = W.arms[1], k = clamp(st.rt / .3); a.sh.rotation.set(0, 0, lerp(.08, 2.6, k)); a.el.rotation.set(0, 0, lerp(0, .5, k) + Math.sin(st.rt * 10) * .45 * k); W.pose.yaw = 0; W.pose.sway = .3; W.setFace({ smile: .35, lidAdd: .05 }); }
+    if (st.phase === 'reveal' && W.card) { const k = st.rt; const pop = 1 + .07 * Math.exp(-k * 6) * Math.sin(k * 22); W.body.scale.set(2 - pop, pop + Math.sin(lt * 2.2) * .008, 1); W.pose.sway = .4; }
+    else if (st.phase === 'reveal') { const a = W.arms[1], k = clamp(st.rt / .3); a.sh.rotation.set(0, 0, lerp(.08, 2.6, k)); a.el.rotation.set(0, 0, lerp(0, .5, k) + Math.sin(st.rt * 10) * .45 * k); W.pose.yaw = 0; W.pose.sway = .3; W.setFace({ smile: .35, lidAdd: .05 }); }
     fogS.forEach(f => { f.position.x += Math.sin(lt * .8 + f.userData.o) * .002; });
     redGlow.forEach((g, k) => g.material.opacity = .26 + .07 * Math.sin(lt * 3 + k));
   } };
