@@ -1,0 +1,12 @@
+{
+  "_note": "Real footage replacing (parts of) Blender shots. Pieces play in order and fill the shot exactly. src 'blender' = the rendered Blender clip (from its start). Lent footage: assets/footage/mizuho_lent.mp4 (used with the author's permission, kept out of git).",
+  "10": [{"src": "assets/footage/mizuho_lent.mp4", "start": 16.6}],
+  "12": [{"src": "assets/footage/mizuho_lent.mp4", "start": 27.5}],
+  "13": [{"src": "assets/footage/mizuho_lent.mp4", "start": 43.5}],
+  "14": [{"src": "assets/footage/mizuho_lent.mp4", "start": 46.0, "len": 2.8},
+         {"src": "assets/footage/mizuho_lent.mp4", "start": 66.4}],
+  "15": [{"src": "assets/footage/mizuho_lent.mp4", "start": 104.0, "len": 1.6},
+         {"src": "assets/footage/mizuho_lent.mp4", "start": 106.0}],
+  "17": [{"src": "assets/footage/mizuho_lent.mp4", "start": 107.0}],
+  "19": [{"src": "assets/footage/mizuho_lent.mp4", "start": 59.8}]
+}

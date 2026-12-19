@@ -8,3 +8,5 @@ renders/log_*.txt
 .claude/kit/.venv/
 .claude/kit/models/
 .claude/kit/vendor/
+assets/footage/
+renders/clips_blender/

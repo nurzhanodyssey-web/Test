@@ -30,6 +30,33 @@ def run(cmd):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error"] + cmd, check=True)
 
 
+FOOT = json.load(open(f"{R}/project/footage.json")) if os.path.exists(f"{R}/project/footage.json") else {}
+BLENDER = f"{R}/renders/clips_blender"
+
+
+def footage_clip(n):
+    """Build shot n from real-footage pieces (project/footage.json); the last piece fills the rest."""
+    N = frames(n)
+    out = f"{CLIPS}/{n:03d}.mp4"
+    tmp = f"{R}/renders/_ff"
+    os.makedirs(tmp, exist_ok=True)
+    pieces, used = [], 0
+    for i, pc in enumerate(FOOT[str(n)]):
+        last = i == len(FOOT[str(n)]) - 1
+        nf = N - used if last else round(pc["len"] * FPS)
+        src = f"{BLENDER}/{n:03d}.mp4" if pc["src"] == "blender" else f"{R}/{pc['src']}"
+        p = f"{tmp}/{n:03d}_{i}.mp4"
+        run(["-ss", str(pc.get("start", 0)), "-i", src, "-vf",
+             f"fps={FPS},scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,"
+             f"tpad=stop_mode=clone:stop_duration=10", "-frames:v", str(nf), "-an"] + ENC + [p])
+        pieces.append(p)
+        used += nf
+    lst = f"{tmp}/{n:03d}.txt"
+    open(lst, "w").write("".join(f"file '{p}'\n" for p in pieces))
+    run(["-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out])
+    return out
+
+
 def clip(n):
     os.makedirs(CLIPS, exist_ok=True)
     N = frames(n)
@@ -89,8 +116,25 @@ def cut(first, last):
     print(out)
 
 
+def foot():
+    """Rebuild every shot listed in project/footage.json; the Blender clip is kept in renders/clips_blender."""
+    import shutil
+    os.makedirs(BLENDER, exist_ok=True)
+    for k in FOOT:
+        if not k.isdigit():
+            continue
+        n = int(k)
+        c, b = f"{CLIPS}/{n:03d}.mp4", f"{BLENDER}/{n:03d}.mp4"
+        if os.path.exists(c) and not os.path.exists(b):
+            shutil.copy(c, b)
+        print(footage_clip(n))
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
+    if cmd == "foot":
+        foot()
+        sys.exit()
     if cmd == "clip":
         for a in sys.argv[2:]:
             print(clip(int(a)))
