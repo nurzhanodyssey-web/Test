@@ -1,0 +1,123 @@
+"""Forced-align the clean voiceover text to the audio (offline, pocketsphinx).
+Usage: python3 tools/align.py <text.txt> <audio1> [audio2 ...] > words.json
+Outputs per-word start/end in seconds on the concatenated timeline."""
+import json, re, subprocess, sys, os
+import inflect
+from pocketsphinx import Decoder, get_model_path
+
+P = inflect.engine()
+MP = get_model_path()
+DICT = {}
+for line in open(os.path.join(MP, "en-us", "cmudict-en-us.dict")):
+    w, *ph = line.split()
+    DICT.setdefault(w, " ".join(ph))
+
+MANUAL = {  # pronunciations for names missing from CMUdict
+    "mizuho": "M IY Z UW HH OW", "maginot": "M AE ZH IH N OW", "gustav": "G UH S T AA V",
+    "adolf": "AE D AA L F", "ratner": "R AE T N ER", "pripyat": "P R IH P Y AH T",
+    "netflix": "N EH T F L IH K S", "excite": "IH K S AY T", "vasa": "V AA S AH",
+    "chernobyl": "CH ER N OW B AH L", "deepwater": "D IY P W AO T ER",
+    "ardennes": "AA R D EH N",
+}
+
+def spoken(tok):
+    """'$340' -> 'three hundred forty dollars' ...; returns list of (display, [words])."""
+    t = tok.lower().strip(".,!?;:'\"()—–-")
+    if not t:
+        return []
+    m = re.fullmatch(r"\$?([\d,]+(?:\.\d+)?)(st|nd|rd|th|s)?(%)?", t)
+    if m:
+        n = m.group(1).replace(",", "")
+        words = P.number_to_words(n, andword="") if "." not in n else P.number_to_words(n, andword="", decimal="point")
+        if m.group(2) in ("st", "nd", "rd", "th"):
+            words = P.ordinal(words)
+        out = re.sub(r"[-,]", " ", words).split()
+        if t.startswith("$"):
+            out.append("dollars")
+        return out
+    if t == "ii":
+        return ["the", "second"]
+    t = t.replace("'s", " s").replace("’s", " s")
+    return [w for w in re.split(r"[^a-z']+", t) if w]
+
+def main():
+    text = open(sys.argv[1]).read()
+    toks = text.split()
+    seq, owner = [], []
+    for i, tok in enumerate(toks):
+        for w in spoken(tok):
+            seq.append(w); owner.append(i)
+    wav = "/tmp/claude-0/s/058532008501/scratchpad/vo16k.raw"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error"] + sum([["-i", a] for a in sys.argv[2:]], []) +
+                   ["-filter_complex", "".join(f"[{i}:a]" for i in range(len(sys.argv)-2)) + f"concat=n={len(sys.argv)-2}:v=0:a=1",
+                    "-ar", "16000", "-ac", "1", "-f", "s16le", wav], check=True)
+    import difflib, math
+    from collections import Counter
+    for w in [w for w in set(seq) if w not in DICT and w not in MANUAL]:
+        print("OOV:", w, file=sys.stderr)
+    # bigram ARPA LM built from the script itself
+    lm = "/tmp/claude-0/s/058532008501/scratchpad/script.lm"
+    words = ["<s>"] + seq + ["</s>"]
+    uni = Counter(words); bi = Counter(zip(words, words[1:]))
+    vocab = sorted(set(words))
+    with open(lm, "w") as f:
+        f.write(f"\\data\\\nngram 1={len(vocab)}\nngram 2={len(bi)}\n\n\\1-grams:\n")
+        tot = sum(uni.values())
+        for w in vocab:
+            f.write(f"{math.log10(uni[w]/tot):.4f} {w} -1.0\n")
+        f.write("\n\\2-grams:\n")
+        for (a, b), c in bi.items():
+            f.write(f"{math.log10(c/uni[a]):.4f} {a} {b}\n")
+        f.write("\n\\end\\\n")
+    dic = "/tmp/claude-0/s/058532008501/scratchpad/script.dict"
+    with open(dic, "w") as f:
+        for w in vocab:
+            if w in ("<s>", "</s>"):
+                continue
+            ph = DICT.get(w) or MANUAL.get(w)
+            if ph:
+                f.write(f"{w} {ph}\n")
+    d = Decoder(hmm=os.path.join(MP, "en-us", "en-us"), lm=lm, dict=dic, loglevel="FATAL")
+    raw = open(wav, "rb").read()
+    import numpy as np
+    pcm = np.frombuffer(raw, np.int16).astype(np.float32)
+    fr = 160  # 10 ms
+    en = np.sqrt((pcm[:len(pcm)//fr*fr].reshape(-1, fr) ** 2).mean(1))
+    # cut ~20 s chunks at the quietest 10 ms frame nearby
+    cuts, pos = [0], 0
+    while pos + 2500 < len(en):
+        lo, hi = pos + 1700, min(pos + 2500, len(en))
+        c = lo + int(np.argmin(en[lo:hi])); cuts.append(c); pos = c
+    cuts.append(len(en))
+    hyp = []
+    for a, b in zip(cuts, cuts[1:]):
+        d.start_utt(); d.process_raw(raw[a*fr*2:b*fr*2], full_utt=True); d.end_utt()
+        for sg in d.seg():
+            w = re.sub(r"\(\d+\)$", "", sg.word)
+            if w.startswith("<") or w.startswith("[") or w == "<sil>":
+                continue
+            hyp.append((w, (a + sg.start_frame) / 100, (a + sg.end_frame + 1) / 100))
+    sm = difflib.SequenceMatcher(a=seq, b=[h[0] for h in hyp], autojunk=False)
+    t = [None] * len(seq)
+    for blk in sm.get_matching_blocks():
+        for k in range(blk.size):
+            t[blk.a + k] = hyp[blk.b + k][1:]
+    matched = sum(x is not None for x in t)
+    print(f"matched {matched}/{len(seq)} words", file=sys.stderr)
+    # interpolate gaps
+    idx = [i for i, x in enumerate(t) if x]
+    for i in range(len(t)):
+        if t[i] is None:
+            p = max([j for j in idx if j < i], default=None); n = min([j for j in idx if j > i], default=None)
+            ps = t[p][1] if p is not None else 0.0
+            ns = t[n][0] if n is not None else len(en) / 100
+            pi = p if p is not None else -1; ni = n if n is not None else len(t)
+            fr_ = (i - pi) / (ni - pi)
+            st = ps + (ns - ps) * fr_; t[i] = (st, st + 0.01)
+    res = {}
+    for (s_, e_), o in zip(t, owner):
+        r = res.setdefault(o, [s_, e_]); r[1] = max(r[1], e_)
+    out = [{"i": i, "word": toks[i], "start": round(res[i][0], 2), "end": round(res[i][1], 2)} for i in sorted(res)]
+    json.dump(out, sys.stdout, ensure_ascii=False, indent=0)
+
+main()

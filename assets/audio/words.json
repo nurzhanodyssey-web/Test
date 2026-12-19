@@ -1,0 +1,8450 @@
+[
+{
+"i": 0,
+"word": "If",
+"start": 0.09,
+"end": 0.26
+},
+{
+"i": 1,
+"word": "you",
+"start": 0.26,
+"end": 0.41
+},
+{
+"i": 2,
+"word": "made",
+"start": 0.41,
+"end": 0.69
+},
+{
+"i": 3,
+"word": "one",
+"start": 0.69,
+"end": 1.04
+},
+{
+"i": 4,
+"word": "embarrassing",
+"start": 1.04,
+"end": 1.73
+},
+{
+"i": 5,
+"word": "mistake",
+"start": 1.73,
+"end": 2.38
+},
+{
+"i": 6,
+"word": "every",
+"start": 2.38,
+"end": 2.76
+},
+{
+"i": 7,
+"word": "single",
+"start": 2.76,
+"end": 3.17
+},
+{
+"i": 8,
+"word": "day",
+"start": 3.17,
+"end": 3.51
+},
+{
+"i": 9,
+"word": "for",
+"start": 3.51,
+"end": 3.74
+},
+{
+"i": 10,
+"word": "your",
+"start": 3.74,
+"end": 3.97
+},
+{
+"i": 11,
+"word": "entire",
+"start": 3.97,
+"end": 4.45
+},
+{
+"i": 12,
+"word": "life,",
+"start": 4.45,
+"end": 4.94
+},
+{
+"i": 13,
+"word": "you",
+"start": 5.05,
+"end": 5.17
+},
+{
+"i": 14,
+"word": "still",
+"start": 5.17,
+"end": 5.56
+},
+{
+"i": 15,
+"word": "wouldn't",
+"start": 5.56,
+"end": 5.89
+},
+{
+"i": 16,
+"word": "come",
+"start": 5.89,
+"end": 6.13
+},
+{
+"i": 17,
+"word": "close",
+"start": 6.13,
+"end": 6.59
+},
+{
+"i": 18,
+"word": "to",
+"start": 6.59,
+"end": 6.73
+},
+{
+"i": 19,
+"word": "the",
+"start": 6.73,
+"end": 6.81
+},
+{
+"i": 20,
+"word": "most",
+"start": 6.81,
+"end": 7.16
+},
+{
+"i": 21,
+"word": "expensive",
+"start": 7.16,
+"end": 7.75
+},
+{
+"i": 22,
+"word": "mistake",
+"start": 7.75,
+"end": 8.38
+},
+{
+"i": 23,
+"word": "ever",
+"start": 8.38,
+"end": 8.66
+},
+{
+"i": 24,
+"word": "made.",
+"start": 8.66,
+"end": 9.15
+},
+{
+"i": 25,
+"word": "But",
+"start": 9.26,
+"end": 9.53
+},
+{
+"i": 26,
+"word": "to",
+"start": 9.53,
+"end": 9.65
+},
+{
+"i": 27,
+"word": "find",
+"start": 9.65,
+"end": 10.03
+},
+{
+"i": 28,
+"word": "that",
+"start": 10.03,
+"end": 10.21
+},
+{
+"i": 29,
+"word": "mistake,",
+"start": 10.21,
+"end": 10.78
+},
+{
+"i": 30,
+"word": "we",
+"start": 10.82,
+"end": 11.01
+},
+{
+"i": 31,
+"word": "need",
+"start": 11.01,
+"end": 11.2
+},
+{
+"i": 32,
+"word": "to",
+"start": 11.2,
+"end": 11.3
+},
+{
+"i": 33,
+"word": "travel",
+"start": 11.3,
+"end": 11.8
+},
+{
+"i": 34,
+"word": "through",
+"start": 11.8,
+"end": 12.08
+},
+{
+"i": 35,
+"word": "a",
+"start": 12.08,
+"end": 12.12
+},
+{
+"i": 36,
+"word": "graveyard",
+"start": 12.12,
+"end": 12.8
+},
+{
+"i": 37,
+"word": "of",
+"start": 12.8,
+"end": 12.91
+},
+{
+"i": 38,
+"word": "catastrophic",
+"start": 12.91,
+"end": 13.76
+},
+{
+"i": 39,
+"word": "decisions,",
+"start": 13.76,
+"end": 14.45
+},
+{
+"i": 40,
+"word": "all",
+"start": 14.59,
+"end": 14.83
+},
+{
+"i": 41,
+"word": "starting",
+"start": 14.83,
+"end": 15.3
+},
+{
+"i": 42,
+"word": "with",
+"start": 15.3,
+"end": 15.45
+},
+{
+"i": 43,
+"word": "something",
+"start": 15.45,
+"end": 15.9
+},
+{
+"i": 44,
+"word": "you've",
+"start": 15.9,
+"end": 16.12
+},
+{
+"i": 45,
+"word": "definitely",
+"start": 16.12,
+"end": 16.72
+},
+{
+"i": 46,
+"word": "done",
+"start": 16.72,
+"end": 17.04
+},
+{
+"i": 47,
+"word": "before.",
+"start": 17.04,
+"end": 17.49
+},
+{
+"i": 48,
+"word": "You've",
+"start": 17.83,
+"end": 18.01
+},
+{
+"i": 49,
+"word": "sent",
+"start": 18.01,
+"end": 18.28
+},
+{
+"i": 50,
+"word": "a",
+"start": 18.28,
+"end": 18.34
+},
+{
+"i": 51,
+"word": "text",
+"start": 18.34,
+"end": 18.9
+},
+{
+"i": 52,
+"word": "to",
+"start": 18.9,
+"end": 19.04
+},
+{
+"i": 53,
+"word": "the",
+"start": 19.04,
+"end": 19.12
+},
+{
+"i": 54,
+"word": "wrong",
+"start": 19.12,
+"end": 19.49
+},
+{
+"i": 55,
+"word": "person.",
+"start": 19.49,
+"end": 20.04
+},
+{
+"i": 56,
+"word": "Maybe",
+"start": 20.21,
+"end": 20.57
+},
+{
+"i": 57,
+"word": "hit",
+"start": 20.57,
+"end": 20.85
+},
+{
+"i": 58,
+"word": "'reply",
+"start": 20.85,
+"end": 21.37
+},
+{
+"i": 59,
+"word": "all'",
+"start": 21.37,
+"end": 21.81
+},
+{
+"i": 60,
+"word": "instead",
+"start": 21.81,
+"end": 22.21
+},
+{
+"i": 61,
+"word": "of",
+"start": 22.21,
+"end": 22.32
+},
+{
+"i": 62,
+"word": "just",
+"start": 22.32,
+"end": 22.63
+},
+{
+"i": 63,
+"word": "one",
+"start": 22.63,
+"end": 22.95
+},
+{
+"i": 64,
+"word": "coworker.",
+"start": 22.95,
+"end": 23.8
+},
+{
+"i": 65,
+"word": "Annoying,",
+"start": 23.87,
+"end": 24.5
+},
+{
+"i": 66,
+"word": "sure.",
+"start": 24.5,
+"end": 25.08
+},
+{
+"i": 67,
+"word": "Cost",
+"start": 25.12,
+"end": 25.53
+},
+{
+"i": 68,
+"word": "you?",
+"start": 25.53,
+"end": 25.81
+},
+{
+"i": 69,
+"word": "Your",
+"start": 25.95,
+"end": 26.15
+},
+{
+"i": 70,
+"word": "dignity",
+"start": 26.15,
+"end": 26.84
+},
+{
+"i": 72,
+"word": "and",
+"start": 26.89,
+"end": 27.07
+},
+{
+"i": 73,
+"word": "maybe",
+"start": 27.07,
+"end": 27.42
+},
+{
+"i": 74,
+"word": "zero",
+"start": 27.42,
+"end": 27.82
+},
+{
+"i": 75,
+"word": "dollars.",
+"start": 27.82,
+"end": 28.48
+},
+{
+"i": 76,
+"word": "But",
+"start": 28.54,
+"end": 28.74
+},
+{
+"i": 77,
+"word": "somewhere",
+"start": 28.74,
+"end": 29.22
+},
+{
+"i": 78,
+"word": "out",
+"start": 29.22,
+"end": 29.43
+},
+{
+"i": 79,
+"word": "there,",
+"start": 29.43,
+"end": 29.76
+},
+{
+"i": 80,
+"word": "the",
+"start": 29.81,
+"end": 29.9
+},
+{
+"i": 81,
+"word": "exact",
+"start": 29.9,
+"end": 30.42
+},
+{
+"i": 82,
+"word": "same",
+"start": 30.42,
+"end": 30.73
+},
+{
+"i": 83,
+"word": "slip",
+"start": 30.73,
+"end": 31.19
+},
+{
+"i": 84,
+"word": "cost",
+"start": 31.19,
+"end": 31.59
+},
+{
+"i": 85,
+"word": "someone",
+"start": 31.59,
+"end": 32.06
+},
+{
+"i": 86,
+"word": "$340",
+"start": 32.06,
+"end": 34.3
+},
+{
+"i": 87,
+"word": "million.",
+"start": 34.4,
+"end": 34.41
+},
+{
+"i": 88,
+"word": "And",
+"start": 34.49,
+"end": 34.5
+},
+{
+"i": 89,
+"word": "it",
+"start": 34.59,
+"end": 34.7
+},
+{
+"i": 90,
+"word": "happened",
+"start": 34.7,
+"end": 35.13
+},
+{
+"i": 91,
+"word": "because",
+"start": 35.13,
+"end": 35.51
+},
+{
+"i": 92,
+"word": "of",
+"start": 35.51,
+"end": 35.61
+},
+{
+"i": 93,
+"word": "a",
+"start": 35.61,
+"end": 35.67
+},
+{
+"i": 94,
+"word": "single",
+"start": 35.67,
+"end": 36.16
+},
+{
+"i": 95,
+"word": "click.",
+"start": 36.16,
+"end": 36.69
+},
+{
+"i": 96,
+"word": "It's",
+"start": 36.81,
+"end": 37.04
+},
+{
+"i": 97,
+"word": "December",
+"start": 37.04,
+"end": 37.59
+},
+{
+"i": 98,
+"word": "8th,",
+"start": 37.59,
+"end": 37.97
+},
+{
+"i": 99,
+"word": "2005,",
+"start": 38.06,
+"end": 39.14
+},
+{
+"i": 100,
+"word": "on",
+"start": 39.22,
+"end": 39.37
+},
+{
+"i": 101,
+"word": "a",
+"start": 39.37,
+"end": 39.44
+},
+{
+"i": 102,
+"word": "trading",
+"start": 39.44,
+"end": 39.88
+},
+{
+"i": 103,
+"word": "floor",
+"start": 39.88,
+"end": 40.27
+},
+{
+"i": 104,
+"word": "in",
+"start": 40.27,
+"end": 40.41
+},
+{
+"i": 105,
+"word": "Tokyo.",
+"start": 40.41,
+"end": 41.11
+},
+{
+"i": 106,
+"word": "A",
+"start": 41.23,
+"end": 41.32
+},
+{
+"i": 107,
+"word": "junior",
+"start": 41.32,
+"end": 41.77
+},
+{
+"i": 108,
+"word": "trader",
+"start": 41.77,
+"end": 42.27
+},
+{
+"i": 109,
+"word": "at",
+"start": 42.27,
+"end": 42.36
+},
+{
+"i": 110,
+"word": "Mizuho",
+"start": 42.36,
+"end": 42.92
+},
+{
+"i": 111,
+"word": "Securities",
+"start": 42.92,
+"end": 43.71
+},
+{
+"i": 112,
+"word": "has",
+"start": 43.71,
+"end": 43.97
+},
+{
+"i": 113,
+"word": "one",
+"start": 43.97,
+"end": 44.27
+},
+{
+"i": 114,
+"word": "simple",
+"start": 44.27,
+"end": 44.69
+},
+{
+"i": 115,
+"word": "job",
+"start": 44.69,
+"end": 45.04
+},
+{
+"i": 116,
+"word": "today.",
+"start": 45.04,
+"end": 45.63
+},
+{
+"i": 117,
+"word": "Sell",
+"start": 45.7,
+"end": 46.1
+},
+{
+"i": 118,
+"word": "one",
+"start": 46.1,
+"end": 46.35
+},
+{
+"i": 119,
+"word": "share",
+"start": 46.35,
+"end": 46.78
+},
+{
+"i": 120,
+"word": "of",
+"start": 46.78,
+"end": 46.88
+},
+{
+"i": 121,
+"word": "a",
+"start": 46.88,
+"end": 46.94
+},
+{
+"i": 122,
+"word": "small",
+"start": 46.94,
+"end": 47.35
+},
+{
+"i": 123,
+"word": "company,",
+"start": 47.35,
+"end": 47.89
+},
+{
+"i": 124,
+"word": "priced",
+"start": 47.97,
+"end": 48.39
+},
+{
+"i": 125,
+"word": "at",
+"start": 48.39,
+"end": 48.5
+},
+{
+"i": 126,
+"word": "610,000",
+"start": 48.5,
+"end": 50.01
+},
+{
+"i": 127,
+"word": "yen.",
+"start": 50.01,
+"end": 50.55
+},
+{
+"i": 128,
+"word": "Instead,",
+"start": 50.63,
+"end": 51.23
+},
+{
+"i": 129,
+"word": "he",
+"start": 51.23,
+"end": 51.46
+},
+{
+"i": 130,
+"word": "types",
+"start": 51.46,
+"end": 51.85
+},
+{
+"i": 131,
+"word": "the",
+"start": 51.85,
+"end": 51.99
+},
+{
+"i": 132,
+"word": "order",
+"start": 51.99,
+"end": 52.31
+},
+{
+"i": 133,
+"word": "backwards.",
+"start": 52.31,
+"end": 53.07
+},
+{
+"i": 134,
+"word": "Sell",
+"start": 53.13,
+"end": 53.47
+},
+{
+"i": 135,
+"word": "610,000",
+"start": 53.47,
+"end": 55.0
+},
+{
+"i": 136,
+"word": "shares.",
+"start": 55.0,
+"end": 55.65
+},
+{
+"i": 137,
+"word": "Priced",
+"start": 55.77,
+"end": 56.2
+},
+{
+"i": 138,
+"word": "at",
+"start": 56.2,
+"end": 56.33
+},
+{
+"i": 139,
+"word": "1",
+"start": 56.33,
+"end": 56.67
+},
+{
+"i": 140,
+"word": "yen",
+"start": 56.67,
+"end": 57.04
+},
+{
+"i": 141,
+"word": "each.",
+"start": 57.04,
+"end": 57.55
+},
+{
+"i": 142,
+"word": "He",
+"start": 57.69,
+"end": 57.82
+},
+{
+"i": 143,
+"word": "notices",
+"start": 57.82,
+"end": 58.43
+},
+{
+"i": 144,
+"word": "instantly.",
+"start": 58.43,
+"end": 59.25
+},
+{
+"i": 145,
+"word": "He",
+"start": 59.3,
+"end": 59.46
+},
+{
+"i": 146,
+"word": "tries",
+"start": 59.46,
+"end": 59.88
+},
+{
+"i": 147,
+"word": "to",
+"start": 59.88,
+"end": 60.0
+},
+{
+"i": 148,
+"word": "cancel",
+"start": 60.0,
+"end": 60.51
+},
+{
+"i": 149,
+"word": "it.",
+"start": 60.51,
+"end": 60.73
+},
+{
+"i": 150,
+"word": "But",
+"start": 60.81,
+"end": 61.0
+},
+{
+"i": 151,
+"word": "Japan's",
+"start": 61.0,
+"end": 61.52
+},
+{
+"i": 152,
+"word": "stock",
+"start": 61.51,
+"end": 61.9
+},
+{
+"i": 153,
+"word": "exchange",
+"start": 61.9,
+"end": 62.41
+},
+{
+"i": 154,
+"word": "software",
+"start": 62.41,
+"end": 63.0
+},
+{
+"i": 155,
+"word": "has",
+"start": 63.0,
+"end": 63.23
+},
+{
+"i": 156,
+"word": "a",
+"start": 63.23,
+"end": 63.28
+},
+{
+"i": 157,
+"word": "bug.",
+"start": 63.28,
+"end": 63.76
+},
+{
+"i": 158,
+"word": "The",
+"start": 63.95,
+"end": 64.06
+},
+{
+"i": 159,
+"word": "cancel",
+"start": 64.06,
+"end": 64.57
+},
+{
+"i": 160,
+"word": "button",
+"start": 64.57,
+"end": 64.95
+},
+{
+"i": 161,
+"word": "doesn't",
+"start": 64.95,
+"end": 65.3
+},
+{
+"i": 162,
+"word": "work.",
+"start": 65.3,
+"end": 65.81
+},
+{
+"i": 163,
+"word": "The",
+"start": 65.9,
+"end": 66.08
+},
+{
+"i": 164,
+"word": "order",
+"start": 66.08,
+"end": 66.44
+},
+{
+"i": 165,
+"word": "goes",
+"start": 66.44,
+"end": 66.77
+},
+{
+"i": 166,
+"word": "through",
+"start": 66.77,
+"end": 67.08
+},
+{
+"i": 167,
+"word": "anyway.",
+"start": 67.08,
+"end": 67.73
+},
+{
+"i": 168,
+"word": "Mizuho",
+"start": 67.81,
+"end": 68.45
+},
+{
+"i": 169,
+"word": "now",
+"start": 68.45,
+"end": 68.74
+},
+{
+"i": 170,
+"word": "owes",
+"start": 68.74,
+"end": 69.08
+},
+{
+"i": 171,
+"word": "41",
+"start": 69.08,
+"end": 69.75
+},
+{
+"i": 172,
+"word": "times",
+"start": 69.75,
+"end": 70.22
+},
+{
+"i": 173,
+"word": "more",
+"start": 70.22,
+"end": 70.47
+},
+{
+"i": 174,
+"word": "shares",
+"start": 70.47,
+"end": 71.02
+},
+{
+"i": 175,
+"word": "than",
+"start": 71.02,
+"end": 71.18
+},
+{
+"i": 176,
+"word": "the",
+"start": 71.18,
+"end": 71.27
+},
+{
+"i": 177,
+"word": "company",
+"start": 71.27,
+"end": 71.76
+},
+{
+"i": 178,
+"word": "had",
+"start": 71.76,
+"end": 71.97
+},
+{
+"i": 179,
+"word": "ever",
+"start": 71.97,
+"end": 72.27
+},
+{
+"i": 180,
+"word": "issued.",
+"start": 72.27,
+"end": 72.8
+},
+{
+"i": 181,
+"word": "By",
+"start": 72.99,
+"end": 73.12
+},
+{
+"i": 182,
+"word": "the",
+"start": 73.12,
+"end": 73.25
+},
+{
+"i": 183,
+"word": "time",
+"start": 73.25,
+"end": 73.6
+},
+{
+"i": 184,
+"word": "the",
+"start": 73.6,
+"end": 73.69
+},
+{
+"i": 185,
+"word": "dust",
+"start": 73.69,
+"end": 74.04
+},
+{
+"i": 186,
+"word": "settles,",
+"start": 74.04,
+"end": 74.6
+},
+{
+"i": 187,
+"word": "they've",
+"start": 74.65,
+"end": 74.85
+},
+{
+"i": 188,
+"word": "lost",
+"start": 74.85,
+"end": 75.21
+},
+{
+"i": 189,
+"word": "around",
+"start": 75.21,
+"end": 75.57
+},
+{
+"i": 190,
+"word": "$340",
+"start": 75.57,
+"end": 77.78
+},
+{
+"i": 191,
+"word": "million.",
+"start": 77.86,
+"end": 77.87
+},
+{
+"i": 192,
+"word": "One",
+"start": 77.93,
+"end": 78.25
+},
+{
+"i": 193,
+"word": "typo.",
+"start": 78.25,
+"end": 78.87
+},
+{
+"i": 194,
+"word": "One",
+"start": 78.98,
+"end": 79.3
+},
+{
+"i": 195,
+"word": "broken",
+"start": 79.3,
+"end": 79.72
+},
+{
+"i": 196,
+"word": "button.",
+"start": 79.72,
+"end": 80.24
+},
+{
+"i": 197,
+"word": "$340",
+"start": 80.32,
+"end": 82.42
+},
+{
+"i": 198,
+"word": "million",
+"start": 82.42,
+"end": 82.43
+},
+{
+"i": 199,
+"word": "gone.",
+"start": 82.42,
+"end": 82.97
+},
+{
+"i": 200,
+"word": "Seven",
+"start": 83.11,
+"end": 83.55
+},
+{
+"i": 201,
+"word": "years",
+"start": 83.55,
+"end": 83.88
+},
+{
+"i": 202,
+"word": "later,",
+"start": 83.88,
+"end": 84.33
+},
+{
+"i": 203,
+"word": "at",
+"start": 84.33,
+"end": 84.55
+},
+{
+"i": 204,
+"word": "Knight",
+"start": 84.55,
+"end": 84.81
+},
+{
+"i": 205,
+"word": "Capital",
+"start": 84.81,
+"end": 85.41
+},
+{
+"i": 206,
+"word": "in",
+"start": 85.41,
+"end": 85.56
+},
+{
+"i": 207,
+"word": "New",
+"start": 85.56,
+"end": 85.65
+},
+{
+"i": 208,
+"word": "York.",
+"start": 85.65,
+"end": 86.2
+},
+{
+"i": 209,
+"word": "Engineers",
+"start": 86.33,
+"end": 87.02
+},
+{
+"i": 210,
+"word": "roll",
+"start": 87.02,
+"end": 87.37
+},
+{
+"i": 211,
+"word": "out",
+"start": 87.37,
+"end": 87.53
+},
+{
+"i": 212,
+"word": "new",
+"start": 87.53,
+"end": 87.79
+},
+{
+"i": 213,
+"word": "trading",
+"start": 87.79,
+"end": 88.23
+},
+{
+"i": 214,
+"word": "software",
+"start": 88.23,
+"end": 88.81
+},
+{
+"i": 215,
+"word": "to",
+"start": 88.81,
+"end": 88.98
+},
+{
+"i": 216,
+"word": "eight",
+"start": 89.05,
+"end": 89.28
+},
+{
+"i": 217,
+"word": "servers.",
+"start": 89.28,
+"end": 89.96
+},
+{
+"i": 218,
+"word": "Seven",
+"start": 90.03,
+"end": 90.46
+},
+{
+"i": 219,
+"word": "of",
+"start": 90.46,
+"end": 90.57
+},
+{
+"i": 220,
+"word": "them",
+"start": 90.57,
+"end": 90.81
+},
+{
+"i": 221,
+"word": "update",
+"start": 90.81,
+"end": 91.26
+},
+{
+"i": 222,
+"word": "perfectly.",
+"start": 91.33,
+"end": 92.06
+},
+{
+"i": 223,
+"word": "On",
+"start": 92.12,
+"end": 92.3
+},
+{
+"i": 224,
+"word": "the",
+"start": 92.3,
+"end": 92.48
+},
+{
+"i": 225,
+"word": "eighth,",
+"start": 92.48,
+"end": 92.86
+},
+{
+"i": 226,
+"word": "old",
+"start": 92.86,
+"end": 93.3
+},
+{
+"i": 227,
+"word": "dead",
+"start": 93.3,
+"end": 93.61
+},
+{
+"i": 228,
+"word": "code",
+"start": 93.61,
+"end": 94.1
+},
+{
+"i": 230,
+"word": "dormant",
+"start": 94.2,
+"end": 94.65
+},
+{
+"i": 231,
+"word": "for",
+"start": 94.65,
+"end": 94.85
+},
+{
+"i": 232,
+"word": "years",
+"start": 94.85,
+"end": 95.41
+},
+{
+"i": 234,
+"word": "wakes",
+"start": 95.41,
+"end": 95.8
+},
+{
+"i": 235,
+"word": "back",
+"start": 95.8,
+"end": 96.13
+},
+{
+"i": 236,
+"word": "up.",
+"start": 96.13,
+"end": 96.47
+},
+{
+"i": 238,
+"word": "AM.",
+"start": 97.66,
+"end": 98.03
+},
+{
+"i": 239,
+"word": "The",
+"start": 98.15,
+"end": 98.27
+},
+{
+"i": 240,
+"word": "market",
+"start": 98.27,
+"end": 98.74
+},
+{
+"i": 241,
+"word": "opens.",
+"start": 98.74,
+"end": 99.38
+},
+{
+"i": 242,
+"word": "That",
+"start": 99.45,
+"end": 99.77
+},
+{
+"i": 243,
+"word": "eighth",
+"start": 99.77,
+"end": 100.01
+},
+{
+"i": 244,
+"word": "server",
+"start": 100.01,
+"end": 100.5
+},
+{
+"i": 245,
+"word": "starts",
+"start": 100.5,
+"end": 100.87
+},
+{
+"i": 246,
+"word": "trading",
+"start": 100.87,
+"end": 101.33
+},
+{
+"i": 247,
+"word": "on",
+"start": 101.33,
+"end": 101.47
+},
+{
+"i": 248,
+"word": "its",
+"start": 101.47,
+"end": 101.64
+},
+{
+"i": 249,
+"word": "own.",
+"start": 101.64,
+"end": 102.08
+},
+{
+"i": 250,
+"word": "Buying",
+"start": 102.16,
+"end": 102.67
+},
+{
+"i": 251,
+"word": "high.",
+"start": 102.67,
+"end": 103.22
+},
+{
+"i": 252,
+"word": "Selling",
+"start": 103.28,
+"end": 103.81
+},
+{
+"i": 253,
+"word": "low.",
+"start": 103.81,
+"end": 104.35
+},
+{
+"i": 254,
+"word": "On",
+"start": 104.42,
+"end": 104.61
+},
+{
+"i": 255,
+"word": "150",
+"start": 104.61,
+"end": 105.77
+},
+{
+"i": 256,
+"word": "different",
+"start": 105.77,
+"end": 106.18
+},
+{
+"i": 257,
+"word": "stocks.",
+"start": 106.18,
+"end": 106.8
+},
+{
+"i": 258,
+"word": "Completely",
+"start": 106.88,
+"end": 107.64
+},
+{
+"i": 259,
+"word": "out",
+"start": 107.64,
+"end": 107.81
+},
+{
+"i": 260,
+"word": "of",
+"start": 107.81,
+"end": 107.9
+},
+{
+"i": 261,
+"word": "control.",
+"start": 107.9,
+"end": 108.69
+},
+{
+"i": 262,
+"word": "Nobody",
+"start": 108.75,
+"end": 109.23
+},
+{
+"i": 263,
+"word": "notices.",
+"start": 109.23,
+"end": 109.95
+},
+{
+"i": 264,
+"word": "Not",
+"start": 110.03,
+"end": 110.32
+},
+{
+"i": 265,
+"word": "for",
+"start": 110.32,
+"end": 110.51
+},
+{
+"i": 266,
+"word": "45",
+"start": 110.51,
+"end": 111.29
+},
+{
+"i": 267,
+"word": "minutes.",
+"start": 111.29,
+"end": 111.82
+},
+{
+"i": 268,
+"word": "By",
+"start": 111.92,
+"end": 112.08
+},
+{
+"i": 269,
+"word": "the",
+"start": 112.08,
+"end": 112.19
+},
+{
+"i": 270,
+"word": "time",
+"start": 112.19,
+"end": 112.54
+},
+{
+"i": 271,
+"word": "someone",
+"start": 112.54,
+"end": 112.98
+},
+{
+"i": 272,
+"word": "pulls",
+"start": 112.98,
+"end": 113.32
+},
+{
+"i": 273,
+"word": "the",
+"start": 113.32,
+"end": 113.42
+},
+{
+"i": 274,
+"word": "plug,",
+"start": 113.42,
+"end": 113.97
+},
+{
+"i": 275,
+"word": "it's",
+"start": 114.01,
+"end": 114.23
+},
+{
+"i": 276,
+"word": "too",
+"start": 114.23,
+"end": 114.45
+},
+{
+"i": 277,
+"word": "late.",
+"start": 114.45,
+"end": 114.93
+},
+{
+"i": 278,
+"word": "Knight",
+"start": 115.02,
+"end": 115.33
+},
+{
+"i": 279,
+"word": "Capital",
+"start": 115.33,
+"end": 115.88
+},
+{
+"i": 280,
+"word": "has",
+"start": 115.88,
+"end": 116.09
+},
+{
+"i": 281,
+"word": "lost",
+"start": 116.09,
+"end": 116.47
+},
+{
+"i": 282,
+"word": "$440",
+"start": 116.47,
+"end": 118.68
+},
+{
+"i": 283,
+"word": "million.",
+"start": 118.74,
+"end": 118.75
+},
+{
+"i": 284,
+"word": "More",
+"start": 118.79,
+"end": 119.08
+},
+{
+"i": 285,
+"word": "than",
+"start": 119.08,
+"end": 119.26
+},
+{
+"i": 286,
+"word": "the",
+"start": 119.26,
+"end": 119.33
+},
+{
+"i": 287,
+"word": "entire",
+"start": 119.33,
+"end": 119.89
+},
+{
+"i": 288,
+"word": "company",
+"start": 119.89,
+"end": 120.36
+},
+{
+"i": 289,
+"word": "was",
+"start": 120.36,
+"end": 120.58
+},
+{
+"i": 290,
+"word": "worth.",
+"start": 120.58,
+"end": 121.08
+},
+{
+"i": 291,
+"word": "Gone",
+"start": 121.18,
+"end": 121.59
+},
+{
+"i": 292,
+"word": "in",
+"start": 121.59,
+"end": 121.71
+},
+{
+"i": 293,
+"word": "less",
+"start": 121.71,
+"end": 122.03
+},
+{
+"i": 294,
+"word": "time",
+"start": 122.03,
+"end": 122.42
+},
+{
+"i": 295,
+"word": "than",
+"start": 122.42,
+"end": 122.58
+},
+{
+"i": 296,
+"word": "it",
+"start": 122.58,
+"end": 122.7
+},
+{
+"i": 297,
+"word": "takes",
+"start": 122.7,
+"end": 123.02
+},
+{
+"i": 298,
+"word": "to",
+"start": 123.02,
+"end": 123.15
+},
+{
+"i": 299,
+"word": "watch",
+"start": 123.15,
+"end": 123.52
+},
+{
+"i": 300,
+"word": "this",
+"start": 123.52,
+"end": 123.74
+},
+{
+"i": 301,
+"word": "video",
+"start": 123.74,
+"end": 124.17
+},
+{
+"i": 302,
+"word": "twice.",
+"start": 124.17,
+"end": 124.79
+},
+{
+"i": 303,
+"word": "But",
+"start": 124.9,
+"end": 125.05
+},
+{
+"i": 304,
+"word": "some",
+"start": 125.05,
+"end": 125.31
+},
+{
+"i": 305,
+"word": "of",
+"start": 125.31,
+"end": 125.42
+},
+{
+"i": 306,
+"word": "the",
+"start": 125.42,
+"end": 125.49
+},
+{
+"i": 307,
+"word": "most",
+"start": 125.49,
+"end": 125.86
+},
+{
+"i": 308,
+"word": "expensive",
+"start": 125.86,
+"end": 126.46
+},
+{
+"i": 309,
+"word": "mistakes",
+"start": 126.46,
+"end": 127.11
+},
+{
+"i": 310,
+"word": "were",
+"start": 127.11,
+"end": 127.31
+},
+{
+"i": 311,
+"word": "never",
+"start": 127.31,
+"end": 127.73
+},
+{
+"i": 312,
+"word": "about",
+"start": 127.73,
+"end": 128.07
+},
+{
+"i": 313,
+"word": "doing",
+"start": 128.07,
+"end": 128.37
+},
+{
+"i": 314,
+"word": "something",
+"start": 128.37,
+"end": 128.78
+},
+{
+"i": 315,
+"word": "wrong.",
+"start": 128.78,
+"end": 129.33
+},
+{
+"i": 316,
+"word": "They",
+"start": 129.42,
+"end": 129.56
+},
+{
+"i": 317,
+"word": "were",
+"start": 129.56,
+"end": 129.76
+},
+{
+"i": 318,
+"word": "about",
+"start": 129.76,
+"end": 130.08
+},
+{
+"i": 319,
+"word": "saying",
+"start": 130.08,
+"end": 130.55
+},
+{
+"i": 320,
+"word": "no.",
+"start": 130.55,
+"end": 131.12
+},
+{
+"i": 321,
+"word": "In",
+"start": 131.19,
+"end": 131.37
+},
+{
+"i": 322,
+"word": "2000,",
+"start": 131.37,
+"end": 132.25
+},
+{
+"i": 323,
+"word": "a",
+"start": 132.31,
+"end": 132.39
+},
+{
+"i": 324,
+"word": "small",
+"start": 132.39,
+"end": 132.89
+},
+{
+"i": 325,
+"word": "DVD-by-mail",
+"start": 132.89,
+"end": 134.17
+},
+{
+"i": 326,
+"word": "startup",
+"start": 134.17,
+"end": 134.7
+},
+{
+"i": 327,
+"word": "called",
+"start": 134.7,
+"end": 135.08
+},
+{
+"i": 328,
+"word": "Netflix",
+"start": 135.08,
+"end": 135.72
+},
+{
+"i": 329,
+"word": "walks",
+"start": 135.72,
+"end": 136.16
+},
+{
+"i": 330,
+"word": "into",
+"start": 136.16,
+"end": 136.37
+},
+{
+"i": 331,
+"word": "Blockbuster's",
+"start": 136.37,
+"end": 137.11
+},
+{
+"i": 332,
+"word": "headquarters.",
+"start": 137.15,
+"end": 137.93
+},
+{
+"i": 333,
+"word": "They",
+"start": 138.03,
+"end": 138.21
+},
+{
+"i": 334,
+"word": "offer",
+"start": 138.21,
+"end": 138.54
+},
+{
+"i": 335,
+"word": "to",
+"start": 138.54,
+"end": 138.64
+},
+{
+"i": 336,
+"word": "sell",
+"start": 138.64,
+"end": 139.03
+},
+{
+"i": 337,
+"word": "the",
+"start": 139.03,
+"end": 139.12
+},
+{
+"i": 338,
+"word": "entire",
+"start": 139.12,
+"end": 139.68
+},
+{
+"i": 339,
+"word": "company.",
+"start": 139.68,
+"end": 140.28
+},
+{
+"i": 340,
+"word": "For",
+"start": 140.32,
+"end": 140.51
+},
+{
+"i": 341,
+"word": "$50",
+"start": 140.51,
+"end": 142.11
+},
+{
+"i": 342,
+"word": "million.",
+"start": 142.16,
+"end": 142.16
+},
+{
+"i": 343,
+"word": "Blockbuster's",
+"start": 142.2,
+"end": 142.97
+},
+{
+"i": 344,
+"word": "CEO",
+"start": 142.96,
+"end": 143.76
+},
+{
+"i": 345,
+"word": "laughs",
+"start": 143.76,
+"end": 144.18
+},
+{
+"i": 346,
+"word": "them",
+"start": 144.18,
+"end": 144.36
+},
+{
+"i": 347,
+"word": "out",
+"start": 144.36,
+"end": 144.51
+},
+{
+"i": 348,
+"word": "of",
+"start": 144.51,
+"end": 144.61
+},
+{
+"i": 349,
+"word": "the",
+"start": 144.61,
+"end": 144.69
+},
+{
+"i": 350,
+"word": "room.",
+"start": 144.69,
+"end": 145.23
+},
+{
+"i": 351,
+"word": "Netflix",
+"start": 145.34,
+"end": 145.97
+},
+{
+"i": 352,
+"word": "is",
+"start": 145.97,
+"end": 146.12
+},
+{
+"i": 353,
+"word": "worth",
+"start": 146.12,
+"end": 146.43
+},
+{
+"i": 354,
+"word": "over",
+"start": 146.43,
+"end": 146.75
+},
+{
+"i": 355,
+"word": "a",
+"start": 146.75,
+"end": 146.78
+},
+{
+"i": 356,
+"word": "thousand",
+"start": 146.78,
+"end": 147.36
+},
+{
+"i": 357,
+"word": "times",
+"start": 147.36,
+"end": 147.78
+},
+{
+"i": 358,
+"word": "that",
+"start": 147.78,
+"end": 148.04
+},
+{
+"i": 359,
+"word": "today.",
+"start": 148.04,
+"end": 148.62
+},
+{
+"i": 360,
+"word": "Blockbuster",
+"start": 148.69,
+"end": 149.5
+},
+{
+"i": 361,
+"word": "is",
+"start": 149.5,
+"end": 149.64
+},
+{
+"i": 362,
+"word": "a",
+"start": 149.64,
+"end": 149.7
+},
+{
+"i": 363,
+"word": "single",
+"start": 149.7,
+"end": 150.15
+},
+{
+"i": 364,
+"word": "store",
+"start": 150.15,
+"end": 150.62
+},
+{
+"i": 365,
+"word": "in",
+"start": 150.62,
+"end": 150.74
+},
+{
+"i": 366,
+"word": "Oregon,",
+"start": 150.74,
+"end": 151.32
+},
+{
+"i": 367,
+"word": "kept",
+"start": 151.35,
+"end": 151.67
+},
+{
+"i": 368,
+"word": "alive",
+"start": 151.67,
+"end": 152.18
+},
+{
+"i": 369,
+"word": "as",
+"start": 152.18,
+"end": 152.31
+},
+{
+"i": 370,
+"word": "a",
+"start": 152.31,
+"end": 152.38
+},
+{
+"i": 371,
+"word": "tourist",
+"start": 152.38,
+"end": 152.88
+},
+{
+"i": 372,
+"word": "attraction.",
+"start": 152.88,
+"end": 153.6
+},
+{
+"i": 373,
+"word": "And",
+"start": 153.67,
+"end": 153.82
+},
+{
+"i": 374,
+"word": "it's",
+"start": 153.82,
+"end": 154.0
+},
+{
+"i": 375,
+"word": "not",
+"start": 154.0,
+"end": 154.24
+},
+{
+"i": 376,
+"word": "even",
+"start": 154.24,
+"end": 154.52
+},
+{
+"i": 377,
+"word": "the",
+"start": 154.52,
+"end": 154.6
+},
+{
+"i": 378,
+"word": "worst",
+"start": 154.6,
+"end": 155.07
+},
+{
+"i": 379,
+"word": "'no'",
+"start": 155.07,
+"end": 155.48
+},
+{
+"i": 380,
+"word": "in",
+"start": 155.48,
+"end": 155.59
+},
+{
+"i": 381,
+"word": "history.",
+"start": 155.59,
+"end": 156.26
+},
+{
+"i": 382,
+"word": "In",
+"start": 156.34,
+"end": 156.5
+},
+{
+"i": 383,
+"word": "1999,",
+"start": 156.59,
+"end": 157.88
+},
+{
+"i": 384,
+"word": "Google's",
+"start": 157.96,
+"end": 158.55
+},
+{
+"i": 385,
+"word": "founders",
+"start": 158.74,
+"end": 158.75
+},
+{
+"i": 386,
+"word": "offer",
+"start": 158.95,
+"end": 159.28
+},
+{
+"i": 387,
+"word": "to",
+"start": 159.28,
+"end": 159.37
+},
+{
+"i": 388,
+"word": "sell",
+"start": 159.37,
+"end": 159.76
+},
+{
+"i": 389,
+"word": "their",
+"start": 159.76,
+"end": 159.93
+},
+{
+"i": 390,
+"word": "search",
+"start": 159.93,
+"end": 160.3
+},
+{
+"i": 391,
+"word": "engine.",
+"start": 160.3,
+"end": 160.74
+},
+{
+"i": 392,
+"word": "To",
+"start": 160.84,
+"end": 161.01
+},
+{
+"i": 393,
+"word": "a",
+"start": 161.01,
+"end": 161.05
+},
+{
+"i": 394,
+"word": "company",
+"start": 161.05,
+"end": 161.53
+},
+{
+"i": 395,
+"word": "called",
+"start": 161.53,
+"end": 161.94
+},
+{
+"i": 396,
+"word": "Excite.",
+"start": 161.94,
+"end": 162.59
+},
+{
+"i": 397,
+"word": "Asking",
+"start": 162.68,
+"end": 163.16
+},
+{
+"i": 398,
+"word": "price:",
+"start": 163.16,
+"end": 163.63
+},
+{
+"i": 399,
+"word": "$750,000.",
+"start": 163.7,
+"end": 166.04
+},
+{
+"i": 400,
+"word": "Excite",
+"start": 166.12,
+"end": 166.63
+},
+{
+"i": 401,
+"word": "says",
+"start": 166.63,
+"end": 166.98
+},
+{
+"i": 402,
+"word": "no",
+"start": 166.98,
+"end": 167.32
+},
+{
+"i": 403,
+"word": "too.",
+"start": 167.32,
+"end": 167.88
+},
+{
+"i": 404,
+"word": "Google",
+"start": 167.98,
+"end": 168.46
+},
+{
+"i": 405,
+"word": "is",
+"start": 168.46,
+"end": 168.61
+},
+{
+"i": 406,
+"word": "worth",
+"start": 168.61,
+"end": 168.92
+},
+{
+"i": 407,
+"word": "more",
+"start": 168.92,
+"end": 169.21
+},
+{
+"i": 408,
+"word": "than",
+"start": 169.21,
+"end": 169.39
+},
+{
+"i": 409,
+"word": "the",
+"start": 169.39,
+"end": 169.45
+},
+{
+"i": 410,
+"word": "entire",
+"start": 169.45,
+"end": 170.09
+},
+{
+"i": 411,
+"word": "economy",
+"start": 170.09,
+"end": 170.69
+},
+{
+"i": 412,
+"word": "of",
+"start": 170.69,
+"end": 170.82
+},
+{
+"i": 413,
+"word": "most",
+"start": 170.82,
+"end": 171.19
+},
+{
+"i": 414,
+"word": "countries",
+"start": 171.19,
+"end": 171.73
+},
+{
+"i": 415,
+"word": "on",
+"start": 171.73,
+"end": 171.93
+},
+{
+"i": 416,
+"word": "Earth.",
+"start": 171.93,
+"end": 172.39
+},
+{
+"i": 417,
+"word": "Some",
+"start": 172.49,
+"end": 172.78
+},
+{
+"i": 418,
+"word": "mistakes",
+"start": 172.78,
+"end": 173.38
+},
+{
+"i": 419,
+"word": "don't",
+"start": 173.38,
+"end": 173.66
+},
+{
+"i": 420,
+"word": "need",
+"start": 173.66,
+"end": 173.92
+},
+{
+"i": 421,
+"word": "malice.",
+"start": 173.92,
+"end": 174.54
+},
+{
+"i": 422,
+"word": "Just",
+"start": 174.66,
+"end": 175.05
+},
+{
+"i": 423,
+"word": "two",
+"start": 175.05,
+"end": 175.27
+},
+{
+"i": 424,
+"word": "teams",
+"start": 175.27,
+"end": 175.8
+},
+{
+"i": 425,
+"word": "using",
+"start": 175.8,
+"end": 176.16
+},
+{
+"i": 426,
+"word": "different",
+"start": 176.16,
+"end": 176.55
+},
+{
+"i": 427,
+"word": "math.",
+"start": 176.55,
+"end": 177.04
+},
+{
+"i": 428,
+"word": "In",
+"start": 177.16,
+"end": 177.34
+},
+{
+"i": 429,
+"word": "1999,",
+"start": 177.43,
+"end": 178.67
+},
+{
+"i": 430,
+"word": "NASA",
+"start": 178.77,
+"end": 179.27
+},
+{
+"i": 431,
+"word": "sends",
+"start": 179.27,
+"end": 179.63
+},
+{
+"i": 432,
+"word": "a",
+"start": 179.63,
+"end": 179.69
+},
+{
+"i": 433,
+"word": "$327",
+"start": 179.69,
+"end": 182.08
+},
+{
+"i": 434,
+"word": "million",
+"start": 182.08,
+"end": 182.09
+},
+{
+"i": 435,
+"word": "satellite",
+"start": 182.08,
+"end": 182.67
+},
+{
+"i": 436,
+"word": "to",
+"start": 182.67,
+"end": 182.79
+},
+{
+"i": 437,
+"word": "Mars.",
+"start": 182.79,
+"end": 183.42
+},
+{
+"i": 438,
+"word": "One",
+"start": 183.52,
+"end": 183.84
+},
+{
+"i": 439,
+"word": "engineering",
+"start": 183.84,
+"end": 184.47
+},
+{
+"i": 440,
+"word": "team",
+"start": 184.47,
+"end": 184.83
+},
+{
+"i": 441,
+"word": "calculates",
+"start": 184.83,
+"end": 185.52
+},
+{
+"i": 442,
+"word": "thruster",
+"start": 185.52,
+"end": 185.99
+},
+{
+"i": 443,
+"word": "force",
+"start": 185.99,
+"end": 186.45
+},
+{
+"i": 444,
+"word": "in",
+"start": 186.45,
+"end": 186.66
+},
+{
+"i": 445,
+"word": "pound-seconds.",
+"start": 186.66,
+"end": 187.71
+},
+{
+"i": 446,
+"word": "The",
+"start": 187.76,
+"end": 187.86
+},
+{
+"i": 447,
+"word": "imperial",
+"start": 187.86,
+"end": 188.55
+},
+{
+"i": 448,
+"word": "unit.",
+"start": 188.55,
+"end": 189.07
+},
+{
+"i": 449,
+"word": "Another",
+"start": 189.2,
+"end": 189.58
+},
+{
+"i": 450,
+"word": "team,",
+"start": 189.58,
+"end": 190.0
+},
+{
+"i": 451,
+"word": "expecting",
+"start": 190.0,
+"end": 190.65
+},
+{
+"i": 452,
+"word": "metric,",
+"start": 190.65,
+"end": 191.22
+},
+{
+"i": 453,
+"word": "reads",
+"start": 191.31,
+"end": 191.63
+},
+{
+"i": 454,
+"word": "that",
+"start": 191.63,
+"end": 191.87
+},
+{
+"i": 455,
+"word": "same",
+"start": 191.87,
+"end": 192.21
+},
+{
+"i": 456,
+"word": "number",
+"start": 192.21,
+"end": 192.69
+},
+{
+"i": 457,
+"word": "as",
+"start": 192.69,
+"end": 192.91
+},
+{
+"i": 458,
+"word": "newton-seconds.",
+"start": 192.91,
+"end": 193.96
+},
+{
+"i": 459,
+"word": "Nobody",
+"start": 194.05,
+"end": 194.54
+},
+{
+"i": 460,
+"word": "catches",
+"start": 194.54,
+"end": 194.98
+},
+{
+"i": 461,
+"word": "the",
+"start": 194.98,
+"end": 195.08
+},
+{
+"i": 462,
+"word": "difference.",
+"start": 195.08,
+"end": 195.68
+},
+{
+"i": 463,
+"word": "The",
+"start": 195.77,
+"end": 195.89
+},
+{
+"i": 464,
+"word": "spacecraft",
+"start": 195.89,
+"end": 196.66
+},
+{
+"i": 465,
+"word": "approaches",
+"start": 196.66,
+"end": 197.2
+},
+{
+"i": 466,
+"word": "Mars",
+"start": 197.2,
+"end": 197.69
+},
+{
+"i": 467,
+"word": "at",
+"start": 197.69,
+"end": 197.8
+},
+{
+"i": 468,
+"word": "the",
+"start": 197.8,
+"end": 197.88
+},
+{
+"i": 469,
+"word": "wrong",
+"start": 197.88,
+"end": 198.33
+},
+{
+"i": 470,
+"word": "angle.",
+"start": 198.33,
+"end": 198.84
+},
+{
+"i": 471,
+"word": "Dips",
+"start": 198.93,
+"end": 199.3
+},
+{
+"i": 472,
+"word": "too",
+"start": 199.3,
+"end": 199.53
+},
+{
+"i": 473,
+"word": "low",
+"start": 199.53,
+"end": 199.94
+},
+{
+"i": 474,
+"word": "into",
+"start": 199.94,
+"end": 200.16
+},
+{
+"i": 475,
+"word": "the",
+"start": 200.16,
+"end": 200.33
+},
+{
+"i": 476,
+"word": "atmosphere.",
+"start": 200.33,
+"end": 201.05
+},
+{
+"i": 477,
+"word": "And",
+"start": 201.17,
+"end": 201.33
+},
+{
+"i": 478,
+"word": "disintegrates.",
+"start": 201.33,
+"end": 202.26
+},
+{
+"i": 479,
+"word": "$327",
+"start": 202.34,
+"end": 205.04
+},
+{
+"i": 480,
+"word": "million.",
+"start": 205.08,
+"end": 205.09
+},
+{
+"i": 481,
+"word": "Nine",
+"start": 205.12,
+"end": 205.51
+},
+{
+"i": 482,
+"word": "months",
+"start": 205.51,
+"end": 205.9
+},
+{
+"i": 483,
+"word": "of",
+"start": 205.9,
+"end": 206.01
+},
+{
+"i": 484,
+"word": "travel.",
+"start": 206.01,
+"end": 206.61
+},
+{
+"i": 485,
+"word": "Gone,",
+"start": 206.7,
+"end": 207.19
+},
+{
+"i": 486,
+"word": "because",
+"start": 207.41,
+"end": 207.42
+},
+{
+"i": 487,
+"word": "two",
+"start": 207.64,
+"end": 207.85
+},
+{
+"i": 488,
+"word": "teams",
+"start": 207.85,
+"end": 208.39
+},
+{
+"i": 489,
+"word": "never",
+"start": 208.39,
+"end": 208.77
+},
+{
+"i": 490,
+"word": "agreed",
+"start": 208.77,
+"end": 209.21
+},
+{
+"i": 491,
+"word": "on",
+"start": 209.21,
+"end": 209.35
+},
+{
+"i": 492,
+"word": "a",
+"start": 209.35,
+"end": 209.39
+},
+{
+"i": 493,
+"word": "unit",
+"start": 209.39,
+"end": 209.79
+},
+{
+"i": 494,
+"word": "of",
+"start": 209.79,
+"end": 209.91
+},
+{
+"i": 495,
+"word": "measurement.",
+"start": 209.91,
+"end": 210.51
+},
+{
+"i": 496,
+"word": "Not",
+"start": 210.62,
+"end": 210.96
+},
+{
+"i": 497,
+"word": "every",
+"start": 210.96,
+"end": 211.23
+},
+{
+"i": 498,
+"word": "mistake",
+"start": 211.23,
+"end": 211.82
+},
+{
+"i": 499,
+"word": "needs",
+"start": 211.82,
+"end": 212.21
+},
+{
+"i": 500,
+"word": "an",
+"start": 212.21,
+"end": 212.31
+},
+{
+"i": 501,
+"word": "explosion.",
+"start": 212.31,
+"end": 213.1
+},
+{
+"i": 502,
+"word": "Sometimes",
+"start": 213.18,
+"end": 213.89
+},
+{
+"i": 503,
+"word": "all",
+"start": 213.89,
+"end": 214.16
+},
+{
+"i": 504,
+"word": "it",
+"start": 214.16,
+"end": 214.27
+},
+{
+"i": 505,
+"word": "takes",
+"start": 214.27,
+"end": 214.66
+},
+{
+"i": 506,
+"word": "is",
+"start": 214.66,
+"end": 214.79
+},
+{
+"i": 507,
+"word": "a",
+"start": 214.79,
+"end": 214.83
+},
+{
+"i": 508,
+"word": "microphone.",
+"start": 214.83,
+"end": 215.67
+},
+{
+"i": 509,
+"word": "1991.",
+"start": 215.8,
+"end": 217.26
+},
+{
+"i": 510,
+"word": "Gerald",
+"start": 217.4,
+"end": 217.83
+},
+{
+"i": 511,
+"word": "Ratner",
+"start": 217.83,
+"end": 218.34
+},
+{
+"i": 512,
+"word": "runs",
+"start": 218.34,
+"end": 218.72
+},
+{
+"i": 513,
+"word": "the",
+"start": 218.72,
+"end": 218.83
+},
+{
+"i": 514,
+"word": "biggest",
+"start": 218.83,
+"end": 219.29
+},
+{
+"i": 515,
+"word": "jewelry",
+"start": 219.29,
+"end": 219.75
+},
+{
+"i": 516,
+"word": "chain",
+"start": 219.75,
+"end": 220.14
+},
+{
+"i": 517,
+"word": "in",
+"start": 220.14,
+"end": 220.29
+},
+{
+"i": 518,
+"word": "Britain.",
+"start": 220.29,
+"end": 220.81
+},
+{
+"i": 519,
+"word": "He's",
+"start": 220.87,
+"end": 221.19
+},
+{
+"i": 520,
+"word": "giving",
+"start": 221.3,
+"end": 221.31
+},
+{
+"i": 521,
+"word": "a",
+"start": 221.43,
+"end": 221.47
+},
+{
+"i": 522,
+"word": "speech",
+"start": 221.47,
+"end": 222.0
+},
+{
+"i": 523,
+"word": "to",
+"start": 222.0,
+"end": 222.15
+},
+{
+"i": 524,
+"word": "hundreds",
+"start": 222.15,
+"end": 222.64
+},
+{
+"i": 525,
+"word": "of",
+"start": 222.64,
+"end": 222.74
+},
+{
+"i": 526,
+"word": "business",
+"start": 222.74,
+"end": 223.18
+},
+{
+"i": 527,
+"word": "leaders.",
+"start": 223.18,
+"end": 223.69
+},
+{
+"i": 528,
+"word": "Feeling",
+"start": 223.78,
+"end": 224.22
+},
+{
+"i": 529,
+"word": "confident.",
+"start": 224.22,
+"end": 224.89
+},
+{
+"i": 530,
+"word": "Maybe",
+"start": 224.99,
+"end": 225.37
+},
+{
+"i": 531,
+"word": "a",
+"start": 225.37,
+"end": 225.4
+},
+{
+"i": 532,
+"word": "little",
+"start": 225.4,
+"end": 225.76
+},
+{
+"i": 533,
+"word": "too",
+"start": 225.76,
+"end": 226.04
+},
+{
+"i": 534,
+"word": "confident.",
+"start": 226.04,
+"end": 226.73
+},
+{
+"i": 535,
+"word": "He",
+"start": 226.83,
+"end": 226.99
+},
+{
+"i": 536,
+"word": "jokes",
+"start": 226.99,
+"end": 227.44
+},
+{
+"i": 537,
+"word": "that",
+"start": 227.44,
+"end": 227.59
+},
+{
+"i": 538,
+"word": "one",
+"start": 227.59,
+"end": 227.79
+},
+{
+"i": 539,
+"word": "of",
+"start": 227.79,
+"end": 227.88
+},
+{
+"i": 540,
+"word": "his",
+"start": 227.88,
+"end": 228.05
+},
+{
+"i": 541,
+"word": "products",
+"start": 228.05,
+"end": 228.64
+},
+{
+"i": 542,
+"word": "is,",
+"start": 228.64,
+"end": 228.97
+},
+{
+"i": 543,
+"word": "quote,",
+"start": 228.97,
+"end": 229.44
+},
+{
+"i": 544,
+"word": "'total",
+"start": 229.56,
+"end": 229.92
+},
+{
+"i": 545,
+"word": "crap.'",
+"start": 229.92,
+"end": 230.47
+},
+{
+"i": 546,
+"word": "He",
+"start": 230.55,
+"end": 230.67
+},
+{
+"i": 547,
+"word": "says",
+"start": 230.67,
+"end": 231.01
+},
+{
+"i": 548,
+"word": "his",
+"start": 231.01,
+"end": 231.19
+},
+{
+"i": 549,
+"word": "earrings",
+"start": 231.19,
+"end": 231.73
+},
+{
+"i": 550,
+"word": "are",
+"start": 231.73,
+"end": 231.84
+},
+{
+"i": 551,
+"word": "cheaper",
+"start": 231.84,
+"end": 232.29
+},
+{
+"i": 552,
+"word": "than",
+"start": 232.29,
+"end": 232.44
+},
+{
+"i": 553,
+"word": "a",
+"start": 232.44,
+"end": 232.5
+},
+{
+"i": 554,
+"word": "prawn",
+"start": 232.5,
+"end": 232.94
+},
+{
+"i": 555,
+"word": "sandwich.",
+"start": 232.94,
+"end": 233.61
+},
+{
+"i": 556,
+"word": "And",
+"start": 233.7,
+"end": 233.87
+},
+{
+"i": 557,
+"word": "probably",
+"start": 233.87,
+"end": 234.37
+},
+{
+"i": 558,
+"word": "won't",
+"start": 234.37,
+"end": 234.68
+},
+{
+"i": 559,
+"word": "last",
+"start": 234.68,
+"end": 235.1
+},
+{
+"i": 560,
+"word": "as",
+"start": 235.1,
+"end": 235.21
+},
+{
+"i": 561,
+"word": "long",
+"start": 235.21,
+"end": 235.54
+},
+{
+"i": 562,
+"word": "either.",
+"start": 235.54,
+"end": 236.01
+},
+{
+"i": 563,
+"word": "The",
+"start": 236.08,
+"end": 236.21
+},
+{
+"i": 564,
+"word": "room",
+"start": 236.21,
+"end": 236.66
+},
+{
+"i": 565,
+"word": "laughs.",
+"start": 236.66,
+"end": 237.28
+},
+{
+"i": 566,
+"word": "The",
+"start": 237.39,
+"end": 237.49
+},
+{
+"i": 567,
+"word": "next",
+"start": 237.49,
+"end": 237.85
+},
+{
+"i": 568,
+"word": "morning,",
+"start": 237.85,
+"end": 238.35
+},
+{
+"i": 569,
+"word": "every",
+"start": 238.43,
+"end": 238.75
+},
+{
+"i": 570,
+"word": "newspaper",
+"start": 238.75,
+"end": 239.41
+},
+{
+"i": 571,
+"word": "in",
+"start": 239.41,
+"end": 239.5
+},
+{
+"i": 572,
+"word": "the",
+"start": 239.5,
+"end": 239.58
+},
+{
+"i": 573,
+"word": "country",
+"start": 239.58,
+"end": 240.09
+},
+{
+"i": 574,
+"word": "runs",
+"start": 240.09,
+"end": 240.54
+},
+{
+"i": 575,
+"word": "the",
+"start": 240.54,
+"end": 240.64
+},
+{
+"i": 576,
+"word": "quote.",
+"start": 240.64,
+"end": 241.13
+},
+{
+"i": 577,
+"word": "Customers",
+"start": 241.2,
+"end": 241.82
+},
+{
+"i": 578,
+"word": "stop",
+"start": 241.82,
+"end": 242.22
+},
+{
+"i": 579,
+"word": "buying.",
+"start": 242.22,
+"end": 242.77
+},
+{
+"i": 580,
+"word": "In",
+"start": 242.89,
+"end": 243.1
+},
+{
+"i": 581,
+"word": "days,",
+"start": 243.1,
+"end": 243.63
+},
+{
+"i": 582,
+"word": "his",
+"start": 243.66,
+"end": 243.88
+},
+{
+"i": 583,
+"word": "company",
+"start": 243.88,
+"end": 244.35
+},
+{
+"i": 584,
+"word": "loses",
+"start": 244.35,
+"end": 244.83
+},
+{
+"i": 585,
+"word": "nearly",
+"start": 244.83,
+"end": 245.22
+},
+{
+"i": 587,
+"word": "million",
+"start": 246.03,
+"end": 246.53
+},
+{
+"i": 588,
+"word": "in",
+"start": 247.0,
+"end": 247.16
+},
+{
+"i": 589,
+"word": "value.",
+"start": 247.16,
+"end": 247.71
+},
+{
+"i": 590,
+"word": "His",
+"start": 247.84,
+"end": 248.06
+},
+{
+"i": 591,
+"word": "name",
+"start": 248.06,
+"end": 248.45
+},
+{
+"i": 592,
+"word": "is",
+"start": 248.45,
+"end": 248.56
+},
+{
+"i": 593,
+"word": "still",
+"start": 248.56,
+"end": 248.89
+},
+{
+"i": 594,
+"word": "used",
+"start": 248.89,
+"end": 249.36
+},
+{
+"i": 595,
+"word": "as",
+"start": 249.36,
+"end": 249.49
+},
+{
+"i": 596,
+"word": "a",
+"start": 249.49,
+"end": 249.53
+},
+{
+"i": 597,
+"word": "warning",
+"start": 249.53,
+"end": 250.06
+},
+{
+"i": 598,
+"word": "in",
+"start": 250.06,
+"end": 250.21
+},
+{
+"i": 599,
+"word": "business",
+"start": 250.21,
+"end": 250.6
+},
+{
+"i": 600,
+"word": "schools",
+"start": 250.6,
+"end": 251.01
+},
+{
+"i": 601,
+"word": "today.",
+"start": 251.01,
+"end": 251.61
+},
+{
+"i": 602,
+"word": "'Don't",
+"start": 251.7,
+"end": 252.04
+},
+{
+"i": 603,
+"word": "do",
+"start": 252.04,
+"end": 252.29
+},
+{
+"i": 604,
+"word": "a",
+"start": 252.29,
+"end": 252.32
+},
+{
+"i": 605,
+"word": "Ratner.'",
+"start": 252.32,
+"end": 252.97
+},
+{
+"i": 606,
+"word": "Art",
+"start": 253.11,
+"end": 253.42
+},
+{
+"i": 607,
+"word": "has",
+"start": 253.42,
+"end": 253.67
+},
+{
+"i": 608,
+"word": "its",
+"start": 253.67,
+"end": 253.86
+},
+{
+"i": 609,
+"word": "own",
+"start": 253.86,
+"end": 254.15
+},
+{
+"i": 610,
+"word": "expensive",
+"start": 254.15,
+"end": 254.74
+},
+{
+"i": 611,
+"word": "mistakes.",
+"start": 254.74,
+"end": 255.45
+},
+{
+"i": 612,
+"word": "And",
+"start": 255.56,
+"end": 255.71
+},
+{
+"i": 613,
+"word": "one",
+"start": 255.71,
+"end": 255.89
+},
+{
+"i": 614,
+"word": "of",
+"start": 255.89,
+"end": 256.0
+},
+{
+"i": 615,
+"word": "the",
+"start": 256.0,
+"end": 256.1
+},
+{
+"i": 616,
+"word": "best",
+"start": 256.1,
+"end": 256.58
+},
+{
+"i": 617,
+"word": "involves",
+"start": 256.58,
+"end": 257.05
+},
+{
+"i": 618,
+"word": "a",
+"start": 257.05,
+"end": 257.1
+},
+{
+"i": 619,
+"word": "Picasso,",
+"start": 257.1,
+"end": 257.89
+},
+{
+"i": 620,
+"word": "and",
+"start": 257.89,
+"end": 258.11
+},
+{
+"i": 621,
+"word": "an",
+"start": 258.11,
+"end": 258.24
+},
+{
+"i": 622,
+"word": "elbow.",
+"start": 258.24,
+"end": 258.83
+},
+{
+"i": 623,
+"word": "2006.",
+"start": 258.92,
+"end": 260.17
+},
+{
+"i": 624,
+"word": "Casino",
+"start": 260.24,
+"end": 260.83
+},
+{
+"i": 625,
+"word": "owner",
+"start": 260.83,
+"end": 261.15
+},
+{
+"i": 626,
+"word": "Steve",
+"start": 261.15,
+"end": 261.61
+},
+{
+"i": 627,
+"word": "Wynn",
+"start": 261.61,
+"end": 262.07
+},
+{
+"i": 628,
+"word": "just",
+"start": 262.07,
+"end": 262.38
+},
+{
+"i": 629,
+"word": "agreed,",
+"start": 262.38,
+"end": 262.92
+},
+{
+"i": 630,
+"word": "with",
+"start": 262.92,
+"end": 263.14
+},
+{
+"i": 631,
+"word": "a",
+"start": 263.14,
+"end": 263.19
+},
+{
+"i": 632,
+"word": "handshake,",
+"start": 263.19,
+"end": 263.89
+},
+{
+"i": 633,
+"word": "to",
+"start": 263.92,
+"end": 264.06
+},
+{
+"i": 634,
+"word": "sell",
+"start": 264.06,
+"end": 264.42
+},
+{
+"i": 635,
+"word": "his",
+"start": 264.42,
+"end": 264.58
+},
+{
+"i": 636,
+"word": "Picasso.",
+"start": 264.58,
+"end": 265.27
+},
+{
+"i": 637,
+"word": "For",
+"start": 265.39,
+"end": 265.61
+},
+{
+"i": 638,
+"word": "$139",
+"start": 265.61,
+"end": 268.18
+},
+{
+"i": 639,
+"word": "million.",
+"start": 268.23,
+"end": 268.24
+},
+{
+"i": 640,
+"word": "The",
+"start": 268.27,
+"end": 268.38
+},
+{
+"i": 641,
+"word": "most",
+"start": 268.38,
+"end": 268.76
+},
+{
+"i": 642,
+"word": "expensive",
+"start": 268.76,
+"end": 269.4
+},
+{
+"i": 643,
+"word": "art",
+"start": 269.4,
+"end": 269.65
+},
+{
+"i": 644,
+"word": "sale",
+"start": 269.65,
+"end": 270.09
+},
+{
+"i": 645,
+"word": "in",
+"start": 270.09,
+"end": 270.2
+},
+{
+"i": 646,
+"word": "history.",
+"start": 270.2,
+"end": 270.85
+},
+{
+"i": 647,
+"word": "That",
+"start": 270.92,
+"end": 271.2
+},
+{
+"i": 648,
+"word": "same",
+"start": 271.2,
+"end": 271.59
+},
+{
+"i": 649,
+"word": "week,",
+"start": 271.59,
+"end": 272.02
+},
+{
+"i": 650,
+"word": "he's",
+"start": 272.05,
+"end": 272.22
+},
+{
+"i": 651,
+"word": "showing",
+"start": 272.21,
+"end": 272.65
+},
+{
+"i": 652,
+"word": "the",
+"start": 272.65,
+"end": 272.74
+},
+{
+"i": 653,
+"word": "painting",
+"start": 272.74,
+"end": 273.17
+},
+{
+"i": 654,
+"word": "off",
+"start": 273.17,
+"end": 273.42
+},
+{
+"i": 655,
+"word": "to",
+"start": 273.42,
+"end": 273.55
+},
+{
+"i": 656,
+"word": "friends.",
+"start": 273.55,
+"end": 274.21
+},
+{
+"i": 657,
+"word": "He's",
+"start": 274.28,
+"end": 274.58
+},
+{
+"i": 658,
+"word": "telling",
+"start": 274.71,
+"end": 274.72
+},
+{
+"i": 659,
+"word": "a",
+"start": 274.86,
+"end": 274.9
+},
+{
+"i": 660,
+"word": "story.",
+"start": 274.9,
+"end": 275.51
+},
+{
+"i": 661,
+"word": "Gesturing",
+"start": 275.59,
+"end": 276.21
+},
+{
+"i": 662,
+"word": "with",
+"start": 276.21,
+"end": 276.33
+},
+{
+"i": 663,
+"word": "his",
+"start": 276.33,
+"end": 276.52
+},
+{
+"i": 664,
+"word": "hands.",
+"start": 276.52,
+"end": 277.08
+},
+{
+"i": 665,
+"word": "Standing",
+"start": 277.14,
+"end": 277.66
+},
+{
+"i": 666,
+"word": "a",
+"start": 277.66,
+"end": 277.7
+},
+{
+"i": 667,
+"word": "little",
+"start": 277.7,
+"end": 278.07
+},
+{
+"i": 668,
+"word": "too",
+"start": 278.07,
+"end": 278.3
+},
+{
+"i": 669,
+"word": "close.",
+"start": 278.3,
+"end": 278.87
+},
+{
+"i": 670,
+"word": "His",
+"start": 278.98,
+"end": 279.22
+},
+{
+"i": 671,
+"word": "elbow",
+"start": 279.22,
+"end": 279.67
+},
+{
+"i": 672,
+"word": "goes",
+"start": 279.67,
+"end": 279.93
+},
+{
+"i": 673,
+"word": "straight",
+"start": 279.93,
+"end": 280.32
+},
+{
+"i": 674,
+"word": "through",
+"start": 280.32,
+"end": 280.56
+},
+{
+"i": 675,
+"word": "the",
+"start": 280.56,
+"end": 280.66
+},
+{
+"i": 676,
+"word": "canvas.",
+"start": 280.66,
+"end": 281.31
+},
+{
+"i": 677,
+"word": "A",
+"start": 281.42,
+"end": 281.5
+},
+{
+"i": 678,
+"word": "six-inch",
+"start": 281.5,
+"end": 282.21
+},
+{
+"i": 679,
+"word": "tear,",
+"start": 282.21,
+"end": 282.73
+},
+{
+"i": 680,
+"word": "right",
+"start": 282.76,
+"end": 283.02
+},
+{
+"i": 681,
+"word": "through",
+"start": 283.02,
+"end": 283.36
+},
+{
+"i": 682,
+"word": "eighty",
+"start": 283.36,
+"end": 283.61
+},
+{
+"i": 683,
+"word": "years",
+"start": 283.61,
+"end": 284.13
+},
+{
+"i": 684,
+"word": "of",
+"start": 284.13,
+"end": 284.24
+},
+{
+"i": 685,
+"word": "art",
+"start": 284.24,
+"end": 284.49
+},
+{
+"i": 686,
+"word": "history.",
+"start": 284.49,
+"end": 285.16
+},
+{
+"i": 687,
+"word": "The",
+"start": 285.22,
+"end": 285.32
+},
+{
+"i": 688,
+"word": "sale",
+"start": 285.32,
+"end": 285.78
+},
+{
+"i": 689,
+"word": "collapses",
+"start": 285.78,
+"end": 286.45
+},
+{
+"i": 690,
+"word": "instantly.",
+"start": 286.45,
+"end": 287.19
+},
+{
+"i": 691,
+"word": "It",
+"start": 287.26,
+"end": 287.43
+},
+{
+"i": 692,
+"word": "takes",
+"start": 287.43,
+"end": 287.75
+},
+{
+"i": 693,
+"word": "years,",
+"start": 287.75,
+"end": 288.34
+},
+{
+"i": 694,
+"word": "and",
+"start": 288.38,
+"end": 288.51
+},
+{
+"i": 695,
+"word": "a",
+"start": 288.51,
+"end": 288.56
+},
+{
+"i": 696,
+"word": "full",
+"start": 288.56,
+"end": 288.93
+},
+{
+"i": 697,
+"word": "restoration,",
+"start": 288.93,
+"end": 289.79
+},
+{
+"i": 698,
+"word": "before",
+"start": 289.79,
+"end": 290.18
+},
+{
+"i": 699,
+"word": "he",
+"start": 290.18,
+"end": 290.32
+},
+{
+"i": 700,
+"word": "sells",
+"start": 290.32,
+"end": 290.69
+},
+{
+"i": 701,
+"word": "it",
+"start": 290.69,
+"end": 290.78
+},
+{
+"i": 702,
+"word": "again.",
+"start": 290.78,
+"end": 291.35
+},
+{
+"i": 703,
+"word": "This",
+"start": 291.44,
+"end": 291.68
+},
+{
+"i": 704,
+"word": "time,",
+"start": 291.68,
+"end": 292.1
+},
+{
+"i": 705,
+"word": "for",
+"start": 292.13,
+"end": 292.32
+},
+{
+"i": 706,
+"word": "$155",
+"start": 292.32,
+"end": 294.96
+},
+{
+"i": 707,
+"word": "million.",
+"start": 295.01,
+"end": 295.02
+},
+{
+"i": 708,
+"word": "A",
+"start": 295.07,
+"end": 295.14
+},
+{
+"i": 709,
+"word": "$16",
+"start": 295.14,
+"end": 296.63
+},
+{
+"i": 710,
+"word": "million",
+"start": 296.63,
+"end": 296.64
+},
+{
+"i": 711,
+"word": "typo.",
+"start": 296.63,
+"end": 297.31
+},
+{
+"i": 712,
+"word": "Made",
+"start": 297.38,
+"end": 297.72
+},
+{
+"i": 713,
+"word": "with",
+"start": 297.72,
+"end": 297.92
+},
+{
+"i": 714,
+"word": "an",
+"start": 297.92,
+"end": 298.03
+},
+{
+"i": 715,
+"word": "elbow.",
+"start": 298.03,
+"end": 298.67
+},
+{
+"i": 716,
+"word": "Go",
+"start": 298.73,
+"end": 298.94
+},
+{
+"i": 717,
+"word": "back",
+"start": 298.94,
+"end": 299.25
+},
+{
+"i": 718,
+"word": "further.",
+"start": 299.25,
+"end": 299.79
+},
+{
+"i": 719,
+"word": "Stockholm,",
+"start": 299.84,
+"end": 300.66
+},
+{
+"i": 720,
+"word": "1628.",
+"start": 300.8,
+"end": 302.08
+},
+{
+"i": 721,
+"word": "A",
+"start": 302.19,
+"end": 302.28
+},
+{
+"i": 722,
+"word": "king",
+"start": 302.28,
+"end": 302.75
+},
+{
+"i": 723,
+"word": "wants",
+"start": 302.75,
+"end": 303.02
+},
+{
+"i": 724,
+"word": "to",
+"start": 303.02,
+"end": 303.12
+},
+{
+"i": 725,
+"word": "build",
+"start": 303.12,
+"end": 303.43
+},
+{
+"i": 726,
+"word": "the",
+"start": 303.43,
+"end": 303.5
+},
+{
+"i": 727,
+"word": "most",
+"start": 303.5,
+"end": 303.88
+},
+{
+"i": 728,
+"word": "powerful",
+"start": 303.88,
+"end": 304.39
+},
+{
+"i": 729,
+"word": "warship",
+"start": 304.39,
+"end": 304.98
+},
+{
+"i": 730,
+"word": "in",
+"start": 304.98,
+"end": 305.08
+},
+{
+"i": 731,
+"word": "the",
+"start": 305.08,
+"end": 305.15
+},
+{
+"i": 732,
+"word": "world.",
+"start": 305.15,
+"end": 305.74
+},
+{
+"i": 733,
+"word": "He",
+"start": 305.79,
+"end": 305.97
+},
+{
+"i": 734,
+"word": "orders",
+"start": 305.97,
+"end": 306.46
+},
+{
+"i": 735,
+"word": "extra",
+"start": 306.46,
+"end": 306.84
+},
+{
+"i": 736,
+"word": "cannons.",
+"start": 306.84,
+"end": 307.52
+},
+{
+"i": 737,
+"word": "Extra",
+"start": 307.59,
+"end": 307.98
+},
+{
+"i": 738,
+"word": "decks.",
+"start": 307.98,
+"end": 308.56
+},
+{
+"i": 739,
+"word": "Extra",
+"start": 308.67,
+"end": 309.1
+},
+{
+"i": 740,
+"word": "everything.",
+"start": 309.1,
+"end": 309.87
+},
+{
+"i": 741,
+"word": "His",
+"start": 309.98,
+"end": 310.18
+},
+{
+"i": 742,
+"word": "shipbuilders",
+"start": 310.18,
+"end": 310.9
+},
+{
+"i": 743,
+"word": "warn",
+"start": 310.9,
+"end": 311.2
+},
+{
+"i": 744,
+"word": "him:",
+"start": 311.2,
+"end": 311.48
+},
+{
+"i": 745,
+"word": "it's",
+"start": 311.58,
+"end": 311.82
+},
+{
+"i": 746,
+"word": "too",
+"start": 311.82,
+"end": 312.04
+},
+{
+"i": 747,
+"word": "heavy",
+"start": 312.04,
+"end": 312.43
+},
+{
+"i": 748,
+"word": "on",
+"start": 312.43,
+"end": 312.63
+},
+{
+"i": 749,
+"word": "top.",
+"start": 312.63,
+"end": 313.11
+},
+{
+"i": 750,
+"word": "He",
+"start": 313.21,
+"end": 313.37
+},
+{
+"i": 751,
+"word": "doesn't",
+"start": 313.37,
+"end": 313.75
+},
+{
+"i": 752,
+"word": "listen.",
+"start": 313.75,
+"end": 314.27
+},
+{
+"i": 753,
+"word": "His",
+"start": 314.34,
+"end": 314.57
+},
+{
+"i": 754,
+"word": "name",
+"start": 314.57,
+"end": 314.94
+},
+{
+"i": 755,
+"word": "was",
+"start": 314.94,
+"end": 315.14
+},
+{
+"i": 756,
+"word": "King",
+"start": 315.14,
+"end": 315.52
+},
+{
+"i": 757,
+"word": "Gustav",
+"start": 315.52,
+"end": 316.14
+},
+{
+"i": 758,
+"word": "II",
+"start": 316.14,
+"end": 316.7
+},
+{
+"i": 759,
+"word": "Adolf.",
+"start": 316.7,
+"end": 317.27
+},
+{
+"i": 760,
+"word": "And",
+"start": 317.37,
+"end": 317.52
+},
+{
+"i": 761,
+"word": "he",
+"start": 317.52,
+"end": 317.63
+},
+{
+"i": 762,
+"word": "was",
+"start": 317.63,
+"end": 317.85
+},
+{
+"i": 763,
+"word": "not",
+"start": 317.85,
+"end": 318.11
+},
+{
+"i": 764,
+"word": "a",
+"start": 318.11,
+"end": 318.15
+},
+{
+"i": 765,
+"word": "man",
+"start": 318.15,
+"end": 318.55
+},
+{
+"i": 766,
+"word": "used",
+"start": 318.55,
+"end": 318.9
+},
+{
+"i": 767,
+"word": "to",
+"start": 318.9,
+"end": 319.01
+},
+{
+"i": 768,
+"word": "hearing",
+"start": 319.01,
+"end": 319.47
+},
+{
+"i": 769,
+"word": "'no.'",
+"start": 319.47,
+"end": 319.96
+},
+{
+"i": 770,
+"word": "The",
+"start": 320.03,
+"end": 320.12
+},
+{
+"i": 771,
+"word": "ship",
+"start": 320.12,
+"end": 320.48
+},
+{
+"i": 772,
+"word": "launches",
+"start": 320.48,
+"end": 321.02
+},
+{
+"i": 773,
+"word": "on",
+"start": 321.02,
+"end": 321.15
+},
+{
+"i": 774,
+"word": "its",
+"start": 321.15,
+"end": 321.33
+},
+{
+"i": 775,
+"word": "maiden",
+"start": 321.33,
+"end": 321.74
+},
+{
+"i": 776,
+"word": "voyage.",
+"start": 321.74,
+"end": 322.33
+},
+{
+"i": 777,
+"word": "It",
+"start": 322.42,
+"end": 322.56
+},
+{
+"i": 778,
+"word": "sails",
+"start": 322.56,
+"end": 323.06
+},
+{
+"i": 779,
+"word": "less",
+"start": 323.06,
+"end": 323.41
+},
+{
+"i": 780,
+"word": "than",
+"start": 323.41,
+"end": 323.56
+},
+{
+"i": 781,
+"word": "a",
+"start": 323.56,
+"end": 323.59
+},
+{
+"i": 782,
+"word": "mile.",
+"start": 323.59,
+"end": 324.14
+},
+{
+"i": 783,
+"word": "A",
+"start": 324.27,
+"end": 324.36
+},
+{
+"i": 784,
+"word": "gust",
+"start": 324.36,
+"end": 324.79
+},
+{
+"i": 785,
+"word": "of",
+"start": 324.79,
+"end": 324.95
+},
+{
+"i": 786,
+"word": "wind",
+"start": 325.14,
+"end": 325.15
+},
+{
+"i": 787,
+"word": "hits",
+"start": 325.33,
+"end": 325.63
+},
+{
+"i": 788,
+"word": "it.",
+"start": 325.63,
+"end": 325.85
+},
+{
+"i": 789,
+"word": "And",
+"start": 325.94,
+"end": 326.07
+},
+{
+"i": 790,
+"word": "the",
+"start": 326.07,
+"end": 326.14
+},
+{
+"i": 791,
+"word": "most",
+"start": 326.14,
+"end": 326.53
+},
+{
+"i": 792,
+"word": "powerful",
+"start": 326.53,
+"end": 327.1
+},
+{
+"i": 793,
+"word": "warship",
+"start": 327.1,
+"end": 327.64
+},
+{
+"i": 794,
+"word": "in",
+"start": 327.64,
+"end": 327.74
+},
+{
+"i": 795,
+"word": "the",
+"start": 327.74,
+"end": 327.81
+},
+{
+"i": 796,
+"word": "world",
+"start": 327.81,
+"end": 328.32
+},
+{
+"i": 797,
+"word": "tips",
+"start": 328.38,
+"end": 328.71
+},
+{
+"i": 798,
+"word": "over.",
+"start": 328.71,
+"end": 329.2
+},
+{
+"i": 799,
+"word": "It",
+"start": 329.24,
+"end": 329.41
+},
+{
+"i": 800,
+"word": "sinks",
+"start": 329.41,
+"end": 329.9
+},
+{
+"i": 801,
+"word": "in",
+"start": 329.9,
+"end": 330.01
+},
+{
+"i": 802,
+"word": "the",
+"start": 330.01,
+"end": 330.07
+},
+{
+"i": 803,
+"word": "middle",
+"start": 330.07,
+"end": 330.45
+},
+{
+"i": 804,
+"word": "of",
+"start": 330.45,
+"end": 330.55
+},
+{
+"i": 805,
+"word": "the",
+"start": 330.55,
+"end": 330.65
+},
+{
+"i": 806,
+"word": "harbor.",
+"start": 330.65,
+"end": 331.25
+},
+{
+"i": 807,
+"word": "In",
+"start": 331.32,
+"end": 331.45
+},
+{
+"i": 808,
+"word": "front",
+"start": 331.45,
+"end": 331.73
+},
+{
+"i": 809,
+"word": "of",
+"start": 331.73,
+"end": 331.83
+},
+{
+"i": 810,
+"word": "the",
+"start": 331.83,
+"end": 331.9
+},
+{
+"i": 811,
+"word": "entire",
+"start": 331.9,
+"end": 332.51
+},
+{
+"i": 812,
+"word": "city.",
+"start": 332.51,
+"end": 333.03
+},
+{
+"i": 813,
+"word": "The",
+"start": 333.08,
+"end": 333.22
+},
+{
+"i": 814,
+"word": "cost?",
+"start": 333.22,
+"end": 333.82
+},
+{
+"i": 815,
+"word": "An",
+"start": 333.92,
+"end": 334.08
+},
+{
+"i": 816,
+"word": "estimated",
+"start": 334.08,
+"end": 334.71
+},
+{
+"i": 817,
+"word": "5%",
+"start": 334.71,
+"end": 335.13
+},
+{
+"i": 818,
+"word": "of",
+"start": 335.59,
+"end": 335.71
+},
+{
+"i": 819,
+"word": "Sweden's",
+"start": 335.71,
+"end": 336.28
+},
+{
+"i": 820,
+"word": "entire",
+"start": 336.33,
+"end": 336.89
+},
+{
+"i": 821,
+"word": "economy",
+"start": 336.89,
+"end": 337.46
+},
+{
+"i": 822,
+"word": "that",
+"start": 337.46,
+"end": 337.68
+},
+{
+"i": 823,
+"word": "year.",
+"start": 337.68,
+"end": 338.14
+},
+{
+"i": 824,
+"word": "It",
+"start": 338.21,
+"end": 338.37
+},
+{
+"i": 825,
+"word": "stayed",
+"start": 338.37,
+"end": 338.75
+},
+{
+"i": 826,
+"word": "at",
+"start": 338.75,
+"end": 338.86
+},
+{
+"i": 827,
+"word": "the",
+"start": 338.86,
+"end": 338.94
+},
+{
+"i": 828,
+"word": "bottom",
+"start": 338.94,
+"end": 339.33
+},
+{
+"i": 829,
+"word": "of",
+"start": 339.33,
+"end": 339.42
+},
+{
+"i": 830,
+"word": "the",
+"start": 339.42,
+"end": 339.52
+},
+{
+"i": 831,
+"word": "sea",
+"start": 339.52,
+"end": 339.92
+},
+{
+"i": 832,
+"word": "for",
+"start": 339.92,
+"end": 340.13
+},
+{
+"i": 833,
+"word": "333",
+"start": 340.13,
+"end": 341.62
+},
+{
+"i": 834,
+"word": "years.",
+"start": 341.62,
+"end": 342.3
+},
+{
+"i": 835,
+"word": "Now",
+"start": 342.45,
+"end": 342.71
+},
+{
+"i": 836,
+"word": "let's",
+"start": 342.71,
+"end": 342.98
+},
+{
+"i": 837,
+"word": "go",
+"start": 342.97,
+"end": 343.2
+},
+{
+"i": 838,
+"word": "to",
+"start": 343.2,
+"end": 343.29
+},
+{
+"i": 839,
+"word": "war.",
+"start": 343.29,
+"end": 343.78
+},
+{
+"i": 840,
+"word": "Because",
+"start": 343.93,
+"end": 344.28
+},
+{
+"i": 841,
+"word": "militaries",
+"start": 344.28,
+"end": 344.96
+},
+{
+"i": 842,
+"word": "make",
+"start": 344.96,
+"end": 345.2
+},
+{
+"i": 843,
+"word": "expensive",
+"start": 345.2,
+"end": 345.74
+},
+{
+"i": 844,
+"word": "mistakes",
+"start": 345.74,
+"end": 346.29
+},
+{
+"i": 845,
+"word": "too.",
+"start": 346.29,
+"end": 346.69
+},
+{
+"i": 846,
+"word": "Just",
+"start": 346.91,
+"end": 347.21
+},
+{
+"i": 847,
+"word": "with",
+"start": 347.21,
+"end": 347.43
+},
+{
+"i": 848,
+"word": "bigger",
+"start": 347.43,
+"end": 347.78
+},
+{
+"i": 849,
+"word": "price",
+"start": 347.78,
+"end": 348.15
+},
+{
+"i": 850,
+"word": "tags,",
+"start": 348.15,
+"end": 348.63
+},
+{
+"i": 851,
+"word": "and",
+"start": 348.63,
+"end": 348.83
+},
+{
+"i": 852,
+"word": "higher",
+"start": 348.83,
+"end": 349.22
+},
+{
+"i": 853,
+"word": "stakes.",
+"start": 349.22,
+"end": 349.95
+},
+{
+"i": 854,
+"word": "After",
+"start": 350.15,
+"end": 350.45
+},
+{
+"i": 855,
+"word": "World",
+"start": 350.45,
+"end": 350.82
+},
+{
+"i": 856,
+"word": "War",
+"start": 350.82,
+"end": 351.1
+},
+{
+"i": 857,
+"word": "I,",
+"start": 351.35,
+"end": 351.36
+},
+{
+"i": 858,
+"word": "France",
+"start": 351.59,
+"end": 352.1
+},
+{
+"i": 859,
+"word": "is",
+"start": 352.1,
+"end": 352.27
+},
+{
+"i": 860,
+"word": "terrified",
+"start": 352.27,
+"end": 352.92
+},
+{
+"i": 861,
+"word": "of",
+"start": 352.92,
+"end": 353.01
+},
+{
+"i": 862,
+"word": "another",
+"start": 353.01,
+"end": 353.36
+},
+{
+"i": 863,
+"word": "German",
+"start": 353.36,
+"end": 353.79
+},
+{
+"i": 864,
+"word": "invasion.",
+"start": 353.79,
+"end": 354.53
+},
+{
+"i": 865,
+"word": "So",
+"start": 354.6,
+"end": 354.76
+},
+{
+"i": 866,
+"word": "they",
+"start": 354.76,
+"end": 354.92
+},
+{
+"i": 867,
+"word": "spend",
+"start": 354.92,
+"end": 355.32
+},
+{
+"i": 868,
+"word": "billions",
+"start": 355.32,
+"end": 355.89
+},
+{
+"i": 869,
+"word": "building",
+"start": 355.89,
+"end": 356.28
+},
+{
+"i": 870,
+"word": "the",
+"start": 356.28,
+"end": 356.35
+},
+{
+"i": 871,
+"word": "most",
+"start": 356.35,
+"end": 356.68
+},
+{
+"i": 872,
+"word": "advanced",
+"start": 356.68,
+"end": 357.18
+},
+{
+"i": 873,
+"word": "defensive",
+"start": 357.18,
+"end": 357.74
+},
+{
+"i": 874,
+"word": "wall",
+"start": 357.74,
+"end": 358.12
+},
+{
+"i": 875,
+"word": "in",
+"start": 358.12,
+"end": 358.21
+},
+{
+"i": 876,
+"word": "the",
+"start": 358.21,
+"end": 358.27
+},
+{
+"i": 877,
+"word": "world.",
+"start": 358.27,
+"end": 358.88
+},
+{
+"i": 878,
+"word": "The",
+"start": 359.0,
+"end": 359.11
+},
+{
+"i": 879,
+"word": "Maginot",
+"start": 359.11,
+"end": 359.64
+},
+{
+"i": 880,
+"word": "Line.",
+"start": 359.64,
+"end": 360.22
+},
+{
+"i": 881,
+"word": "Underground",
+"start": 360.37,
+"end": 361.02
+},
+{
+"i": 882,
+"word": "bunkers.",
+"start": 361.02,
+"end": 361.65
+},
+{
+"i": 883,
+"word": "Retractable",
+"start": 361.76,
+"end": 362.46
+},
+{
+"i": 884,
+"word": "gun",
+"start": 362.46,
+"end": 362.74
+},
+{
+"i": 885,
+"word": "turrets.",
+"start": 362.74,
+"end": 363.3
+},
+{
+"i": 886,
+"word": "Air",
+"start": 363.43,
+"end": 363.6
+},
+{
+"i": 887,
+"word": "conditioning.",
+"start": 363.6,
+"end": 364.36
+},
+{
+"i": 888,
+"word": "Its",
+"start": 364.43,
+"end": 364.63
+},
+{
+"i": 889,
+"word": "own",
+"start": 364.63,
+"end": 364.87
+},
+{
+"i": 890,
+"word": "railway",
+"start": 364.87,
+"end": 365.35
+},
+{
+"i": 891,
+"word": "system.",
+"start": 365.35,
+"end": 365.96
+},
+{
+"i": 892,
+"word": "There's",
+"start": 366.03,
+"end": 366.31
+},
+{
+"i": 893,
+"word": "just",
+"start": 366.31,
+"end": 366.63
+},
+{
+"i": 894,
+"word": "one",
+"start": 366.63,
+"end": 366.98
+},
+{
+"i": 895,
+"word": "problem.",
+"start": 366.98,
+"end": 367.69
+},
+{
+"i": 896,
+"word": "The",
+"start": 367.73,
+"end": 367.86
+},
+{
+"i": 897,
+"word": "wall",
+"start": 367.86,
+"end": 368.25
+},
+{
+"i": 898,
+"word": "doesn't",
+"start": 368.25,
+"end": 368.58
+},
+{
+"i": 899,
+"word": "cover",
+"start": 368.58,
+"end": 368.86
+},
+{
+"i": 900,
+"word": "the",
+"start": 368.86,
+"end": 368.96
+},
+{
+"i": 901,
+"word": "border",
+"start": 368.96,
+"end": 369.33
+},
+{
+"i": 902,
+"word": "with",
+"start": 369.33,
+"end": 369.52
+},
+{
+"i": 903,
+"word": "Belgium.",
+"start": 369.52,
+"end": 370.18
+},
+{
+"i": 904,
+"word": "Because",
+"start": 370.22,
+"end": 370.61
+},
+{
+"i": 905,
+"word": "that",
+"start": 370.61,
+"end": 370.84
+},
+{
+"i": 906,
+"word": "stretch",
+"start": 370.84,
+"end": 371.29
+},
+{
+"i": 907,
+"word": "runs",
+"start": 371.29,
+"end": 371.61
+},
+{
+"i": 908,
+"word": "through",
+"start": 371.61,
+"end": 371.83
+},
+{
+"i": 909,
+"word": "the",
+"start": 371.83,
+"end": 371.99
+},
+{
+"i": 910,
+"word": "Ardennes",
+"start": 371.99,
+"end": 372.42
+},
+{
+"i": 911,
+"word": "forest.",
+"start": 372.42,
+"end": 373.08
+},
+{
+"i": 912,
+"word": "And",
+"start": 373.19,
+"end": 373.37
+},
+{
+"i": 913,
+"word": "French",
+"start": 373.37,
+"end": 373.75
+},
+{
+"i": 914,
+"word": "generals",
+"start": 373.75,
+"end": 374.3
+},
+{
+"i": 915,
+"word": "are",
+"start": 374.3,
+"end": 374.4
+},
+{
+"i": 916,
+"word": "certain",
+"start": 374.4,
+"end": 374.95
+},
+{
+"i": 917,
+"word": "no",
+"start": 374.95,
+"end": 375.18
+},
+{
+"i": 918,
+"word": "army",
+"start": 375.18,
+"end": 375.55
+},
+{
+"i": 919,
+"word": "could",
+"start": 375.55,
+"end": 375.76
+},
+{
+"i": 920,
+"word": "move",
+"start": 375.76,
+"end": 376.0
+},
+{
+"i": 921,
+"word": "tanks",
+"start": 376.0,
+"end": 376.45
+},
+{
+"i": 922,
+"word": "through",
+"start": 376.45,
+"end": 376.65
+},
+{
+"i": 923,
+"word": "those",
+"start": 376.65,
+"end": 376.93
+},
+{
+"i": 924,
+"word": "trees.",
+"start": 376.93,
+"end": 377.56
+},
+{
+"i": 925,
+"word": "In",
+"start": 377.7,
+"end": 377.87
+},
+{
+"i": 926,
+"word": "1940,",
+"start": 377.97,
+"end": 378.87
+},
+{
+"i": 927,
+"word": "the",
+"start": 378.93,
+"end": 379.04
+},
+{
+"i": 928,
+"word": "German",
+"start": 379.04,
+"end": 379.43
+},
+{
+"i": 929,
+"word": "army",
+"start": 379.43,
+"end": 379.77
+},
+{
+"i": 930,
+"word": "moves",
+"start": 379.77,
+"end": 380.14
+},
+{
+"i": 931,
+"word": "tanks",
+"start": 380.14,
+"end": 380.59
+},
+{
+"i": 932,
+"word": "through",
+"start": 380.59,
+"end": 380.79
+},
+{
+"i": 933,
+"word": "those",
+"start": 380.79,
+"end": 381.07
+},
+{
+"i": 934,
+"word": "trees.",
+"start": 381.07,
+"end": 381.68
+},
+{
+"i": 935,
+"word": "They",
+"start": 381.79,
+"end": 381.91
+},
+{
+"i": 936,
+"word": "simply",
+"start": 381.91,
+"end": 382.32
+},
+{
+"i": 937,
+"word": "walk",
+"start": 382.32,
+"end": 382.63
+},
+{
+"i": 938,
+"word": "around",
+"start": 382.63,
+"end": 383.05
+},
+{
+"i": 939,
+"word": "the",
+"start": 383.05,
+"end": 383.11
+},
+{
+"i": 940,
+"word": "most",
+"start": 383.11,
+"end": 383.43
+},
+{
+"i": 941,
+"word": "expensive",
+"start": 383.43,
+"end": 384.05
+},
+{
+"i": 942,
+"word": "wall",
+"start": 384.05,
+"end": 384.47
+},
+{
+"i": 943,
+"word": "ever",
+"start": 384.47,
+"end": 384.71
+},
+{
+"i": 944,
+"word": "built.",
+"start": 384.71,
+"end": 385.25
+},
+{
+"i": 945,
+"word": "France",
+"start": 385.36,
+"end": 385.79
+},
+{
+"i": 946,
+"word": "falls",
+"start": 385.79,
+"end": 386.26
+},
+{
+"i": 947,
+"word": "in",
+"start": 386.26,
+"end": 386.41
+},
+{
+"i": 948,
+"word": "six",
+"start": 386.41,
+"end": 386.77
+},
+{
+"i": 949,
+"word": "weeks.",
+"start": 386.77,
+"end": 387.3
+},
+{
+"i": 950,
+"word": "Fast",
+"start": 387.44,
+"end": 387.83
+},
+{
+"i": 951,
+"word": "forward",
+"start": 387.83,
+"end": 388.31
+},
+{
+"i": 952,
+"word": "to",
+"start": 388.31,
+"end": 388.39
+},
+{
+"i": 953,
+"word": "April",
+"start": 388.39,
+"end": 388.76
+},
+{
+"i": 954,
+"word": "20th,",
+"start": 388.76,
+"end": 389.35
+},
+{
+"i": 955,
+"word": "2010.",
+"start": 389.35,
+"end": 390.54
+},
+{
+"i": 956,
+"word": "The",
+"start": 390.64,
+"end": 390.73
+},
+{
+"i": 957,
+"word": "Gulf",
+"start": 390.73,
+"end": 391.06
+},
+{
+"i": 958,
+"word": "of",
+"start": 391.06,
+"end": 391.18
+},
+{
+"i": 959,
+"word": "Mexico.",
+"start": 391.18,
+"end": 391.84
+},
+{
+"i": 960,
+"word": "On",
+"start": 391.98,
+"end": 392.2
+},
+{
+"i": 961,
+"word": "BP's",
+"start": 392.2,
+"end": 392.78
+},
+{
+"i": 962,
+"word": "Deepwater",
+"start": 392.88,
+"end": 393.44
+},
+{
+"i": 963,
+"word": "Horizon",
+"start": 393.44,
+"end": 394.05
+},
+{
+"i": 964,
+"word": "drilling",
+"start": 394.05,
+"end": 394.45
+},
+{
+"i": 965,
+"word": "rig,",
+"start": 394.45,
+"end": 394.75
+},
+{
+"i": 966,
+"word": "warning",
+"start": 394.89,
+"end": 395.3
+},
+{
+"i": 967,
+"word": "signs",
+"start": 395.3,
+"end": 395.71
+},
+{
+"i": 968,
+"word": "are",
+"start": 395.71,
+"end": 395.78
+},
+{
+"i": 969,
+"word": "flashing.",
+"start": 395.78,
+"end": 396.48
+},
+{
+"i": 970,
+"word": "Pressure",
+"start": 396.55,
+"end": 396.92
+},
+{
+"i": 971,
+"word": "tests",
+"start": 396.92,
+"end": 397.42
+},
+{
+"i": 972,
+"word": "are",
+"start": 397.42,
+"end": 397.49
+},
+{
+"i": 973,
+"word": "coming",
+"start": 397.49,
+"end": 397.85
+},
+{
+"i": 974,
+"word": "back",
+"start": 397.85,
+"end": 398.15
+},
+{
+"i": 975,
+"word": "wrong.",
+"start": 398.15,
+"end": 398.69
+},
+{
+"i": 976,
+"word": "Workers",
+"start": 398.8,
+"end": 399.3
+},
+{
+"i": 977,
+"word": "raise",
+"start": 399.3,
+"end": 399.63
+},
+{
+"i": 978,
+"word": "concerns.",
+"start": 399.63,
+"end": 400.51
+},
+{
+"i": 979,
+"word": "Management",
+"start": 400.61,
+"end": 401.19
+},
+{
+"i": 980,
+"word": "decides",
+"start": 401.19,
+"end": 401.75
+},
+{
+"i": 981,
+"word": "the",
+"start": 401.75,
+"end": 401.85
+},
+{
+"i": 982,
+"word": "warnings",
+"start": 401.85,
+"end": 402.4
+},
+{
+"i": 983,
+"word": "aren't",
+"start": 402.4,
+"end": 402.68
+},
+{
+"i": 984,
+"word": "worth",
+"start": 402.68,
+"end": 403.02
+},
+{
+"i": 985,
+"word": "the",
+"start": 403.02,
+"end": 403.12
+},
+{
+"i": 986,
+"word": "delay.",
+"start": 403.12,
+"end": 403.73
+},
+{
+"i": 987,
+"word": "They",
+"start": 403.83,
+"end": 403.98
+},
+{
+"i": 988,
+"word": "keep",
+"start": 403.98,
+"end": 404.36
+},
+{
+"i": 989,
+"word": "drilling.",
+"start": 404.36,
+"end": 404.93
+},
+{
+"i": 990,
+"word": "The",
+"start": 404.99,
+"end": 405.09
+},
+{
+"i": 991,
+"word": "well",
+"start": 405.09,
+"end": 405.5
+},
+{
+"i": 992,
+"word": "blows",
+"start": 405.5,
+"end": 405.93
+},
+{
+"i": 993,
+"word": "out.",
+"start": 405.93,
+"end": 406.33
+},
+{
+"i": 994,
+"word": "Eleven",
+"start": 406.43,
+"end": 406.89
+},
+{
+"i": 995,
+"word": "workers",
+"start": 406.89,
+"end": 407.42
+},
+{
+"i": 996,
+"word": "die.",
+"start": 407.42,
+"end": 407.94
+},
+{
+"i": 997,
+"word": "And",
+"start": 408.06,
+"end": 408.21
+},
+{
+"i": 998,
+"word": "for",
+"start": 408.21,
+"end": 408.41
+},
+{
+"i": 999,
+"word": "87",
+"start": 408.41,
+"end": 409.08
+},
+{
+"i": 1000,
+"word": "days,",
+"start": 409.08,
+"end": 409.57
+},
+{
+"i": 1001,
+"word": "oil",
+"start": 409.7,
+"end": 410.06
+},
+{
+"i": 1002,
+"word": "pours",
+"start": 410.06,
+"end": 410.48
+},
+{
+"i": 1003,
+"word": "into",
+"start": 410.48,
+"end": 410.7
+},
+{
+"i": 1004,
+"word": "the",
+"start": 410.7,
+"end": 410.87
+},
+{
+"i": 1005,
+"word": "ocean.",
+"start": 410.87,
+"end": 411.4
+},
+{
+"i": 1006,
+"word": "Non-stop.",
+"start": 411.49,
+"end": 412.44
+},
+{
+"i": 1007,
+"word": "At",
+"start": 412.55,
+"end": 412.68
+},
+{
+"i": 1008,
+"word": "a",
+"start": 412.68,
+"end": 412.71
+},
+{
+"i": 1009,
+"word": "rate",
+"start": 412.71,
+"end": 413.05
+},
+{
+"i": 1010,
+"word": "no",
+"start": 413.05,
+"end": 413.3
+},
+{
+"i": 1011,
+"word": "one",
+"start": 413.3,
+"end": 413.57
+},
+{
+"i": 1012,
+"word": "can",
+"start": 413.57,
+"end": 413.74
+},
+{
+"i": 1013,
+"word": "fully",
+"start": 413.74,
+"end": 414.06
+},
+{
+"i": 1014,
+"word": "stop.",
+"start": 414.06,
+"end": 414.62
+},
+{
+"i": 1015,
+"word": "By",
+"start": 414.73,
+"end": 414.86
+},
+{
+"i": 1016,
+"word": "the",
+"start": 414.86,
+"end": 414.97
+},
+{
+"i": 1017,
+"word": "time",
+"start": 414.97,
+"end": 415.31
+},
+{
+"i": 1018,
+"word": "it's",
+"start": 415.36,
+"end": 415.42
+},
+{
+"i": 1019,
+"word": "over,",
+"start": 415.46,
+"end": 415.86
+},
+{
+"i": 1020,
+"word": "the",
+"start": 415.94,
+"end": 416.03
+},
+{
+"i": 1021,
+"word": "spill",
+"start": 416.03,
+"end": 416.44
+},
+{
+"i": 1022,
+"word": "costs",
+"start": 416.44,
+"end": 416.94
+},
+{
+"i": 1023,
+"word": "BP",
+"start": 416.94,
+"end": 417.53
+},
+{
+"i": 1024,
+"word": "more",
+"start": 417.53,
+"end": 417.76
+},
+{
+"i": 1025,
+"word": "than",
+"start": 417.76,
+"end": 417.95
+},
+{
+"i": 1026,
+"word": "$65",
+"start": 417.95,
+"end": 419.9
+},
+{
+"i": 1027,
+"word": "billion.",
+"start": 419.94,
+"end": 419.94
+},
+{
+"i": 1028,
+"word": "In",
+"start": 419.97,
+"end": 420.16
+},
+{
+"i": 1029,
+"word": "cleanup,",
+"start": 420.16,
+"end": 420.7
+},
+{
+"i": 1030,
+"word": "fines,",
+"start": 420.79,
+"end": 421.45
+},
+{
+"i": 1031,
+"word": "and",
+"start": 421.45,
+"end": 421.6
+},
+{
+"i": 1032,
+"word": "settlements.",
+"start": 421.6,
+"end": 422.34
+},
+{
+"i": 1033,
+"word": "All",
+"start": 422.45,
+"end": 422.71
+},
+{
+"i": 1034,
+"word": "because",
+"start": 422.71,
+"end": 423.09
+},
+{
+"i": 1035,
+"word": "a",
+"start": 423.09,
+"end": 423.16
+},
+{
+"i": 1036,
+"word": "handful",
+"start": 423.16,
+"end": 423.69
+},
+{
+"i": 1037,
+"word": "of",
+"start": 423.69,
+"end": 423.77
+},
+{
+"i": 1038,
+"word": "executives",
+"start": 423.77,
+"end": 424.49
+},
+{
+"i": 1039,
+"word": "decided",
+"start": 424.49,
+"end": 425.03
+},
+{
+"i": 1040,
+"word": "a",
+"start": 425.03,
+"end": 425.1
+},
+{
+"i": 1041,
+"word": "delay",
+"start": 425.1,
+"end": 425.59
+},
+{
+"i": 1042,
+"word": "was",
+"start": 425.59,
+"end": 425.84
+},
+{
+"i": 1043,
+"word": "more",
+"start": 425.84,
+"end": 426.09
+},
+{
+"i": 1044,
+"word": "expensive",
+"start": 426.09,
+"end": 426.71
+},
+{
+"i": 1045,
+"word": "than",
+"start": 426.71,
+"end": 426.87
+},
+{
+"i": 1046,
+"word": "the",
+"start": 426.87,
+"end": 426.95
+},
+{
+"i": 1047,
+"word": "risk.",
+"start": 426.95,
+"end": 427.52
+},
+{
+"i": 1048,
+"word": "Some",
+"start": 427.63,
+"end": 427.89
+},
+{
+"i": 1049,
+"word": "mistakes",
+"start": 427.89,
+"end": 428.42
+},
+{
+"i": 1050,
+"word": "are",
+"start": 428.47,
+"end": 428.48
+},
+{
+"i": 1051,
+"word": "so",
+"start": 428.52,
+"end": 428.79
+},
+{
+"i": 1052,
+"word": "big,",
+"start": 428.79,
+"end": 429.27
+},
+{
+"i": 1053,
+"word": "no",
+"start": 429.35,
+"end": 429.58
+},
+{
+"i": 1054,
+"word": "single",
+"start": 429.58,
+"end": 429.97
+},
+{
+"i": 1055,
+"word": "person",
+"start": 429.97,
+"end": 430.43
+},
+{
+"i": 1056,
+"word": "gets",
+"start": 430.43,
+"end": 430.68
+},
+{
+"i": 1057,
+"word": "the",
+"start": 430.68,
+"end": 430.78
+},
+{
+"i": 1058,
+"word": "blame.",
+"start": 430.78,
+"end": 431.36
+},
+{
+"i": 1059,
+"word": "Early",
+"start": 431.5,
+"end": 431.79
+},
+{
+"i": 1060,
+"word": "2000s.",
+"start": 431.79,
+"end": 432.75
+},
+{
+"i": 1061,
+"word": "Banks",
+"start": 432.83,
+"end": 433.19
+},
+{
+"i": 1062,
+"word": "across",
+"start": 433.19,
+"end": 433.6
+},
+{
+"i": 1063,
+"word": "America",
+"start": 433.6,
+"end": 434.16
+},
+{
+"i": 1064,
+"word": "hand",
+"start": 434.16,
+"end": 434.52
+},
+{
+"i": 1065,
+"word": "out",
+"start": 434.52,
+"end": 434.71
+},
+{
+"i": 1066,
+"word": "millions",
+"start": 434.71,
+"end": 435.26
+},
+{
+"i": 1067,
+"word": "of",
+"start": 435.26,
+"end": 435.36
+},
+{
+"i": 1068,
+"word": "home",
+"start": 435.36,
+"end": 435.65
+},
+{
+"i": 1069,
+"word": "loans.",
+"start": 435.65,
+"end": 436.21
+},
+{
+"i": 1070,
+"word": "To",
+"start": 436.29,
+"end": 436.42
+},
+{
+"i": 1071,
+"word": "people",
+"start": 436.42,
+"end": 436.82
+},
+{
+"i": 1072,
+"word": "who",
+"start": 436.82,
+"end": 436.95
+},
+{
+"i": 1073,
+"word": "can't",
+"start": 436.95,
+"end": 437.28
+},
+{
+"i": 1074,
+"word": "actually",
+"start": 437.28,
+"end": 437.76
+},
+{
+"i": 1075,
+"word": "afford",
+"start": 437.76,
+"end": 438.18
+},
+{
+"i": 1076,
+"word": "them.",
+"start": 438.18,
+"end": 438.49
+},
+{
+"i": 1077,
+"word": "They",
+"start": 438.56,
+"end": 438.73
+},
+{
+"i": 1078,
+"word": "bundle",
+"start": 438.73,
+"end": 439.19
+},
+{
+"i": 1079,
+"word": "these",
+"start": 439.19,
+"end": 439.42
+},
+{
+"i": 1080,
+"word": "risky",
+"start": 439.42,
+"end": 439.82
+},
+{
+"i": 1081,
+"word": "loans",
+"start": 439.82,
+"end": 440.29
+},
+{
+"i": 1082,
+"word": "into",
+"start": 440.29,
+"end": 440.49
+},
+{
+"i": 1083,
+"word": "complex",
+"start": 440.49,
+"end": 441.11
+},
+{
+"i": 1084,
+"word": "financial",
+"start": 441.11,
+"end": 441.68
+},
+{
+"i": 1085,
+"word": "products.",
+"start": 441.68,
+"end": 442.3
+},
+{
+"i": 1086,
+"word": "And",
+"start": 442.43,
+"end": 442.59
+},
+{
+"i": 1087,
+"word": "sell",
+"start": 442.59,
+"end": 442.9
+},
+{
+"i": 1088,
+"word": "them",
+"start": 442.9,
+"end": 443.12
+},
+{
+"i": 1089,
+"word": "as",
+"start": 443.12,
+"end": 443.24
+},
+{
+"i": 1090,
+"word": "safe",
+"start": 443.24,
+"end": 443.59
+},
+{
+"i": 1091,
+"word": "investments",
+"start": 443.59,
+"end": 444.21
+},
+{
+"i": 1092,
+"word": "to",
+"start": 444.21,
+"end": 444.34
+},
+{
+"i": 1093,
+"word": "the",
+"start": 444.34,
+"end": 444.42
+},
+{
+"i": 1094,
+"word": "entire",
+"start": 444.42,
+"end": 444.94
+},
+{
+"i": 1095,
+"word": "world.",
+"start": 444.94,
+"end": 445.52
+},
+{
+"i": 1096,
+"word": "Everyone",
+"start": 445.65,
+"end": 446.12
+},
+{
+"i": 1097,
+"word": "up",
+"start": 446.12,
+"end": 446.27
+},
+{
+"i": 1098,
+"word": "the",
+"start": 446.27,
+"end": 446.37
+},
+{
+"i": 1099,
+"word": "chain",
+"start": 446.37,
+"end": 446.82
+},
+{
+"i": 1100,
+"word": "knows",
+"start": 446.82,
+"end": 447.19
+},
+{
+"i": 1101,
+"word": "the",
+"start": 447.19,
+"end": 447.29
+},
+{
+"i": 1102,
+"word": "loans",
+"start": 447.29,
+"end": 447.7
+},
+{
+"i": 1103,
+"word": "are",
+"start": 447.74,
+"end": 447.75
+},
+{
+"i": 1104,
+"word": "shaky.",
+"start": 447.78,
+"end": 448.42
+},
+{
+"i": 1105,
+"word": "Nobody",
+"start": 448.47,
+"end": 448.97
+},
+{
+"i": 1106,
+"word": "wants",
+"start": 448.97,
+"end": 449.28
+},
+{
+"i": 1107,
+"word": "to",
+"start": 449.28,
+"end": 449.38
+},
+{
+"i": 1108,
+"word": "be",
+"start": 449.38,
+"end": 449.52
+},
+{
+"i": 1109,
+"word": "the",
+"start": 449.52,
+"end": 449.59
+},
+{
+"i": 1110,
+"word": "one",
+"start": 449.59,
+"end": 449.86
+},
+{
+"i": 1111,
+"word": "to",
+"start": 449.86,
+"end": 449.96
+},
+{
+"i": 1112,
+"word": "say",
+"start": 449.96,
+"end": 450.23
+},
+{
+"i": 1113,
+"word": "so.",
+"start": 450.23,
+"end": 450.64
+},
+{
+"i": 1114,
+"word": "Because",
+"start": 450.76,
+"end": 451.15
+},
+{
+"i": 1115,
+"word": "everyone's",
+"start": 451.15,
+"end": 451.79
+},
+{
+"i": 1116,
+"word": "making",
+"start": 451.9,
+"end": 451.91
+},
+{
+"i": 1117,
+"word": "money.",
+"start": 452.02,
+"end": 452.52
+},
+{
+"i": 1118,
+"word": "Then,",
+"start": 452.62,
+"end": 452.99
+},
+{
+"i": 1119,
+"word": "in",
+"start": 452.99,
+"end": 453.16
+},
+{
+"i": 1120,
+"word": "2008,",
+"start": 453.16,
+"end": 454.22
+},
+{
+"i": 1121,
+"word": "it",
+"start": 454.3,
+"end": 454.43
+},
+{
+"i": 1122,
+"word": "all",
+"start": 454.43,
+"end": 454.73
+},
+{
+"i": 1123,
+"word": "collapses",
+"start": 454.73,
+"end": 455.35
+},
+{
+"i": 1124,
+"word": "at",
+"start": 455.35,
+"end": 455.43
+},
+{
+"i": 1125,
+"word": "once.",
+"start": 455.43,
+"end": 455.98
+},
+{
+"i": 1126,
+"word": "Banks",
+"start": 456.11,
+"end": 456.6
+},
+{
+"i": 1127,
+"word": "fail.",
+"start": 456.6,
+"end": 457.14
+},
+{
+"i": 1128,
+"word": "Markets",
+"start": 457.27,
+"end": 457.78
+},
+{
+"i": 1129,
+"word": "crash.",
+"start": 457.78,
+"end": 458.45
+},
+{
+"i": 1130,
+"word": "Millions",
+"start": 458.57,
+"end": 459.17
+},
+{
+"i": 1131,
+"word": "lose",
+"start": 459.17,
+"end": 459.45
+},
+{
+"i": 1132,
+"word": "their",
+"start": 459.45,
+"end": 459.65
+},
+{
+"i": 1133,
+"word": "homes",
+"start": 459.65,
+"end": 460.14
+},
+{
+"i": 1134,
+"word": "and",
+"start": 460.14,
+"end": 460.31
+},
+{
+"i": 1135,
+"word": "jobs.",
+"start": 460.31,
+"end": 460.97
+},
+{
+"i": 1136,
+"word": "The",
+"start": 461.06,
+"end": 461.19
+},
+{
+"i": 1137,
+"word": "total",
+"start": 461.19,
+"end": 461.58
+},
+{
+"i": 1138,
+"word": "cost",
+"start": 461.58,
+"end": 461.99
+},
+{
+"i": 1139,
+"word": "to",
+"start": 461.99,
+"end": 462.08
+},
+{
+"i": 1140,
+"word": "the",
+"start": 462.08,
+"end": 462.18
+},
+{
+"i": 1141,
+"word": "global",
+"start": 462.18,
+"end": 462.58
+},
+{
+"i": 1142,
+"word": "economy?",
+"start": 462.58,
+"end": 463.15
+},
+{
+"i": 1143,
+"word": "Estimated",
+"start": 463.25,
+"end": 463.86
+},
+{
+"i": 1144,
+"word": "at",
+"start": 463.86,
+"end": 464.01
+},
+{
+"i": 1145,
+"word": "over",
+"start": 464.01,
+"end": 464.27
+},
+{
+"i": 1146,
+"word": "$22",
+"start": 464.27,
+"end": 466.14
+},
+{
+"i": 1147,
+"word": "trillion.",
+"start": 466.19,
+"end": 466.2
+},
+{
+"i": 1148,
+"word": "The",
+"start": 466.25,
+"end": 466.35
+},
+{
+"i": 1149,
+"word": "most",
+"start": 466.35,
+"end": 466.67
+},
+{
+"i": 1150,
+"word": "expensive",
+"start": 466.67,
+"end": 467.29
+},
+{
+"i": 1151,
+"word": "game",
+"start": 467.29,
+"end": 467.62
+},
+{
+"i": 1152,
+"word": "of",
+"start": 467.62,
+"end": 467.72
+},
+{
+"i": 1153,
+"word": "pretend",
+"start": 467.72,
+"end": 468.34
+},
+{
+"i": 1154,
+"word": "in",
+"start": 468.34,
+"end": 468.46
+},
+{
+"i": 1155,
+"word": "financial",
+"start": 468.46,
+"end": 469.03
+},
+{
+"i": 1156,
+"word": "history.",
+"start": 469.03,
+"end": 469.61
+},
+{
+"i": 1157,
+"word": "April",
+"start": 469.74,
+"end": 470.09
+},
+{
+"i": 1158,
+"word": "26th,",
+"start": 470.09,
+"end": 470.93
+},
+{
+"i": 1159,
+"word": "1986.",
+"start": 471.08,
+"end": 472.43
+},
+{
+"i": 1160,
+"word": "Chernobyl",
+"start": 472.53,
+"end": 473.12
+},
+{
+"i": 1161,
+"word": "Nuclear",
+"start": 473.12,
+"end": 473.57
+},
+{
+"i": 1162,
+"word": "Power",
+"start": 473.57,
+"end": 473.93
+},
+{
+"i": 1163,
+"word": "Plant,",
+"start": 473.93,
+"end": 474.36
+},
+{
+"i": 1164,
+"word": "Soviet",
+"start": 474.43,
+"end": 474.95
+},
+{
+"i": 1165,
+"word": "Ukraine.",
+"start": 474.95,
+"end": 475.69
+},
+{
+"i": 1166,
+"word": "Engineers",
+"start": 475.77,
+"end": 476.42
+},
+{
+"i": 1167,
+"word": "are",
+"start": 476.42,
+"end": 476.51
+},
+{
+"i": 1168,
+"word": "running",
+"start": 476.51,
+"end": 476.83
+},
+{
+"i": 1169,
+"word": "a",
+"start": 476.83,
+"end": 476.86
+},
+{
+"i": 1170,
+"word": "late-night",
+"start": 476.86,
+"end": 477.47
+},
+{
+"i": 1171,
+"word": "safety",
+"start": 477.47,
+"end": 477.87
+},
+{
+"i": 1172,
+"word": "test.",
+"start": 477.87,
+"end": 478.4
+},
+{
+"i": 1173,
+"word": "To",
+"start": 478.46,
+"end": 478.59
+},
+{
+"i": 1174,
+"word": "run",
+"start": 478.59,
+"end": 478.85
+},
+{
+"i": 1175,
+"word": "it,",
+"start": 478.85,
+"end": 479.06
+},
+{
+"i": 1176,
+"word": "they",
+"start": 479.11,
+"end": 479.25
+},
+{
+"i": 1177,
+"word": "disable",
+"start": 479.25,
+"end": 479.75
+},
+{
+"i": 1178,
+"word": "several",
+"start": 479.75,
+"end": 480.22
+},
+{
+"i": 1179,
+"word": "of",
+"start": 480.22,
+"end": 480.31
+},
+{
+"i": 1180,
+"word": "the",
+"start": 480.31,
+"end": 480.39
+},
+{
+"i": 1181,
+"word": "plant's",
+"start": 480.39,
+"end": 480.76
+},
+{
+"i": 1182,
+"word": "safety",
+"start": 480.75,
+"end": 481.2
+},
+{
+"i": 1183,
+"word": "systems.",
+"start": 481.2,
+"end": 481.86
+},
+{
+"i": 1184,
+"word": "The",
+"start": 481.98,
+"end": 482.07
+},
+{
+"i": 1185,
+"word": "test",
+"start": 482.07,
+"end": 482.5
+},
+{
+"i": 1186,
+"word": "goes",
+"start": 482.5,
+"end": 482.81
+},
+{
+"i": 1187,
+"word": "wrong.",
+"start": 482.81,
+"end": 483.39
+},
+{
+"i": 1188,
+"word": "Power",
+"start": 483.48,
+"end": 483.87
+},
+{
+"i": 1189,
+"word": "surges.",
+"start": 483.87,
+"end": 484.54
+},
+{
+"i": 1190,
+"word": "There's",
+"start": 484.63,
+"end": 484.9
+},
+{
+"i": 1191,
+"word": "an",
+"start": 484.94,
+"end": 484.95
+},
+{
+"i": 1192,
+"word": "explosion.",
+"start": 485.0,
+"end": 485.82
+},
+{
+"i": 1193,
+"word": "Reactor",
+"start": 485.91,
+"end": 486.42
+},
+{
+"i": 1194,
+"word": "Number",
+"start": 486.42,
+"end": 486.69
+},
+{
+"i": 1195,
+"word": "4",
+"start": 486.69,
+"end": 487.18
+},
+{
+"i": 1196,
+"word": "is",
+"start": 487.18,
+"end": 487.33
+},
+{
+"i": 1197,
+"word": "destroyed.",
+"start": 487.33,
+"end": 488.14
+},
+{
+"i": 1198,
+"word": "The",
+"start": 488.22,
+"end": 488.31
+},
+{
+"i": 1199,
+"word": "graphite",
+"start": 488.31,
+"end": 488.87
+},
+{
+"i": 1200,
+"word": "core",
+"start": 488.87,
+"end": 489.31
+},
+{
+"i": 1201,
+"word": "underneath",
+"start": 489.31,
+"end": 489.89
+},
+{
+"i": 1202,
+"word": "is",
+"start": 489.89,
+"end": 490.06
+},
+{
+"i": 1203,
+"word": "now",
+"start": 490.06,
+"end": 490.34
+},
+{
+"i": 1204,
+"word": "burning,",
+"start": 490.34,
+"end": 490.89
+},
+{
+"i": 1205,
+"word": "openly,",
+"start": 491.0,
+"end": 491.59
+},
+{
+"i": 1206,
+"word": "into",
+"start": 491.59,
+"end": 491.81
+},
+{
+"i": 1207,
+"word": "the",
+"start": 491.81,
+"end": 491.92
+},
+{
+"i": 1208,
+"word": "sky.",
+"start": 491.92,
+"end": 492.53
+},
+{
+"i": 1209,
+"word": "It",
+"start": 492.65,
+"end": 492.78
+},
+{
+"i": 1210,
+"word": "takes",
+"start": 492.78,
+"end": 493.08
+},
+{
+"i": 1211,
+"word": "the",
+"start": 493.08,
+"end": 493.17
+},
+{
+"i": 1212,
+"word": "government",
+"start": 493.17,
+"end": 493.7
+},
+{
+"i": 1213,
+"word": "36",
+"start": 493.7,
+"end": 494.37
+},
+{
+"i": 1214,
+"word": "hours",
+"start": 494.37,
+"end": 494.8
+},
+{
+"i": 1215,
+"word": "to",
+"start": 494.8,
+"end": 494.96
+},
+{
+"i": 1216,
+"word": "evacuate",
+"start": 495.27,
+"end": 495.28
+},
+{
+"i": 1217,
+"word": "the",
+"start": 495.58,
+"end": 495.67
+},
+{
+"i": 1218,
+"word": "nearby",
+"start": 495.67,
+"end": 496.13
+},
+{
+"i": 1219,
+"word": "town.",
+"start": 496.13,
+"end": 496.74
+},
+{
+"i": 1220,
+"word": "It",
+"start": 496.82,
+"end": 496.99
+},
+{
+"i": 1221,
+"word": "takes",
+"start": 496.99,
+"end": 497.33
+},
+{
+"i": 1222,
+"word": "days",
+"start": 497.33,
+"end": 497.82
+},
+{
+"i": 1223,
+"word": "for",
+"start": 497.82,
+"end": 498.02
+},
+{
+"i": 1224,
+"word": "other",
+"start": 498.02,
+"end": 498.2
+},
+{
+"i": 1225,
+"word": "countries",
+"start": 498.2,
+"end": 498.69
+},
+{
+"i": 1226,
+"word": "to",
+"start": 498.69,
+"end": 498.82
+},
+{
+"i": 1227,
+"word": "even",
+"start": 498.82,
+"end": 499.08
+},
+{
+"i": 1228,
+"word": "find",
+"start": 499.08,
+"end": 499.47
+},
+{
+"i": 1229,
+"word": "out.",
+"start": 499.47,
+"end": 499.81
+},
+{
+"i": 1230,
+"word": "Because",
+"start": 499.88,
+"end": 500.27
+},
+{
+"i": 1231,
+"word": "radiation",
+"start": 500.27,
+"end": 500.9
+},
+{
+"i": 1232,
+"word": "detectors",
+"start": 500.9,
+"end": 501.46
+},
+{
+"i": 1233,
+"word": "in",
+"start": 501.46,
+"end": 501.59
+},
+{
+"i": 1234,
+"word": "Sweden",
+"start": 501.59,
+"end": 502.15
+},
+{
+"i": 1235,
+"word": "pick",
+"start": 502.15,
+"end": 502.35
+},
+{
+"i": 1236,
+"word": "it",
+"start": 502.35,
+"end": 502.44
+},
+{
+"i": 1237,
+"word": "up",
+"start": 502.44,
+"end": 502.63
+},
+{
+"i": 1238,
+"word": "first.",
+"start": 502.63,
+"end": 503.21
+},
+{
+"i": 1239,
+"word": "The",
+"start": 503.28,
+"end": 503.39
+},
+{
+"i": 1240,
+"word": "long-term",
+"start": 503.39,
+"end": 504.08
+},
+{
+"i": 1241,
+"word": "cost",
+"start": 504.08,
+"end": 504.54
+},
+{
+"i": 1242,
+"word": "of",
+"start": 504.54,
+"end": 504.64
+},
+{
+"i": 1243,
+"word": "Chernobyl?",
+"start": 504.64,
+"end": 505.23
+},
+{
+"i": 1244,
+"word": "Estimated",
+"start": 505.38,
+"end": 505.97
+},
+{
+"i": 1245,
+"word": "at",
+"start": 505.97,
+"end": 506.09
+},
+{
+"i": 1246,
+"word": "more",
+"start": 506.09,
+"end": 506.31
+},
+{
+"i": 1247,
+"word": "than",
+"start": 506.31,
+"end": 506.49
+},
+{
+"i": 1248,
+"word": "$700",
+"start": 506.49,
+"end": 508.35
+},
+{
+"i": 1249,
+"word": "billion.",
+"start": 508.4,
+"end": 508.41
+},
+{
+"i": 1250,
+"word": "An",
+"start": 508.46,
+"end": 508.59
+},
+{
+"i": 1251,
+"word": "entire",
+"start": 508.59,
+"end": 509.13
+},
+{
+"i": 1252,
+"word": "city",
+"start": 509.13,
+"end": 509.51
+},
+{
+"i": 1253,
+"word": "remains",
+"start": 509.51,
+"end": 509.98
+},
+{
+"i": 1254,
+"word": "abandoned",
+"start": 509.98,
+"end": 510.59
+},
+{
+"i": 1255,
+"word": "to",
+"start": 510.59,
+"end": 510.71
+},
+{
+"i": 1256,
+"word": "this",
+"start": 510.71,
+"end": 510.96
+},
+{
+"i": 1257,
+"word": "day.",
+"start": 510.96,
+"end": 511.45
+},
+{
+"i": 1258,
+"word": "But",
+"start": 511.5,
+"end": 511.65
+},
+{
+"i": 1259,
+"word": "even",
+"start": 511.65,
+"end": 511.93
+},
+{
+"i": 1260,
+"word": "$700",
+"start": 511.93,
+"end": 513.77
+},
+{
+"i": 1261,
+"word": "billion",
+"start": 513.77,
+"end": 513.78
+},
+{
+"i": 1262,
+"word": "isn't",
+"start": 513.77,
+"end": 514.06
+},
+{
+"i": 1263,
+"word": "the",
+"start": 514.06,
+"end": 514.13
+},
+{
+"i": 1264,
+"word": "most",
+"start": 514.13,
+"end": 514.46
+},
+{
+"i": 1265,
+"word": "expensive",
+"start": 514.46,
+"end": 515.02
+},
+{
+"i": 1266,
+"word": "mistake",
+"start": 515.02,
+"end": 515.57
+},
+{
+"i": 1267,
+"word": "being",
+"start": 515.57,
+"end": 515.81
+},
+{
+"i": 1268,
+"word": "made",
+"start": 515.81,
+"end": 516.15
+},
+{
+"i": 1269,
+"word": "right",
+"start": 516.15,
+"end": 516.4
+},
+{
+"i": 1270,
+"word": "now.",
+"start": 516.4,
+"end": 516.77
+},
+{
+"i": 1271,
+"word": "Right",
+"start": 516.94,
+"end": 517.2
+},
+{
+"i": 1272,
+"word": "now,",
+"start": 517.2,
+"end": 517.67
+},
+{
+"i": 1273,
+"word": "humanity",
+"start": 517.74,
+"end": 518.34
+},
+{
+"i": 1274,
+"word": "is",
+"start": 518.34,
+"end": 518.48
+},
+{
+"i": 1275,
+"word": "making",
+"start": 518.48,
+"end": 518.84
+},
+{
+"i": 1276,
+"word": "a",
+"start": 518.84,
+"end": 518.87
+},
+{
+"i": 1277,
+"word": "mistake",
+"start": 518.87,
+"end": 519.46
+},
+{
+"i": 1278,
+"word": "economists",
+"start": 519.46,
+"end": 520.25
+},
+{
+"i": 1279,
+"word": "say",
+"start": 520.25,
+"end": 520.5
+},
+{
+"i": 1280,
+"word": "could",
+"start": 520.5,
+"end": 520.69
+},
+{
+"i": 1281,
+"word": "cost",
+"start": 520.69,
+"end": 521.09
+},
+{
+"i": 1282,
+"word": "over",
+"start": 521.09,
+"end": 521.34
+},
+{
+"i": 1283,
+"word": "$100",
+"start": 521.34,
+"end": 523.19
+},
+{
+"i": 1284,
+"word": "trillion.",
+"start": 523.25,
+"end": 523.25
+},
+{
+"i": 1285,
+"word": "By",
+"start": 523.3,
+"end": 523.42
+},
+{
+"i": 1286,
+"word": "the",
+"start": 523.42,
+"end": 523.61
+},
+{
+"i": 1287,
+"word": "end",
+"start": 523.61,
+"end": 523.78
+},
+{
+"i": 1288,
+"word": "of",
+"start": 523.78,
+"end": 523.87
+},
+{
+"i": 1289,
+"word": "the",
+"start": 523.87,
+"end": 523.95
+},
+{
+"i": 1290,
+"word": "century.",
+"start": 523.95,
+"end": 524.6
+},
+{
+"i": 1291,
+"word": "Burning",
+"start": 524.66,
+"end": 525.09
+},
+{
+"i": 1292,
+"word": "fuel",
+"start": 525.09,
+"end": 525.58
+},
+{
+"i": 1293,
+"word": "we",
+"start": 525.58,
+"end": 525.72
+},
+{
+"i": 1294,
+"word": "know",
+"start": 525.72,
+"end": 526.16
+},
+{
+"i": 1295,
+"word": "is",
+"start": 526.16,
+"end": 526.31
+},
+{
+"i": 1296,
+"word": "warming",
+"start": 526.31,
+"end": 526.75
+},
+{
+"i": 1297,
+"word": "the",
+"start": 526.75,
+"end": 526.82
+},
+{
+"i": 1298,
+"word": "planet.",
+"start": 526.82,
+"end": 527.39
+},
+{
+"i": 1299,
+"word": "Because",
+"start": 527.47,
+"end": 527.81
+},
+{
+"i": 1300,
+"word": "stopping",
+"start": 527.81,
+"end": 528.34
+},
+{
+"i": 1301,
+"word": "felt",
+"start": 528.34,
+"end": 528.64
+},
+{
+"i": 1302,
+"word": "more",
+"start": 528.64,
+"end": 528.91
+},
+{
+"i": 1303,
+"word": "expensive",
+"start": 528.91,
+"end": 529.54
+},
+{
+"i": 1304,
+"word": "than",
+"start": 529.54,
+"end": 529.74
+},
+{
+"i": 1305,
+"word": "continuing.",
+"start": 529.74,
+"end": 530.54
+},
+{
+"i": 1306,
+"word": "Nobody",
+"start": 530.63,
+"end": 531.1
+},
+{
+"i": 1307,
+"word": "knows",
+"start": 531.1,
+"end": 531.55
+},
+{
+"i": 1308,
+"word": "the",
+"start": 531.55,
+"end": 531.63
+},
+{
+"i": 1309,
+"word": "final",
+"start": 531.63,
+"end": 532.02
+},
+{
+"i": 1310,
+"word": "price.",
+"start": 532.02,
+"end": 532.6
+},
+{
+"i": 1311,
+"word": "Just",
+"start": 532.72,
+"end": 533.01
+},
+{
+"i": 1312,
+"word": "like",
+"start": 533.01,
+"end": 533.27
+},
+{
+"i": 1313,
+"word": "World",
+"start": 533.27,
+"end": 533.56
+},
+{
+"i": 1314,
+"word": "War",
+"start": 533.56,
+"end": 533.82
+},
+{
+"i": 1315,
+"word": "II,",
+"start": 534.0,
+"end": 534.19
+},
+{
+"i": 1316,
+"word": "the",
+"start": 534.36,
+"end": 534.48
+},
+{
+"i": 1317,
+"word": "bill",
+"start": 534.48,
+"end": 534.89
+},
+{
+"i": 1318,
+"word": "is",
+"start": 534.89,
+"end": 535.01
+},
+{
+"i": 1319,
+"word": "still",
+"start": 535.01,
+"end": 535.36
+},
+{
+"i": 1320,
+"word": "being",
+"start": 535.36,
+"end": 535.7
+},
+{
+"i": 1321,
+"word": "written.",
+"start": 535.7,
+"end": 536.16
+},
+{
+"i": 1322,
+"word": "But",
+"start": 536.2,
+"end": 536.37
+},
+{
+"i": 1323,
+"word": "here's",
+"start": 536.37,
+"end": 536.67
+},
+{
+"i": 1324,
+"word": "the",
+"start": 536.71,
+"end": 536.81
+},
+{
+"i": 1325,
+"word": "strange",
+"start": 536.81,
+"end": 537.27
+},
+{
+"i": 1326,
+"word": "part.",
+"start": 537.27,
+"end": 537.67
+},
+{
+"i": 1327,
+"word": "Every",
+"start": 537.77,
+"end": 538.07
+},
+{
+"i": 1328,
+"word": "mistake",
+"start": 538.07,
+"end": 538.55
+},
+{
+"i": 1329,
+"word": "in",
+"start": 538.55,
+"end": 538.66
+},
+{
+"i": 1330,
+"word": "this",
+"start": 538.66,
+"end": 538.85
+},
+{
+"i": 1331,
+"word": "video",
+"start": 538.85,
+"end": 539.44
+},
+{
+"i": 1333,
+"word": "the",
+"start": 539.49,
+"end": 539.61
+},
+{
+"i": 1334,
+"word": "typo,",
+"start": 539.61,
+"end": 540.24
+},
+{
+"i": 1335,
+"word": "the",
+"start": 540.33,
+"end": 540.44
+},
+{
+"i": 1336,
+"word": "collapsed",
+"start": 540.44,
+"end": 540.99
+},
+{
+"i": 1337,
+"word": "bank,",
+"start": 540.99,
+"end": 541.47
+},
+{
+"i": 1338,
+"word": "the",
+"start": 541.53,
+"end": 541.64
+},
+{
+"i": 1339,
+"word": "sunken",
+"start": 541.64,
+"end": 542.09
+},
+{
+"i": 1340,
+"word": "warship",
+"start": 542.09,
+"end": 542.73
+},
+{
+"i": 1342,
+"word": "they",
+"start": 542.86,
+"end": 543.02
+},
+{
+"i": 1343,
+"word": "all",
+"start": 543.02,
+"end": 543.29
+},
+{
+"i": 1344,
+"word": "have",
+"start": 543.29,
+"end": 543.59
+},
+{
+"i": 1345,
+"word": "one",
+"start": 543.59,
+"end": 543.9
+},
+{
+"i": 1346,
+"word": "thing",
+"start": 543.9,
+"end": 544.2
+},
+{
+"i": 1347,
+"word": "in",
+"start": 544.2,
+"end": 544.32
+},
+{
+"i": 1348,
+"word": "common.",
+"start": 544.32,
+"end": 544.91
+},
+{
+"i": 1349,
+"word": "Someone,",
+"start": 545.01,
+"end": 545.68
+},
+{
+"i": 1350,
+"word": "at",
+"start": 545.68,
+"end": 545.87
+},
+{
+"i": 1351,
+"word": "some",
+"start": 545.87,
+"end": 546.18
+},
+{
+"i": 1352,
+"word": "point,",
+"start": 546.18,
+"end": 546.55
+},
+{
+"i": 1353,
+"word": "was",
+"start": 546.61,
+"end": 546.83
+},
+{
+"i": 1354,
+"word": "too",
+"start": 546.83,
+"end": 547.05
+},
+{
+"i": 1355,
+"word": "afraid",
+"start": 547.05,
+"end": 547.43
+},
+{
+"i": 1356,
+"word": "to",
+"start": 547.43,
+"end": 547.51
+},
+{
+"i": 1357,
+"word": "say:",
+"start": 547.51,
+"end": 547.93
+},
+{
+"i": 1358,
+"word": "'wait,",
+"start": 548.03,
+"end": 548.37
+},
+{
+"i": 1359,
+"word": "this",
+"start": 548.43,
+"end": 548.67
+},
+{
+"i": 1360,
+"word": "might",
+"start": 548.67,
+"end": 548.92
+},
+{
+"i": 1361,
+"word": "be",
+"start": 548.92,
+"end": 549.07
+},
+{
+"i": 1362,
+"word": "wrong.'",
+"start": 549.07,
+"end": 549.64
+},
+{
+"i": 1363,
+"word": "The",
+"start": 549.72,
+"end": 549.82
+},
+{
+"i": 1364,
+"word": "most",
+"start": 549.82,
+"end": 550.15
+},
+{
+"i": 1365,
+"word": "expensive",
+"start": 550.15,
+"end": 550.74
+},
+{
+"i": 1366,
+"word": "mistake",
+"start": 550.74,
+"end": 551.2
+},
+{
+"i": 1367,
+"word": "in",
+"start": 551.2,
+"end": 551.31
+},
+{
+"i": 1368,
+"word": "history",
+"start": 551.31,
+"end": 551.81
+},
+{
+"i": 1369,
+"word": "was",
+"start": 551.81,
+"end": 552.06
+},
+{
+"i": 1370,
+"word": "never",
+"start": 552.06,
+"end": 552.36
+},
+{
+"i": 1371,
+"word": "really",
+"start": 552.36,
+"end": 552.71
+},
+{
+"i": 1372,
+"word": "about",
+"start": 552.71,
+"end": 553.04
+},
+{
+"i": 1373,
+"word": "money.",
+"start": 553.04,
+"end": 553.53
+},
+{
+"i": 1374,
+"word": "It",
+"start": 553.57,
+"end": 553.69
+},
+{
+"i": 1375,
+"word": "was",
+"start": 553.69,
+"end": 553.89
+},
+{
+"i": 1376,
+"word": "the",
+"start": 553.89,
+"end": 554.0
+},
+{
+"i": 1377,
+"word": "fear",
+"start": 554.0,
+"end": 554.43
+},
+{
+"i": 1378,
+"word": "of",
+"start": 554.43,
+"end": 554.54
+},
+{
+"i": 1379,
+"word": "admitting",
+"start": 554.54,
+"end": 555.05
+},
+{
+"i": 1380,
+"word": "one,",
+"start": 555.05,
+"end": 555.41
+},
+{
+"i": 1381,
+"word": "before",
+"start": 555.47,
+"end": 555.85
+},
+{
+"i": 1382,
+"word": "it",
+"start": 555.85,
+"end": 555.93
+},
+{
+"i": 1383,
+"word": "got",
+"start": 555.93,
+"end": 556.23
+},
+{
+"i": 1384,
+"word": "too",
+"start": 556.23,
+"end": 556.43
+},
+{
+"i": 1385,
+"word": "big",
+"start": 556.43,
+"end": 556.69
+},
+{
+"i": 1386,
+"word": "to",
+"start": 556.69,
+"end": 556.79
+},
+{
+"i": 1387,
+"word": "fix.",
+"start": 556.79,
+"end": 557.35
+},
+{
+"i": 1388,
+"word": "So",
+"start": 557.49,
+"end": 557.67
+},
+{
+"i": 1389,
+"word": "maybe",
+"start": 557.67,
+"end": 558.0
+},
+{
+"i": 1390,
+"word": "the",
+"start": 558.0,
+"end": 558.08
+},
+{
+"i": 1391,
+"word": "real",
+"start": 558.08,
+"end": 558.42
+},
+{
+"i": 1392,
+"word": "question",
+"start": 558.42,
+"end": 558.93
+},
+{
+"i": 1393,
+"word": "isn't",
+"start": 558.93,
+"end": 559.19
+},
+{
+"i": 1394,
+"word": "how",
+"start": 559.19,
+"end": 559.42
+},
+{
+"i": 1395,
+"word": "expensive",
+"start": 559.42,
+"end": 560.04
+},
+{
+"i": 1396,
+"word": "your",
+"start": 560.04,
+"end": 560.2
+},
+{
+"i": 1397,
+"word": "next",
+"start": 560.2,
+"end": 560.52
+},
+{
+"i": 1398,
+"word": "mistake",
+"start": 560.52,
+"end": 560.92
+},
+{
+"i": 1399,
+"word": "could",
+"start": 560.92,
+"end": 561.14
+},
+{
+"i": 1400,
+"word": "be.",
+"start": 561.14,
+"end": 561.61
+},
+{
+"i": 1401,
+"word": "It's",
+"start": 561.67,
+"end": 561.9
+},
+{
+"i": 1402,
+"word": "how",
+"start": 561.89,
+"end": 562.05
+},
+{
+"i": 1403,
+"word": "much",
+"start": 562.05,
+"end": 562.35
+},
+{
+"i": 1404,
+"word": "more",
+"start": 562.35,
+"end": 562.69
+},
+{
+"i": 1405,
+"word": "expensive",
+"start": 562.69,
+"end": 563.22
+},
+{
+"i": 1406,
+"word": "it",
+"start": 563.22,
+"end": 563.32
+},
+{
+"i": 1407,
+"word": "gets,",
+"start": 563.32,
+"end": 563.71
+},
+{
+"i": 1408,
+"word": "the",
+"start": 563.71,
+"end": 563.81
+},
+{
+"i": 1409,
+"word": "longer",
+"start": 563.81,
+"end": 564.27
+},
+{
+"i": 1410,
+"word": "you",
+"start": 564.27,
+"end": 564.43
+},
+{
+"i": 1411,
+"word": "wait",
+"start": 564.43,
+"end": 564.7
+},
+{
+"i": 1412,
+"word": "to",
+"start": 564.7,
+"end": 564.81
+},
+{
+"i": 1413,
+"word": "notice",
+"start": 564.81,
+"end": 565.2
+},
+{
+"i": 1414,
+"word": "it.",
+"start": 565.2,
+"end": 565.4
+}
+]
