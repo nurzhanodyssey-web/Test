@@ -1,6 +1,7 @@
 // Серия 5: Иван Грозный. Время планов — в секундах готовой озвучки (voice_fast.mp3), SPEED=1.
 import {THREE,clamp,lerp,sm,eo,eio,hash,M,E,mesh,ctex,envFor,sky,dayLights,logTex,plankTex,mudTex,snowTex,glow,fog,izba,fence,gate,church,belfry,stall,barrel,broom,dogHead,candle,horse} from './kit_r.js';
 import {toonChar,clothTex} from './toon.js';
+import {buildRoulette,CAST} from './roulette3d.js';
 export const W=720,H=1280,RW=576,RH=1024;
 let REN=null;export const setRenderer=r=>{REN=r};
 
@@ -37,7 +38,7 @@ function street(s,o={}){const len=o.len||70;
 
 /* ---------- планы ---------- */
 export const SHOTS=[];const S=(t0,t1,build,ov)=>SHOTS.push({t0,t1,build,ov});
-S(0,6.5,null,'roulette');
+S(0,6.5,()=>buildRoulette({cast:CAST,seq:['stalin','napoleon','dracula','caligula','sil','stalin','napoleon','dracula','caligula','sil','stalin','napoleon','dracula','ivan'],env:envFor(REN),RW,RH,spin:4.2}),'roulette');
 
 // 1. Москва, общий план с подъёмом, колокол
 S(6.5,9.3,()=>{const{s,cam}=base({fog:['#c9cfd6',28,90]});sky(s,'#8fa4bc','#d6dde4','#e8e4da');dayLights(s,{pos:[10,14,8],si:2.4});street(s,{n:6});

@@ -178,6 +178,15 @@ export function toonChar(o = {}) {
     const ring = mk(new THREE.TorusGeometry(.235, .075, 12, 32), std({ color: o.furCol || '#2a2420', roughness: 1 }), 0, .15, -.01); ring.rotation.x = Math.PI / 2; ring.scale.z = 1.4; head.add(ring);
   } else if (o.hat === 'skufia') {
     head.add(mk(new THREE.SphereGeometry(.235, 32, 16, 0, Math.PI * 2, 0, Math.PI * .42), std({ color: o.hatCol || '#0d0d10', roughness: .8 }), 0, .06, -.015));
+  } else if (o.hat === 'bicorne') {
+    const bm = std({ color: o.hatCol || '#111114', roughness: .7 });
+    const hb = mk(new THREE.CylinderGeometry(.34, .34, .05, 40, 1, false, 0, Math.PI), bm, 0, .2, 0); hb.rotation.set(Math.PI / 2, 0, Math.PI / 2); hb.scale.set(1, 1, .9); head.add(hb);
+    head.add(mk(new THREE.SphereGeometry(.21, 24, 12, 0, Math.PI * 2, 0, Math.PI * .5), bm, 0, .14, 0));
+    const ck = mk(new THREE.CircleGeometry(.05, 20), std({ color: '#c8202a' }), .0, .3, .03); head.add(ck);
+    const ck2 = mk(new THREE.CircleGeometry(.03, 20), std({ color: '#f4f0e8' }), .0, .3, .032); head.add(ck2);
+  } else if (o.hat === 'laurel') {
+    for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; if (Math.abs(Math.sin(a)) > .97 && Math.cos(a) > 0) continue;
+      const lf = mk(new THREE.SphereGeometry(.035, 8, 6), std({ color: '#c9a032', metalness: .7, roughness: .3 }), Math.sin(a) * .235, .1 + Math.cos(a * 2) * .01, Math.cos(a) * .225); lf.scale.set(.6, .4, 1.3); lf.rotation.y = a; head.add(lf); }
   } else if (o.hat === 'kolpak') {
     const k = mk(new THREE.SphereGeometry(.23, 28, 16, 0, Math.PI * 2, 0, Math.PI * .5), std({ color: o.hatCol || '#6a4a2a', roughness: .95 }), 0, .1, -.01); k.scale.y = 1.25; head.add(k);
     const ring = mk(new THREE.TorusGeometry(.232, .045, 10, 32), std({ color: o.furCol || '#5a3e28', roughness: 1 }), 0, .1, -.01); ring.rotation.x = Math.PI / 2; head.add(ring);
@@ -207,6 +216,9 @@ export function toonChar(o = {}) {
   // таз (связывает ноги и корпус)
   const pelvis = mk(new THREE.SphereGeometry(.21, 24, 16), pantsM, 0, .64, 0); pelvis.scale.set(1.15, .45, .8); g.add(pelvis);
   if (o.scale) g.scale.setScalar(o.scale);
+  // силуэт: всё чёрное, светятся только глаза
+  if (o.silhouette) { const blk = std({ color: '#030304', roughness: .6 }); g.traverse(m => { if (m.isMesh) m.material = blk; });
+    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.03, 10, 8), new THREE.MeshStandardMaterial({ color: '#ff2020', emissive: '#ff2020', emissiveIntensity: 4 })); e.position.set(s * .06, .02, .2); e.scale.set(1.4, .6, .5); head.add(e); } }
 
   const st = { blink: 0, mouth: 0, look: [0, 0] };
   let lastKey = '';
