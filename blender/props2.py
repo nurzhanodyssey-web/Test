@@ -393,7 +393,7 @@ def chain(p0, p1, n=8, r=0.22, color=(0.6, 0.62, 0.66), name="Chain"):
         bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=r * 0.22, location=p)
         o = bpy.context.object
         o.scale = (0.7, 1, 1.3)
-        o.rotation_euler = (0, 0, math.radians(90 if i % 2 else 0))
+        o.rotation_euler = (math.radians(90), 0, math.radians(90 if i % 2 else 0))
         o.data.materials.append(mat)
         bpy.ops.object.shade_smooth()
         out.append(o)

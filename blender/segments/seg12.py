@@ -44,8 +44,8 @@ def shot_141(dur):
     Q.reactor((0, 2, 0), s=1.0)
     Q.reactor((7.5, 3, 0), s=1.0, name="R3")
     cam = lib.camera((-3, -12, 3.2), (1.5, 2, 2.4), lens=33)
-    lib.tag("APRIL 26, 1986", (-4.2, -1, 4.6), cam, size=0.34)
-    lib.tag("CHERNOBYL", (-4.0, -1, 3.6), cam, size=0.34, plate=(0.80, 0.04, 0.10))
+    lib.tag("APRIL 26, 1986", (-3.0, -1, 4.9), cam, size=0.34)
+    lib.tag("CHERNOBYL", (-2.8, -1, 3.9), cam, size=0.34, plate=(0.80, 0.04, 0.10))
     return "still"
 
 
@@ -78,11 +78,11 @@ def _control_room(alarm=False):
 def shot_142(dur):
     """Late-night safety test in the control room."""
     _control_room()
-    A = hero.create(loc=(-1.0, -0.2, 0), rot_z=math.radians(160), name="Eng1", outfit="shirt", glasses=True)
-    B = hero.create(loc=(1.2, -0.4, 0), rot_z=math.radians(-150), name="Eng2", outfit="shirt", glasses=False)
+    A = hero.create(loc=(-1.0, -0.4, 0), rot_z=math.radians(55), name="Eng1", outfit="shirt", glasses=True)
+    B = hero.create(loc=(1.0, -0.6, 0), rot_z=math.radians(-50), name="Eng2", outfit="shirt", glasses=False)
     hero.expression(A, "flat")
     hero.expression(B, "flat")
-    hero.pose(A, shoulder_R=(-60, 10, 0), elbow_R=(-30, 0, 0))
+    hero.pose(A, shoulder_L=(-60, -10, 0), elbow_L=(-30, 0, 0))
     cam = lib.camera((0, -7.5, 2.2), (0, 0.5, 1.3), lens=36)
     lib.tag("SAFETY TEST", (2.6, 0.8, 2.9), cam, size=0.28)
     return "still"
@@ -102,7 +102,7 @@ def shot_143(dur):
 def shot_144(dur):
     """The test goes wrong: the panel flashes red."""
     _control_room(alarm=True)
-    A = hero.create(loc=(-0.5, -0.4, 0), rot_z=math.radians(170), name="Eng1", outfit="shirt", glasses=True)
+    A = hero.create(loc=(-0.3, -0.6, 0), rot_z=math.radians(-15), name="Eng1", outfit="shirt", glasses=True)
     hero.expression(A, "shock")
     hero.pose(A, shoulder_L=(-30, -50, 0), shoulder_R=(-30, 50, 0))
     lib.camera((0, -7.5, 2.2), (0, 0.5, 1.3), lens=36)
@@ -170,7 +170,7 @@ def shot_147(dur):
     bpy.ops.object.light_add(type="POINT", location=(0, 2, 2.5))
     bpy.context.object.data.energy = 3000
     bpy.context.object.data.color = (1, 0.5, 0.2)
-    lib.camera((-3, -13, 2.5), (0.6, 2, 4.2), lens=32)
+    lib.camera((-3, -16, 3.0), (0.8, 2, 4.8), lens=30)
     return "still"
 
 
@@ -212,8 +212,11 @@ def _drift(n=12):
         t = i / (n - 1)
         x = 4.2 + (-7.8) * t + random.uniform(-0.3, 0.3)
         y = -3.4 + 6.0 * t + random.uniform(-0.3, 0.3)
-        Q._sphere(f"Cloud{i}", 0.35 + 0.35 * t, (x, y, 0.9), (0.55, 0.85, 0.45),
-                  mat=lib.material("Rad", (0.55, 0.85, 0.45), rough=0.8, emission=0.6, alpha=0.65))
+        for k in range(3):
+            o = Q._sphere(f"Cloud{i}_{k}", (0.22 + 0.25 * t) * random.uniform(0.7, 1.1),
+                          (x + random.uniform(-0.35, 0.35), y + random.uniform(-0.35, 0.35), 0.7 + random.uniform(0, 0.3)),
+                          (0.55, 0.85, 0.45), mat=lib.material("Rad", (0.55, 0.85, 0.45), rough=0.8, emission=0.6))
+            o.scale = (1.3, 1.3, 0.6)
 
 
 def shot_149(dur):
@@ -242,9 +245,9 @@ def shot_151(dur):
     """Long-term cost: $700 billion."""
     _plant()
     Q.reactor((-2.5, 2, 0), s=1.0, broken=True)
-    lib.block("Val", 2.4, 2.4, 6.5, loc=(4.0, 1.0, 0), color=lib.CRIMSON)
-    cam = lib.camera((0.5, -14, 3.6), (1.0, 1.5, 3.0), lens=34)
-    lib.tag("$700B", (4.0, 1.0, 7.4), cam, size=0.75, plate=(0.80, 0.04, 0.10))
+    lib.block("Val", 2.4, 2.4, 6.0, loc=(4.0, 1.0, 0), color=lib.CRIMSON)
+    cam = lib.camera((0.5, -16, 4.0), (1.0, 1.5, 3.4), lens=32)
+    lib.tag("$700B", (4.0, 1.0, 6.9), cam, size=0.75, plate=(0.80, 0.04, 0.10))
     return "still"
 
 

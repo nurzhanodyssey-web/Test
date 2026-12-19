@@ -88,7 +88,7 @@ def _houses(n=36, seed=3, warn=False, grey=False, scatter=False):
                                 math.radians(random.uniform(0, 360)))
             h.location.z = 0.15
         if warn and random.random() < 0.6:
-            P.warning_sign((x, y - 0.2, 1.3), s=0.45)
+            P.warning_sign((x, y - 0.2, 1.4), s=0.75)
         out.append(h)
     return out
 
@@ -142,6 +142,7 @@ def shot_131(dur):
     s = bpy.context.object
     s.data.energy = 3.0
     s.rotation_euler = (math.radians(60), 0, math.radians(-60))
+    s.data.use_shadow = False
     random.seed(4)
     for i in range(7):
         a = i / 7 * math.tau + 0.3
@@ -186,14 +187,14 @@ def shot_132(dur):
 def shot_133(dur):
     """Nobody wants to be the one to say so — each looks away."""
     _chain_scene()
-    lib.camera((0, -11, 1.8), (0, 0, 1.2), lens=38)
+    lib.camera((0, -8.8, 1.8), (0, 0, 1.3), lens=36)
     return "still"
 
 
 def shot_134(dur):
     """Because everyone's making money — coins rise above each figure."""
     _chain_scene(coins=True)
-    lib.camera((0, -11.5, 2.2), (0, 0, 1.8), lens=38)
+    lib.camera((0, -9.2, 2.2), (0, 0, 1.9), lens=36)
     return "still"
 
 
@@ -242,7 +243,7 @@ def shot_138(dur):
     s.data.energy = 3.0
     s.rotation_euler = (math.radians(60), 0, math.radians(-60))
     cam = lib.camera((0, -9.5, 0.5), (0, 0, 0), lens=45)
-    lib.tag("?", (2.4, -1.0, 1.8), cam, size=0.9, plate=(0.80, 0.04, 0.10))
+    lib.tag("?", (1.9, -1.6, 1.1), cam, size=0.7, plate=(0.80, 0.04, 0.10))
     return "still"
 
 
@@ -259,12 +260,12 @@ def shot_140(dur):
                             ("Lf", (0.1, s, s), (-s / 2, 0, s / 2)), ("Rt", (0.1, s, s), (s / 2, 0, s / 2)),
                             ("Fr", (s, 0.1, s * 0.45), (0, -s / 2, s * 0.225))):
         o = P.rbox(name, size, loc, col, 0.02, rough=0.3)
-    lid = P.rbox("Lid", (s, s, 0.1), (0.2, -s / 2 - 0.6, s + 0.6), col, 0.02, rot=(-55, 0, 8))
-    J = hero.create(loc=(-2.6, -0.6, 0), rot_z=math.radians(-40))
+    lid = P.rbox("Lid", (s, s, 0.1), (2.9, 0.4, 0.06), col, 0.02, rot=(0, 0, 18))
+    J = hero.create(loc=(-2.6, -0.6, 0), rot_z=math.radians(50))
     hero.expression(J, "shock")
-    hero.pose(J, head=(-15, 0, -20))
-    cam = lib.camera((-0.5, -8.5, 5.0), (0, 0, 0.8), lens=38)
-    lib.tag("EMPTY", (0, 0, 3.4), cam, size=0.4)
+    hero.pose(J, head=(-15, 0, 0), shoulder_L=(-30, -40, 0), shoulder_R=(-30, 40, 0))
+    cam = lib.camera((-0.5, -8.5, 5.0), (0.2, 0, 1.2), lens=36)
+    lib.tag("EMPTY", (0, 0, 2.9), cam, size=0.4)
     return "still"
 
 

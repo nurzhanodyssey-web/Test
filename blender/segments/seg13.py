@@ -46,8 +46,8 @@ def shot_154(dur):
     _space()
     Q.earth((0, 0, 0), r=1.0, burn=0.15)
     Q.outline_block(3.6, 3.6, 3.6, loc=(0, 0, -1.8), color=(1.0, 0.25, 0.25), r=0.03, emission=3.0)
-    cam = lib.camera((2.6, -8.0, 2.4), (0, 0, 0), lens=40)
-    lib.tag("$100T+", (0, -1.8, 2.45), cam, size=0.45, plate=(0.80, 0.04, 0.10))
+    cam = lib.camera((2.8, -11.5, 2.2), (0, 0, 0.2), lens=40)
+    lib.tag("$100T+", (0, -1.8, 2.25), cam, size=0.45, plate=(0.80, 0.04, 0.10))
     return "still"
 
 
@@ -58,7 +58,7 @@ def shot_155(dur):
     for k, yr in enumerate(("2025", "2050", "2075", "2100")):
         y = 1 + k * 7
         P.rbox(f"Tk{k}", (0.8, 0.1, 0.1), (0, y, 0.1), (0.2, 0.2, 0.22), 0.02)
-    cam = lib.camera((2.2, -6.0, 2.2), (0, 14, 0.2), lens=35)
+    cam = lib.camera((7.0, -3.5, 3.0), (-0.5, 8, 0.4), lens=30)
     for k, yr in enumerate(("2025", "2050", "2075", "2100")):
         y = 1 + k * 7
         lib.tag(yr, (-0.9, y, 0.9 + k * 0.25), cam, size=0.3 + 0.12 * k,
@@ -76,7 +76,7 @@ def shot_156(dur):
         f = Q.factory((x, -0.5, z), s=0.25, name=f"F{i}")
         f.rotation_euler = (0, -a + math.pi / 2, 0)
         sm = Q.smoke((x * 1.08, -0.6, z * 1.08), n=8, s=0.35, seed=i, name=f"Sm{i}")
-    cam = lib.camera((0, -7.5, 0.5), (0, 0, 0), lens=45)
+    cam = lib.camera((0, -11, 0.5), (0, 0, 0), lens=45)
     return "still"
 
 
@@ -92,7 +92,7 @@ def shot_157(dur):
     e.keyframe_insert("rotation_euler", frame=1)
     e.rotation_euler = (math.radians(15), 0, math.radians(-14))
     e.keyframe_insert("rotation_euler", frame=N)
-    lib.camera((0, -4.4, 0.1), (0, 0, 0), lens=50)
+    lib.camera((0, -6.2, 0.1), (0, 0, 0), lens=50)
     return "anim"
 
 
@@ -101,8 +101,8 @@ def shot_158(dur):
     _space()
     Q.earth((0, 0, 0), r=1.0, burn=0.6)
     Q.outline_block(3.6, 3.6, 3.6, loc=(0, 0, -1.8), color=(1.0, 0.25, 0.25), r=0.02, emission=1.5)
-    cam = lib.camera((2.6, -8.0, 2.4), (0, 0, 0), lens=40)
-    lib.tag("$ ? ? ?", (0, -1.8, 2.45), cam, size=0.45, plate=(0.80, 0.04, 0.10))
+    cam = lib.camera((2.8, -11.5, 2.2), (0, 0, 0.2), lens=40)
+    lib.tag("$ ? ? ?", (0, -1.8, 2.25), cam, size=0.45, plate=(0.80, 0.04, 0.10))
     return "still"
 
 
@@ -126,7 +126,7 @@ def shot_160(dur):
     a.data.color = (1.0, 0.75, 0.45)
     a.data.size = 3
     lib.look_at(a, (0, 0, 0))
-    lib.camera((0, -4.6, 0), (0, 0, 0), lens=50)
+    lib.camera((0, -6.4, 0), (0, 0, 0), lens=50)
     return "still"
 
 
@@ -155,9 +155,9 @@ def shot_161(dur):
     """Every mistake in this video: faint echoes of every block in a row."""
     _grid()
     ex = _echoes()
-    cam = lib.camera((0, -14, 3.2), (0, 2, 1.4), lens=35)
+    cam = lib.camera((0, -16.5, 3.4), (0, 2, 1.5), lens=32)
     for b, x, h, txt in ex:
-        lib.tag(txt, (x, 1.3, h + 0.45), cam, size=0.2, plate=(0.35, 0.35, 0.38))
+        lib.tag(txt, (x, 1.3, h + 0.5), cam, size=0.27, plate=(0.35, 0.35, 0.38))
     return "still"
 
 
@@ -165,7 +165,7 @@ def shot_162(dur):
     """They all have one thing in common: a thread connects them."""
     _grid()
     _echoes(line=True)
-    lib.camera((0, -14, 3.2), (0, 2, 1.4), lens=35)
+    lib.camera((0, -16.5, 3.4), (0, 2, 1.5), lens=32)
     return "still"
 
 
@@ -216,7 +216,7 @@ def _warm(energy=1200):
 def shot_165(dur):
     """The fear of admitting one — Max straightens up, warm light rising."""
     _grid()
-    _warm()
+    _warm(500)
     J = hero.create(loc=(0, 0, 0), rot_z=math.radians(-10))
     hero.expression(J, "smile")
     hero.pose(J, head=(-6, 0, 0), chest=(-4, 0, 0))
@@ -230,7 +230,7 @@ def shot_166(dur):
     sc = bpy.context.scene
     sc.cycles.samples = 24
     N = round(dur * sc.render.fps)
-    _warm(900)
+    _warm(400)
     J = hero.create(loc=(0, 0, 0), rot_z=math.radians(-10))
     hero.expression(J, "smile", frame=1)
     hero.key_pose(J, 1, head=(0, 0, 0))
@@ -249,10 +249,10 @@ def shot_166(dur):
 def shot_167(dur):
     """The longer you wait to notice it — Max alone on the empty grid. Wide."""
     _grid()
-    _warm(700)
+    _warm(400)
     J = hero.create(loc=(0, 0, 0), rot_z=math.radians(-10))
     hero.expression(J, "smile")
-    lib.camera((0, -22, 4.0), (0, 0, 1.2), lens=35)
+    lib.camera((0, -17, 3.4), (0, 0, 1.2), lens=35)
     return "still"
 
 
