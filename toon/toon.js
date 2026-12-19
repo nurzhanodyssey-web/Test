@@ -90,9 +90,9 @@ function drawFace(c, W, H, f, st) {
     const curve = st.smile ?? f.smile ?? -.1;
     c.beginPath(); c.moveTo(cx - mw, my); c.quadraticCurveTo(cx, my + curve * 26, cx + mw, my); c.stroke();
   } else {
-    c.fillStyle = '#4a1410'; c.beginPath(); c.ellipse(cx, my, mw * (.55 + mo * .35), 4 + mo * 16, 0, 0, 7); c.fill();
-    c.fillStyle = '#c4544a'; c.beginPath(); c.ellipse(cx, my + 3 + mo * 8, mw * .45, 2 + mo * 5, 0, 0, 7); c.fill();
-    c.strokeStyle = 'rgba(60,20,10,.8)'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(cx, my, mw * (.55 + mo * .35), 4 + mo * 16, 0, 0, 7); c.stroke();
+    const ow = mw * (.55 + mo * .55), oh = 4 + mo * 24; c.fillStyle = '#4a1410'; c.beginPath(); c.ellipse(cx, my + mo * 6, ow, oh, 0, 0, 7); c.fill();
+    c.fillStyle = '#c4544a'; c.beginPath(); c.ellipse(cx, my + 3 + mo * 18, ow * .7, 2 + mo * 7, 0, 0, 7); c.fill(); if (mo > .5) { c.fillStyle = '#f4f0e8'; c.fillRect(cx - ow * .6, my + mo * 6 - oh + 2, ow * 1.2, 5); }
+    c.strokeStyle = 'rgba(60,20,10,.8)'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(cx, my + mo * 6, ow, oh, 0, 0, 7); c.stroke();
   }
   if (f.mustache) { c.fillStyle = f.mustache; c.beginPath(); c.ellipse(cx - 24, my - 16, 30, 13, .25, 0, 7); c.ellipse(cx + 24, my - 16, 30, 13, -.25, 0, 7); c.fill(); }
 }
@@ -103,7 +103,7 @@ export function toonChar(o = {}) {
   const f = Object.assign({ skin: '#f1c9a0', blush: 'rgba(230,110,90,.35)' }, o.face || {}, { skin: o.skin || '#f1c9a0' });
   const g = new THREE.Group();
   const skinM = std({ color: f.skin, roughness: .88, envMapIntensity: .5 });
-  const shirtM = o.shirtTex ? std({ map: o.shirtTex }) : std({ color: o.shirt || '#888' });
+  const shirtM = o.shirtTex ? std({ map: o.shirtTex }) : std(o.armor ? { color: o.shirt || '#9a9aa2', metalness: .75, roughness: .35 } : { color: o.shirt || '#888' });
   const pantsM = o.pantsTex ? std({ map: o.pantsTex }) : std({ color: o.pants || '#2b3446' });
   const shoeM = std({ color: o.shoes || '#1d1612', roughness: .45 });
   const mk = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m; };
@@ -174,6 +174,11 @@ export function toonChar(o = {}) {
     if (o.beard.type === 'pointed') { const cn = mk(new THREE.ConeGeometry(.11, .3, 20), bm, 0, -.52, .13); cn.rotation.x = Math.PI + .25; head.add(cn); }
     if (o.beard.type === 'big') { const b2 = mk(new THREE.SphereGeometry(.16, 20, 14), bm, 0, -.4, .1); b2.scale.set(1.15, 1, .8); head.add(b2); }
   }
+  if (o.hair === 'bun') {
+    const hm = std({ color: hairCol, roughness: .85 });
+    const cap = mk(new THREE.SphereGeometry(.232, 40, 24, 0, Math.PI * 2, 0, Math.PI * .5), hm, 0, .03, -.01); cap.scale.set(.98, 1.24, 1.02); cap.rotation.x = -.3; head.add(cap);
+    const bun = mk(new THREE.SphereGeometry(.09, 20, 14), hm, 0, .12, -.24); head.add(bun);
+  }
   // шапки
   if (o.hat === 'fur') {
     const hm = std({ color: o.hatCol || '#121214', roughness: .9 });
@@ -195,6 +200,17 @@ export function toonChar(o = {}) {
     const k = mk(new THREE.SphereGeometry(.23, 28, 16, 0, Math.PI * 2, 0, Math.PI * .5), std({ color: o.hatCol || '#6a4a2a', roughness: .95 }), 0, .13, -.01); k.scale.y = 1.25; head.add(k);
     const ring = mk(new THREE.TorusGeometry(.232, .045, 10, 32), std({ color: o.furCol || '#5a3e28', roughness: 1 }), 0, .13, -.01); ring.rotation.x = Math.PI / 2; head.add(ring);
   }
+  if (o.hat === 'helmet') { // римский шлем с красным гребнем
+    const mm = std({ color: o.hatCol || '#b8a060', metalness: .85, roughness: .3 });
+    const dome = mk(new THREE.SphereGeometry(.245, 32, 16, 0, Math.PI * 2, 0, Math.PI * .52), mm, 0, .11, -.01); dome.scale.set(1, 1.2, 1.02); head.add(dome);
+    for (const sd of [-1, 1]) { const ch = mk(new THREE.BoxGeometry(.03, .2, .16), mm, sd * .22, -.08, .06); ch.rotation.z = sd * .12; head.add(ch); }
+    const brim = mk(new THREE.TorusGeometry(.245, .02, 8, 32), mm, 0, .115, -.01); brim.rotation.x = Math.PI / 2; head.add(brim);
+    const crest = mk(new THREE.CylinderGeometry(.2, .2, .07, 24, 1, false, -Math.PI / 2, Math.PI), std({ color: o.crest || '#c4161c', roughness: 1 }), 0, .42, -.02); crest.rotation.z = Math.PI / 2; crest.rotation.y = Math.PI / 2; head.add(crest);
+  } else if (o.hat === 'veil') { // покрывало (палла)
+    const vm = std({ color: o.hatCol || '#7a5a6a', roughness: .95, side: THREE.DoubleSide });
+    const v = mk(new THREE.SphereGeometry(.25, 32, 20, 0, Math.PI * 2, 0, Math.PI * .62), vm, 0, .04, -.02); v.scale.set(1.02, 1.3, 1.06); v.rotation.x = -.45; head.add(v);
+  }
+  if (o.cape) { const cp = mk(new THREE.CylinderGeometry(.3, .4, 1.05, 24, 1, true, Math.PI * .6, Math.PI * .8), std({ color: o.cape, roughness: .9, side: THREE.DoubleSide }), 0, .7, -.02); cp.scale.z = .75; g.add(cp); }
   // руки: плечо -> локоть -> кисть (группы для поз)
   const arms = [];
   for (const s of [-1, 1]) {

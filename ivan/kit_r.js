@@ -100,7 +100,7 @@ export function dogHead(){const g=new THREE.Group();const fm=M('#2a2420',{roughn
 export function candle(h=.25){const g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.03,.03,h,12),M('#efe2c0',{roughness:.6}),0,h/2,0));const fl=mesh(new THREE.SphereGeometry(.022,10,8),E('#ffb040',4),0,h+.035,0,false);fl.scale.y=1.8;g.add(fl);const gl=glow('#ff9a40',.5,.6);gl.position.y=h+.04;g.add(gl);g.userData.flame=fl;return g}
 
 /* ---------- конь ---------- */
-export function horse(col='#141214'){const g=new THREE.Group();const hm=M(col,{roughness:.5});const mane=M('#050505',{roughness:.9});
+export function horse(col='#141214',o={}){const g=new THREE.Group();const hm=M(col,{roughness:.5});const mane=M('#050505',{roughness:.9});
  const body=mesh(new THREE.CapsuleGeometry(.42,1.1,8,20),hm,0,1.35,0);body.rotation.x=Math.PI/2;g.add(body);
  const neck=new THREE.Group();neck.position.set(0,1.6,.65);g.add(neck);const nk=mesh(new THREE.CapsuleGeometry(.2,.55,6,16),hm,0,.3,.12);nk.rotation.x=.55;neck.add(nk);
  const head=new THREE.Group();head.position.set(0,.62,.3);neck.add(head);const hd=mesh(new THREE.CapsuleGeometry(.15,.45,6,16),hm,0,0,.2);hd.rotation.x=1.25;head.add(hd);
@@ -111,8 +111,8 @@ export function horse(col='#141214'){const g=new THREE.Group();const hm=M(col,{r
  // седло и попона
  g.add(mesh(new THREE.BoxGeometry(.9,.08,.7),M('#5a1010',{roughness:.8}),0,1.76,-.05));const saddle=mesh(new THREE.CapsuleGeometry(.2,.3,6,12),M('#2a1a10',{roughness:.6}),0,1.82,-.05);saddle.rotation.x=Math.PI/2;saddle.scale.set(1.4,1,.5);g.add(saddle);
  const legs=[];for(const[x,z]of[[-.22,.55],[.22,.55],[-.22,-.55],[.22,-.55]]){const piv=new THREE.Group();piv.position.set(x,1.15,z);const up=mesh(new THREE.CapsuleGeometry(.1,.45,6,12),hm,0,-.3,0);piv.add(up);const kn=new THREE.Group();kn.position.set(0,-.58,0);piv.add(kn);kn.add(mesh(new THREE.CapsuleGeometry(.07,.35,6,12),hm,0,-.22,0));kn.add(mesh(new THREE.CylinderGeometry(.085,.1,.1,12),M('#1a1410',{roughness:.4}),0,-.48,0));g.add(piv);legs.push({piv,kn})}
- const dog=dogHead();dog.position.set(.42,1.55,.5);dog.rotation.set(0,.4,0);dog.scale.setScalar(.85);g.add(dog);
- const br=broom();br.position.set(-.38,1.6,-.6);br.rotation.set(.9,0,.5);g.add(br);
+ if(o.opr!==false){const dog=dogHead();dog.position.set(.42,1.55,.5);dog.rotation.set(0,.4,0);dog.scale.setScalar(.85);g.add(dog);
+ const br=broom();br.position.set(-.38,1.6,-.6);br.rotation.set(.9,0,.5);g.add(br);}
  g.userData={legs,neck,head,body};
  // шаг: t — время, sp — скорость шага
  g.userData.walk=(t,sp=1)=>{legs.forEach((L,i)=>{const ph=t*sp*5+(i===0||i===3?0:Math.PI);L.piv.rotation.x=Math.sin(ph)*.35;L.kn.rotation.x=Math.max(0,-Math.sin(ph+.6))*.7});body.position.y=1.35+Math.abs(Math.sin(t*sp*5))*.03;neck.rotation.x=Math.sin(t*sp*5)*.04};
