@@ -173,8 +173,9 @@ export function toonChar(o = {}) {
   // шапки
   if (o.hat === 'fur') {
     const hm = std({ color: o.hatCol || '#121214', roughness: .9 });
-    head.add(mk(new THREE.CylinderGeometry(.2, .23, .22, 28), hm, 0, .25, -.01));
-    const ring = mk(new THREE.TorusGeometry(.235, .055, 12, 32), std({ color: o.furCol || '#2a2420', roughness: 1 }), 0, .15, -.01); ring.rotation.x = Math.PI / 2; head.add(ring);
+    const cp = [[0, 0], [.215, 0], [.22, .12], [.2, .24], [.15, .31], [.07, .34], [0, .345]].map(p => new THREE.Vector2(p[0], p[1]));
+    head.add(mk(new THREE.LatheGeometry(cp, 28), hm, 0, .12, -.01));
+    const ring = mk(new THREE.TorusGeometry(.235, .075, 12, 32), std({ color: o.furCol || '#2a2420', roughness: 1 }), 0, .15, -.01); ring.rotation.x = Math.PI / 2; ring.scale.z = 1.4; head.add(ring);
   } else if (o.hat === 'skufia') {
     head.add(mk(new THREE.SphereGeometry(.235, 32, 16, 0, Math.PI * 2, 0, Math.PI * .42), std({ color: o.hatCol || '#0d0d10', roughness: .8 }), 0, .06, -.015));
   } else if (o.hat === 'kolpak') {

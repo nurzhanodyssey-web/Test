@@ -11,7 +11,7 @@ export const foma=()=>toonChar({skin:'#ecb48a',bulk:1.28,shirtTex:clothTex('#b8a
  beard:{col:'#a2481c',type:'big'},face:{eyeR:29,lid:.3,brow:.05,browCol:'#8a3a14',browThick:1.3,mustache:'#a2481c',stubble:false,mouthW:12}});
 export const ivan=()=>toonChar({skin:'#e4bf98',bulk:.92,shirt:'#141218',robe:'#141218',collar:'#141218',hat:'skufia',hair:'short',hairCol:'#2a1a12',beard:{col:'#3a2418',type:'pointed'},
  face:{eyeR:30,lid:.5,brow:.38,browCol:'#2a1a10',browThick:1.25,iris:'#140a04',wrinkles:true,mustache:'#3a2418',mouthW:11,smile:-.2}});
-export const opr=(i=0)=>toonChar({skin:['#e8c09a','#dcb08a','#e2b896'][i%3],shirt:'#121214',robe:'#121214',trim:'#2e2e34',buttons:'#8a8a90',collar:'#121214',hat:'fur',hatCol:'#0c0c0e',furCol:'#1e1a18',
+export const opr=(i=0)=>toonChar({skin:['#e8c09a','#dcb08a','#e2b896'][i%3],shirt:'#121214',robe:'#121214',trim:'#2e2e34',buttons:'#8a8a90',collar:'#121214',hat:'fur',hatCol:'#16121a',furCol:'#4a423c',
  beard:{col:['#1e1612','#2a1c12','#141010'][i%3],type:i%2?'pointed':'full'},face:{eyeR:27,lid:.52,brow:.42,browCol:'#120c08',browThick:1.3,iris:'#0a0604',mustache:'#1e1612',mouthW:11,smile:-.3}});
 const CROWD=[['#8a6a4a','#c8b898',0],['#5a6a7a','#d8c8a8',1],['#7a4a3a','#e0d0b0',2],['#6a6a5a','#cdb896',3],['#4a5a4a','#e4d4b4',4],['#8a7a5a','#d0c0a0',5]];
 export const peasant=(i=0)=>{const [kaf,sh]=CROWD[i%6];const beard=i%3!==1;return toonChar({skin:['#f0c8a0','#e8b890','#f4d0aa'][i%3],shirtTex:clothTex(sh),collar:sh,robe:i%2?kaf:null,pants:'#4a443c',shoes:'#3a2a1a',hair:'short',hairCol:['#6a4a2a','#b88a4a','#3a2a1a','#8a8a80'][i%4],
@@ -146,16 +146,16 @@ S(48.0,52.7,()=>{const{s,cam}=base({fog:['#9aa2ac',10,50],env:.35});sky(s,'#6a74
 S(52.7,56.4,()=>{const{s,cam}=base({fog:['#6a6060',8,40],env:.25,fov:34});sky(s,'#3a3a44','#7a7070','#8a8078');dayLights(s,{pos:[-6,8,6],si:1.4,hi:.6});street(s,{n:3});
  const R=riders(s,1);const h=R[0].h,r=R[0].r;h.position.set(.5,0,0);h.rotation.y=Math.PI/2;
  return{s,cam,u(lt,rt){const stop=eo(lt/1.2);h.position.x=.5+(1-stop)*1.5-1.5;h.userData.walk(lt*(1-stop*.95),1);r.live(lt,0,5);r.pose.sway=0;
-  const turn=eio((rt-54.0)/1.6);r.pose.yaw=lerp(0,1.2,turn);r.setFace({lidAdd:turn*.05,look:[turn*.6,0]});
+  const turn=eio((rt-54.0)/1.6);r.pose.yaw=lerp(0,-1.5,turn);r.setFace({lidAdd:turn*.05,look:[-turn*.3,0]});
   const k=eio(lt/3.7);cam.position.set(-1.2+k*.4,2.6,3.2-k*1.2);cam.lookAt(-1,2.55,0)}}},'stare');
 
 // 13. Утро: ворота распахнуты, метла у порога
-S(56.4,61.8,()=>{const{s,cam}=base({fog:['#d8dde2',4,28],env:.45});sky(s,'#b8c4d0','#dde2e6','#e8e6e0');dayLights(s,{pos:[-8,6,10],si:1.2,hi:1.1});street(s,{n:3});
+S(56.4,61.8,()=>{const{s,cam}=base({fog:['#d8dde2',9,40],env:.45});sky(s,'#b8c4d0','#dde2e6','#e8e6e0');dayLights(s,{pos:[-8,6,10],si:1.2,hi:1.1});street(s,{n:3});
  const hz=izba({w:4,d:4,tone:.9,noShutters:false});hz.position.set(0,0,-5);s.add(hz);const gt=gate();gt.position.set(0,0,0);s.add(gt);gt.userData.leaves[0].rotation.y=-1.25;gt.userData.leaves[1].rotation.y=1.1;
  const fz=fence(6,{h:2.4});fz.position.set(1.6,0,0);s.add(fz);const fz2=fence(6,{h:2.4});fz2.position.set(-7.6,0,0);s.add(fz2);
  const step=mesh(new THREE.BoxGeometry(1.4,.25,.7),M('#ffffff',{map:plankTex(1,1)}),0,.12,-2.65);s.add(step);const dr=mesh(new THREE.BoxGeometry(.9,1.8,.05),M('#0a0806'),0,1.1,-2.83,false);s.add(dr);
- const b=broom();b.position.set(.2,.28,-2.35);b.rotation.set(Math.PI/2-.08,0,.5);s.add(b);fog(s,'#eef0f2',24,20,.8,.35);
- return{s,cam,u(lt){const k=eio(lt/5.4);gt.userData.leaves[0].rotation.y=-1.25+Math.sin(lt*1.3)*.03;cam.position.set(.3,1.6-k*.7,7-k*6.5);cam.lookAt(.15,.6+(1-k)*.6,-2.4)}}},'broom');
+ const b=broom();b.position.set(.2,.32,-2.3);b.rotation.set(Math.PI/2-.08,0,.5);b.scale.setScalar(1.3);s.add(b);fog(s,'#eef0f2',14,20,.8,.12);
+ return{s,cam,u(lt){const k=eio(lt/5.4);gt.userData.leaves[0].rotation.y=-1.25+Math.sin(lt*1.3)*.03;cam.position.set(.4,1.6-k*.75,6-k*6.6);cam.lookAt(.2,.35+(1-k)*.8,-2.35)}}},'broom');
 
 // 14. Площадь, помост, толпа
 function crowd(s,n,o={}){const P=[];for(let i=0;i<n;i++){const p=peasant(i);const row=Math.floor(i/5),col=i%5;p.root.position.set(-2.2+col*1.1+(row%2)*.5+(hash(i)-.5)*.3,0,row*1.1+(hash(i+3)-.5)*.3);p.root.rotation.y=(o.face?0:Math.PI)+(hash(i+5)-.5)*.5;s.add(p.root);P.push(p)}return P}
@@ -191,12 +191,12 @@ S(74.3,76.8,()=>{const{s,cam}=base({env:.05,fov:34});s.background=new THREE.Colo
 
 // 18. Сквозь щель: чёрный всадник уже смотрит
 S(76.8,79.1,()=>{const{s,cam}=nightBase({fov:30});street(s,{n:2,lit:false});const R=riders(s,1);const h=R[0].h,r=R[0].r;h.position.set(0,0,-6);h.rotation.y=-.4;r.pose.yaw=.4;r.pose.sway=0;
- r.setFace({lidAdd:-.05,look:[0,0]});const eyeL=new THREE.SpotLight('#b8c8ff',1.5,12,.14,.6,1);eyeL.position.set(0,2.8,-2);eyeL.target.position.set(0,2.75,-6);s.add(eyeL,eyeL.target);
- return{s,cam,u(lt){h.userData.walk(0,0);r.live(lt,0,6);r.pose.sway=0;r.pose.yaw=.4;const k=eio(lt/2.3);cam.fov=30-k*12;cam.updateProjectionMatrix();cam.position.set(0,1.9,3);cam.lookAt(0,2.75-k*.05,-6)}}},'slit');
+ r.setFace({lidAdd:-.05,look:[0,0]});const eyeL=new THREE.SpotLight('#b8c8ff',3,12,.12,.6,1);eyeL.position.set(0,2.8,-2);eyeL.target.position.set(0,2.75,-6);s.add(eyeL,eyeL.target);
+ return{s,cam,u(lt){h.userData.walk(0,0);r.live(lt,0,6);r.pose.sway=0;r.pose.yaw=.4;const k=eio(lt/2.3);cam.fov=24-k*16;cam.updateProjectionMatrix();cam.position.set(0,2.2,3);cam.lookAt(-.05,2.78,-6)}}},'slit');
 
 // 19. Стук в ворота
 S(79.1,83.7,()=>{const{s,cam}=nightBase({fov:38});const yard=mesh(new THREE.PlaneGeometry(20,20),M('#2a2a2e',{roughness:1}),0,0,0,false);yard.rotation.x=-Math.PI/2;s.add(yard);
  const gt=gate();gt.position.set(0,0,0);gt.rotation.y=Math.PI;s.add(gt);const fz=fence(6,{h:2.4});fz.position.set(1.6,0,0);s.add(fz);const fz2=fence(6,{h:2.4});fz2.position.set(-7.6,0,0);s.add(fz2);
- const lamp=new THREE.PointLight('#ffb060',1.2,6);lamp.position.set(-1,1.6,2.5);s.add(lamp);
+ const lamp=new THREE.PointLight('#ffb060',.6,6);lamp.position.set(-1,1.6,2.5);s.add(lamp);
  return{s,cam,u(lt,rt){let sh=0;for(const kt of[79.3,79.75,80.15]){const d=rt-kt;if(d>0&&d<.25)sh=Math.max(sh,1-d/.25)}gt.userData.leaves.forEach((l,i)=>{l.rotation.y=(i?1:-1)*sh*.04});gt.position.z=-sh*.04;
-  const k=eio(lt/4.4);cam.position.set(.2+(hash(Math.floor(lt*40))-.5)*sh*.08,1.6+(hash(Math.floor(lt*40)+3)-.5)*sh*.08,4.2-k*1.6);cam.lookAt(0,1.5,0)}}},'knock');
+  const k=eio(lt/4.4);cam.position.set(1.4-k*1.1+(hash(Math.floor(lt*40))-.5)*sh*.1,1.1+(hash(Math.floor(lt*40)+3)-.5)*sh*.1,6-k*2.8);cam.lookAt(0,1.5,0)}}},'knock');
