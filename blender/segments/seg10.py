@@ -8,11 +8,12 @@ import hero
 import lib
 import props as P
 import props2 as Q
+import props3 as R
 from seg01 import _base, red_x
 
 
-def _ocean(samples=64, sky=(0.42, 0.6, 0.82)):
-    lib.reset("white", samples=samples)
+def _ocean(samples=64, sky=(0.42, 0.6, 0.82), N=None, dusk=False, cloud_n=8):
+    lib.reset("white", samples=24 if N else samples)
     wt = P.water(color=(0.03, 0.17, 0.38))
     b = wt.data.materials[0].node_tree.nodes["Principled BSDF"]
     b.inputs["Roughness"].default_value = 0.3
@@ -20,11 +21,20 @@ def _ocean(samples=64, sky=(0.42, 0.6, 0.82)):
     bgs = [n for n in w.nodes if n.type == "BACKGROUND"]
     bgs[1].inputs[0].default_value = (*lib.srgb(sky), 1)
     bgs[0].inputs[0].default_value = (0.55, 0.68, 0.9, 1)
+    if dusk:
+        R.sky_gradient(top=(0.16, 0.2, 0.38), horizon=(0.95, 0.55, 0.35))
+    else:
+        R.sky_gradient(top=(0.25, 0.47, 0.82), horizon=(0.78, 0.88, 0.97))
+    if cloud_n:
+        R.clouds(n=cloud_n, seed=7, N=N, y=(50, 90), z=(8, 18), dark=dusk)
+    if N:
+        R.animate_water(wt, N, speed=(0.8, 0.3), strength=0.5)
     lib.key_light(energy=900, loc=(-6, -8, 12), size=8)
     bpy.ops.object.light_add(type="SUN")
     s = bpy.context.object
     s.data.energy = 3.0
     s.rotation_euler = (math.radians(50), 0, math.radians(-35))
+    return wt
 
 
 def _hardhat(J, color=(0.98, 0.75, 0.1)):
@@ -60,13 +70,23 @@ def shot_114(dur):
 
 
 def shot_115(dur):
-    """Warning signs flashing all over the rig."""
-    _ocean(sky=(0.22, 0.3, 0.45))
-    Q.oil_rig((0, 8, 0), s=1.0)
+    """Warning signs flashing all over the rig, dusk, supply ship passing."""
+    N = R.nframes(dur)
+    _ocean(sky=(0.22, 0.3, 0.45), N=N, dusk=True)
+    root, lamps = Q.oil_rig((0, 8, 0), s=1.0)
+    for i, l in enumerate(lamps):
+        R.flicker(l, N, period_f=8 + i % 3 * 2)
+    sup = R.supply_ship((-14, 22, 0), s=0.8)
+    sup.keyframe_insert("location", index=0, frame=1)
+    sup.location.x = -9
+    sup.keyframe_insert("location", index=0, frame=N)
+    R.gulls(3, N, seed=5, area=((-8, 6), (4, 12), (6, 9)))
     cam = lib.camera((-6.5, -7, 3.6), (0.3, 8, 4.0), lens=38)
-    P.warning_sign((-2.3, 6.5, 6.0), s=0.8)
+    R.drift(cam, N, (0.6, 1.2, 0.2))
+    sign = P.warning_sign((-2.3, 6.5, 6.0), s=0.8)
+    R.sine_keys(sign, "location", 2, sign.location.z, 0.12, 10, N)
     lib.tag("DEEPWATER HORIZON", (3.4, 6.4, 6.2), cam, size=0.3)
-    return "still"
+    return "anim"
 
 
 def shot_116(dur):
@@ -78,48 +98,59 @@ def shot_116(dur):
     return "still"
 
 
-def _deck():
-    _base("white")
-    bpy.data.objects["Floor"].location.z = -0.35
-    P.rbox("RigDeck", (9, 6, 0.3), (0, 1.5, -0.15), (0.55, 0.57, 0.6), 0.02, rough=0.6)
-    for k in range(9):
-        P.rbox("Stripe", (0.4, 0.02, 0.02), (-4 + k, -1.49, 0.0), (0.95, 0.75, 0.1), 0.0)
-    # derrick legs in the background
-    for x in (1.6, 3.4):
-        P.rbox("Leg", (0.2, 0.2, 5), (x, 3.0, 2.5), (0.9, 0.9, 0.92), 0.02)
-    P.rbox("Beam", (2.2, 0.2, 0.2), (2.5, 3.0, 1.6), (0.9, 0.9, 0.92), 0.02)
-    Q._cyl("Pipe", 0.18, 4, (2.5, 3.0, 2.0), (0.4, 0.4, 0.42))
+def _deck(N):
+    wt = _ocean(N=N, cloud_n=6)
+    wt.location.z = -2.5  # the sea is far below the deck
+    sock = R.rig_deck_set()
+    R.wave_flag(sock, N, amp=20, period_f=20)
+    R.supply_ship((-18, 40, 0), s=1.0)
+    return sock
 
 
 def shot_117(dur):
     """Workers raise concerns."""
-    _deck()
+    N = R.nframes(dur)
+    _deck(N)
     A = hero.create(loc=(-1.6, 0, 0), rot_z=math.radians(35), name="W1", outfit="casual", glasses=False)
     _hardhat(A)
     hero.expression(A, "worried")
-    hero.pose(A, shoulder_R=(-20, 160, 0), elbow_R=(-20, 0, 0))
+    for f, a in ((1, 150), (int(N * 0.3), 168), (int(N * 0.6), 150), (N, 165)):
+        hero.key_pose(A, f, shoulder_R=(-20, a, 0), elbow_R=(-20, 0, 0))
     B = hero.create(loc=(-0.3, 0.4, 0), rot_z=math.radians(10), name="W2", outfit="casual", glasses=True)
     _hardhat(B, (0.95, 0.45, 0.1))
     hero.expression(B, "worried")
-    cam = lib.camera((-0.8, -7.0, 1.8), (-0.6, 0, 1.4), lens=40)
-    P.warning_sign((-1.6, 0, 2.95), s=0.6)
-    return "still"
+    hero.key_pose(B, 1, head=(0, 0, 0))
+    hero.key_pose(B, N, head=(0, 0, 18))
+    cam = lib.camera((-0.8, -7.0, 1.8), (-0.6, 0, 1.45), lens=40)
+    R.drift(cam, N, (0.4, 0.7, 0.0))
+    sign = P.warning_sign((-1.6, 0, 2.7), s=0.6)
+    R.sine_keys(sign, "location", 2, sign.location.z, 0.05, 12, N)
+    return "anim"
 
 
 def shot_118(dur):
     """Management decides the warnings aren't worth the delay."""
-    _deck()
+    N = R.nframes(dur)
+    _deck(N)
     M = hero.create(loc=(0.6, 0, 0), rot_z=math.radians(-15), name="Boss", outfit="suit", glasses=False)
     hero.expression(M, "flat")
-    hero.pose(M, shoulder_L=(-70, -60, 0), elbow_L=(-30, 0, 0), head=(0, 0, 15))
+    hero.key_pose(M, 1, shoulder_L=(-10, -20, 0), elbow_L=(-10, 0, 0), head=(0, 0, 0))
+    hero.key_pose(M, int(N * 0.35), shoulder_L=(-70, -60, 0), elbow_L=(-30, 0, 0), head=(0, 0, 15))
+    hero.key_pose(M, N, shoulder_L=(-72, -62, 0), elbow_L=(-30, 0, 0), head=(0, 0, 18))
     A = hero.create(loc=(-1.4, 0.2, 0), rot_z=math.radians(30), name="W1", outfit="casual", glasses=False)
     _hardhat(A)
     hero.expression(A, "sad")
-    w = P.warning_sign((-0.3, -0.3, 0.9), s=0.6)
+    w = P.warning_sign((-0.3, -0.3, 2.2), s=0.6)
+    w.keyframe_insert("location", frame=1)
+    w.keyframe_insert("rotation_euler", frame=1)
+    w.location = (-0.3, -0.3, 0.9)
     w.rotation_euler = (math.radians(90), math.radians(-55), 0)
-    cam = lib.camera((-0.4, -7.0, 1.8), (-0.3, 0, 1.3), lens=40)
-    lib.tag("NOT WORTH THE DELAY", (1.3, 0, 2.7), cam, size=0.22)
-    return "still"
+    w.keyframe_insert("location", frame=int(N * 0.45))
+    w.keyframe_insert("rotation_euler", frame=int(N * 0.45))
+    cam = lib.camera((-0.4, -7.0, 1.8), (-0.3, 0, 1.35), lens=40)
+    R.drift(cam, N, (0.0, 0.8, 0.0))
+    lib.tag("NOT WORTH THE DELAY", (1.3, 0, 2.45), cam, size=0.22)
+    return "anim"
 
 
 def _section():
@@ -147,10 +178,11 @@ def shot_119(dur):
 
 def shot_120(dur):
     """The well blows out: dark eruption at the rig."""
-    _ocean(samples=24, sky=(0.22, 0.3, 0.45))
-    sc = bpy.context.scene
-    N = round(dur * sc.render.fps)
-    Q.oil_rig((0, 8, 0), s=1.0)
+    N = R.nframes(dur)
+    _ocean(sky=(0.22, 0.3, 0.45), N=N, dusk=True)
+    root, lamps = Q.oil_rig((0, 8, 0), s=1.0)
+    for l in lamps:
+        R.flicker(l, N, period_f=6)
     blobs = Q.burst((0.6, 8, 4.5), s=1.6, n=30)
     for i, b in enumerate(blobs):
         tgt = b.location.copy()
@@ -195,71 +227,112 @@ def shot_121(dur):
     return "still"
 
 
-def _gulf_top(samples=64):
-    _ocean(samples=samples, sky=(0.35, 0.5, 0.7))
+def _gulf_top(samples=64, N=None):
+    _ocean(samples=samples, sky=(0.35, 0.5, 0.7), N=N, cloud_n=0)
+
+
+def _skimmers(N, n=4, r=7.0, seed=2):
+    """small orange response boats circling the slick"""
+    random.seed(seed)
+    for i in range(n):
+        piv = Q._empty(f"Orbit{i}", (0.3, 0.3, 0.05))
+        b = Q._empty(f"Skim{i}", (r * random.uniform(0.8, 1.1), 0, 0))
+        b.parent = piv
+        P.rbox("SkimHull", (0.9, 0.35, 0.22), (0, 0, 0.1), (0.98, 0.45, 0.08), 0.08, parent=b)
+        P.rbox("SkimCab", (0.3, 0.25, 0.2), (-0.15, 0, 0.3), (0.95, 0.95, 0.95), 0.03, parent=b)
+        b.rotation_euler.z = math.radians(90)
+        piv.rotation_euler.z = random.uniform(0, 6.28)
+        piv.keyframe_insert("rotation_euler", index=2, frame=1)
+        piv.rotation_euler.z += random.choice((-1, 1)) * random.uniform(0.35, 0.6)
+        piv.keyframe_insert("rotation_euler", index=2, frame=N)
 
 
 def shot_122(dur):
     """For 87 days, oil pours: the stain spreads."""
-    _gulf_top(samples=24)
-    sc = bpy.context.scene
-    N = round(dur * sc.render.fps)
-    Q.oil_rig((0, 0, 0), s=0.5)
+    N = R.nframes(dur)
+    _gulf_top(N=N)
+    root, lamps = Q.oil_rig((0, 0, 0), s=0.5)
     st = Q.stain((0.3, 0.3, 0.02), r=0.5, seed=4)
     st.keyframe_insert("scale", frame=1)
     st.scale = (6.0, 6.0, 1)
     st.keyframe_insert("scale", frame=N)
+    _skimmers(N, r=5.0)
     cam = lib.camera((0, -14, 14), (0, 1, 0), lens=35)
-    tg = lib.tag("87 DAYS", (-4.5, -2, 2.6), cam, size=0.45)
+    R.drift(cam, N, (0.0, -2.0, 2.0))
+    lib.tag("87 DAYS", (-4.5, -2, 2.6), cam, size=0.45)
     return "anim"
 
 
 def shot_123(dur):
-    """Non-stop: failed attempts flicker near the rig."""
-    _gulf_top()
+    """Non-stop: failed attempts pop up around the rig."""
+    N = R.nframes(dur)
+    _gulf_top(N=N)
     Q.oil_rig((0, 0, 0), s=0.5)
     Q.stain((0.3, 0.3, 0.02), r=6.5, seed=4)
+    _skimmers(N, r=7.5, seed=3)
     for i, (x, y) in enumerate(((-2.2, -1.6), (2.4, -1.2), (-1.0, 2.6))):
         e = Q._empty(f"XP{i}", (x, y, 1.2))
         red_x(e, (0, 0, 0), size=0.55)
         e.rotation_euler = (math.radians(-35), 0, 0)
+        f = 1 + int(i * N * 0.25)
+        e.scale = (0.01, 0.01, 0.01); e.keyframe_insert("scale", frame=f)
+        e.scale = (1.2, 1.2, 1.2); e.keyframe_insert("scale", frame=f + 4)
+        e.scale = (1, 1, 1); e.keyframe_insert("scale", frame=f + 7)
     cam = lib.camera((0, -14, 14), (0, 1, 0), lens=35)
+    R.drift(cam, N, (0.8, 0.6, -0.6))
     lib.tag("NON-STOP", (-4.5, -2, 2.6), cam, size=0.45, plate=(0.80, 0.04, 0.10))
-    return "still"
+    return "anim"
 
 
 def shot_124(dur):
-    """$65 billion: crimson block beside the slick."""
-    _gulf_top()
+    """$65 billion: the crimson block rises beside the slick."""
+    N = R.nframes(dur)
+    _gulf_top(N=N)
     Q.oil_rig((-1.5, 2, 0), s=0.5)
     Q.stain((-1.0, 2.5, 0.02), r=6.0, seed=4)
-    lib.block("Val", 2.2, 2.2, 6.0, loc=(5.0, 0.5, 0), color=lib.CRIMSON)
+    _skimmers(N, r=6.5, seed=4)
+    blk = lib.block("Val", 2.2, 2.2, 6.0, loc=(5.0, 0.5, 0), color=lib.CRIMSON)
+    blk.scale.z = 0.02; blk.keyframe_insert("scale", index=2, frame=1)
+    blk.scale.z = 1.06; blk.keyframe_insert("scale", index=2, frame=max(3, int(N * 0.45)))
+    blk.scale.z = 1.0; blk.keyframe_insert("scale", index=2, frame=max(5, int(N * 0.55)))
     cam = lib.camera((0.5, -18, 7.0), (1.5, 1, 3.3), lens=35)
-    lib.tag("$65B", (5.0, 0.5, 6.9), cam, size=0.75, plate=(0.80, 0.04, 0.10))
-    return "still"
+    R.drift(cam, N, (0.8, 1.5, 0.2))
+    tg = lib.tag("$65B", (5.0, 0.5, 6.9), cam, size=0.75, plate=(0.80, 0.04, 0.10))
+    return "anim"
 
 
 def shot_125(dur):
-    """Cleanup, fines, settlements: three tags stacked."""
-    _gulf_top()
+    """Cleanup, fines, settlements: three tags slap on one by one."""
+    N = R.nframes(dur)
+    _gulf_top(N=N)
     Q.stain((-1.0, 2.5, 0.02), r=6.0, seed=4)
+    _skimmers(N, r=6.5, seed=5)
     lib.block("Val", 2.2, 2.2, 6.0, loc=(5.0, 0.5, 0), color=lib.CRIMSON)
     cam = lib.camera((0.5, -18, 7.0), (1.5, 1, 3.3), lens=35)
     lib.tag("$65B", (5.0, 0.5, 6.9), cam, size=0.75, plate=(0.80, 0.04, 0.10))
     for i, t in enumerate(("CLEANUP", "FINES", "SETTLEMENTS")):
-        lib.tag(t, (1.2, -0.5, 5.0 - i * 1.0), cam, size=0.36)
-    return "still"
+        tg = lib.tag(t, (1.2, -0.5, 5.0 - i * 1.0), cam, size=0.36)
+        f = 1 + int(i * N * 0.22)
+        tg.scale = (0.01, 0.01, 0.01); tg.keyframe_insert("scale", frame=f)
+        tg.scale = (1.15, 1.15, 1.15); tg.keyframe_insert("scale", frame=f + 4)
+        tg.scale = (1, 1, 1); tg.keyframe_insert("scale", frame=f + 7)
+    return "anim"
 
 
 def shot_126(dur):
     """All because executives thought a delay cost more than the risk — wide pull-back."""
-    _gulf_top()
+    N = R.nframes(dur)
+    _gulf_top(N=N)
     Q.oil_rig((0, 0, 0), s=0.5)
     Q.stain((0.3, 0.3, 0.02), r=12.0, seed=4)
     Q.stain((6.0, 5.0, 0.021), r=5.0, seed=8)
-    cam = lib.camera((0, -26, 26), (0, 3, 0), lens=35)
+    _skimmers(N, n=6, r=13.0, seed=6)
+    cam = lib.camera((0, -14, 14), (0, 3, 0), lens=35)
+    cam.keyframe_insert("location", frame=1)
+    cam.location = (0, -26, 26)
+    cam.keyframe_insert("location", frame=N)
     lib.tag("DELAY  >  RISK ?", (0, -6, 5), cam, size=0.9)
-    return "still"
+    return "anim"
 
 
 SHOTS = {n: globals()[f"shot_{n}"] for n in range(114, 127)}

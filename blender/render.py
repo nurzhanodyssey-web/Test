@@ -59,4 +59,5 @@ def main():
                 lib.finish(os.path.join(d, f), sc.get("bg", "white"))
 
 
-main()
+if __name__ == "__main__":
+    main()
