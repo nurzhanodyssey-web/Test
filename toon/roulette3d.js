@@ -67,11 +67,12 @@ function capsule(name, ch, i, isSil) {
   const frontM = new THREE.MeshStandardMaterial({ color: '#c4d0de', map: frostTex(), transparent: true, opacity: .5, roughness: .15, metalness: .1, envMapIntensity: .8, depthWrite: false });
   const backM = new THREE.MeshStandardMaterial({ color: '#7a8698', map: frostTex(), transparent: true, roughness: .3, depthWrite: false, side: THREE.BackSide });
   const geo = new THREE.CylinderGeometry(.6, .6, 2.3, 48, 1, true);
-  const tb = new THREE.Mesh(geo, backM); tb.position.y = 1.32; tb.renderOrder = 1; g.add(tb);
-  const tf = new THREE.Mesh(geo, frontM); tf.position.y = 1.32; tf.renderOrder = 4; g.add(tf);
+  const tube = new THREE.Group(); g.add(tube); // стеклянная труба со стойками: при выходе победителя уезжает вверх
+  const tb = new THREE.Mesh(geo, backM); tb.position.y = 1.32; tb.renderOrder = 1; tube.add(tb);
+  const tf = new THREE.Mesh(geo, frontM); tf.position.y = 1.32; tf.renderOrder = 4; tube.add(tf);
   const hl = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .25, blending: THREE.AdditiveBlending, depthWrite: false });
-  for (const [a, w, o] of [[-.38, .06, .32], [-.26, .02, .5], [.5, .035, .2]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, 2.2), hl.clone()); p.material.opacity = o; p.position.set(Math.sin(a) * .61, 1.32, Math.cos(a) * .61); p.rotation.y = a; p.renderOrder = 5; g.add(p); }
-  for (const a of [-1.2, 1.2, Math.PI]) { const bar = new THREE.Mesh(new THREE.BoxGeometry(.025, 2.3, .025), M('#4a4e58', { metalness: .9, roughness: .3 })); bar.position.set(Math.sin(a) * .605, 1.32, Math.cos(a) * .605); g.add(bar); }
+  for (const [a, w, o] of [[-.38, .06, .32], [-.26, .02, .5], [.5, .035, .2]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, 2.2), hl.clone()); p.material.opacity = o; p.position.set(Math.sin(a) * .61, 1.32, Math.cos(a) * .61); p.rotation.y = a; p.renderOrder = 5; tube.add(p); }
+  for (const a of [-1.2, 1.2, Math.PI]) { const bar = new THREE.Mesh(new THREE.BoxGeometry(.025, 2.3, .025), M('#4a4e58', { metalness: .9, roughness: .3 })); bar.position.set(Math.sin(a) * .605, 1.32, Math.cos(a) * .605); tube.add(bar); }
   // крышка, лампа-полоска, конус, пыль
   g.add(new THREE.Mesh(new THREE.CylinderGeometry(.68, .64, .22, 48), metal).translateY(2.58));
   const lampBar = new THREE.Mesh(new THREE.BoxGeometry(.46, .03, .1), new THREE.MeshBasicMaterial({ color: '#ffffff' })); lampBar.position.set(0, 2.455, .2); g.add(lampBar);
@@ -79,13 +80,13 @@ function capsule(name, ch, i, isSil) {
   const dust = []; for (let k = 0; k < 30; k++) { const d = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft(), color: '#ffffff', transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending })); d.scale.setScalar(.014 + hash(i * 40 + k) * .016); d.userData = { x: (hash(k + i * 7) - .5) * .95, z: (hash(k * 3 + i) - .5) * .95, o: hash(k * 5 + i) * 9, v: .05 + hash(k + 3) * .1 }; g.add(d); dust.push(d); }
   // номер камеры на стекле
   const lab = ctex(256, 48, (c, w, h) => { c.font = '600 28px Osw'; c.fillStyle = 'rgba(235,240,250,.9)'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '3px'; c.fillText('КАМЕРА ' + (101 + i), w / 2, h / 2); });
-  const labM = new THREE.Mesh(new THREE.PlaneGeometry(.4, .075), new THREE.MeshBasicMaterial({ map: lab, transparent: true, depthWrite: false })); labM.position.set(0, 2.2, .615); labM.renderOrder = 6; g.add(labM);
+  const labM = new THREE.Mesh(new THREE.PlaneGeometry(.4, .075), new THREE.MeshBasicMaterial({ map: lab, transparent: true, depthWrite: false })); labM.position.set(0, 2.2, .615); labM.renderOrder = 6; tube.add(labM);
   // персонаж (меньше и ниже, как в референсе; силуэт — в глубине)
   ch.root.position.set(0, .17, isSil ? -.15 : 0); ch.root.scale.setScalar(ch.card ? 1 : .92); g.add(ch.root);
   // табличка на общей полке
   const tex = ctex(512, 120, (c, w, h) => { c.fillStyle = '#0a0a0d'; c.fillRect(0, 0, w, h); c.shadowColor = '#ff2020'; c.shadowBlur = 14; c.strokeStyle = '#e02424'; c.lineWidth = 5; c.strokeRect(8, 8, w - 16, h - 16); c.shadowBlur = 0; c.font = `800 ${name.length > 9 ? 46 : 56}px Mont`; c.fillStyle = '#e4e4e8'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '3px'; c.fillText(name, w / 2, h / 2 + 3); });
   const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .28), new THREE.MeshBasicMaterial({ map: tex })); pl.position.set(0, 3.2, .07); g.add(pl);
-  return { g, ch, dust };
+  return { g, ch, dust, tube, cone };
 }
 
 /* ---------- сцена ---------- */
@@ -94,6 +95,7 @@ export function buildRoulette({ cast, winner, pool, env, RW = 576, RH = 1024, sp
   if (env) { s.environment = env; s.environmentIntensity = .4; }
   const SP = 1.45, N = count, L = N * SP + 40, CX = N * SP / 2;
   pool = pool || Object.keys(cast).filter(k => k !== winner && k !== 'sil');
+  if (!CARDS[winner]) console.error(`РУЛЕТКА: нет картинки toon/cast/${winner}.png — победитель должен быть нарисованным (ChatGPT-лист), не toon-фигурой`);
   // по кругу через всех персонажей пула, каждая 4-я — силуэт; после победителя ещё AFTER колб, чтобы он стоял в середине ряда
   const AFTER = 4, seq = []; let pi = 0;
   for (let i = 0; i < N - 1 + AFTER; i++) { if (i === N - 1) { seq.push(winner); continue; } seq.push(i % 4 === 2 ? 'sil' : pool[pi++ % pool.length]); }
@@ -127,7 +129,7 @@ export function buildRoulette({ cast, winner, pool, env, RW = 576, RH = 1024, sp
     st.flashK = st.phase === 'flash' ? 1 - Math.pow((lt - spin - FL) / FD, 3) : st.phase === 'reveal' ? 0 : 0;
     const x = p * SP;
     if (st.phase !== 'reveal') { cam.fov = 36; cam.position.set(x, 1.7, 7.3); cam.lookAt(x, 1.85, 0); }
-    else { const k = eio(st.rt / 1.1); cam.fov = 36; cam.position.set(x, lerp(1.3, 1.22, k), lerp(5.0, 4.4, k)); cam.lookAt(x, lerp(1.25, 1.15, k), 0); }
+    else { const k = eio(st.rt / 1.1), w = eio((st.rt - .45) / 1.3); cam.fov = 36; cam.position.set(x, lerp(1.3, 1.22, k) + w * .05, lerp(5.0, 4.4, k) + w * 1.15); cam.lookAt(x, lerp(1.25, 1.15, k), w * 1.4); }
     cam.updateProjectionMatrix();
     const ci = Math.round(p); keys.forEach((Lt, j) => { const cx = (ci - 1 + j) * SP; Lt.position.set(cx, 2.3, 1.3); Lt.target.position.set(cx, 1.0, 0); });
     redTop.position.set(x, 4.2, .6); fill.position.set(x + .9, 1.8, 3.2);
@@ -135,9 +137,14 @@ export function buildRoulette({ cast, winner, pool, env, RW = 576, RH = 1024, sp
     st.blink = lt > spin - .2 && lt < spin + FL ? (Math.floor(lt * 16) % 2) : 0;
     keys.forEach(Lt => { Lt.intensity = st.blink ? 1 : 3.2; Lt.color.set(st.blink ? '#ff3030' : '#fff2e4'); }); redTop.intensity = st.blink ? 30 : 12;
     caps.forEach((c, i) => { if (c.ch.card) c.ch.mat.color.set(st.blink ? '#ff8080' : '#f2eaea'); c.ch.live(lt + i * .7, 0, i); c.dust.forEach(d => { const u = d.userData; d.position.set(u.x * .9, .3 + ((lt * u.v + u.o) % 2.1), u.z * .9); }); });
-    // победитель: машет рукой и ухмыляется
-    if (st.phase === 'reveal' && W.card) { const k = st.rt; const pop = 1 + .07 * Math.exp(-k * 6) * Math.sin(k * 22); W.body.scale.set(2 - pop, pop + Math.sin(lt * 2.2) * .008, 1); W.pose.sway = .4; }
-    else if (st.phase === 'reveal') { const a = W.arms[1], k = clamp(st.rt / .3); a.sh.rotation.set(0, 0, lerp(.08, 2.6, k)); a.el.rotation.set(0, 0, lerp(0, .5, k) + Math.sin(st.rt * 10) * .45 * k); W.pose.yaw = 0; W.pose.sway = .3; W.setFace({ smile: .35, lidAdd: .05 }); }
+    // победитель: колба уезжает вверх, он выходит из неё к зрителю
+    const WC = caps[N - 1];
+    if (st.phase === 'reveal') { const r = st.rt, up = eio((r - .12) / .55), walk = clamp((r - .45) / 1.3), wz = eio(walk) * 1.5, step = walk > 0 && walk < 1 ? Math.abs(Math.sin(r * 9)) : 0;
+      WC.tube.position.y = up * 2.6; WC.cone.material.opacity = .022 * (1 - up);
+      W.root.position.z = wz; W.root.position.y = .17 * (1 - eio(walk)) + step * .05;
+      if (W.card) { const pop = 1 + .07 * Math.exp(-r * 6) * Math.sin(r * 22); W.body.scale.set(2 - pop, pop + Math.sin(lt * 2.2) * .008, 1); W.body.rotation.z = walk > 0 && walk < 1 ? Math.sin(r * 9) * .05 : 0; W.pose.sway = .4; }
+      else { const a = W.arms[1], k = clamp((r - 1.2) / .3); W.legs[0].rotation.x = step ? Math.sin(r * 9) * .45 : 0; W.legs[1].rotation.x = -W.legs[0].rotation.x;
+        a.sh.rotation.set(0, 0, lerp(.08, 2.6, k)); a.el.rotation.set(0, 0, lerp(0, .5, k) + Math.sin(r * 10) * .45 * k); W.pose.yaw = 0; W.pose.sway = .3; W.setFace({ smile: .35, lidAdd: .05 }); } }
     fogS.forEach(f => { f.position.x += Math.sin(lt * .8 + f.userData.o) * .002; });
     redGlow.forEach((g, k) => g.material.opacity = .26 + .07 * Math.sin(lt * 3 + k));
   } };
