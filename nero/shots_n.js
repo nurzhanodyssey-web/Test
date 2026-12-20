@@ -168,7 +168,7 @@ S(st(16), st(17), () => { const { s, cam } = base({ env: .45 }); LATE(s); theatr
   return { s, cam, u(lt) { v.live(lt, 0, 3); const nod = clamp((lt - .6) / 1.2); v.setFace({ blink: lt > .6 ? 1 : 0, smile: .1, mouth: lt > 1.8 ? .2 + .15 * Math.sin(lt * 3) : 0 });
     v.pose.pitch = .45 * eio(nod) + Math.max(0, Math.sin(lt * 1.6)) * .06 * nod; v.pose.sway = 0; v.head.rotation.z = .12 * nod;
     nb.forEach((p, i) => { p.live(lt, 0, i + 8); p.look = [i ? -.6 : .6, 0]; p.pose.yaw = (i ? -.4 : .4) * clamp((lt - 1.6) / .5); p.setFace({ browUp: .6 }); });
-    ck(cam, lt, [[0, [q[0] + .6, q[1] + 1.4, q[2] - 2.4], [q[0], q[1] + 1.15, q[2]], 38], [st(17) - st(16), [q[0] + .3, q[1] + 1.25, q[2] - 1.5], [q[0], q[1] + 1.05, q[2]], 34]]); } }; }, 'ves');
+    ck(cam, lt, [[0, [q[0] + .6, q[1] + 1.4, q[2] - 2.4], [q[0], q[1] + 1.15, q[2]], 38], [st(17) - st(16), [q[0] + .4, q[1] + 1.3, q[2] - 2.0], [q[0], q[1] + 1.05, q[2]], 38]]); } }; }, 'ves');
 
 // 11. Нерон перестаёт улыбаться и смотрит на него. «И потерял милость Нерона»
 S(st(17), st(18), () => { const { s, cam } = base({ fog: ['#2a1414', 10, 60], env: .35 }); DUSK(s); theatre(s); const n = nero(); n.root.position.set(0, T.STAGE_H, T.STAGE_Z - 1.2); s.add(n.root);
