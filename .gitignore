@@ -43,3 +43,15 @@ renders/clips_hooksrc/
 renders/_interim.txt
 renders/final_v2_interim.mp4
 renders/samples/room/
+renders2/f/
+renders2/test/
+renders2/log_*
+renders2/skip_*
+renders2/b/
+renders2/d/
+renders2/c/
+renders2/audio/
+renders2/*.log
+renders2/_final.txt
+renders2/*.mp4
+renders2/STOP

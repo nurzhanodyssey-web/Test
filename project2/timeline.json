@@ -1,0 +1,962 @@
+[
+ {
+  "id": "toss",
+  "kind": "B",
+  "t0": 0.0,
+  "w0": 0,
+  "t1": 5.67,
+  "dur": 5.67,
+  "n": 1,
+  "vo": "In 2013, a man in Wales cleaned out his desk and threw a hard drive in the trash."
+ },
+ {
+  "id": "btc8000",
+  "kind": "D",
+  "t0": 5.67,
+  "w0": 18,
+  "t1": 8.49,
+  "dur": 2.82,
+  "n": 2,
+  "vo": "On that drive were eight thousand bitcoin."
+ },
+ {
+  "id": "pricechart",
+  "kind": "D",
+  "t0": 8.49,
+  "w0": 25,
+  "t1": 13.34,
+  "dur": 4.85,
+  "n": 3,
+  "vo": "Back then, nobody cared. A few years later, at bitcoin's peak,"
+ },
+ {
+  "id": "trashbag",
+  "kind": "B",
+  "t0": 13.34,
+  "w0": 36,
+  "t1": 16.83,
+  "dur": 3.49,
+  "n": 4,
+  "vo": "that bag of garbage was worth one billion dollars."
+ },
+ {
+  "id": "notclose",
+  "kind": "D",
+  "t0": 16.83,
+  "w0": 45,
+  "t1": 21.32,
+  "dur": 4.49,
+  "n": 5,
+  "vo": "And he's not even close to the most expensive thing humans have ever lost."
+ },
+ {
+  "id": "lostthings",
+  "kind": "D",
+  "t0": 21.32,
+  "w0": 59,
+  "t1": 30.43,
+  "dur": 9.11,
+  "n": 6,
+  "vo": "Because we lose things all the time. Keys. Phones. Passwords. Entire rooms. Even a nuclear bomb."
+ },
+ {
+  "id": "ladder",
+  "kind": "B",
+  "t0": 30.43,
+  "w0": 75,
+  "t1": 41.23,
+  "dur": 10.8,
+  "n": 7,
+  "vo": "Today we're going to climb a ladder of lost fortunes from a fourteen-thousand-dollar flea market find, to something worth half a trillion dollars that nobody will ever get back."
+ },
+ {
+  "id": "fleamarket",
+  "kind": "B",
+  "t0": 41.23,
+  "w0": 104,
+  "t1": 48.8,
+  "dur": 7.57,
+  "n": 8,
+  "vo": "Let's start small. Somewhere in the American Midwest, a scrap-metal dealer buys a little golden egg at a flea market."
+ },
+ {
+  "id": "pricetag",
+  "kind": "D",
+  "t0": 48.8,
+  "w0": 124,
+  "t1": 53.58,
+  "dur": 4.78,
+  "n": 9,
+  "vo": "He pays about fourteen thousand dollars, planning to melt it down for the gold."
+ },
+ {
+  "id": "kitchen",
+  "kind": "B",
+  "t0": 53.58,
+  "w0": 138,
+  "t1": 60.36,
+  "dur": 6.78,
+  "n": 10,
+  "vo": "But nobody will pay what he paid. So for years, it sits in his kitchen, next to the cookbooks."
+ },
+ {
+  "id": "search",
+  "kind": "D",
+  "t0": 60.36,
+  "w0": 157,
+  "t1": 64.57,
+  "dur": 4.21,
+  "n": 11,
+  "vo": "One night, he types the name engraved on the tiny watch inside into Google."
+ },
+ {
+  "id": "heartstop",
+  "kind": "B",
+  "t0": 64.57,
+  "w0": 171,
+  "t1": 66.46,
+  "dur": 1.89,
+  "n": 12,
+  "vo": "And his heart stops."
+ },
+ {
+  "id": "eggreveal",
+  "kind": "B",
+  "t0": 66.46,
+  "w0": 175,
+  "t1": 70.38,
+  "dur": 3.92,
+  "n": 13,
+  "vo": "It's one of the Russian tsars' Imperial Fabergé eggs."
+ },
+ {
+  "id": "romanovs",
+  "kind": "D",
+  "t0": 70.38,
+  "w0": 184,
+  "t1": 79.64,
+  "dur": 9.26,
+  "n": 14,
+  "vo": "Starting in 1885, the Romanovs ordered one almost every Easter. Gold, diamonds, tiny surprises hidden inside."
+ },
+ {
+  "id": "revolution",
+  "kind": "D",
+  "t0": 79.64,
+  "w0": 200,
+  "t1": 86.03,
+  "dur": 6.39,
+  "n": 15,
+  "vo": "After the revolution of 1917, the Bolsheviks sold them off, and some simply vanished."
+ },
+ {
+  "id": "egg33m",
+  "kind": "D",
+  "t0": 86.03,
+  "w0": 214,
+  "t1": 92.6,
+  "dur": 6.57,
+  "n": 16,
+  "vo": "This one had been missing for almost a century. Estimated value: thirty-three million dollars."
+ },
+ {
+  "id": "egggrid",
+  "kind": "D",
+  "t0": 92.6,
+  "w0": 228,
+  "t1": 97.34,
+  "dur": 4.74,
+  "n": 17,
+  "vo": "Fifty of these eggs were made for the tsars. At least six are still missing."
+ },
+ {
+  "id": "grandma",
+  "kind": "B",
+  "t0": 97.34,
+  "w0": 243,
+  "t1": 99.7,
+  "dur": 2.36,
+  "n": 18,
+  "vo": "So maybe check your grandmother's kitchen."
+ },
+ {
+  "id": "notdollars",
+  "kind": "D",
+  "t0": 99.7,
+  "w0": 249,
+  "t1": 102.49,
+  "dur": 2.79,
+  "n": 19,
+  "vo": "Some lost things aren't measured in dollars."
+ },
+ {
+  "id": "b47photo",
+  "kind": "D",
+  "t0": 102.49,
+  "w0": 256,
+  "t1": 108.25,
+  "dur": 5.76,
+  "n": 20,
+  "vo": "February 1958. A B-47 bomber flies a night training mission over Georgia."
+ },
+ {
+  "id": "collision",
+  "kind": "B",
+  "t0": 108.25,
+  "w0": 268,
+  "t1": 111.49,
+  "dur": 3.24,
+  "n": 21,
+  "vo": "A fighter jet slams into its wing."
+ },
+ {
+  "id": "hbomb",
+  "kind": "D",
+  "t0": 111.49,
+  "w0": 275,
+  "t1": 116.05,
+  "dur": 4.56,
+  "n": 22,
+  "vo": "The crew has one job: don't crash with a hydrogen bomb on board."
+ },
+ {
+  "id": "bombdrop",
+  "kind": "B",
+  "t0": 116.05,
+  "w0": 288,
+  "t1": 119.43,
+  "dur": 3.38,
+  "n": 23,
+  "vo": "So they drop it into the sea, near Tybee Island."
+ },
+ {
+  "id": "bombsink",
+  "kind": "D",
+  "t0": 119.43,
+  "w0": 298,
+  "t1": 124.1,
+  "dur": 4.67,
+  "n": 24,
+  "vo": "Seven thousand six hundred pounds of bomb. Gone into the water."
+ },
+ {
+  "id": "divers",
+  "kind": "B",
+  "t0": 124.1,
+  "w0": 309,
+  "t1": 127.86,
+  "dur": 3.76,
+  "n": 25,
+  "vo": "Navy divers search for two months. They find nothing."
+ },
+ {
+  "id": "lostdoc",
+  "kind": "D",
+  "t0": 127.86,
+  "w0": 318,
+  "t1": 132.39,
+  "dur": 4.53,
+  "n": 26,
+  "vo": "On April 16th, the Air Force declares it \"irretrievably lost.\""
+ },
+ {
+  "id": "sonar",
+  "kind": "D",
+  "t0": 132.39,
+  "w0": 328,
+  "t1": 135.28,
+  "dur": 2.89,
+  "n": 27,
+  "vo": "People have searched again and again since then."
+ },
+ {
+  "id": "beach",
+  "kind": "B",
+  "t0": 135.28,
+  "w0": 336,
+  "t1": 141.2,
+  "dur": 5.92,
+  "n": 28,
+  "vo": "It is still there. Somewhere under the mud. A few miles from a beach town full of tourists."
+ },
+ {
+  "id": "cotten",
+  "kind": "B",
+  "t0": 141.2,
+  "w0": 354,
+  "t1": 148.15,
+  "dur": 6.95,
+  "n": 29,
+  "vo": "December 2018. Gerald Cotten, the thirty-year-old CEO of Canada's biggest crypto exchange,"
+ },
+ {
+  "id": "india",
+  "kind": "D",
+  "t0": 148.15,
+  "w0": 366,
+  "t1": 150.54,
+  "dur": 2.39,
+  "n": 30,
+  "vo": "dies suddenly on a trip to India."
+ },
+ {
+  "id": "customers",
+  "kind": "D",
+  "t0": 150.54,
+  "w0": 373,
+  "t1": 157.02,
+  "dur": 6.48,
+  "n": 31,
+  "vo": "His company holds the savings of a hundred and fifteen thousand customers. About a hundred and ninety million dollars."
+ },
+ {
+  "id": "vaultlocked",
+  "kind": "B",
+  "t0": 157.02,
+  "w0": 392,
+  "t1": 162.78,
+  "dur": 5.76,
+  "n": 32,
+  "vo": "And there's a problem. The money is kept in offline wallets, locked with passwords."
+ },
+ {
+  "id": "onlyone",
+  "kind": "D",
+  "t0": 162.78,
+  "w0": 406,
+  "t1": 165.76,
+  "dur": 2.98,
+  "n": 33,
+  "vo": "Only one person knew those passwords. Him."
+ },
+ {
+  "id": "shrug",
+  "kind": "B",
+  "t0": 165.76,
+  "w0": 413,
+  "t1": 169.73,
+  "dur": 3.97,
+  "n": 34,
+  "vo": "Not his wife. Not his employees. Nobody."
+ },
+ {
+  "id": "password",
+  "kind": "D",
+  "t0": 169.73,
+  "w0": 420,
+  "t1": 174.36,
+  "dur": 4.63,
+  "n": 35,
+  "vo": "For a moment, it looks like the most expensive forgotten password in history."
+ },
+ {
+  "id": "court1",
+  "kind": "D",
+  "t0": 174.36,
+  "w0": 433,
+  "t1": 179.57,
+  "dur": 5.21,
+  "n": 36,
+  "vo": "Angry customers even ask a court to dig up his body, to prove he's really dead."
+ },
+ {
+  "id": "vaultempty",
+  "kind": "B",
+  "t0": 179.57,
+  "w0": 449,
+  "t1": 183.92,
+  "dur": 4.35,
+  "n": 37,
+  "vo": "Then investigators open what they can. The vaults are mostly empty."
+ },
+ {
+  "id": "drain",
+  "kind": "D",
+  "t0": 183.92,
+  "w0": 460,
+  "t1": 188.25,
+  "dur": 4.33,
+  "n": 38,
+  "vo": "The money had been disappearing for years long before he died."
+ },
+ {
+  "id": "lostgone",
+  "kind": "D",
+  "t0": 188.25,
+  "w0": 471,
+  "t1": 192.3,
+  "dur": 4.05,
+  "n": 39,
+  "vo": "Sometimes \"lost\" is just a nicer word for \"gone.\""
+ },
+ {
+  "id": "emptyroom",
+  "kind": "B",
+  "t0": 192.3,
+  "w0": 480,
+  "t1": 194.9,
+  "dur": 2.6,
+  "n": 40,
+  "vo": "Now imagine losing an entire room."
+ },
+ {
+  "id": "peter",
+  "kind": "D",
+  "t0": 194.9,
+  "w0": 486,
+  "t1": 201.37,
+  "dur": 6.47,
+  "n": 41,
+  "vo": "In 1716, the King of Prussia gives Peter the Great a gift: a room made of amber."
+ },
+ {
+  "id": "amberroom",
+  "kind": "B",
+  "t0": 201.37,
+  "w0": 503,
+  "t1": 207.28,
+  "dur": 5.91,
+  "n": 42,
+  "vo": "Tons of it. Walls of honey-coloured stone, backed with gold leaf, glowing in candlelight."
+ },
+ {
+  "id": "autochrome",
+  "kind": "D",
+  "t0": 207.28,
+  "w0": 517,
+  "t1": 213.98,
+  "dur": 6.7,
+  "n": 43,
+  "vo": "It ends up in the Catherine Palace near Saint Petersburg. People call it the eighth wonder of the world."
+ },
+ {
+  "id": "crates",
+  "kind": "B",
+  "t0": 213.98,
+  "w0": 536,
+  "t1": 221.86,
+  "dur": 7.88,
+  "n": 44,
+  "vo": "In 1941, German soldiers take it apart in thirty-six hours, pack it into crates, and ship it to Königsberg."
+ },
+ {
+  "id": "konigsberg",
+  "kind": "D",
+  "t0": 221.86,
+  "w0": 555,
+  "t1": 227.24,
+  "dur": 5.38,
+  "n": 45,
+  "vo": "In 1945, the city burns. And the Amber Room disappears."
+ },
+ {
+  "id": "theories",
+  "kind": "D",
+  "t0": 227.24,
+  "w0": 565,
+  "t1": 232.46,
+  "dur": 5.22,
+  "n": 46,
+  "vo": "Burned? Hidden in a mine? Sunk on a ship? Nobody knows."
+ },
+ {
+  "id": "hunter",
+  "kind": "B",
+  "t0": 232.46,
+  "w0": 576,
+  "t1": 235.41,
+  "dur": 2.95,
+  "n": 47,
+  "vo": "Treasure hunters have searched for eighty years."
+ },
+ {
+  "id": "copy",
+  "kind": "D",
+  "t0": 235.41,
+  "w0": 583,
+  "t1": 239.61,
+  "dur": 4.2,
+  "n": 48,
+  "vo": "Russia eventually built a copy. It took twenty-four years."
+ },
+ {
+  "id": "amber500",
+  "kind": "D",
+  "t0": 239.61,
+  "w0": 592,
+  "t1": 245.39,
+  "dur": 5.78,
+  "n": 49,
+  "vo": "The original is still missing. Estimated value: up to five hundred million dollars."
+ },
+ {
+  "id": "newway",
+  "kind": "D",
+  "t0": 245.39,
+  "w0": 605,
+  "t1": 250.33,
+  "dur": 4.94,
+  "n": 50,
+  "vo": "Then came bitcoin. And with it, a whole new way to lose a fortune."
+ },
+ {
+  "id": "stefan",
+  "kind": "B",
+  "t0": 250.33,
+  "w0": 619,
+  "t1": 257.89,
+  "dur": 7.56,
+  "n": 51,
+  "vo": "Stefan Thomas, a programmer in San Francisco, keeps seven thousand and two bitcoin on a tiny encrypted drive."
+ },
+ {
+  "id": "tries",
+  "kind": "D",
+  "t0": 257.89,
+  "w0": 637,
+  "t1": 264.77,
+  "dur": 6.88,
+  "n": 52,
+  "vo": "The drive gives you ten tries to get the password right. After that, it destroys itself. Forever."
+ },
+ {
+  "id": "paper",
+  "kind": "B",
+  "t0": 264.77,
+  "w0": 654,
+  "t1": 268.49,
+  "dur": 3.72,
+  "n": 53,
+  "vo": "He wrote the password on a piece of paper. He lost the paper."
+ },
+ {
+  "id": "guesses",
+  "kind": "D",
+  "t0": 268.49,
+  "w0": 667,
+  "t1": 272.44,
+  "dur": 3.95,
+  "n": 54,
+  "vo": "He has tried eight times. He has two guesses left."
+ },
+ {
+  "id": "hackers",
+  "kind": "D",
+  "t0": 272.44,
+  "w0": 677,
+  "t1": 276.76,
+  "dur": 4.32,
+  "n": 55,
+  "vo": "Hackers have offered to break the drive for him. He hasn't said yes."
+ },
+ {
+  "id": "guess880",
+  "kind": "D",
+  "t0": 276.76,
+  "w0": 690,
+  "t1": 281.6,
+  "dur": 4.84,
+  "n": 56,
+  "vo": "At the peak, those two guesses were worth eight hundred and eighty million dollars."
+ },
+ {
+  "id": "typing",
+  "kind": "B",
+  "t0": 281.6,
+  "w0": 704,
+  "t1": 287.89,
+  "dur": 6.29,
+  "n": 57,
+  "vo": "Imagine typing a password, and knowing that one wrong letter costs you four hundred million dollars."
+ },
+ {
+  "id": "safe",
+  "kind": "B",
+  "t0": 287.89,
+  "w0": 720,
+  "t1": 292.19,
+  "dur": 4.3,
+  "n": 58,
+  "vo": "The drive sits in a safe. He hasn't touched it in years."
+ },
+ {
+  "id": "wales",
+  "kind": "D",
+  "t0": 292.19,
+  "w0": 732,
+  "t1": 296.9,
+  "dur": 4.71,
+  "n": 59,
+  "vo": "Back to Wales. James Howells the man who threw out his hard drive."
+ },
+ {
+  "id": "landfill",
+  "kind": "B",
+  "t0": 296.9,
+  "w0": 745,
+  "t1": 302.5,
+  "dur": 5.6,
+  "n": 60,
+  "vo": "It's buried somewhere in a landfill in Newport. Under a hundred thousand tons of trash."
+ },
+ {
+  "id": "robodogs",
+  "kind": "B",
+  "t0": 302.5,
+  "w0": 760,
+  "t1": 308.35,
+  "dur": 5.85,
+  "n": 61,
+  "vo": "He has a plan: robot dogs, artificial intelligence, a team of experts."
+ },
+ {
+  "id": "plan",
+  "kind": "D",
+  "t0": 308.35,
+  "w0": 772,
+  "t1": 311.95,
+  "dur": 3.6,
+  "n": 62,
+  "vo": "He offers the city a share of the money if they let him dig."
+ },
+ {
+  "id": "cityno",
+  "kind": "D",
+  "t0": 311.95,
+  "w0": 786,
+  "t1": 315.7,
+  "dur": 3.75,
+  "n": 63,
+  "vo": "The city says no. Too dangerous for the environment."
+ },
+ {
+  "id": "court2",
+  "kind": "D",
+  "t0": 315.7,
+  "w0": 795,
+  "t1": 320.48,
+  "dur": 4.78,
+  "n": 64,
+  "vo": "He goes to court. In 2025, a judge throws out the case."
+ },
+ {
+  "id": "buyland",
+  "kind": "D",
+  "t0": 320.48,
+  "w0": 807,
+  "t1": 322.9,
+  "dur": 2.42,
+  "n": 65,
+  "vo": "He even offers to buy the landfill."
+ },
+ {
+  "id": "pizza",
+  "kind": "B",
+  "t0": 322.9,
+  "w0": 814,
+  "t1": 327.95,
+  "dur": 5.05,
+  "n": 66,
+  "vo": "Meanwhile, in Florida, another early fan of bitcoin isn't sad at all."
+ },
+ {
+  "id": "pizzabuy",
+  "kind": "D",
+  "t0": 327.95,
+  "w0": 826,
+  "t1": 333.22,
+  "dur": 5.27,
+  "n": 67,
+  "vo": "In 2010, Laszlo Hanyecz paid ten thousand bitcoin for two pizzas."
+ },
+ {
+  "id": "receipt",
+  "kind": "D",
+  "t0": 333.22,
+  "w0": 837,
+  "t1": 337.09,
+  "dur": 3.87,
+  "n": 68,
+  "vo": "It was the first time anyone bought something real with bitcoin."
+ },
+ {
+  "id": "dinner",
+  "kind": "D",
+  "t0": 337.09,
+  "w0": 848,
+  "t1": 341.94,
+  "dur": 4.85,
+  "n": 69,
+  "vo": "At the peak, that was a billion-dollar dinner. At least he got to eat it."
+ },
+ {
+  "id": "ocean",
+  "kind": "B",
+  "t0": 341.94,
+  "w0": 863,
+  "t1": 347.46,
+  "dur": 5.52,
+  "n": 70,
+  "vo": "But crypto didn't invent losing fortunes. The oceans have been doing it for centuries."
+ },
+ {
+  "id": "galleon",
+  "kind": "D",
+  "t0": 347.46,
+  "w0": 877,
+  "t1": 359.19,
+  "dur": 11.73,
+  "n": 71,
+  "vo": "June 1708. The Spanish galleon San José sails from Panama, loaded with gold, silver and emeralds from the colonies. It's meant to pay for a war in Europe."
+ },
+ {
+  "id": "battle",
+  "kind": "B",
+  "t0": 359.19,
+  "w0": 905,
+  "t1": 366.51,
+  "dur": 7.32,
+  "n": 72,
+  "vo": "Off the coast of Colombia, British warships attack. In the battle, the San José explodes and sinks in minutes."
+ },
+ {
+  "id": "sinking",
+  "kind": "B",
+  "t0": 366.51,
+  "w0": 924,
+  "t1": 374.3,
+  "dur": 7.79,
+  "n": 73,
+  "vo": "Almost six hundred people die. The treasure goes down with them. Estimated value: seventeen billion dollars."
+ },
+ {
+  "id": "years",
+  "kind": "D",
+  "t0": 374.3,
+  "w0": 940,
+  "t1": 377.56,
+  "dur": 3.26,
+  "n": 74,
+  "vo": "For three hundred years, nobody can find it."
+ },
+ {
+  "id": "found",
+  "kind": "D",
+  "t0": 377.56,
+  "w0": 948,
+  "t1": 382.15,
+  "dur": 4.59,
+  "n": 75,
+  "vo": "Then, in 2015, Colombia announces: we found it."
+ },
+ {
+  "id": "rov",
+  "kind": "B",
+  "t0": 382.15,
+  "w0": 956,
+  "t1": 387.26,
+  "dur": 5.11,
+  "n": 76,
+  "vo": "Six hundred meters down, cannons and gold coins still lying on the seabed."
+ },
+ {
+  "id": "claims",
+  "kind": "D",
+  "t0": 387.26,
+  "w0": 969,
+  "t1": 396.15,
+  "dur": 8.89,
+  "n": 77,
+  "vo": "And instantly, three different sides claim it's theirs. Colombia. Spain. And an American company that says it found it first."
+ },
+ {
+  "id": "stuck",
+  "kind": "D",
+  "t0": 396.15,
+  "w0": 989,
+  "t1": 402.25,
+  "dur": 6.1,
+  "n": 78,
+  "vo": "The richest shipwreck on Earth is no longer lost. It's just stuck in court."
+ },
+ {
+  "id": "tokyo",
+  "kind": "D",
+  "t0": 402.25,
+  "w0": 1003,
+  "t1": 409.38,
+  "dur": 7.13,
+  "n": 79,
+  "vo": "February 2014. Tokyo. Mt. Gox, once the biggest bitcoin exchange in the world."
+ },
+ {
+  "id": "cards",
+  "kind": "D",
+  "t0": 409.38,
+  "w0": 1016,
+  "t1": 415.91,
+  "dur": 6.53,
+  "n": 80,
+  "vo": "Fun fact: it started as a website for trading Magic: The Gathering cards. That's where the name comes from."
+ },
+ {
+  "id": "withdraw",
+  "kind": "B",
+  "t0": 415.91,
+  "w0": 1035,
+  "t1": 419.01,
+  "dur": 3.1,
+  "n": 81,
+  "vo": "One morning, it stops letting customers withdraw."
+ },
+ {
+  "id": "drained",
+  "kind": "D",
+  "t0": 419.01,
+  "w0": 1042,
+  "t1": 428.38,
+  "dur": 9.37,
+  "n": 82,
+  "vo": "Then it admits: eight hundred and fifty thousand bitcoin are missing. Hackers had been quietly draining it for years. Nobody noticed."
+ },
+ {
+  "id": "oldwallet",
+  "kind": "B",
+  "t0": 428.38,
+  "w0": 1063,
+  "t1": 435.17,
+  "dur": 6.79,
+  "n": 83,
+  "vo": "A month later, the company finds two hundred thousand of them in an old wallet it had simply forgotten about."
+ },
+ {
+  "id": "arrest",
+  "kind": "D",
+  "t0": 435.17,
+  "w0": 1083,
+  "t1": 442.55,
+  "dur": 7.38,
+  "n": 84,
+  "vo": "The rest are gone. The CEO is arrested. Customers wait ten years to get even part of their money back."
+ },
+ {
+  "id": "gox107",
+  "kind": "D",
+  "t0": 442.55,
+  "w0": 1103,
+  "t1": 449.1,
+  "dur": 6.55,
+  "n": 85,
+  "vo": "At the peak, those eight hundred and fifty thousand coins were worth one hundred and seven billion dollars."
+ },
+ {
+  "id": "crowd",
+  "kind": "B",
+  "t0": 449.1,
+  "w0": 1121,
+  "t1": 455.89,
+  "dur": 6.79,
+  "n": 86,
+  "vo": "But the biggest loss isn't a theft. It's not one person, or one company. It's all of us."
+ },
+ {
+  "id": "coingrid",
+  "kind": "D",
+  "t0": 455.89,
+  "w0": 1139,
+  "t1": 461.34,
+  "dur": 5.45,
+  "n": 87,
+  "vo": "Analysts estimate that somewhere between three and four million bitcoin are lost forever."
+ },
+ {
+  "id": "reasons",
+  "kind": "D",
+  "t0": 461.34,
+  "w0": 1152,
+  "t1": 468.49,
+  "dur": 7.15,
+  "n": 88,
+  "vo": "Forgotten passwords. Owners who died. Drives in drawers, in landfills, at the bottom of the sea."
+ },
+ {
+  "id": "onein6",
+  "kind": "D",
+  "t0": 468.49,
+  "w0": 1168,
+  "t1": 472.61,
+  "dur": 4.12,
+  "n": 89,
+  "vo": "That's about one in every six bitcoin that will ever exist."
+ },
+ {
+  "id": "laddertop",
+  "kind": "B",
+  "t0": 472.61,
+  "w0": 1179,
+  "t1": 475.86,
+  "dur": 3.25,
+  "n": 90,
+  "vo": "At the peak almost half a trillion dollars."
+ },
+ {
+  "id": "glass",
+  "kind": "D",
+  "t0": 475.86,
+  "w0": 1187,
+  "t1": 485.43,
+  "dur": 9.57,
+  "n": 91,
+  "vo": "And the strangest part: you can see them. Every one of those coins sits on the public record. Visible to everyone. Touchable by no one."
+ },
+ {
+  "id": "thething",
+  "kind": "B",
+  "t0": 485.43,
+  "w0": 1212,
+  "t1": 492.73,
+  "dur": 7.3,
+  "n": 92,
+  "vo": "Here's the thing. Almost nothing in this video was lost to a genius thief, or a war, or a storm."
+ },
+ {
+  "id": "later",
+  "kind": "D",
+  "t0": 492.73,
+  "w0": 1232,
+  "t1": 497.17,
+  "dur": 4.44,
+  "n": 93,
+  "vo": "It was lost to a thought we all have: \"I'll sort it out later.\""
+ },
+ {
+  "id": "three",
+  "kind": "D",
+  "t0": 497.17,
+  "w0": 1246,
+  "t1": 501.28,
+  "dur": 4.11,
+  "n": 94,
+  "vo": "The backup. The password. The drive in the drawer."
+ },
+ {
+  "id": "notgold",
+  "kind": "D",
+  "t0": 501.28,
+  "w0": 1255,
+  "t1": 505.51,
+  "dur": 4.23,
+  "n": 95,
+  "vo": "The most expensive thing you can lose isn't gold, or bitcoin."
+ },
+ {
+  "id": "finale",
+  "kind": "B",
+  "t0": 505.51,
+  "w0": 1266,
+  "t1": 510.76,
+  "dur": 5.25,
+  "n": 96,
+  "vo": "It's the moment when keeping it would have been easy."
+ }
+]
