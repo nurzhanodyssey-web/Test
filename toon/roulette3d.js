@@ -31,6 +31,8 @@ export const CAST = {
     face: { eyeR: 27, lid: .42, brow: -.05, browCol: '#2a2420', mouthW: 15, smile: .45, wrinkles: true } }) },
   mao: { name: 'МАО', make: () => toonChar({ skin: '#f0c89a', shirtTex: clothTex('#7a7c80'), collar: '#7a7c80', pants: '#6a6c70', shoes: '#141210', hair: 'short', hairCol: '#141010',
     face: { eyeR: 26, lid: .45, brow: .1, browCol: '#141010', mouthW: 12, smile: .4 } }) },
+  peter: { name: 'ПЁТР', make: () => toonChar({ skin: '#f0c8a0', shirtTex: clothTex('#1f4a32'), collar: '#b02020', pants: '#1f3a28', shoes: '#4a2a18', hair: 'curly', hairCol: '#3a2214', scale: 1.12,
+    face: { eyeR: 30, lid: .2, brow: .2, browCol: '#3a2214', mouthW: 14, smile: .7 } }) },
   kylian: { name: 'КИЛИАН', make: () => toonChar({ skin: '#7a4e34', shirtTex: clothTex('#1a2850'), collar: '#1a2850', robe: '#141c34', trim: '#d8b040', buttons: '#d8b040', pants: '#f0f0f0', shoes: '#0e0e10', hair: 'short', hairCol: '#140c08',
     face: { eyeR: 30, lid: .32, brow: .18, browCol: '#140c08', mouthW: 14, smile: .45, iris: '#2a1608' } }) },
   sil: { name: '???', make: () => toonChar({ silhouette: true, hat: 'fur', hair: 'short' }) },
@@ -39,7 +41,7 @@ export const CAST = {
 
 /* ---------- персонажи-картинки из ChatGPT (toon/cast/*.png, фон вырезан) ---------- */
 const CARDS = {};
-export function preloadCast(base = './cast/', keys = ['ivan', 'stalin', 'napoleon', 'caligula', 'nero', 'dracula', 'kylian', 'mao', 'sil', 'sil2']) {
+export function preloadCast(base = './cast/', keys = ['ivan', 'stalin', 'napoleon', 'caligula', 'nero', 'dracula', 'kylian', 'mao', 'peter', 'sil', 'sil2']) {
   return Promise.all(keys.map(k => new Promise(res => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; CARDS[k] = { t, ar: im.width / im.height }; res(); }; im.onerror = () => res(); im.src = base + k + '.png'; })));
 }
 function cardChar(key, h = 1.78) {

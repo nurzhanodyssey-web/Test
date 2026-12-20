@@ -176,11 +176,12 @@ export function toonChar(o = {}) {
     cap.scale.set(.98, 1.24, 1.02); cap.rotation.x = -.35; head.add(cap);
   }
   // борода
+  const beardMs = [];
   if (o.beard) {
     const bm = std({ color: o.beard.col || '#4a2e1c', roughness: .95 });
-    const b = mk(new THREE.SphereGeometry(.17, 24, 16), bm, 0, -.29, .1); b.scale.set(1.18, 1.0, .85); head.add(b);
-    if (o.beard.type === 'pointed') { const cn = mk(new THREE.ConeGeometry(.11, .3, 20), bm, 0, -.52, .13); cn.rotation.x = Math.PI + .25; head.add(cn); }
-    if (o.beard.type === 'big') { const b2 = mk(new THREE.SphereGeometry(.16, 20, 14), bm, 0, -.4, .1); b2.scale.set(1.15, 1, .8); head.add(b2); }
+    const b = mk(new THREE.SphereGeometry(.17, 24, 16), bm, 0, -.29, .1); b.scale.set(1.18, 1.0, .85); head.add(b); beardMs.push(b);
+    if (o.beard.type === 'pointed') { const cn = mk(new THREE.ConeGeometry(.11, .3, 20), bm, 0, -.52, .13); cn.rotation.x = Math.PI + .25; head.add(cn); beardMs.push(cn); }
+    if (o.beard.type === 'big') { const b2 = mk(new THREE.SphereGeometry(.16, 20, 14), bm, 0, -.4, .1); b2.scale.set(1.15, 1, .8); head.add(b2); beardMs.push(b2); }
   }
   if (o.hair === 'bun') {
     const hm = std({ color: hairCol, roughness: .85 });
@@ -271,7 +272,7 @@ export function toonChar(o = {}) {
   const st = { blink: 0, mouth: 0, look: [0, 0] };
   let lastKey = '';
   const api = {
-    root: g, head, arms, legs, face: f, torso, look: null,
+    root: g, head, arms, legs, face: f, torso, look: null, beard: beardMs,
     // обновить лицо: {blink, mouth, look:[x,y], brow, browUp, smile, lidAdd}
     setFace(s) {
       Object.assign(st, s);
