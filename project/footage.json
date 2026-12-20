@@ -72,7 +72,11 @@
  "29": [
   {
    "src": "assets/footage/knight_lent.mp4",
-   "start": 153.2
+   "start": 153.2,
+   "label": [
+    "knight capital",
+    "trading floor, new york stock exchange"
+   ]
   }
  ],
  "33": [
@@ -90,14 +94,22 @@
   {
    "src": "assets/footage/ratner_1991.mp4",
    "start": 45.0,
-   "crop": "620:349:117:22"
+   "crop": "620:349:117:22",
+   "label": [
+    "gerald ratner",
+    "ceo, ratners group \u00b7 britain's biggest jeweller"
+   ]
   }
  ],
  "62": [
   {
    "src": "assets/footage/ratner_1991.mp4",
    "start": 735.0,
-   "crop": "620:349:117:22"
+   "crop": "620:349:117:22",
+   "label": [
+    "gerald ratner",
+    "ceo, ratners group \u00b7 britain's biggest jeweller"
+   ]
   }
  ],
  "63": [
@@ -124,7 +136,11 @@
   {
    "src": "assets/footage/wynn_lent.mp4",
    "start": 919.6,
-   "len": 3.2
+   "len": 3.2,
+   "label": [
+    "steve wynn",
+    "las vegas casino owner \u00b7 art collector"
+   ]
   },
   {
    "src": "blender",
@@ -135,7 +151,11 @@
   {
    "src": "assets/footage/wynn_lent.mp4",
    "start": 890.6,
-   "still": true
+   "still": true,
+   "label": [
+    "steve wynn",
+    "with his art collection"
+   ]
   }
  ],
  "46": [

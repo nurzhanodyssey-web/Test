@@ -34,6 +34,36 @@ FOOT = json.load(open(f"{R}/project/footage.json")) if os.path.exists(f"{R}/proj
 BLENDER = f"{R}/renders/clips_blender"
 
 
+def label_png(name, role, path):
+    """lower-third name tag: red bar, bold lowercase name, smaller role line, soft dark backing"""
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    fb = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf", 54)
+    fr = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf", 32)
+    w = max(fb.getbbox(name)[2], fr.getbbox(role)[2]) + 80
+    im = Image.new("RGBA", (w + 60, 210), (0, 0, 0, 0))
+    back = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(back).rounded_rectangle((20, 30, w + 30, 180), 10, fill=(0, 0, 0, 150))
+    im.alpha_composite(back.filter(ImageFilter.GaussianBlur(14)))
+    d = ImageDraw.Draw(im)
+    d.rectangle((30, 48, 40, 162), fill=(226, 36, 40, 255))
+    d.text((62, 42), name, font=fb, fill=(255, 255, 255, 255))
+    d.text((64, 114), role, font=fr, fill=(235, 235, 235, 255))
+    im.save(path)
+
+
+def name_label(p, label, nf):
+    """overlay a sliding name tag on a footage piece (shown from 0.3 s, for up to 3 s)"""
+    png = p.replace(".mp4", "_lbl.png")
+    label_png(label[0], label[1], png)
+    out = p.replace(".mp4", "_l.mp4")
+    t0, t1 = 0.3, min(nf / FPS - 0.25, 3.3)
+    run(["-i", p, "-loop", "1", "-i", png, "-filter_complex",
+         f"[1:v]format=rgba,fade=in:st={t0}:d=0.25:alpha=1,fade=out:st={t1 - 0.25}:d=0.25:alpha=1[l];"
+         f"[0:v][l]overlay=x='60-max(0,(1-(t-{t0})/0.25))*60':y=H-h-80:shortest=1",
+         "-frames:v", str(nf)] + ENC + [out])
+    return out
+
+
 def footage_clip(n):
     """Build shot n from real-footage pieces (project/footage.json); the last piece fills the rest."""
     N = frames(n)
@@ -53,13 +83,13 @@ def footage_clip(n):
                  "scale=3840:2160:force_original_aspect_ratio=increase,crop=3840:2160,"
                  f"zoompan=z='1+0.10*on/{nf}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={nf}:s=1920x1080:fps={FPS}",
                  "-frames:v", str(nf)] + ENC + [p])
-            pieces.append(p)
-            used += nf
-            continue
-        pre = f"crop={pc['crop']}," if pc.get("crop") else ""  # e.g. cut pillarbox bars out of 4:3 archive video
-        run(["-ss", str(pc.get("start", 0)), "-i", src, "-vf",
-             f"{pre}fps={FPS},scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,"
-             f"tpad=stop_mode=clone:stop_duration=10", "-frames:v", str(nf), "-an"] + ENC + [p])
+        else:
+            pre = f"crop={pc['crop']}," if pc.get("crop") else ""  # e.g. cut pillarbox bars out of 4:3 archive video
+            run(["-ss", str(pc.get("start", 0)), "-i", src, "-vf",
+                 f"{pre}fps={FPS},scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,"
+                 f"tpad=stop_mode=clone:stop_duration=10", "-frames:v", str(nf), "-an"] + ENC + [p])
+        if pc.get("label"):
+            p = name_label(p, pc["label"], nf)
         pieces.append(p)
         used += nf
     lst = f"{tmp}/{n:03d}.txt"
