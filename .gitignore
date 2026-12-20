@@ -12,3 +12,7 @@ caligula/sil*.txt
 polpot/log_*.txt
 polpot/sil*.txt
 polpot/parts/
+toon/cast_v1/
+nero/dbg.js
+nero/parts/
+nero/log_*.txt

@@ -30,11 +30,12 @@ export const CAST = {
   polpot: { name: 'ПОЛ ПОТ', make: () => toonChar({ skin: '#d8a47a', shirtTex: clothTex('#1c1c20'), collar: '#1c1c20', pants: '#1c1c20', shoes: '#0e0e10', hair: 'short', hairCol: '#3a3632', krama: '#b8161c',
     face: { eyeR: 27, lid: .42, brow: -.05, browCol: '#2a2420', mouthW: 15, smile: .45, wrinkles: true } }) },
   sil: { name: '???', make: () => toonChar({ silhouette: true, hat: 'fur', hair: 'short' }) },
+  sil2: { name: '???', make: () => toonChar({ silhouette: true, hat: 'fur', hair: 'short' }) },
 };
 
 /* ---------- персонажи-картинки из ChatGPT (toon/cast/*.png, фон вырезан) ---------- */
 const CARDS = {};
-export function preloadCast(base = './cast/', keys = ['ivan', 'stalin', 'napoleon', 'caligula', 'nero', 'dracula', 'sil']) {
+export function preloadCast(base = './cast/', keys = ['ivan', 'stalin', 'napoleon', 'caligula', 'nero', 'dracula', 'sil', 'sil2']) {
   return Promise.all(keys.map(k => new Promise(res => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; CARDS[k] = { t, ar: im.width / im.height }; res(); }; im.onerror = () => res(); im.src = base + k + '.png'; })));
 }
 function cardChar(key, h = 1.78) {
@@ -94,11 +95,11 @@ export function buildRoulette({ cast, winner, pool, env, RW = 576, RH = 1024, sp
   const s = new THREE.Scene(); s.background = new THREE.Color('#040304'); s.fog = new THREE.Fog('#0e0406', 9, 24);
   if (env) { s.environment = env; s.environmentIntensity = .4; }
   const SP = 1.45, N = count, L = N * SP + 40, CX = N * SP / 2;
-  pool = pool || Object.keys(cast).filter(k => k !== winner && k !== 'sil');
+  pool = pool || Object.keys(cast).filter(k => k !== winner && !k.startsWith('sil'));
   if (!CARDS[winner]) console.error(`РУЛЕТКА: нет картинки toon/cast/${winner}.png — победитель должен быть нарисованным (ChatGPT-лист), не toon-фигурой`);
   // по кругу через всех персонажей пула, каждая 4-я — силуэт; после победителя ещё AFTER колб, чтобы он стоял в середине ряда
   const AFTER = 4, seq = []; let pi = 0;
-  for (let i = 0; i < N - 1 + AFTER; i++) { if (i === N - 1) { seq.push(winner); continue; } seq.push(i % 4 === 2 ? 'sil' : pool[pi++ % pool.length]); }
+  for (let i = 0; i < N - 1 + AFTER; i++) { if (i === N - 1) { seq.push(winner); continue; } seq.push(i % 4 === 2 ? (i % 8 === 2 ? 'sil' : 'sil2') : pool[pi++ % pool.length]); }
   // пол: тёмный глянец, жёлто-чёрная полоса
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(L, 20), M('#09090b', { metalness: .55, roughness: .32 })); floor.rotation.x = -Math.PI / 2; floor.position.x = CX; s.add(floor);
   const hz = ctex(256, 64, (c, w, h) => { c.fillStyle = '#0e0e0e'; c.fillRect(0, 0, w, h); c.fillStyle = '#b08a1a'; for (let x = -64; x < w + 64; x += 44) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + 20, h); c.lineTo(x + 56, 0); c.lineTo(x + 36, 0); c.fill(); } }, [L / 1.2, 1]);
@@ -117,7 +118,7 @@ export function buildRoulette({ cast, winner, pool, env, RW = 576, RH = 1024, sp
   const fill = new THREE.PointLight('#c8d4ff', 1.6, 8, 1.5); s.add(fill);
   // низкий туман
   const fogS = []; for (let k = 0; k < N * 3; k++) { const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft(), color: '#b4c0d4', transparent: true, opacity: .12, depthWrite: false })); f.scale.set(2.4, .5, 1); f.position.set(-2 + k * SP / 2.6, .18 + hash(k) * .22, .7 + hash(k + 2) * .7); f.userData.o = hash(k + 9) * 6; s.add(f); fogS.push(f); }
-  const caps = seq.map((key, i) => { const c = capsule(cast[key].name, makeChar(cast, key), i, key === 'sil'); c.g.position.x = i * SP; s.add(c.g); return c; });
+  const caps = seq.map((key, i) => { const c = capsule(cast[key].name, makeChar(cast, key), i, key.startsWith('sil')); c.g.position.x = i * SP; s.add(c.g); return c; });
   const cam = new THREE.PerspectiveCamera(36, RW / RH, .05, 100);
   const st = { v: 0, phase: 'spin', rt: 0, blink: 0, flashK: 0 };
   const FL = .3, FD = .36; // вспышка через FL после остановки, длится FD
