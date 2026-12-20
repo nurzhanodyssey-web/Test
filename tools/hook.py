@@ -31,22 +31,22 @@ WHITE, YEL, RED = (255, 255, 255), (255, 212, 0), (255, 60, 50)
 
 # shot -> [(key words in the line, text, colour, (x, y) centre, size)]
 WORDS = {
-    1: [("one embarrassing", "1 MISTAKE", WHITE, (1460, 400), 125),
-        ("every single day", "EVERY. SINGLE. DAY.", YEL, (960, 880), 120)],
-    2: [("most expensive", "MOST EXPENSIVE\nMISTAKE EVER", WHITE, (470, 190), 95)],
-    3: [("graveyard", "GRAVEYARD", RED, (1180, 300), 170),
-        ("catastrophic", "OF BAD DECISIONS", WHITE, (1180, 470), 90)],
-    4: [("definitely", "YOU'VE DONE THIS", YEL, (1050, 900), 110)],
-    5: [("wrong person", "WRONG PERSON", RED, (960, 150), 130)],
+    1: [("one embarrassing", None, WHITE, (1460, 400), 125),
+        ("every single day", None, YEL, (960, 880), 120)],
+    2: [("most expensive", None, WHITE, (470, 190), 95)],
+    3: [("graveyard", None, RED, (1180, 300), 170),
+        ("catastrophic", None, WHITE, (1180, 470), 90)],
+    4: [("definitely", None, YEL, (1050, 900), 110)],
+    5: [("wrong person", None, RED, (960, 150), 130)],
     6: [("reply all", "REPLY ALL", YEL, (960, 170), 170)],
-    7: [("dignity", "DIGNITY: -100", RED, (1480, 150), 100),
+    7: [("dignity", None, RED, (1480, 150), 100),
         ("zero dollars", "$0", (60, 220, 90), (1480, 380), 260)],
     8: [("$340 million", "COUNTER", YEL, (500, 420), 115)],
     9: [("single click", "ONE CLICK", WHITE, (520, 880), 170)],
 }
 
 # shot -> (point the zoom pushes toward, as a share of the height; zoom step per key word)
-AIM = {1: (0.3, 0.06), 2: (0.35, 0.07), 3: (0.4, 0.07), 4: (0.45, 0.07), 5: (0.4, 0.07),
+AIM = {1: (0.12, 0.035), 2: (0.35, 0.07), 3: (0.4, 0.07), 4: (0.45, 0.07), 5: (0.4, 0.07),
        6: (0.5, 0.06), 7: (0.35, 0.06), 8: (0.3, 0.04), 9: (0.45, 0.08)}
 
 # ------------------------------------------------------------------ timing
@@ -143,23 +143,18 @@ def process(n):
         # zoom: whip-in at the cut, then a step up on every key word, slow creep in between
         ay, step = AIM[n]
         z = 1.02 + 0.015 * t
-        z += 0.22 * math.exp(-t / 0.07)
         kick = 0.0
         for j, h in enumerate(hits):
             if t >= h:
                 z += step * min(1, (t - h) / 0.08)
                 kick = max(kick, math.exp(-(t - h) / 0.18))
-        amp = 6 + 28 * kick + 30 * math.exp(-t / 0.1)
-        dx, dy = amp * wob(t, n), amp * 0.7 * wob(t, n + 7)
-        rot = (0.5 + 1.5 * kick) * wob(t, n + 3) * math.pi / 180
+        dx = dy = rot = 0.0  # steady frame: no shake, no spin
         c, s = math.cos(rot) / z, math.sin(rot) / z
         oy = ay * H
         cx, cy = W / 2 + dx, oy + dy
         im = im.transform((W, H), Image.AFFINE,
                           (c, -s, cx - c * W / 2 + s * oy, s, c, cy - s * W / 2 - c * oy),
                           Image.BICUBIC)
-        if t < 0.12:  # whip blur on the cut
-            im = im.filter(ImageFilter.BoxBlur(int(14 * (1 - t / 0.12)) + 1))
         a = np.asarray(im).astype(np.int16)
         split = int(16 * kick + 18 * math.exp(-t / 0.06))
         if split > 1:
@@ -173,7 +168,7 @@ def process(n):
         for j, (h, txt, col, pos, size) in enumerate(ev):
             nxt = ev[j + 1][0] if j + 1 < len(ev) else 1e9
             same_line = j + 1 < len(ev) and ev[j + 1][3][1] != pos[1]  # different spot -> keep both
-            if t < h or (t >= nxt and not same_line):
+            if txt is None or t < h or (t >= nxt and not same_line):
                 continue
             k = pop(t - h)
             if txt == "COUNTER":
@@ -188,10 +183,10 @@ def process(n):
             if key not in cache:
                 cache[key] = text_img(*key)
             ti = cache[key]
-            tilt = 4 * wob(h, j + n)
+            tilt = 0
             tw, th = max(1, int(ti.width * k)), max(1, int(ti.height * k))
             t2 = ti.resize((tw, th), Image.BICUBIC).rotate(tilt, expand=True, resample=Image.BICUBIC)
-            jx, jy = 4 * wob(t * 3, j), 4 * wob(t * 3, j + 5)
+            jx = jy = 0
             im.alpha_composite(t2, (int(pos[0] - t2.width / 2 + jx), int(pos[1] - t2.height / 2 + jy)))
         enc.stdin.write(im.convert("RGB").tobytes())
     enc.stdin.close()
