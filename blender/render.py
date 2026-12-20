@@ -42,7 +42,8 @@ def main():
         sc.cycles.samples = 12
     elif kind == "anim":
         sc.render.resolution_percentage = 67   # 1280x720, upscaled in the edit
-        sc.cycles.samples = 16
+        sc.cycles.samples = int(os.environ.get("ANIM_SPP", 16))  # 8 + denoise for the heavy dressed sets
+        sc.render.use_persistent_data = True  # keep the scene between frames: no re-sync per frame
     out = os.path.join(lib.ROOT, "renders", "shots")
     if kind == "still":
         lib.render_still(os.path.join(out, f"{n:03d}.png"))

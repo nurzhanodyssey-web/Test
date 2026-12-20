@@ -38,3 +38,7 @@ renders/preview_*.mp4
 renders/final.mp4
 renders/_p.txt
 renders/_final.txt
+renders/clips_old/
+renders/clips_hooksrc/
+renders/_interim.txt
+renders/final_v2_interim.mp4

@@ -210,6 +210,17 @@ def sfx():
             buf_add(buf, pan(y, 0) * 0.6, t + 0.15)
             buf_add(buf, G.widen(nz, r, amount=0.8) * 0.5, t + 0.15)
             buf_add(buf, pan(I.cymbal(0.4, r, dur=2.0), 0.2) * 0.12, t + 0.15)
+    # hook: a punch under every kinetic word, a whoosh into every cut (written by tools/hook.py)
+    hp_ = f"{OUT}/hook_hits.json"
+    if os.path.exists(hp_):
+        for h in json.load(open(hp_)):
+            if h["cut"]:
+                w = G.whoosh(0.35, r, peak=0.8, f_lo=600, f_hi=5000, tail=0.05)
+                buf_add(buf, G.widen(w, r, amount=0.6) * 0.35, h["t"] - 0.28)
+            else:
+                buf_add(buf, pan(kick(0.9), 0) * 0.9, h["t"])
+                nz = hp(r.standard_normal(ns(0.12)), 2500, 2) * np.exp(-np.arange(ns(0.12)) / SR / 0.03)
+                buf_add(buf, G.widen(nz, r, amount=0.5) * 0.25, h["t"])
     return buf
 
 
