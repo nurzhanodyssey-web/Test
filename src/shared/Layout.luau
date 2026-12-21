@@ -1,15 +1,26 @@
 --!nonstrict
--- Pure-data description of the map: the giant robot, the dirt patches on it and the obby around it.
+-- Pure-data description of the world map: the giant robot, the dirt on it and the lifts around it.
 -- No Roblox APIs here on purpose: the same code runs outside Roblox to export a 3D preview of the map.
 
 export type Block = {
-	kind: string, -- "robot" | "eye" | "antenna" | "dirt" | "obby" | "checkpoint" | "bridge"
+	kind: string, -- "robot" (gets dirt) | "trim" (detail, no dirt) | "eye" | "core" | "antenna" | "dirt"
 	pos: { number }, -- center {x, y, z}
 	size: { number }, -- {x, y, z}
-	ry: number?, -- rotation around Y, degrees
+	rx: number?, -- rotation, degrees
+	ry: number?,
+	rz: number?,
+	shape: string?, -- "Block" (default) | "Cylinder" (axis = X) | "Ball"
 	color: { number }, -- {r, g, b} 0..255
 	material: string,
-	stage: number?, -- checkpoint number
+}
+
+-- A lift: a platform that rides up and down a tower next to the robot.
+export type Lift = {
+	id: string,
+	base: { number }, -- platform center at the bottom
+	size: { number }, -- platform size
+	outward: { number }, -- unit vector from the robot towards the tower (x, z)
+	height: number, -- how far up it can go
 }
 
 local Layout = {}
@@ -24,28 +35,95 @@ end
 local METAL = { 190, 195, 205 }
 local DARK = { 70, 75, 90 }
 local ACCENT = { 255, 170, 40 }
+local JOINT = { 50, 52, 60 }
+local GLASS = { 25, 30, 40 }
 
--- Robot parts: {name, center, size, color, material}
+Layout.HeadTop = 104
+
+-- Armour: {center, size, color, material}. These get covered in dirt.
 local robotDefs = {
-	{ "FootL", { -9, 2, 2 }, { 12, 4, 16 }, DARK, "DiamondPlate" },
-	{ "FootR", { 9, 2, 2 }, { 12, 4, 16 }, DARK, "DiamondPlate" },
-	{ "LegL", { -9, 22, 0 }, { 9, 36, 9 }, METAL, "Metal" },
-	{ "LegR", { 9, 22, 0 }, { 9, 36, 9 }, METAL, "Metal" },
-	{ "Pelvis", { 0, 44, 0 }, { 28, 8, 14 }, DARK, "Metal" },
-	{ "Torso", { 0, 65, 0 }, { 34, 34, 18 }, METAL, "Metal" },
-	{ "ChestPanel", { 0, 68, 9.5 }, { 16, 10, 1 }, ACCENT, "Metal" },
-	{ "Jetpack", { 0, 66, -12 }, { 18, 20, 6 }, DARK, "DiamondPlate" },
-	{ "ShoulderL", { -22, 77, 0 }, { 10, 10, 12 }, ACCENT, "Metal" },
-	{ "ShoulderR", { 22, 77, 0 }, { 10, 10, 12 }, ACCENT, "Metal" },
-	{ "ArmL", { -22, 58, 0 }, { 8, 28, 8 }, METAL, "Metal" },
-	{ "ArmR", { 22, 58, 0 }, { 8, 28, 8 }, METAL, "Metal" },
-	{ "HandL", { -22, 40, 0 }, { 10, 8, 10 }, DARK, "Metal" },
-	{ "HandR", { 22, 40, 0 }, { 10, 8, 10 }, DARK, "Metal" },
-	{ "Neck", { 0, 84, 0 }, { 8, 4, 8 }, DARK, "Metal" },
-	{ "Head", { 0, 95, 0 }, { 24, 18, 20 }, METAL, "Metal" },
+	-- feet
+	{ { -9, 2, 2 }, { 12, 4, 16 }, DARK, "DiamondPlate" },
+	{ { 9, 2, 2 }, { 12, 4, 16 }, DARK, "DiamondPlate" },
+	-- shins and thighs
+	{ { -9, 13, 0 }, { 8, 16, 8 }, METAL, "Metal" },
+	{ { 9, 13, 0 }, { 8, 16, 8 }, METAL, "Metal" },
+	{ { -9, 32, 0 }, { 10, 16, 10 }, METAL, "Metal" },
+	{ { 9, 32, 0 }, { 10, 16, 10 }, METAL, "Metal" },
+	-- shin guards
+	{ { -9, 14, 4.6 }, { 6, 10, 1.2 }, ACCENT, "Metal" },
+	{ { 9, 14, 4.6 }, { 6, 10, 1.2 }, ACCENT, "Metal" },
+	-- pelvis and belt
+	{ { 0, 44, 0 }, { 28, 8, 14 }, DARK, "Metal" },
+	-- torso, chest plates, back pack
+	{ { 0, 65, 0 }, { 34, 34, 18 }, METAL, "Metal" },
+	{ { -9, 72, 9.6 }, { 13, 12, 1.2 }, ACCENT, "Metal" },
+	{ { 9, 72, 9.6 }, { 13, 12, 1.2 }, ACCENT, "Metal" },
+	{ { 0, 55, 9.6 }, { 20, 8, 1.2 }, DARK, "DiamondPlate" },
+	{ { 0, 66, -12 }, { 18, 20, 6 }, DARK, "DiamondPlate" },
+	-- upper arms, forearms, hands
+	{ { -23, 66, 0 }, { 8, 14, 8 }, METAL, "Metal" },
+	{ { 23, 66, 0 }, { 8, 14, 8 }, METAL, "Metal" },
+	{ { -23, 49, 0 }, { 9, 14, 9 }, METAL, "Metal" },
+	{ { 23, 49, 0 }, { 9, 14, 9 }, METAL, "Metal" },
+	{ { -23, 38, 0 }, { 10, 7, 10 }, DARK, "Metal" },
+	{ { 23, 38, 0 }, { 10, 7, 10 }, DARK, "Metal" },
+	-- head and jaw
+	{ { 0, 95, 0 }, { 24, 18, 20 }, METAL, "Metal" },
+	{ { 0, 88, 6 }, { 16, 4, 8 }, DARK, "Metal" },
 }
 
-local HEAD_TOP = 104
+-- Details: joints, pipes, vents. No dirt, they give the robot volume.
+local function trim(blocks)
+	local function add(pos, size, color, material, shape, rx, ry, rz)
+		table.insert(blocks, {
+			kind = "trim",
+			pos = pos,
+			size = size,
+			color = color,
+			material = material or "Metal",
+			shape = shape,
+			rx = rx,
+			ry = ry,
+			rz = rz,
+		})
+	end
+	for _, s in { -1, 1 } do
+		-- ankle, knee and hip joints
+		add({ 9 * s, 5, 0 }, { 7, 7, 7 }, JOINT, "Metal", "Ball")
+		add({ 9 * s, 23, 0 }, { 11, 11, 11 }, JOINT, "Metal", "Ball")
+		add({ 9 * s, 40.5, 0 }, { 10, 10, 10 }, JOINT, "Metal", "Ball")
+		-- toes
+		for i = -1, 1 do
+			add({ 9 * s + i * 3.6, 1.5, 11 }, { 3, 3, 3 }, JOINT, "Metal", "Ball")
+		end
+		-- shoulders: big round pads
+		add({ 23 * s, 78, 0 }, { 15, 15, 15 }, ACCENT, "Metal", "Ball")
+		-- elbows and wrists
+		add({ 23 * s, 58, 0 }, { 9, 9, 9 }, JOINT, "Metal", "Ball")
+		add({ 23 * s, 42.5, 0 }, { 7, 7, 7 }, JOINT, "Metal", "Ball")
+		-- fingers
+		for i = -1, 1 do
+			add({ 23 * s + i * 3, 32.5, 2 }, { 2.2, 5, 2.2 }, JOINT, "Metal")
+		end
+		add({ 23 * s - 4.5 * s, 34, 3 }, { 2.2, 4, 2.2 }, JOINT, "Metal")
+		-- exhaust pipes on the back pack
+		add({ 6 * s, 76, -14 }, { 10, 4, 4 }, JOINT, "Metal", "Cylinder", 0, 0, 90)
+		add({ 6 * s, 81.5, -14 }, { 1, 3.6, 3.6 }, { 255, 120, 40 }, "Neon", "Cylinder", 0, 0, 90)
+		-- hoses from the pack to the shoulders
+		add({ 12 * s, 79, -9 }, { 14, 2, 2 }, JOINT, "Metal", "Cylinder", 0, 30 * s, 0)
+		-- ears
+		add({ 12.8 * s, 96, 0 }, { 2, 8, 8 }, ACCENT, "Metal", "Cylinder")
+		-- vents on the jaw
+		add({ 4 * s, 88, 10.2 }, { 5, 1, 0.6 }, GLASS, "Metal")
+	end
+	-- visor behind the eyes
+	add({ 0, 97, 10.3 }, { 20, 5, 0.8 }, GLASS, "Glass")
+	-- neck
+	add({ 0, 84, 0 }, { 8, 9, 9 }, JOINT, "Metal", "Cylinder", 0, 0, 90)
+	-- belt buckle
+	add({ 0, 44, 7.4 }, { 7, 5, 1 }, ACCENT, "Metal")
+end
 
 local function inside(p: { number }, b: Block, eps: number): boolean
 	for i = 1, 3 do
@@ -62,18 +140,29 @@ function Layout.Build(): { Block }
 	local robot: { Block } = {}
 
 	for _, d in robotDefs do
-		local b: Block = { kind = "robot", pos = d[2], size = d[3], color = d[4], material = d[5] }
+		local b: Block = { kind = "robot", pos = d[1], size = d[2], color = d[3], material = d[4] }
 		table.insert(robot, b)
 		table.insert(blocks, b)
 	end
+	trim(blocks)
 
-	-- eyes and antenna (not covered by dirt, they light up when the robot is clean)
-	table.insert(blocks, { kind = "eye", pos = { -6, 97, 10.3 }, size = { 5, 3, 0.8 }, color = { 40, 40, 50 }, material = "Neon" })
-	table.insert(blocks, { kind = "eye", pos = { 6, 97, 10.3 }, size = { 5, 3, 0.8 }, color = { 40, 40, 50 }, material = "Neon" })
+	-- eyes, chest core and antenna: dark while dirty, they light up when the robot is clean
+	table.insert(blocks, { kind = "eye", pos = { -6, 97, 10.8 }, size = { 5, 3, 0.8 }, color = { 40, 40, 50 }, material = "Neon" })
+	table.insert(blocks, { kind = "eye", pos = { 6, 97, 10.8 }, size = { 5, 3, 0.8 }, color = { 40, 40, 50 }, material = "Neon" })
+	table.insert(blocks, {
+		kind = "core",
+		pos = { 0, 66, 10.6 },
+		size = { 2, 7, 7 },
+		rz = 0,
+		ry = 90,
+		shape = "Cylinder",
+		color = { 40, 40, 50 },
+		material = "Neon",
+	})
 	table.insert(blocks, { kind = "antenna", pos = { 0, 108, 0 }, size = { 1.5, 8, 1.5 }, color = DARK, material = "Metal" })
-	table.insert(blocks, { kind = "antenna", pos = { 0, 113.5, 0 }, size = { 3, 3, 3 }, color = { 255, 60, 60 }, material = "Neon" })
+	table.insert(blocks, { kind = "antenna", pos = { 0, 113.5, 0 }, size = { 3, 3, 3 }, color = { 255, 60, 60 }, material = "Neon", shape = "Ball" })
 
-	-- Dirt: cover every visible face (except the bottom) with a grid of patches
+	-- Dirt: cover every visible face of the armour (except the bottom) with a grid of patches
 	local CELL = 6
 	local THICK = 0.4
 	for _, b in robot do
@@ -122,98 +211,18 @@ function Layout.Build(): { Block }
 		end
 	end
 
-	-- Obby: a spiral of platforms around the robot up to its head
-	local R = 34
-	local y = 3
-	local angle = 0
-	local step = 0
-	local stage = 1
-	local function blockedAt(x: number, yy: number, z: number): boolean
-		for _, b in robot do
-			if
-				math.abs(x - b.pos[1]) < b.size[1] / 2 + 1.5
-				and math.abs(z - b.pos[3]) < b.size[3] / 2 + 1.5
-				and math.abs(yy - b.pos[2]) < b.size[2] / 2 + 3
-			then
-				return true
-			end
-		end
-		return false
-	end
-	local function radial(r: number, a: number, yy: number): { number }
-		return { r * math.sin(math.rad(a)), yy, r * math.cos(math.rad(a)) }
-	end
-
-	while y < HEAD_TOP do
-		step += 1
-		if step % 8 == 0 then
-			stage += 1
-			table.insert(blocks, {
-				kind = "checkpoint",
-				pos = radial(R, angle, y),
-				size = { 10, 1, 10 },
-				ry = angle,
-				color = { 60, 220, 110 },
-				material = "SmoothPlastic",
-				stage = stage,
-			})
-			-- balcony towards the robot so you can reach the dirt
-			local r = R - 5
-			while r > 4 and not blockedAt(radial(r, angle, y)[1], y, radial(r, angle, y)[3]) do
-				r -= 1
-			end
-			local len = (R - 5) - r
-			if len > 2 then
-				table.insert(blocks, {
-					kind = "bridge",
-					pos = radial(r + len / 2, angle, y),
-					size = { 4, 1, len },
-					ry = angle,
-					color = { 120, 200, 255 },
-					material = "SmoothPlastic",
-				})
-			end
-		else
-			local small = step % 5 == 3
-			local s = if small then 4 else 7
-			local hue = (step * 37) % 360
-			local col = if hue < 120 then { 255, 120, 170 } elseif hue < 240 then { 255, 210, 80 } else { 140, 140, 255 }
-			table.insert(blocks, {
-				kind = "obby",
-				pos = radial(R, angle, y),
-				size = { s, 1, s },
-				ry = angle,
-				color = col,
-				material = "SmoothPlastic",
-			})
-		end
-		angle += 14
-		y += 3
-	end
-
-	-- final bridge from the spiral onto the robot's head
-	local topY = HEAD_TOP - 0.5
-	table.insert(blocks, {
-		kind = "checkpoint",
-		pos = radial(R, angle, topY),
-		size = { 10, 1, 10 },
-		ry = angle,
-		color = { 60, 220, 110 },
-		material = "SmoothPlastic",
-		stage = stage + 1,
-	})
-	local inner = 10
-	local len = (R - 5) - inner
-	table.insert(blocks, {
-		kind = "bridge",
-		pos = radial(inner + len / 2, angle, topY),
-		size = { 4, 1, len },
-		ry = angle,
-		color = { 120, 200, 255 },
-		material = "SmoothPlastic",
-	})
-
 	return blocks
+end
+
+-- Four lifts, one on each side of the robot. The inner edge is open so you can reach the dirt.
+function Layout.Lifts(): { Lift }
+	local h = Layout.HeadTop
+	return {
+		{ id = "Front", base = { 0, 1, 18 }, size = { 30, 1, 8 }, outward = { 0, 1 }, height = h },
+		{ id = "Back", base = { 0, 1, -21 }, size = { 22, 1, 8 }, outward = { 0, -1 }, height = h },
+		{ id = "Left", base = { -36, 1, 0 }, size = { 8, 1, 22 }, outward = { -1, 0 }, height = h },
+		{ id = "Right", base = { 36, 1, 0 }, size = { 8, 1, 22 }, outward = { 1, 0 }, height = h },
+	}
 end
 
 return Layout

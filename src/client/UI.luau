@@ -1,272 +1,225 @@
--- Builds the whole HUD in code (no Studio needed).
+-- World HUD: top bar (cleaning / boss), coins and gears, tool shop, upgrades, lift buttons.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local W = require(script.Parent.Widgets)
 
 local UI = {}
 
 local player = Players.LocalPlayer
-local FONT = Enum.Font.FredokaOne
+local C = W.Colors
 
-local function corner(parent, r)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, r or 10)
-	c.Parent = parent
-	return c
-end
-
-local function stroke(parent, thickness, color)
-	local s = Instance.new("UIStroke")
-	s.Thickness = thickness or 2
-	s.Color = color or Color3.fromRGB(20, 20, 30)
-	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	s.Parent = parent
-	return s
-end
-
-local function label(parent, text, size, color)
-	local l = Instance.new("TextLabel")
-	l.BackgroundTransparency = 1
-	l.Font = FONT
-	l.Text = text
-	l.TextScaled = true
-	l.TextColor3 = color or Color3.new(1, 1, 1)
-	l.Size = size or UDim2.fromScale(1, 1)
-	local s = Instance.new("UIStroke")
-	s.Thickness = 2
-	s.Color = Color3.fromRGB(20, 20, 30)
-	s.Parent = l
-	l.Parent = parent
-	return l
-end
-
-local function button(parent, text, color)
-	local b = Instance.new("TextButton")
-	b.AutoButtonColor = true
-	b.Font = FONT
-	b.Text = text
-	b.TextScaled = true
-	b.TextColor3 = Color3.new(1, 1, 1)
-	b.BackgroundColor3 = color
-	corner(b, 10)
-	stroke(b, 3)
-	local pad = Instance.new("UIPadding")
-	pad.PaddingTop = UDim.new(0.15, 0)
-	pad.PaddingBottom = UDim.new(0.15, 0)
-	pad.PaddingLeft = UDim.new(0.08, 0)
-	pad.PaddingRight = UDim.new(0.08, 0)
-	pad.Parent = b
-	b.TextStrokeTransparency = 0
-	b.TextStrokeColor3 = Color3.fromRGB(20, 20, 30)
-	b.Parent = parent
-	return b
-end
-
-local function panel(parent, size, pos, color)
-	local f = Instance.new("Frame")
-	f.Size = size
-	f.Position = pos
-	f.BackgroundColor3 = color or Color3.fromRGB(40, 44, 60)
-	corner(f, 14)
-	stroke(f, 3)
-	f.Parent = parent
-	return f
-end
+local UPGRADE_ICONS = { Power = "💪", Speed = "⚡", Range = "📏", Greed = "💰", Crit = "🍀", Drones = "🤖" }
+local UPGRADE_COLORS = {
+	Power = Color3.fromRGB(255, 110, 80),
+	Speed = Color3.fromRGB(255, 220, 60),
+	Range = Color3.fromRGB(90, 200, 255),
+	Greed = Color3.fromRGB(255, 200, 40),
+	Crit = Color3.fromRGB(90, 230, 120),
+	Drones = Color3.fromRGB(80, 240, 255),
+}
 
 function UI.Create(callbacks)
 	local gui = Instance.new("ScreenGui")
-	gui.Name = "CleanRobotHUD"
+	gui.Name = "WorldHUD"
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.IgnoreGuiInset = false
 	gui.Parent = player:WaitForChild("PlayerGui")
 
-	-- Progress bar (top)
-	local bar = panel(gui, UDim2.new(0.42, 0, 0, 40), UDim2.new(0.29, 0, 0, 8), Color3.fromRGB(30, 30, 40))
+	------------------------------------------------------------------
+	-- Top bar
+	------------------------------------------------------------------
+	local bar = W.panel(gui, UDim2.new(0.46, 0, 0, 46), UDim2.new(0.27, 0, 0, 10), Color3.fromRGB(16, 18, 26), 0.1)
 	local fill = Instance.new("Frame")
 	fill.Size = UDim2.fromScale(0, 1)
-	fill.BackgroundColor3 = Color3.fromRGB(80, 220, 120)
-	corner(fill, 14)
+	fill.BackgroundColor3 = Color3.new(1, 1, 1)
+	W.corner(fill, 14)
 	fill.Parent = bar
-	local barText = label(bar, "ROBOT #1 — 0% CLEAN")
+	local fillGrad = Instance.new("UIGradient")
+	fillGrad.Parent = fill
+	local barText = W.label(bar, "GIANT  0% CLEAN", UDim2.new(1, -16, 0.8, 0))
+	barText.Position = UDim2.new(0, 8, 0.1, 0)
 	barText.ZIndex = 2
+	local styles = {
+		clean = ColorSequence.new(Color3.fromRGB(70, 220, 120), Color3.fromRGB(60, 210, 255)),
+		boss = ColorSequence.new(Color3.fromRGB(255, 60, 60), Color3.fromRGB(255, 150, 40)),
+		["end"] = ColorSequence.new(Color3.fromRGB(255, 210, 60), Color3.fromRGB(255, 150, 40)),
+	}
 
-	-- Coins (left)
-	local coinsPanel = panel(gui, UDim2.new(0, 210, 0, 54), UDim2.new(0, 12, 0.36, 0), Color3.fromRGB(255, 200, 40))
-	local coinsText = label(coinsPanel, "0", UDim2.new(1, -20, 1, -10))
-	coinsText.Position = UDim2.new(0, 10, 0, 5)
-	local multText = label(gui, "", UDim2.new(0, 210, 0, 22), Color3.fromRGB(255, 240, 150))
-	multText.Position = UDim2.new(0, 12, 0.36, 58)
+	------------------------------------------------------------------
+	-- Left: currencies, stats, buttons
+	------------------------------------------------------------------
+	local _, coinsText = W.pill(gui, "💰", C.coin, UDim2.new(0, 12, 0.3, 0))
+	local _, gearsText = W.pill(gui, "⚙️", C.gear, UDim2.new(0, 12, 0.3, 58))
+	local statsText = W.label(gui, "", UDim2.fromOffset(260, 20), C.sub)
+	statsText.Position = UDim2.new(0, 14, 0.3, 114)
+	statsText.TextXAlignment = Enum.TextXAlignment.Left
 
-	local shopBtn = button(gui, "SHOP", Color3.fromRGB(60, 170, 255))
-	shopBtn.Size = UDim2.new(0, 100, 0, 50)
-	shopBtn.Position = UDim2.new(0, 12, 0.36, 86)
-	local rebirthBtn = button(gui, "REBIRTH", Color3.fromRGB(190, 80, 255))
-	rebirthBtn.Size = UDim2.new(0, 100, 0, 50)
-	rebirthBtn.Position = UDim2.new(0, 122, 0.36, 86)
+	local shop = W.window(gui, "🧽  CLEANING TOOLS", 520, 440, C.blue)
+	local upgrades = W.window(gui, "⬆️  UPGRADES (this world)", 520, 440, C.purple)
 
-	-- Toast & big announcement
-	local toast = label(gui, "", UDim2.new(0.5, 0, 0, 30))
-	toast.Position = UDim2.new(0.25, 0, 0, 56)
-	toast.TextTransparency = 1
-	local big = label(gui, "", UDim2.new(0.8, 0, 0, 60), Color3.fromRGB(255, 230, 80))
-	big.Position = UDim2.new(0.1, 0, 0.22, 0)
-	big.TextTransparency = 1
+	local shopBtn = W.button(gui, "🧽 TOOLS", C.blue, function()
+		callbacks.onClick()
+		upgrades.Toggle(false)
+		shop.Toggle()
+	end)
+	shopBtn.Size = UDim2.fromOffset(120, 54)
+	shopBtn.Position = UDim2.new(0, 12, 0.3, 142)
+	local upBtn = W.button(gui, "⬆️ UPGRADES", C.purple, function()
+		callbacks.onClick()
+		shop.Toggle(false)
+		upgrades.Toggle()
+	end)
+	upBtn.Size = UDim2.fromOffset(150, 54)
+	upBtn.Position = UDim2.new(0, 140, 0.3, 142)
+	-- "something is affordable" dot on the upgrades button
+	local dot = Instance.new("Frame")
+	dot.Size = UDim2.fromOffset(18, 18)
+	dot.Position = UDim2.new(1, -8, 0, -8)
+	dot.BackgroundColor3 = C.red
+	dot.Visible = false
+	W.corner(dot, 9)
+	W.stroke(dot, 2)
+	dot.Parent = upBtn
 
-	-- Shop window
-	local shop = panel(gui, UDim2.new(0, 460, 0, 380), UDim2.new(0.5, -230, 0.5, -190))
-	shop.Visible = false
-	local shopTitle = label(shop, "CLEANING TOOLS", UDim2.new(1, -70, 0, 40))
-	shopTitle.Position = UDim2.new(0, 12, 0, 8)
-	local closeBtn = button(shop, "X", Color3.fromRGB(230, 70, 70))
-	closeBtn.Size = UDim2.new(0, 40, 0, 40)
-	closeBtn.Position = UDim2.new(1, -50, 0, 8)
-	local list = Instance.new("ScrollingFrame")
-	list.Size = UDim2.new(1, -24, 1, -64)
-	list.Position = UDim2.new(0, 12, 0, 56)
-	list.BackgroundTransparency = 1
-	list.BorderSizePixel = 0
-	list.ScrollBarThickness = 6
-	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	list.CanvasSize = UDim2.new()
-	list.Parent = shop
-	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 8)
-	layout.Parent = list
-
-	local rows = {}
+	-- tool rows
+	local toolRows = {}
 	for i, def in Config.Tools do
-		local row = panel(list, UDim2.new(1, -10, 0, 64), UDim2.new(), Color3.fromRGB(60, 66, 88))
-		row.LayoutOrder = i
-		local swatch = Instance.new("Frame")
-		swatch.Size = UDim2.new(0, 44, 0, 44)
-		swatch.Position = UDim2.new(0, 10, 0, 10)
-		swatch.BackgroundColor3 = Color3.fromRGB(def.color[1], def.color[2], def.color[3])
-		corner(swatch, 22)
-		stroke(swatch, 2)
-		swatch.Parent = row
-		local name = label(row, def.name, UDim2.new(0, 220, 0, 28))
-		name.Position = UDim2.new(0, 64, 0, 6)
-		name.TextXAlignment = Enum.TextXAlignment.Left
-		local stats = label(row, string.format("Power %d · Range %d", def.power, def.range), UDim2.new(0, 220, 0, 20), Color3.fromRGB(190, 220, 255))
-		stats.Position = UDim2.new(0, 64, 0, 36)
-		stats.TextXAlignment = Enum.TextXAlignment.Left
-		local act = button(row, "", Color3.fromRGB(80, 200, 100))
-		act.Size = UDim2.new(0, 120, 0, 44)
-		act.Position = UDim2.new(1, -130, 0, 10)
-		act.MouseButton1Click:Connect(function()
-			callbacks.onToolButton(def.id)
+		local r = W.row(shop.list, i, Color3.fromRGB(def.color[1], def.color[2], def.color[3]))
+		r.name.Text = def.name
+		r.desc.Text = string.format("Power %d  ·  Reach %d", def.power, def.range)
+		r.button.MouseButton1Click:Connect(function()
+			callbacks.onTool(def.id)
 		end)
-		rows[def.id] = act
+		toolRows[def.id] = r
 	end
 
-	-- Rebirth window
-	local reb = panel(gui, UDim2.new(0, 380, 0, 220), UDim2.new(0.5, -190, 0.5, -110))
-	reb.Visible = false
-	local rebTitle = label(reb, "REBIRTH", UDim2.new(1, -24, 0, 40))
-	rebTitle.Position = UDim2.new(0, 12, 0, 10)
-	local rebInfo = label(reb, "", UDim2.new(1, -24, 0, 60), Color3.fromRGB(220, 220, 255))
-	rebInfo.Position = UDim2.new(0, 12, 0, 56)
-	local rebGo = button(reb, "REBIRTH!", Color3.fromRGB(190, 80, 255))
-	rebGo.Size = UDim2.new(0, 160, 0, 50)
-	rebGo.Position = UDim2.new(0, 20, 1, -66)
-	local rebClose = button(reb, "CANCEL", Color3.fromRGB(120, 120, 140))
-	rebClose.Size = UDim2.new(0, 160, 0, 50)
-	rebClose.Position = UDim2.new(1, -180, 1, -66)
+	-- upgrade rows
+	local upRows = {}
+	for i, def in Config.Upgrades do
+		local r = W.row(upgrades.list, i, UPGRADE_COLORS[def.id] or C.purple, UPGRADE_ICONS[def.id])
+		r.button.MouseButton1Click:Connect(function()
+			callbacks.onUpgrade(def.id)
+		end)
+		upRows[def.id] = r
+	end
 
-	shopBtn.MouseButton1Click:Connect(function()
-		shop.Visible = not shop.Visible
-		reb.Visible = false
-		callbacks.onClick()
-	end)
-	closeBtn.MouseButton1Click:Connect(function()
-		shop.Visible = false
-		callbacks.onClick()
-	end)
-	rebirthBtn.MouseButton1Click:Connect(function()
-		reb.Visible = not reb.Visible
-		shop.Visible = false
-		callbacks.onClick()
-	end)
-	rebClose.MouseButton1Click:Connect(function()
-		reb.Visible = false
-	end)
-	rebGo.MouseButton1Click:Connect(function()
-		callbacks.onRebirth()
-		reb.Visible = false
-	end)
+	------------------------------------------------------------------
+	-- Lift buttons (bottom right, only while standing on a lift)
+	------------------------------------------------------------------
+	local liftPanel = Instance.new("Frame")
+	liftPanel.Size = UDim2.fromOffset(110, 250)
+	liftPanel.Position = UDim2.new(1, -130, 1, -300)
+	liftPanel.BackgroundTransparency = 1
+	liftPanel.Visible = false
+	liftPanel.Parent = gui
+	local liftTitle = W.label(liftPanel, "LIFT", UDim2.new(1, 0, 0, 28), Color3.fromRGB(255, 200, 60))
+	local function liftButton(text, y, dir)
+		local b = W.button(liftPanel, text, Color3.fromRGB(255, 180, 40))
+		b.Size = UDim2.fromOffset(110, 100)
+		b.Position = UDim2.fromOffset(0, y)
+		b.MouseButton1Down:Connect(function()
+			callbacks.onLift(dir)
+		end)
+		b.MouseButton1Up:Connect(function()
+			callbacks.onLift(0)
+		end)
+		b.MouseLeave:Connect(function()
+			callbacks.onLift(0)
+		end)
+		return b
+	end
+	liftButton("▲", 32, 1)
+	liftButton("▼", 142, -1)
+	local liftHint = W.label(liftPanel, "E up · Q down", UDim2.new(1, 0, 0, 18), C.sub)
+	liftHint.Position = UDim2.new(0, 0, 1, 2)
+	liftTitle.Name = "Title"
 
+	------------------------------------------------------------------
 	local api = {}
 
-	function api.SetProgress(cleaned, total, level)
-		local pct = if total > 0 then cleaned / total else 0
-		TweenService:Create(fill, TweenInfo.new(0.3), { Size = UDim2.fromScale(pct, 1) }):Play()
-		barText.Text = string.format("ROBOT #%d — %d%% CLEAN", level, math.floor(pct * 100))
+	function api.SetBar(fraction: number, text: string, style: string)
+		TweenService:Create(fill, TweenInfo.new(0.3), { Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1) }):Play()
+		fillGrad.Color = styles[style] or styles.clean
+		barText.Text = text
 	end
 
 	local shownCoins = 0
+	local coinTween = 0
 	function api.SetState(state)
 		local target = state.coins
+		coinTween += 1
+		local my = coinTween
 		task.spawn(function()
 			local from = shownCoins
 			for i = 1, 8 do
+				if my ~= coinTween then
+					return
+				end
 				shownCoins = from + (target - from) * i / 8
-				coinsText.Text = "$ " .. Config.FormatNumber(shownCoins)
+				coinsText.Text = Config.FormatNumber(shownCoins)
 				task.wait(0.02)
 			end
-			shownCoins = target
-			coinsText.Text = "$ " .. Config.FormatNumber(target)
 		end)
-		local mult = Config.CoinMultiplier(state.rebirths)
-		multText.Text = if state.rebirths > 0 then string.format("Rebirths %d · x%.1f coins", state.rebirths, mult) else ""
-		for id, act in rows do
+		gearsText.Text = Config.FormatNumber(state.gears or 0)
+		local s = state.stats
+		statsText.Text = string.format(
+			"Power %s · Reach %d · Drones %d",
+			Config.FormatNumber(s.power),
+			s.range,
+			s.drones
+		)
+
+		for id, r in toolRows do
 			local def = Config.GetTool(id)
 			if state.equipped == id then
-				act.Text = "EQUIPPED"
-				act.BackgroundColor3 = Color3.fromRGB(110, 110, 130)
+				r.button.Text = "EQUIPPED"
+				r.button.BackgroundColor3 = C.gray
 			elseif state.owned[id] then
-				act.Text = "EQUIP"
-				act.BackgroundColor3 = Color3.fromRGB(60, 170, 255)
+				r.button.Text = "EQUIP"
+				r.button.BackgroundColor3 = C.blue
 			else
-				act.Text = "$ " .. Config.FormatNumber(def.price)
-				act.BackgroundColor3 = if state.coins >= def.price then Color3.fromRGB(80, 200, 100) else Color3.fromRGB(160, 70, 70)
+				r.button.Text = "💰 " .. Config.FormatNumber(def.price)
+				r.button.BackgroundColor3 = if state.coins >= def.price then C.green else C.red
 			end
 		end
-		local cost = Config.RebirthCost(state.rebirths)
-		rebInfo.Text = string.format(
-			"Cost: $%s\nLose coins & tools, get x%.1f coins forever",
-			Config.FormatNumber(cost),
-			Config.CoinMultiplier(state.rebirths + 1)
-		)
-	end
 
-	local toastId = 0
-	function api.Toast(text, kind)
-		toastId += 1
-		local id = toastId
-		local target = if kind == "big" then big else toast
-		target.Text = text
-		target.TextColor3 = if kind == "good"
-			then Color3.fromRGB(120, 255, 140)
-			elseif kind == "bad" then Color3.fromRGB(255, 110, 110)
-			elseif kind == "big" then Color3.fromRGB(255, 230, 80)
-			else Color3.new(1, 1, 1)
-		target.TextTransparency = 0
-		task.delay(if kind == "big" then 4 else 2.2, function()
-			if id == toastId or kind == "big" then
-				TweenService:Create(target, TweenInfo.new(0.5), { TextTransparency = 1 }):Play()
+		local anyAffordable = false
+		for id, r in upRows do
+			local def = Config.GetUpgrade(id)
+			local level = state.upgrades[id] or 0
+			r.name.Text = string.format("%s  (Lv %d)", def.name, level)
+			r.desc.Text = def.desc
+			if level >= def.max then
+				r.button.Text = "MAX"
+				r.button.BackgroundColor3 = C.gray
+			else
+				local cost = Config.UpgradeCost(def, level)
+				r.button.Text = "💰 " .. Config.FormatNumber(cost)
+				local ok = state.coins >= cost
+				r.button.BackgroundColor3 = if ok then C.green else C.red
+				anyAffordable = anyAffordable or ok
 			end
-		end)
+		end
+		dot.Visible = anyAffordable
 	end
 
-	function api.CoinPopup(amount)
-		local l = label(gui, "+$" .. Config.FormatNumber(amount), UDim2.new(0, 160, 0, 36), Color3.fromRGB(255, 230, 80))
-		l.Position = UDim2.new(0, 230, 0.36, 10)
-		TweenService:Create(l, TweenInfo.new(1), { Position = UDim2.new(0, 230, 0.36, -40), TextTransparency = 1 }):Play()
-		task.delay(1.1, function()
-			l:Destroy()
-		end)
+	api.Toast = W.toaster(gui)
+
+	function api.Reward(amount: number, crit: boolean?)
+		if amount > 0 then
+			W.popup(gui, "+" .. Config.FormatNumber(amount), C.coin, UDim2.new(0, 290, 0.3, 25))
+		end
+		if crit then
+			W.popup(gui, "CRIT x" .. Config.CritMult .. "!", Color3.fromRGB(120, 255, 140), UDim2.new(0.5, 0, 0.45, 0), 48)
+		end
+	end
+
+	function api.ShowLift(visible: boolean)
+		liftPanel.Visible = visible
 	end
 
 	return api

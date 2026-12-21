@@ -1,4 +1,6 @@
--- Player profiles: load, save, autosave. Works without DataStore access too (e.g. in an unpublished place).
+-- Permanent player profiles (shared by the lobby and every world: DataStores are per experience).
+-- Coins and tools live only inside one world, so they are not saved here.
+-- Works without DataStore access too (e.g. in an unpublished place).
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 
@@ -21,11 +23,11 @@ local profiles: { [Player]: any } = {}
 
 local function default()
 	return {
-		coins = 0,
+		gears = 0,
+		wins = 0,
+		runs = 0,
 		cleaned = 0,
-		rebirths = 0,
-		owned = { Sponge = true },
-		equipped = "Sponge",
+		workshop = {},
 	}
 end
 
@@ -36,10 +38,11 @@ function DataService.Load(player: Player)
 			return store:GetAsync("u_" .. player.UserId)
 		end)
 		if ok and type(saved) == "table" then
-			for k, v in saved do
-				data[k] = v
+			for k in data do
+				if saved[k] ~= nil and type(saved[k]) == type(data[k]) then
+					data[k] = saved[k]
+				end
 			end
-			data.owned.Sponge = true
 		elseif not ok then
 			warn("[Data] load failed for", player.Name, saved)
 		end
