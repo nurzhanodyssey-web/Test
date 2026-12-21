@@ -5,7 +5,8 @@
 # injects the saved key, so the value below is only a placeholder; elsewhere set ROBLOX_API_KEY.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-: "${UNIVERSE_ID:?set UNIVERSE_ID}" "${PLACE_ID:?set PLACE_ID}"
+UNIVERSE_ID="${UNIVERSE_ID:-10792044032}"
+PLACE_ID="${PLACE_ID:-99568551777247}"
 VERSION_TYPE="${1:-Published}"
 ROJO="${ROJO:-rojo}"
 mkdir -p build
