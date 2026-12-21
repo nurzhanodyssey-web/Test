@@ -14,9 +14,9 @@ def crop(path, cx, cy=0.5, zoom=1.0):
 
 C = f"{R}/assets/cover2"
 panels = [
-    (crop(f"{C}/panel1_egg.png", 0.5, 0.6, 1.0), "$33M"),
-    (crop(f"{C}/panel2_trash.png", 0.43, 0.55, 1.05), "$1B"),
-    (crop(f"{C}/panel3_ship.png", 0.47, 0.5, 1.0), "$17B"),
+    (crop(f"{C}/real1_egg.png", 0.49, 0.45, 1.0), "$33M"),
+    (crop(f"{R}/assets/pd/Andrey_Zeest_-_Amber_Room_2_(autochrome).jpg", 0.5, 0.5, 1.0), "$500M"),
+    (crop(f"{C}/real3_btc.png", 0.5, 0.55, 1.0), "$500B"),
 ]
 cv = Image.new("RGB", (W, H), "white")
 font = ImageFont.truetype(f"{R}/assets/fonts/Anton.ttf", 132)
