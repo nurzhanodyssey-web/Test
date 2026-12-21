@@ -27,7 +27,7 @@ button:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
 #info h2{margin:0;font-size:26px;line-height:1.1}
 #info p{margin:0;grid-column:1/-1;max-width:80ch}
 #tag{font-weight:600;color:#fff;background:var(--rust);border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
-#tag.evil{background:#b01818}#tag.place{background:var(--moss)}
+#states{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#states button{font:600 15px Fredoka,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}#states button[aria-pressed=true]{background:var(--moss);border-color:var(--moss);color:#fff}#tag.evil{background:#b01818}#tag.place{background:var(--moss)}
 .hint{color:#a89c8c;font-size:14px;margin:8px 0 18px}
 main{padding:26px 0 48px}
 h3{font-size:30px;line-height:1.1;margin:26px 0 14px}
@@ -47,26 +47,33 @@ footer{color:var(--soft);font-size:14px;padding-bottom:32px}
 <p>Все модели собраны из тех же простых деталей, что есть в Roblox: блоков, цилиндров и шаров. Поэтому в игре будет почти то же самое, что ты видишь здесь. Выбери понравившиеся варианты.</p>
 <nav class="tabs" id="tabs" aria-label="Концепты"></nav>
 <div id="stage"><div id="msg">Загружаю 3D…</div></div>
-<div id="info"><h2 id="name"></h2><span id="tag"></span><p id="desc"></p></div>
+<div id="info"><h2 id="name"></h2><span id="tag"></span><p id="desc"></p><div id="states" role="group" aria-label="Состояние гиганта"><button type="button" data-s="0">1. В пыли</button><button type="button" data-s="1">2. Отмыт, сломан</button><button type="button" data-s="2">3. Починен</button></div></div>
 <p class="hint">Вращай мышью или пальцем, колесо или щипок приближает. Человечки рядом с моделями показывают размер игрока.</p>
 </div></header>
 
 <main class="wrap">
 <h3>Сюжет одной игры</h3>
 <div class="flow">
-<div class="step"><b>1. Лобби</b><span>Маленькая площадка в руинах, 4 портала на 1, 2, 3 и 4 игрока. Встаёшь в портал, набирается команда, начинается отсчёт и телепорт.</span></div>
-<div class="step"><b>2. Катсцена: погоня</b><span>Заброшенный город на закате. Из-за домов выходит злой робот, красный глаз находит команду, все бегут. Камера сама ведёт сцену, около 25 секунд.</span></div>
-<div class="step"><b>3. Находка</b><span>Команда забегает в пустой котлован и видит огромного спящего робота, заросшего мхом. Охотник теряет след.</span></div>
-<div class="step"><b>4. Чистка</b><span>Отмываем гиганта, покупаем инструменты, лезем по паркуру выше. Глаза гиганта постепенно разгораются.</span></div>
-<div class="step"><b>5. Финал</b><span>На 100% гигант встаёт. Охотник возвращается, роботы бегут друг на друга, в момент столкновения экран чернеет, титры, конец.</span></div>
+<div class="step"><b>1. Лобби</b><span>Площадка в руинах, 4 портала на 1, 2, 3 и 4 игрока. Команда набралась, отсчёт, телепорт. Здесь же мастерская, где тратятся шестерёнки.</span></div>
+<div class="step"><b>2. Погоня</b><span>Катсцена в заброшенном городе: охотник с красными глазами находит команду, все бегут. Около 25 секунд.</span></div>
+<div class="step"><b>3. Чистка</b><span>Команда находит падшего воина в пыли и цветах. Отмываем его, получаем монеты, покупаем инструменты и лезем выше по его телу.</span></div>
+<div class="step"><b>4. Починка</b><span>Под пылью видны 4 поломки. Детали (шестерня, батарея, провода, ядро реактора) разбросаны по руинам. Несёшь деталь к гнезду и держишь кнопку, чтобы её установить.</span></div>
+<div class="step"><b>5. Финал</b><span>Глаза загораются, воин встаёт и вынимает меч. Появляется охотник, роботы бегут друг на друга, в момент удара чёрный экран и титры.</span></div>
 </div>
 
-<h3>Что мне нужно от тебя</h3>
+<h3>Монеты и прокачка: моё предложение</h3>
+<div class="flow">
+<div class="step"><b>Монеты (на одну игру)</b><span>Дают за чистку и починку. Тратятся у ящика-магазина на месте: губка → щётка → швабра → шланг → мойка → лазер. После финала сгорают, так что каждая игра проходит путь от губки до лазера.</span></div>
+<div class="step"><b>Шестерёнки (навсегда)</b><span>Даются в конце игры: за участие, за вклад в чистку и бонус за победу. Тратятся в мастерской лобби.</span></div>
+<div class="step"><b>Мастерская</b><span>Вечные улучшения: старт сразу со щёткой или шваброй, +10% к силе чистки (5 уровней), бег быстрее, скины и следы для инструментов.</span></div>
+<div class="step"><b>Длина игры</b><span>Около 15–20 минут. Чем больше игроков, тем крепче грязь, поэтому вчетвером не быстрее, чем в одиночку, но веселее.</span></div>
+<div class="step"><b>Зачем возвращаться</b><span>Прокачка в мастерской, счётчик побед, бейджи «Первая победа», «10 побед» и «Соло-победа», позже новые гиганты и карты.</span></div>
+</div>
+
+<h3>Что осталось уточнить</h3>
 <div class="qs"><ol>
-<li>Какой гигант: Страж, Спящий колосс или Рабочий мех? Можно смешать, например голову от одного и тело от другого.</li>
-<li>Какой злой робот: Охотник, Паук или Гончая?</li>
-<li>Лобби и город в этом стиле подходят или нужно мрачнее или ярче?</li>
-<li>Монеты и инструменты остаются между играми (прокачка надолго) или каждая игра с нуля?</li>
+<li>Какой злой робот: Охотник (один красный глаз, на двух ногах) или Паук (много красных глаз)? Для финала «гигант против охотника» лучше подходит двуногий, но решать тебе.</li>
+<li>Ок ли поза и поломки падшего воина? Можно поменять руки местами, убрать меч, сделать больше цветов.</li>
 </ol></div>
 </main>
 <footer class="wrap">Концепт-модели для обсуждения: цвета, размеры и детали легко поменять.</footer>
@@ -77,6 +84,8 @@ footer{color:var(--soft);font-size:14px;padding-bottom:32px}
 {
 const T = window.THREE;
 const scenes = [
+  {id:"fallen",tab:"Гигант: Падший воин",tag:"Выбран",cls:"",name:"Падший воин",desc:"Стоит на одном колене, правой рукой держится за воткнутый в землю меч, левая рука свисает до земли, голова опущена. Весь в пыли, мху, листьях и цветах. Переключай состояния: так проходит игра. Сначала отмываем пыль, потом видны поломки (треснувший реактор, оборванные провода в шее, пустое гнездо шестерни в колене, пустой отсек батареи на спине), потом чиним, и он оживает."},
+  {sep:true},
   {id:"guardian",tab:"Гигант A: Страж",tag:"Гигант",cls:"",name:"Страж",desc:"Классический боевой гигант высотой около 120. Круглый реактор на груди и визор тускло мерцают и разгораются по мере очистки. Ржавчина, мох на плечах, лианы, сломанная антенна. Хорошо читается издалека и подходит для паркура: широкие плечи, колени и руки."},
   {id:"sleeper",tab:"Гигант B: Спящий колосс",tag:"Гигант",cls:"",name:"Спящий колосс",desc:"Гигант сидит, привалившись к руинам, голова опущена, на плече выросло дерево. Самый «заброшенный» вариант: сразу понятно, что он спит много лет. В финале он встаёт во весь рост, и это сильный момент. Карабкаться удобно: колени, руки и плечи образуют естественные ступени."},
   {id:"worker",tab:"Гигант C: Рабочий мех",tag:"Гигант",cls:"",name:"Рабочий мех",desc:"Промышленный робот-строитель: кабина со стеклом вместо головы, руки-клешни, трубы на спине, жёлто-чёрные предупреждающие полосы. Более «мирный» и забавный, хорошо контрастирует со злым охотником."},
@@ -401,7 +410,97 @@ function city(g){
   [["#e94b3c",-4,40],["#3fa7ff",3,46],["#ffcf3f",-1,54],["#3fd26b",6,36]].forEach(([c,x,z])=>person(g,x,z,c,0));
 }
 
-const builders={guardian,sleeper,worker,hunter,spider,hound,lobby,city};
+// ---------- fallen warrior (chosen giant) ----------
+let fallenState = 0, fallenApply = null;
+function fallen(g){
+  const metal=M("#8e8b84",{m:.45,r:.75}), plate=M("#a19c92",{m:.4,r:.8}), dk=M("#4b4a49",{m:.45}), cloth=M("#6e2a22",{m:0,r:1});
+  const core=M("#111",{e:"#2fd8ff",ei:0}), eyeM=M("#111",{e:"#7ff6ff",ei:0});
+  const dirt=new T.Group(), broken=new T.Group(), fixed=new T.Group();
+  g.add(dirt); g.add(broken); g.add(fixed);
+  const DUST=["#d9ccb2","#cbbd9f","#e3d7bf"], PET=["#f6a7c1","#ffffff","#ffd76a","#e889b0","#c9a3ff"];
+  // dust + moss + flowers on a box, placed into the dirt group
+  function grime(s,p,n){
+    weather(dirt,s,p,n,DUST,"fblr");
+    weather(dirt,s,p,Math.ceil(n/2),MOSS,"t");
+    for(let i=0;i<Math.ceil(n/2);i++){ const fx=p[0]+(rnd()-0.5)*s[0]*0.8, fz=p[2]+(rnd()-0.5)*s[2]*0.8, fy=p[1]+s[1]/2+0.6;
+      for(let k=0;k<3;k++) S(dirt,0.45+rnd()*0.35,[fx+(rnd()-0.5)*2,fy,fz+(rnd()-0.5)*2],M(PET[Math.floor(rnd()*PET.length)],{m:0}),6);
+      B(dirt,[1.6,0.2,0.8],[fx+1,fy-0.2,fz],M("#4f7a2a",{m:0}),[0,rnd()*3,0]); }
+  }
+  function part(s,p,mat,n=8,r){ B(g,s,p,mat,r); grime(s,p,n); }
+  // pelvis + torn cloth
+  part([30,10,16],[0,34,0],dk,5);
+  B(g,[12,16,0.6],[-6,24,8.4],cloth,[0.15,0,0.05]); B(g,[10,13,0.6],[7,25,8.4],cloth,[0.1,0,-0.08]);
+  // left leg: kneeling
+  seg(g,[-10,32,0],[-11,6,6],12,plate); grime([12,10,12],[-10.5,20,3],4);
+  S(g,6.5,[-11,6,6],dk);
+  seg(g,[-11,6,6],[-11,5,-22],10,metal); grime([10,10,26],[-11,5,-8],5);
+  B(g,[12,6,16],[-11,3,-27],dk,[-0.5,0,0]);
+  // right leg: knee up
+  seg(g,[10,32,0],[11,30,26],12,plate); grime([12,12,24],[10.5,31,13],5);
+  S(g,6.5,[11,30,26],dk);
+  seg(g,[11,30,26],[11,6,28],10,metal); grime([10,22,10],[11,17,28],4);
+  part([13,6,18],[11,3,31],dk,3);
+  // torso leaning forward
+  const torso=new T.Group(); torso.position.set(0,38,0); torso.rotation.x=0.25; g.add(torso);
+  B(torso,[38,30,20],[0,18,0],metal); 
+  const tg=new T.Group(); tg.position.copy(torso.position); tg.rotation.copy(torso.rotation); dirt.add(tg);
+  weather(tg,[38,30,20],[0,18,0],26,DUST,"fblr"); weather(tg,[38,30,20],[0,18,0],8,MOSS,"t");
+  for(let i=0;i<10;i++) S(tg,0.6,[(rnd()-0.5)*30,33.6,(rnd()-0.5)*16],M(PET[i%5],{m:0}),6);
+  B(torso,[14,10,2],[-10,24,10.6],plate,[0,0,0.08]); B(torso,[14,10,2],[10,24,10.6],plate,[0,0,-0.08]);
+  C(torso,8.5,8.5,1.2,[0,14,10.4],dk,[Math.PI/2,0,0],16);
+  C(torso,7,7,2,[0,14,10.9],core,[Math.PI/2,0,0],16);
+  mirror(s=>{ B(torso,[16,7,18],[26*s,33,0],plate,[0,0,0.2*s]); S(torso,10,[25*s,28,0],dk); });
+  C(torso,4,4,6,[0,33,0],dk);
+  // broken: cracked reactor, cut neck cables, missing knee gear, empty power cell on back
+  const crack=M("#222",{m:0}); B(broken,[1,10,0.5],[1,52,22.6],crack,[0,0,0.5]); B(broken,[8,1,0.5],[-1,53,22.6],crack,[0,0,-0.3]);
+  const spark=M("#000",{e:"#ffb300",ei:2.5});
+  [[-3,72,8],[3,72,8],[0,72,6]].forEach(([x,y,z],i)=>{ seg(broken,[x,y,z],[x+(i-1)*3,y-6,z+3],0.8,M("#d04020",{m:0}),true); S(broken,0.7,[x+(i-1)*3,y-6,z+3],spark,6); });
+  const gearSlot=M("#111",{e:"#ff3030",ei:1.2}); C(broken,3.4,3.4,1,[-17.6,6,6],gearSlot,[0,0,Math.PI/2],12);
+  B(broken,[10,12,1],[0,58,-11],M("#111",{e:"#ff3030",ei:1}),[0.25,0,0]);
+  // fixed: gear in knee, new cables, power cell
+  const brass=M("#d4aa3f",{m:.3,r:.45}); const gear=C(fixed,3.4,3.4,1.6,[-17.8,6,6],brass,[0,0,Math.PI/2],12);
+  for(let k=0;k<8;k++){ const a=k*Math.PI/4; B(fixed,[1.6,1.4,1.4],[-17.8,6+Math.sin(a)*3.9,6+Math.cos(a)*3.9],brass,[a,0,0]); }
+  [[-3,72,8],[3,72,8],[0,72,6]].forEach(([x,y,z])=>seg(fixed,[x,y,z],[x,y+5,z+3],0.8,M("#2fb36b",{m:0,e:"#1f8a4b",ei:.4}),true));
+  B(fixed,[10,12,3],[0,58,-12],M("#2a2d33",{m:.6}),[0.25,0,0]); B(fixed,[6,2,3.4],[0,61,-12.6],M("#111",{e:"#3fff8a",ei:1.6}),[0.25,0,0]);
+  // head bowed
+  const head=new T.Group(); head.position.set(0,73,10); head.rotation.x=0.6; g.add(head);
+  B(head,[18,15,17],[0,7,2],plate); B(head,[20,3,4],[0,14,0],dk); B(head,[2,4,12],[0,16,-1],dk);
+  B(head,[5,2.5,1],[-4.5,8,10.8],eyeM); B(head,[5,2.5,1],[4.5,8,10.8],eyeM);
+  const hg=new T.Group(); hg.position.copy(head.position); hg.rotation.copy(head.rotation); dirt.add(hg);
+  weather(hg,[18,15,17],[0,7,2],6,DUST,"fblr"); weather(hg,[18,15,17],[0,7,2],4,MOSS,"t");
+  for(let i=0;i<6;i++) S(hg,0.6,[(rnd()-0.5)*14,15.6,(rnd()-0.5)*12],M(PET[i%5],{m:0}),6);
+  // left arm hanging down to the ground
+  seg(g,[-26,65,7],[-28,38,14],9,metal); grime([9,26,9],[-27,52,10],5);
+  S(g,5.5,[-28,38,14],dk);
+  seg(g,[-28,38,14],[-28,9,18],10,plate); grime([10,28,10],[-28,23,16],5);
+  B(g,[12,9,10],[-28,4.5,19],dk,[0.2,0,0]);
+  // right arm on the sword
+  seg(g,[26,65,7],[32,52,18],9,metal); S(g,5.5,[32,52,18],dk);
+  seg(g,[32,52,18],[25,54,31],10,plate); grime([10,10,14],[28,53,25],4);
+  B(g,[10,10,10],[24,54,33],dk);
+  // sword planted in the ground
+  const steel=M("#aeb4ba",{m:.3,r:.4});
+  B(g,[5,48,1.4],[24,22,34],steel,[0,0,0.03]); B(g,[18,2.6,3.4],[24,46.5,34],dk); C(g,1.2,1.2,11,[24,53,34],cloth); S(g,2,[24,59.6,34],brass);
+  weather(dirt,[5,48,1.4],[24,22,34],5,["#8a3f1c","#6e3418"],"fb");
+  // vines hanging + flower bed around
+  vine(dirt,[-32,70,8],22); vine(dirt,[30,70,4],18); vine(dirt,[-8,66,18],16); vine(dirt,[10,74,14],14);
+  for(let i=0;i<60;i++){ const a=rnd()*Math.PI*2, r=8+rnd()*40; S(dirt,0.6,[Math.cos(a)*r,0.4,Math.sin(a)*r+6],M(PET[i%5],{m:0}),5); }
+  for(let i=0;i<30;i++){ const a=rnd()*Math.PI*2, r=6+rnd()*42; B(dirt,[2+rnd()*3,0.4,1.2],[Math.cos(a)*r,0.2,Math.sin(a)*r+6],M(MOSS[i%3],{m:0}),[0,rnd()*3,0]); }
+  rubble(g,0,40,20,80);
+  person(g,-12,46,"#e94b3c",3.0); person(g,4,52,"#3fa7ff",3.3); person(g,-20,30,"#ffcf3f",2.6);
+  const dusty={metal:"#8e8b84",plate:"#a19c92",dk:"#4b4a49"}, clean={metal:"#b9c0c8",plate:"#d4d8dc",dk:"#3c4048"};
+  fallenApply=st=>{
+    fallenState=st;
+    dirt.visible=st===0; broken.visible=st<2; fixed.visible=st===2;
+    const c=st===0?dusty:clean; metal.color.set(c.metal); plate.color.set(c.plate); dk.color.set(c.dk);
+    core.emissiveIntensity=st===2?1.6:0; eyeM.emissiveIntensity=st===2?2:0;
+    document.querySelectorAll("#states button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.s===st)));
+  };
+  fallenApply(fallenState);
+  updaters.push(t=>{ if(fallenState===2){ core.emissiveIntensity=1.3+0.4*Math.sin(t*2.5); gear.rotation.x=t; } else if(fallenState===1){ spark.emissiveIntensity=Math.random()>0.6?3:0.3; } });
+}
+
+const builders={fallen,guardian,sleeper,worker,hunter,spider,hound,lobby,city};
 const env={
   giant:{bg:"#b9a58a",fog:[260,700],sun:"#ffe2b8",hemi:["#fff2dd","#4f4436"]},
   evil:{bg:"#2a2626",fog:[160,420],sun:"#c9b9ff",hemi:["#8a86a0","#1a1616"]},
@@ -414,6 +513,7 @@ function show(i){
   document.getElementById("name").textContent=s.name;
   const tag=document.getElementById("tag"); tag.textContent=s.tag; tag.className=s.cls;
   document.getElementById("desc").textContent=s.desc;
+  document.getElementById("states").hidden=s.id!=="fallen";
   updaters=[]; seed=11+i*7;
   const e = s.cls==="evil"?env.evil: s.id==="city"?env.city: s.id==="lobby"?env.lobby: env.giant;
   scene=new T.Scene(); scene.background=new T.Color(e.bg); scene.fog=new T.Fog(e.bg,e.fog[0],e.fog[1]);
@@ -439,6 +539,7 @@ function show(i){
   controls.target.copy(target); controls.minDistance=15; controls.maxDistance=600; controls.update();
   try{ history.replaceState(null,"","#"+s.id); }catch(_){}
 }
+document.getElementById("states").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b&&fallenApply) fallenApply(+b.dataset.s); });
 tabs.addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) show(+b.dataset.i); });
 const resize=()=>{ const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); };
 const ro=new ResizeObserver(resize); ro.observe(stage); resize();
