@@ -39,3 +39,11 @@ peter/log_*.txt
 peter/s_ep_*.jpg
 peter/*.mp4
 peter/*.mp3
+robes/sfx/
+robes/parts/
+robes/log_*.txt
+robes/s_ep_*.jpg
+robes/*.mp4
+robes/*.mp3
+robes/raw/
+robes/oa/
