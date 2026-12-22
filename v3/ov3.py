@@ -340,13 +340,17 @@ def ov(*ids):
     return deco
 
 
+def load():
+    """fill OV (imported late: ov_shots needs kit2, and kit2 needs this file)"""
+    import ov_shots
+    return ov_shots
+
+
 def draw(sid, im, f, sh, trk):
     """im = uint8 RGB frame (f counts from 1) -> frame with overlays"""
+    m = load()
     if sid not in OV:
         return im
-    c = Cv(im, f, sh, trk)
+    c = m.Ov(im, f, sh, trk)
     OV[sid](c)
     return np.asarray(c.im.convert("RGB"))
-
-
-import ov_shots  # noqa: E402,F401  (fills OV)

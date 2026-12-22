@@ -175,9 +175,9 @@ def _(c):
     t = c.w("and", 0) - 0.05
     if c.t > t:
         q = c.k(t, 0.55, "out")
-        c.lay(sprite("cops"), 1500 + (1 - q) * 640, 1105, 1.52, 0, 1, (0.5, 1.0), (-20, 16, 22, 0.55))
+        c.lay(sprite("cops"), 1500 + (1 - q) * 640, 1105, 1.15, 0, 1, (0.5, 1.0), (-20, 16, 22, 0.55))
         bubble(c, "police!\nwe got a call.", 800, 330, c.w("responding") - 0.12, 78, (400, 60))
-    c.note("nobody called", 700, 640, c.w("disturbance") + 0.25, 108, 4)
+    c.note("nobody called", 700, 640, c.w("disturbance") - 0.42, 108, 4)
     c.cap("isabella stewart gardner museum", c.w("Isabella") + 0.05, True, t1=None)
 
 

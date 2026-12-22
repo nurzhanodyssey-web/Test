@@ -676,7 +676,9 @@ def _(c):
     c.circle((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (b[0] - a[0]) / 2 + 26, (b[1] - a[1]) / 2 + 16, t - 0.05, 0.35, RED, 10, 6)
     if c.t > t:
         c.vig(0.62, 0.52)
-        c.shade(0.62 * c.k(t, 0.22))
+        q = c.k(t, 0.25)
+        c.im = c.im.filter(ImageFilter.GaussianBlur(1 + 13 * q))
+        c.shade(0.66 * q)
         q = c.k(t, 0.35, "back")
         c.put(text_layer("लूट", "H", 470, (255, 212, 40), 0.7), W / 2, 500 + (1 - q) * 80, min(1, q), 0.6 + 0.4 * q)
         c.cap("hindi: to rob, to plunder", t + 0.12, False, 930, 64)

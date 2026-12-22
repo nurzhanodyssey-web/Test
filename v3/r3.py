@@ -89,6 +89,7 @@ def main():
             bpy.ops.render.render(write_still=True)
             im8 = post3.grade(post3.read(p + ".exr")[0], look, 0, "--full" in sys.argv)
             import ov3
+            ov3.load()
             if sid in ov3.OV:
                 tr = tracks(kit3, N, [f])
                 im8 = ov3.draw(sid, im8, f, sh, {a: {f: b[f]} for a, b in tr.items()})

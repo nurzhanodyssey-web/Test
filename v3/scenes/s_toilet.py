@@ -216,7 +216,7 @@ def t_rip(N):
     anim(e, "rotation_euler", lambda f: (math.radians(-3 * ease((f - 12) / 9, "s")), tw(f), 0))
     for sx, nm, st in ((-1, "T1", 1.0), (1, "T2", 1.55)):
         P = Person(nm, "thief", fingers=0.5, scale=1.0 if sx < 0 else 0.97)
-        fr, bk = ("R", "L") if sx > 0 else ("L", "R")      # hand nearer to the camera / to the tank
+        fr, bk = ("L", "R") if sx > 0 else ("R", "L")      # hand nearer to the camera / to the tank
         z = lambda f: 0.66 + lift(f) + bob(f)  # noqa: E731
         ikf = lambda f, sx=sx: ((sx * 0.235, -0.13, z(f) - 0.33), ease((f - 0) / 1, "s"), (-sx * 0.75, -0.55, -0.25), (-sx * 0.35, 0.35, 0.85))  # noqa: E731
         ikb = lambda f, sx=sx: ((sx * 0.262, 0.30, z(f) - 0.10), 1.0, (-sx * 0.30, 0.75, 0.10), (-sx * 0.95, -0.2, 0.15))  # noqa: E731

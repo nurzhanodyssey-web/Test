@@ -9,7 +9,6 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ov3  # noqa: E402
-import ov_shots  # noqa: E402,F401
 
 R = "/home/user/Test/"
 TL = {s["id"]: s for s in json.load(open(R + "project3/timeline.json"))}
