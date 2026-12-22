@@ -5,7 +5,7 @@ class Puppet:
     def __init__(p,cloth='c_coat',skin='light',hair='short',hc='#1c1512',hat=None,beard=None,brow=1,kind='coat',leg='#22222a',loc=(0,0,0),yaw=0,h=1.0,line=.0055,fat=1,glasses=False,hands=('open','open'),eyeR=.05,sleeve=None,woman=False,collar=None,nose=1,old=False,scarf=None,sash=False,seed=0,wrinkle=False,detail=True,headw=1):
         p.seed=seed; p.line=line; p.root=empty(loc); p.root.rotation_euler=(0,0,yaw); p.root.scale=(h,)*3; p.body=empty((0,0,0),p.root); p.woman=woman
         S=mat('#c99a78',tex=SK[skin],rough=.62,bump=.12); p.S=S; I=lambda o,k=1: ink(o,line*k) if line else o; C=mat(tex=cloth,rough=.9,bump=.25,name=cloth); p.C=C; p.I=I
-        HM=mat(hc,tex='hair',tint=None,rough=.7,bump=.5) if hc=='tex' else mat(hc,rough=.62); dark=mat('#120d0c',rough=.6); p.HM=HM
+        HM=mat('#b4aea4',rough=.75,sheen=.3) if hc=='tex' else mat(hc,rough=.62); dark=mat('#120d0c',rough=.6); p.HM=HM
         # торс
         f=fat; low=.44 if kind=='coat' else (.18 if kind=='dress' else .66); 
         R=[(low,.215*f,.15*f,3),(low+.03,.222*f,.158*f,3),(.74,.198*f,.142*f,3),(.92,.192*f,.135*f,2.8),(1.08,.215*f,.135*f,2.8),(1.18,.225*f,.125*f,2.7),(1.235,.17*f,.105*f,2.4),(1.262,.085,.075,2)]
@@ -78,9 +78,14 @@ class Puppet:
             if hair=='short':
                 for i in range(7):
                     x=-w*.86+i*w*.287; I(loft([(-.03,.004,.004),(-.012,.018,.012),(.02,.026,.02),(.045,.02,.02)],HM,H,(x,p.front(.345,min(.13,abs(x)))+.0,.352),(.0,r.uniform(-.25,.25),0),seg=10),.6)
-            if hair=='grey' or hair=='slick':   # волны, зачёсанные назад
+            if hair=='slick':
                 for i in range(9):
                     x=-w*.92+i*w*.23; a=[(x,p.front(.35,min(.12,abs(x)))-.004,.345+.01*(i%2)),(x*1.02,-.10,.405),(x*.95,-.02,.432+.008*(i%3)),(x*.9,.07,.415),(x*.85,.13,.35)]; I(tube(a,.021,HM,H,smooth=True,taper=lambda u:.75+.4*math.sin(u*pi)),.6)
+            if hair=='grey':   # пышная седая волна, зачёсанная назад и набок
+                I(loft([(.335,w*.98,.135,2.5,0,.012),(.36,w+.014,.158,2.5,0,.004),(.395,w+.016,.158,2.3,0,.006),(.43,w*.86,.128,2.1,0,.012),(.452,w*.5,.08,2,0,.016),(.458,.02,.02,2,0,.016)],HM,H,seg=36)).modifiers.new('ss','SUBSURF').render_levels=1
+                for i in range(6):
+                    v=i/5; x=-.128+.236*v; z=.350+.012*math.sin(v*pi); a=[(x,p.front(.34,min(.13,abs(x)))+.002,z-.004),(x+.016,p.front(.36,min(.12,abs(x)))-.008,z+.030),(x+.044,-.085,z+.066+.012*math.sin(v*pi)),(x*.9+.058,.0,z+.086+.014*math.sin(v*pi)),(x*.85+.05,.09,z+.058)]; I(tube(a,.033,HM,H,smooth=True,taper=lambda u:.62+.5*math.sin(min(1,u*1.2)*pi*.9)),.45)
+                for s in(-1,1): I(tube([(s*(w+.004),-.075,.30),(s*(w+.016),-.01,.335),(s*(w+.012),.07,.33),(s*w*.9,.12,.27)],.020,HM,H,smooth=True),.45)
         if hair=='bun':
             I(sph(.07,(0,.13,.36),HM,H)); 
             for s in(-1,1): I(tube([(0,-.128,.385),(s*.07,-.142,.345),(s*.125,-.105,.29),(s*.158,-.03,.24)],.02,HM,H,smooth=True),.6)

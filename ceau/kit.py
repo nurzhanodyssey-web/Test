@@ -16,6 +16,7 @@ def reset(w=576,h=1024,spp=14):
     s.view_settings.view_transform='AgX'
     try: s.view_settings.look='AgX - Medium High Contrast'
     except Exception as e: print(e)
+    s.view_settings.exposure=.45
     s.world=bpy.data.worlds.new('w'); s.world.use_nodes=True; sky('#0a0c12',.3)
     return s
 def lin(c):
@@ -201,7 +202,7 @@ def light(kind,loc,power,color='#ffffff',size=.3,target=None,spot=60,blend=.5,pa
 class Cam:
     def __init__(s,lens=35,fstop=None):
         c=bpy.data.cameras.new('c'); s.o=bpy.data.objects.new('c',c); bpy.context.scene.collection.objects.link(s.o); bpy.context.scene.camera=s.o; c.sensor_fit='VERTICAL'; c.sensor_height=36; c.lens=lens; c.clip_start=.01; c.clip_end=400; s.c=c
-        if fstop: c.dof.use_dof=True; c.dof.aperture_fstop=fstop; c.dof.focus_distance=2
+        if fstop: c.dof.use_dof=True; c.dof.aperture_fstop=fstop*2.6; c.dof.focus_distance=2
     def look(s,p,t,roll=0,lens=None,focus=None):
         s.o.location=p; q=(V(t)-V(p)).to_track_quat('-Z','Y'); s.o.rotation_mode='QUATERNION'; s.o.rotation_quaternion=q@Quaternion((0,0,1),roll)
         if lens: s.c.lens=lens
@@ -215,3 +216,13 @@ def back(x,a=0,b=1,k=1.7): x=cl((x-a)/(b-a))-1; return 1+(k+1)*x**3+k*x**2
 def mix(a,b,k): return a+(b-a)*k if isinstance(a,(int,float)) else tuple(x+(y-x)*k for x,y in zip(a,b))
 def nz(t,s=0): return mnoise.noise(V((t,s*7.31+.5,s*3.1)))   # -1..1 плавный шум
 def glide(u): return u*.72+.28*(1-(1-u)**2.4)   # камера: чуть быстрее в начале, никогда не стоит
+
+def disc(r,loc=(0,0,0),m=None,parent=None,n=48):   # круг, лицом к -Y, uv как у картинки
+    P=[(math.cos(2*pi*i/n),math.sin(2*pi*i/n)) for i in range(n)]; return obj('disc',mesh([(r*a,0,r*b) for a,b in P],[tuple(range(n))],[[(.5+.5*a,.5+.5*b) for a,b in P]]),m,parent,loc)
+def srings(R,n=5):   # сглаживание колец лофта (Catmull-Rom)
+    out=[]; L=len(R)
+    for i in range(L-1):
+        p=[R[max(0,i-1)],R[i],R[i+1],R[min(L-1,i+2)]]
+        for j in range(n):
+            t=j/n; out.append(tuple(max(.001,v) if k else v for k,v in enumerate(.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t**3) for a,b,c,d in zip(*[q[:3] for q in p]))))
+    return out+[tuple(R[-1][:3])]
