@@ -252,6 +252,14 @@ class Cv:
             self.line([a, (a[0] + (to[0] - a[0]) * q, a[1] + (to[1] - a[1]) * q)], col, w, 0.95, True)
         self.text(s, x, y, size, col, k, t0)
 
+    def base(self, a=0.6, h=320):
+        """darker lower edge, so that a white caption can be read on a light picture"""
+        r = np.zeros(H, np.float32)
+        u = np.linspace(0, 1, h, dtype=np.float32)
+        r[-h:] = a * u * u * (3 - 2 * u)
+        A = np.asarray(self.im.convert("RGB"), np.float32) * (1 - r)[:, None, None]
+        self.im = Image.fromarray(A.astype(np.uint8)).convert(self.im.mode)
+
     def cap(self, s, t0=0.15, pin=False, y=985, size=50, x=W / 2, t1=None):
         """who / where caption at the bottom: white lowercase letters, red map pin for places"""
         if self.t < t0:

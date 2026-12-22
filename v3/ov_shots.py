@@ -236,7 +236,7 @@ def _(c):
 @ov("hg_pens")
 def _(c):
     t = c.w("pensioners") - 0.10
-    for k, s in enumerate(("76", "74", "67", "60")):
+    for k, s in enumerate(("74", "67", "76", "60")):         # the man with the cane is the oldest, as in the next shot
         p = c.p(f"h{k}")
         if p:
             c.text(s, p[0], p[1] - 78, 120, YEL_, "B", t + 0.09 * k)
@@ -248,19 +248,21 @@ YEL_ = (255, 214, 60)
 @ov("hg_76")
 def _(c):
     t = c.w("seventy") - 0.08
-    p = c.p("h0")
+    p = c.p("h2")                                                  # the small man in the middle
     if p:
-        c.text("76", p[0], p[1] - 230, 220, YEL_, "B", t)
-        c.arrow(p[0], p[1] - 18, 0.95, t + 0.1)
+        c.text("76", p[0], 118, 200, YEL_, "B", t)
+        c.arrow(p[0], 300, 0.80, t + 0.1)
 
 
 @ov("hg_loot")
 def _(c):
     t = c.w("never") - 0.05
-    c.note("still missing", 1430, 210, t, 120, 5)
+    c.note("still missing", 700, 190, t, 112, -4)
     p = c.p("box")
-    if c.t > t + 0.35:
-        c.marker([(1370, 300), (1290, 370), (p[0] + 0.9 * p[3], p[1] - 0.05 * p[3])], t + 0.35, 0.25, RED, 12)
+    if p and c.t > t + 0.4:
+        x, y = p[0] - 232, p[1] + 190
+        c.marker([(830, 268), (900, 0.35 * 268 + 0.65 * y), (x, y)], t + 0.4, 0.2, RED, 11)
+        c.marker([(x - 52, y - 42), (x, y), (x - 56, y + 26)], t + 0.58, 0.12, RED, 11)
 
 
 # ------------------------------------------------------------------ fortaleza
@@ -268,7 +270,10 @@ def _(c):
 def _(c):
     p = c.p("sign")
     t = c.w("company") - 0.05
-    c.note("fake company", p[0] + 1.0 * p[3], p[1] - 0.95 * p[3], t, 92, 5)
+    g = c.p("grass")
+    x, y, k = p[0] - 1.28 * p[3], 0.5 * (p[1] + g[1]) + 0.10 * p[3], 0.60 * p[3]
+    c.note("fake", x - 0.1 * k, y - 0.42 * k, t, k, 4)
+    c.note("company", x, y + 0.48 * k, t + 0.22, k, 4)
 
 
 @ov("fort_truck")

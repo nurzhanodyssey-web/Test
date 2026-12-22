@@ -152,8 +152,8 @@ def _(c):
     pg, B = dictionary()
     lx, ly = B["loot"][0], B["loot"][1]
     S, k, B = page_view(c, [(-0.3, 1750, 1000, 2900), (1.75, lx + 560, ly + 190, 1480), (c.T + 0.6, lx + 545, ly + 175, 1370)])
-    L = [B["loot"][:2] + B["ipa"][2:], (B["orig0"][0], B["orig0"][1], B["orig1"][0] - 20, B["orig0"][1] + 66)]
-    L += [(B["orig0"][0], B["orig0"][1] + 74 * i, B["orig1"][0] - (60 if i == 1 else 420), B["orig0"][1] + 66 + 74 * i) for i in (1, 2)]
+    L = [B["loot"][:2] + B["ipa"][2:], (B["orig0"][0], B["orig0"][1], B["orig1"][0] - 16, B["orig0"][1] + 71)]
+    L += [(B["orig0"][0], B["orig0"][1] + 74 * i, B["orig1"][0] - (16 if i == 1 else 420), B["orig0"][1] + 71 + 74 * i) for i in (1, 2)]
     for q in L:                                                        # censored: the punch line comes at the end of the video
         a, b = S(q[0], q[1]), S(q[2], q[3])
         c.rect(a[0] - 4, a[1], b[0] + 4, b[1] - 1, (14, 14, 16), r=3)
@@ -214,7 +214,7 @@ def _(c):
     if c.t > t:
         b = kit2._bounce((c.t - t) / 0.5)
         c.lay(_billboard(), x, y - (1 - b) * 900 + 60, 0.80, 0, 1, (0.5, 1.0), (16, 20, 16, 0.38))
-    c.note("sand not included", x - 40, y + 42, c.w("resort") + 0.12, 96, -3)
+    c.note("sand not included", x - 625, y + 6, c.w("resort") + 0.12, 92, -3)
     c.vig(0.42, 0.62)
     c.cap("trelawny, jamaica", 0.2, True)
 
@@ -257,9 +257,9 @@ def _(c):
     im = cutout("churchill", 1010)
     q = c.k(t, 0.55, "out")
     if c.t > t:
-        c.lay(im, 1180, 1125 + (1 - q) * 760, 0.97 + 0.03 * (c.t - t) / 2, 0, 1, (0.5, 1.0), (22, 16, 26, 0.55))
-    c.lab("born here in 1874", 520, 470, (930, 330), WHT, c.w("Winston") + 0.2, 62, "R", 5)
-    c.cap("winston churchill", c.w("Winston") - 0.05, False, 985, 58)
+        c.lay(im, 1545, 1125 + (1 - q) * 760, 0.97 + 0.03 * (c.t - t) / 2, 0, 1, (0.5, 1.0), (22, 16, 26, 0.55))
+    c.lab("born here in 1874", 430, 560, (985, 410), WHT, c.w("Winston") + 0.2, 62, "R", 5)
+    c.text("winston churchill", 1500, 985, 66, WHT, "R", c.w("Winston") - 0.05)
 
 
 @functools.lru_cache(1)
@@ -341,7 +341,7 @@ def _(c):
     c.pic(_wall(), [(0, 1.0, 0.5, 0.5), (c.T, 1.06, 0.5, 0.5)], kind=lambda u: u)
     t = c.w("found") - 0.10
     hit = max(0, 1 - abs(c.t - t - 0.14) / 0.10) if c.t > t else 0
-    c.lay(_poster(), W / 2, H / 2 + 120 - 30 * c.t, 0.92 * z * (1 - 0.012 * hit), 2.4 + 0.5 * math.sin(c.t), 1, (0.5, 0.44), (18, 24, 22, 0.5))
+    c.lay(_poster(), W / 2, H / 2 + 40 - 8 * c.t, 0.83 * z * (1 - 0.012 * hit), 2.4 + 0.5 * math.sin(c.t), 1, (0.5, 0.44), (18, 24, 22, 0.5))
     slam(c, "NEVER FOUND", W / 2 + 10, 640, 178, t, -11)
     c.vig(0.55, 0.55)
 

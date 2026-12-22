@@ -413,8 +413,9 @@ def _(c):
             tw = c.w("weekend") - 0.35
             q, fl = c.k(c.w("Thursday") - 0.25, 0.4, "back"), c.k(tw, 0.36, "io")
             d_ = _cal(("thursday", "4")) if fl < 0.5 else _cal(("friday", "5"))
-            c.lay(d_, 1530, 500, 1.18 * q, 3, f, (0.5, 0.5), (10, 18, 16, 0.4), sx=max(0.03, abs(math.cos(math.pi * fl))))
-            c.text("weekend", 1530, 772, 72, RED, "B", tw + 0.32, f, shadow=0.0)
+            xc = max(1650, x + 650)
+            c.lay(d_, xc, 500, 1.18 * q, 3, f, (0.5, 0.5), (10, 18, 16, 0.4), sx=max(0.03, abs(math.cos(math.pi * fl))))
+            c.text("weekend", xc, 772, 72, RED, "B", tw + 0.32, f, shadow=0.0)
         A, B = (90.41, 23.72), (-74.0, 40.7)
         P = arc(c.ll(*A), c.ll(*B), 0.20, 60)
         t0 = c.w("send") - 0.10

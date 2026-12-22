@@ -287,11 +287,12 @@ def _(c):
                 c.marker([(p[0] + (q[0] - p[0]) * j / 9, p[1] + 4 * math.sin(j * 1.4)) for j in range(10)], t, 0.3, RED, wd)
                 break
     c.vig(0.55, 0.55)
+    c.base(0.80, 380)
     tq = c.w("Queen") - 0.10
     if c.t > tq and has("victoria"):
         q = c.k(tq, 0.5, "back")
-        c.lay(medal("victoria", 430, (0.16, 0.02, 0.84, 0.66)), 1580, 800 + (1 - q) * 520, 0.90, 0, 1, (0.5, 0.5), (12, 18, 18, 0.5))
-        c.tag("queen victoria", 1580, 1030, (255, 255, 255), tq + 0.25, 54, "B", sh=0.9)
+        c.lay(medal("victoria", 430, (0.16, 0.02, 0.84, 0.66)), 1580, 760 + (1 - q) * 520, 0.90, 0, 1, (0.5, 0.5), (12, 18, 18, 0.5))
+        c.tag("queen victoria", 1580, 992, (255, 255, 255), tq + 0.25, 54, "B", sh=0.9)
     c.shade(0.0)
     c.cap("treaty of lahore, 1849", 0.15, False, 985, 58, 760)
 
@@ -646,8 +647,8 @@ def _(c):
     x1 = b[0] + 4 + (a[0] - 8 - b[0]) * q
     if q < 1:
         c.rect(a[0] - 4, a[1], x1, b[1] - 1, (14, 14, 16), r=3)
-    L = [(B["orig0"][0], B["orig0"][1], B["orig1"][0] - 20, B["orig0"][1] + 66)]
-    L += [(B["orig0"][0], B["orig0"][1] + 74 * i, B["orig1"][0] - (60 if i == 1 else 420), B["orig0"][1] + 66 + 74 * i) for i in (1, 2)]
+    L = [(B["orig0"][0], B["orig0"][1], B["orig1"][0] - 16, B["orig0"][1] + 71)]
+    L += [(B["orig0"][0], B["orig0"][1] + 74 * i, B["orig1"][0] - (16 if i == 1 else 420), B["orig0"][1] + 71 + 74 * i) for i in (1, 2)]
     for p in L:
         a, b = S(p[0], p[1]), S(p[2], p[3])
         c.rect(a[0] - 4, a[1], b[0] + 4, b[1] - 1, (14, 14, 16), r=3)
@@ -663,8 +664,8 @@ def _(c):
     t = c.w("Hindi") - 0.10
     S, k, B = page_view(c, [(-0.3, lx + 330, ly + 100, 820), (0.75, lx + 640, B["orig0"][1] + 40, 1560), (c.T + 0.5, lx + 640, B["orig0"][1] + 40, 1500)])
     q = c.k(c.w("comes") - 0.25, 0.45, "io")
-    L = [(B["orig0"][0], B["orig0"][1], B["orig1"][0] - 20, B["orig0"][1] + 66)]
-    L += [(B["orig0"][0], B["orig0"][1] + 74 * i, B["orig1"][0] - (60 if i == 1 else 420), B["orig0"][1] + 66 + 74 * i) for i in (1, 2)]
+    L = [(B["orig0"][0], B["orig0"][1], B["orig1"][0] - 16, B["orig0"][1] + 71)]
+    L += [(B["orig0"][0], B["orig0"][1] + 74 * i, B["orig1"][0] - (16 if i == 1 else 420), B["orig0"][1] + 71 + 74 * i) for i in (1, 2)]
     for i, p in enumerate(L):
         e = c.k(c.w("It", 1) - 0.12 + 0.10 * i, 0.32, "io")
         a, b = S(p[0], p[1]), S(p[2], p[3])

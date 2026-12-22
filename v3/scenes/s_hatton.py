@@ -344,24 +344,25 @@ def hg_76(N):
 
 def hg_caught(N):
     _studio(N, (0, 0, 0.05), 420, 120)
-    box((9, 7, 0.06), (0, 0.5, -0.03), _mat("TblM", lambda: noise_mat("TblM", (0.30, 0.30, 0.32), (0.40, 0.40, 0.42), 8, 0.42, 0.5, 0.1, 60, metal=0.3)), 0.02)
+    box((9, 7, 0.06), (0, 0.5, -0.004), _mat("TblM", lambda: noise_mat("TblM", (0.30, 0.30, 0.32), (0.40, 0.40, 0.42), 8, 0.42, 0.5, 0.1, 60, metal=0.3)), 0.02)
     c = handcuffs((0, 0, 0), 5.2, (0, 0, 0))
-    f0 = 20
+    f0 = 17
     imp = f0 + 8
 
     def loc(f):
         if f < imp:
             t = max(0, (f - f0)) / (imp - f0)
-            return (0.02, 0, 0.026 + 1.7 * (1 - t * t))
+            return (0.02, 0, 0.052 + 1.7 * (1 - t * t))
         u = (f - imp) / 24
         h = max(0, 1.15 * u - 4.9 * u * u)
-        return (0.02, 0, 0.026 + h)
+        return (0.02, 0, 0.052 + h)
     anim(c, "location", loc)
     anim(c, "rotation_euler", lambda f: (math.radians(26 * max(0, 1 - max(0, f - f0) / (imp - f0))) + 0.10 * math.exp(-max(0, f - imp) / 4) * math.sin((f - imp) * 1.3) * (f >= imp), math.radians(-12 * max(0, 1 - max(0, f - f0) / (imp - f0))), math.radians(-24 + 6 * min(1, f / imp))))
     show(c, f0 - 2)
-    for k, (x, cl) in enumerate(((-2.4, (1, 0.05, 0.03)), (2.4, (0.05, 0.18, 1.0)))):
+    light("SPOT", (0.5, 1.1, 3.0), 260, 0.5, (0.86, 0.92, 1.0), (0, 0.05, 0), 46, 0.6)
+    for k, (x, cl) in enumerate(((-2.0, (1, 0.05, 0.03)), (2.0, (0.05, 0.18, 1.0)))):
         L_ = light("AREA", (x, 1.4, 1.5), 0, 1.0, cl, (0, 0, 0))
-        anim(L_.data, "energy", lambda f: 620 * (0.5 + 0.5 * math.cos(2 * math.pi * f / 16 + math.pi * k)) ** 2)
+        anim(L_.data, "energy", lambda f: 520 * (0.5 + 0.5 * math.cos(2 * math.pi * f / 16 + math.pi * k)) ** 2)
     cam([(1, (0.35, -2.1, 1.9), (0, 0, 0.06)), (N, (0.0, -1.75, 1.6), (0, 0, 0.05))], 38, "s")
     shake(imp, 10, 0.02)
 
