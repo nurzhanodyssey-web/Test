@@ -1,0 +1,270 @@
+-- Runs a whole world on the fake Roblox: wait for the team, chase, 8 zones, repair, boss, rewards.
+-- Bots talk to the server exactly like the client does (remotes only).
+--   lune run tools/test/world            one player
+--   lune run tools/test/world 3          three players
+--   lune run tools/test/world 1 lose     let the Hunter win
+--   lune run tools/test/world 2 hard     the second difficulty, then vote to play again
+local process = require("@lune/process")
+local Mock = require("./mock")
+local roblox = require("@lune/roblox")
+local V3 = roblox.Vector3
+
+local team = tonumber(process.args[1]) or 1
+local lose = table.find(process.args, "lose") ~= nil
+local hard = table.find(process.args, "hard") ~= nil
+Mock.verbose = table.find(process.args, "-v") ~= nil
+
+Mock.Setup({ world = true })
+local storage = Mock.game:GetService("ReplicatedStorage")
+local ok = true
+local function check(cond, text: string)
+	if not cond then
+		ok = false
+		print("FAIL " .. text)
+	end
+end
+
+local real = os.clock()
+Mock.Players.CharacterAutoLoads = false
+Mock.Run(Mock.TestScript([[
+	local Net = require(game:GetService("ReplicatedStorage").Shared.Net)
+	Net.Create(Net.Names)
+	require(game:GetService("ServerScriptService").Server.WorldServer).Start()
+]]))
+print(string.format("world built in %.1f s of real time, %d instances", os.clock() - real, #Mock.workspace:GetDescendants()))
+
+local remotes = storage:FindFirstChild("Remotes")
+local bots = {}
+local seen = {}
+for i = 1, team do
+	local id = 9000 + i
+	if hard then
+		Mock.data["CleanRobot_v1"] = Mock.data["CleanRobot_v1"] or {}
+		Mock.data["CleanRobot_v1"]["u_" .. id] = { wins = 1, workshop = { Power = 3, Coins = 2, StartTool = 1 }, xp = 2000 }
+	end
+	local p, ctx = Mock.AddPlayer("Bot" .. i, { id = id, joinData = { TeleportData = { team = team, difficulty = if hard then 3 else 1 } } })
+	local bot = { player = p, ctx = ctx, coins = 0, nextScrub = 0, owned = {}, upgrades = {}, stats = nil }
+	table.insert(bots, bot)
+	Mock.As(ctx, function()
+		remotes.RunUpdate.OnClientEvent:Connect(function(r)
+			bot.coins, bot.owned, bot.upgrades, bot.stats, bot.equipped, bot.giant = r.coins, r.owned, r.upgrades, r.stats, r.equipped, r.giant
+		end)
+		remotes.Hit.OnClientEvent:Connect(function(h)
+			bot.coins = h.total
+			bot.hits = (bot.hits or 0) + 1
+		end)
+		remotes.EndScreen.OnClientEvent:Connect(function(e)
+			bot.ending = e
+		end)
+		remotes.Effect.OnClientEvent:Connect(function(name)
+			seen[name] = (seen[name] or 0) + 1
+		end)
+		remotes.Notify.OnClientEvent:Connect(function(text)
+			bot.lastNotify = text
+			bot.notes = (bot.notes or 0) + 1
+		end)
+		remotes.Ready:FireServer()
+	end)
+end
+
+local Config = Mock.RequireShared("Config")
+local GiantDef = Mock.RequireShared("GiantDef")
+local world = Mock.workspace:FindFirstChild("World")
+check(world ~= nil, "the world folder exists")
+
+local function buy(bot)
+	-- the best tool it can afford, then the cheapest upgrade
+	Mock.As(bot.ctx, function()
+		for i = #Config.Tools, 1, -1 do
+			local t = Config.Tools[i]
+			if not bot.owned[t.id] and bot.coins >= t.price then
+				remotes.Shop:FireServer("BuyTool", t.id)
+				return
+			end
+		end
+		local best, cost = nil, math.huge
+		for _, u in Config.Upgrades do
+			local lv = bot.upgrades[u.id] or 0
+			if lv < u.max then
+				local c = Config.UpgradeCost(u, lv)
+				if c < cost then
+					best, cost = u, c
+				end
+			end
+		end
+		if best and bot.coins >= cost * 1.5 then
+			remotes.Shop:FireServer("Upgrade", best.id)
+		end
+	end)
+end
+
+local function patches(zone)
+	local out = {}
+	for _, d in world.Dirt:GetChildren() do
+		if d:GetAttribute("Zone") == zone then
+			table.insert(out, d)
+		end
+	end
+	return out
+end
+
+local marks = {}
+local lastPhase = ""
+local lastBuy = 0
+local boost = tonumber(process.args[3]) or 1
+local function step()
+	local phase = Mock.Attr("Phase")
+	if phase ~= lastPhase then
+		table.insert(marks, string.format("%s at %.0f s", phase, Mock.now))
+		lastPhase = phase
+		for _, b in bots do
+			Mock.WalkTo(b.player, nil)
+		end
+	end
+	if phase == "Chase" then
+		for i, b in bots do
+			Mock.WalkTo(b.player, V3.new(i * 3 - 6, 0, 80))
+		end
+	elseif phase == "Clean" then
+		local zone = Mock.Attr("Zone")
+		local state = Mock.Attr("ZoneState")
+		local lift = GiantDef.Zones[zone].lift
+		if state == "dirty" then
+			if Mock.now - lastBuy > 1 then
+				lastBuy = Mock.now
+				for _, b in bots do
+					if b.stats then
+						buy(b)
+					end
+				end
+			end
+			local list = patches(zone)
+			for i, b in bots do
+				if b.stats and Mock.now >= b.nextScrub and #list > 0 then
+					b.nextScrub = Mock.now + b.stats.cooldown
+					local target = list[(i * 7) % #list + 1]
+					local c = Mock.characters[b.player]
+					if c then
+						-- stand on the lift next to the target
+						-- (the real client test rides it; here the bot just appears there)
+						local at = target.CFrame.Position
+						local x = math.clamp(at.X, lift.x - lift.sx / 2 + 1, lift.x + lift.sx / 2 - 1)
+						local z = math.clamp(at.Z, lift.z - lift.sz / 2 + 1, lift.z + lift.sz / 2 - 1)
+						Mock.Put(b.player, V3.new(x, math.clamp(at.Y, 4, lift.h), z))
+					end
+					Mock.As(b.ctx, function()
+						for _ = 1, boost do
+							remotes.Scrub:FireServer(target)
+						end
+					end)
+				end
+			end
+		elseif state == "repair" then
+			for _, d in world.Giant:GetDescendants() do
+				if d:IsA("ProximityPrompt") and not d:GetAttribute("Used") then
+					d:SetAttribute("Used", true)
+					Mock.Fire(d, "Triggered", bots[1].player)
+				end
+			end
+		end
+	elseif phase == "Prep" then
+		if Mock.now - lastBuy > 0.4 then
+			lastBuy = Mock.now
+			for i, b in bots do
+				Mock.As(b.ctx, function()
+					local u = Config.GiantUpgrades[math.floor(Mock.now * 2 + i) % #Config.GiantUpgrades + 1]
+					if not lose then
+						remotes.Shop:FireServer("Giant", u.id)
+					end
+				end)
+			end
+		end
+	elseif phase == "Victory" and hard then
+		for i, b in bots do
+			if b.ending and not b.voted then
+				b.voted = true
+				check(b.ending.difficulty == 2, "difficulty is capped at 2 for one win")
+				Mock.As(b.ctx, function()
+					remotes.EndChoice:FireServer(if i == 1 then "Harder" else "Again")
+				end)
+			end
+		end
+	elseif phase == "Boss" and not lose then
+		local spots = {}
+		for _, d in world.Hunter:GetDescendants() do
+			if d:IsA("BasePart") and d:GetAttribute("WeakSpot") then
+				table.insert(spots, d)
+			end
+		end
+		for i, b in bots do
+			Mock.Put(b.player, V3.new(20 + i * 4, 3.5, 100))
+			if b.stats and Mock.now >= b.nextScrub then
+				b.nextScrub = Mock.now + b.stats.cooldown
+				Mock.As(b.ctx, function()
+					remotes.Scrub:FireServer(spots[math.random(1, #spots)])
+				end)
+			end
+		end
+	end
+end
+
+local ended = Mock.Until(function()
+	return #Mock.teleports > 0
+end, tonumber(process.args[4]) or 2600, 0.1, step)
+
+if not ended then
+	for _, b in bots do
+		print("  last note:", b.lastNotify, "stats:", b.stats ~= nil, "hits:", b.hits, "coins:", b.coins)
+	end
+	for k, n in Mock.remoteLog do
+		print("  " .. k .. " " .. n)
+	end
+end
+if hard then
+	local tp = Mock.teleports[1]
+	check(tp and tp.data and tp.data.team == team and tp.data.difficulty == 2, "the team goes to a new world together")
+	check(tp and tp.code ~= nil, "a new reserved server is used")
+else
+	check(Mock.teleports[1] and (Mock.teleports[1].code == nil or Mock.teleports[1].code == ""), "back to the lobby")
+end
+for _, m in marks do
+	print("  " .. m)
+end
+check(ended, "the run ends and the team goes back to the lobby (phase " .. tostring(Mock.Attr("Phase")) .. ", zone " .. tostring(Mock.Attr("Zone")) .. ")")
+check(Mock.Attr("ZonesDone") == 8, "all 8 zones are done, got " .. tostring(Mock.Attr("ZonesDone")))
+check(Mock.Attr("Phase") == (if lose then "Defeat" else "Victory"), "phase is " .. tostring(Mock.Attr("Phase")))
+check(#world.Dirt:GetChildren() == 0, "no dirt left: " .. #world.Dirt:GetChildren())
+for _, name in { "Cinematic", "Cleaned", "ZoneStart", "Repaired", "ZoneDone", "GateBreak", "Laser", "BossHit", "Beam", "Shock", "SwipeWarn", "Swipe" } do
+	check(seen[name], "effect " .. name .. " was sent")
+end
+for _, b in bots do
+	local e = b.ending
+	check(e ~= nil, b.player.Name .. " got the end screen")
+	if e then
+		print(
+			string.format(
+				"  %s: won=%s gears=%d xp=%d level %d->%d cleaned=%d coins=%s boss=%s time=%.0f s",
+				b.player.Name,
+				tostring(e.won),
+				e.gears,
+				e.xp,
+				e.levelBefore,
+				e.levelAfter,
+				e.cleaned,
+				Config.FormatNumber(e.coins),
+				Config.FormatNumber(e.bossDamage),
+				e.seconds
+			)
+		)
+	end
+	local saved = Mock.data["CleanRobot_v1"] and Mock.data["CleanRobot_v1"]["u_" .. b.player.UserId]
+	check(saved and saved.gears and saved.gears > 0, "gears were saved")
+end
+if table.find(process.args, "-r") then
+	for k, n in Mock.remoteLog do
+		print("  " .. k .. " " .. n)
+	end
+end
+ok = Mock.Summary() and ok
+print(string.format("%s  (%.0f s of real time)", if ok then "ALL OK" else "FAILED", os.clock() - real))
+process.exit(if ok then 0 else 1)

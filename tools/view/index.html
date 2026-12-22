@@ -1,0 +1,190 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Scene view</title>
+<style>
+	html, body { margin: 0; height: 100%; background: #10131a; overflow: hidden; font: 13px system-ui; color: #cfd8e6 }
+	canvas { display: block }
+	#info { position: fixed; left: 8px; bottom: 6px; opacity: .6; pointer-events: none }
+</style>
+<div id="info">loading</div>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;900&family=Fredoka:wght@700&family=Luckiest+Guy&family=Michroma&family=Sarpanch:wght@800&family=Nunito+Sans:wght@500;800;900&family=Press+Start+2P&family=Roboto+Mono:wght@600&family=Bangers&family=Oswald:wght@600&display=block">
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="/gui.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const vec = (s, d) => { const a = (s || d).split(',').map(Number); return new THREE.Vector3(a[0], a[1], a[2]); };
+const info = document.getElementById('info');
+const W = +(q.get('w') || innerWidth), H = +(q.get('h') || innerHeight);
+const renderer = new THREE.WebGLRenderer({ antialias: q.get('aa') !== '0', preserveDrawingBuffer: true });
+renderer.setSize(W, H, !q.get('w'));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = +(q.get('exp') || 1.05);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(+(q.get('fov') || 70), W / H, 0.5, 4000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+const lin = (r, g, b) => new THREE.Color(r / 255, g / 255, b / 255).convertSRGBToLinear();
+const hex = h => new THREE.Color('#' + h).convertSRGBToLinear();
+
+const LOOK = { // material: [metalness, roughness]
+	Metal: [.55, .42], DiamondPlate: [.55, .45], CorrodedMetal: [.35, .85], Foil: [.8, .3], Glass: [.1, .08], Ice: [.1, .15],
+	SmoothPlastic: [0, .5], Plastic: [0, .65], Marble: [.05, .3], Granite: [.05, .6], Rubber: [0, .95],
+};
+function noiseTexture(kind) {
+	const c = document.createElement('canvas'); c.width = c.height = 64;
+	const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64);
+	for (let i = 0; i < 900; i++) { const v = 200 + Math.random() * 55 | 0; g.fillStyle = `rgba(${v},${v},${v},.55)`; const s = 1 + Math.random() * 3; g.fillRect(Math.random() * 64, Math.random() * 64, s, s); }
+	const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t;
+}
+const noise = noiseTexture();
+const GEO = [
+	new THREE.BoxGeometry(1, 1, 1),
+	new THREE.SphereGeometry(.5, 20, 14),
+	new THREE.CylinderGeometry(.5, .5, 1, 28).rotateZ(Math.PI / 2),
+	(() => { // Roblox wedge: slope goes up towards +Z
+		const g = new THREE.BufferGeometry(); const a = .5;
+		const v = [[-a,-a,-a],[a,-a,-a],[a,-a,a],[-a,-a,a],[-a,a,a],[a,a,a]];
+		const f = [[0,1,2],[0,2,3],[3,2,5],[3,5,4],[0,4,5],[0,5,1],[0,3,4],[1,5,2]];
+		g.setAttribute('position', new THREE.Float32BufferAttribute(f.flat().flatMap(i => v[i]), 3));
+		g.setAttribute('uv', new THREE.Float32BufferAttribute(f.flat().flatMap(() => [0, 0]), 2));
+		g.computeVertexNormals(); return g;
+	})(),
+];
+GEO[4] = GEO[3];
+
+function label(t) {
+	const c = document.createElement('canvas');
+	c.width = Math.min(2048, Math.max(2, Math.round(t.w))); c.height = Math.min(2048, Math.max(2, Math.round(t.h)));
+	const g = c.getContext('2d'); g.scale(c.width / t.w, c.height / t.h); drawGui(g, t.draw);
+	const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
+	if (t.kind === 'surface') {
+		const s = t.size, w = (t.face === 'Left' || t.face === 'Right') ? s[2] : s[0], h = (t.face === 'Top' || t.face === 'Bottom') ? s[2] : s[1];
+		const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+		const F = { Front: [0, Math.PI, 0, 0, 0, -1], Back: [0, 0, 0, 0, 0, 1], Right: [0, Math.PI / 2, 0, 1, 0, 0], Left: [0, -Math.PI / 2, 0, -1, 0, 0], Top: [-Math.PI / 2, 0, 0, 0, 1, 0], Bottom: [Math.PI / 2, 0, 0, 0, -1, 0] }[t.face];
+		const local = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(F[0], F[1], F[2]));
+		local.setPosition(F[3] * (s[0] / 2 + .03), F[4] * (s[1] / 2 + .03), F[5] * (s[2] / 2 + .03));
+		mesh.applyMatrix4(matrix(t.cf, 1, 1, 1).multiply(local)); return mesh;
+	}
+	const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, toneMapped: false }));
+	s.scale.set(t.sw, t.sh, 1); s.position.set(...t.pos); return s;
+}
+function beam(b) {
+	const [x0, y0, z0, x1, y1, z1, sx, sy, sz, w, color, a0, a1] = b, h = w / 2;
+	const geo = new THREE.BufferGeometry();
+	geo.setAttribute('position', new THREE.Float32BufferAttribute([x0 - sx * h, y0 - sy * h, z0 - sz * h, x0 + sx * h, y0 + sy * h, z0 + sz * h, x1 + sx * h, y1 + sy * h, z1 + sz * h, x1 - sx * h, y1 - sy * h, z1 - sz * h], 3));
+	geo.setAttribute('color', new THREE.Float32BufferAttribute([a0, a0, a1, a1].flatMap(a => { const c = hex(color); return [c.r * a, c.g * a, c.b * a]; }), 3));
+	geo.setIndex([0, 1, 2, 0, 2, 3]);
+	return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, transparent: true, depthWrite: false, toneMapped: false }));
+}
+function matrix(c, sx, sy, sz) { // Roblox CFrame components: x y z r00 r01 r02 r10 ...
+	return new THREE.Matrix4().set(c[3] * sx, c[4] * sy, c[5] * sz, c[0], c[6] * sx, c[7] * sy, c[8] * sz, c[1], c[9] * sx, c[10] * sy, c[11] * sz, c[2], 0, 0, 0, 1);
+}
+let drawQueued = false;
+function draw() { if (drawQueued) return; drawQueued = true; requestAnimationFrame(() => { drawQueued = false; sky.position.copy(camera.position); renderer.render(scene, camera); }); }
+let sky;
+window.view = {
+	set(cam, look, fov) { camera.position.copy(vec(cam)); controls.target.copy(vec(look)); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } controls.update(); aimSun(); draw(); return 'ok'; },
+	async save(name) { // the picture with the interface on top
+		sky.position.copy(camera.position); renderer.render(scene, camera); // at once: a hidden tab gets no animation frames
+		const c = document.createElement('canvas'); c.width = renderer.domElement.width; c.height = renderer.domElement.height;
+		const g = c.getContext('2d'); g.drawImage(renderer.domElement, 0, 0); if (ui) g.drawImage(ui, 0, 0, c.width, c.height);
+		const b = await new Promise(r => c.toBlob(r, name.endsWith('jpg') ? 'image/jpeg' : 'image/png', .93)); return (await fetch('/save?name=' + name, { method: 'POST', body: b })).text();
+	},
+	paint() { // draws the interface again (textures load late)
+		if (!ui) return; const g = ui.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, ui.width, ui.height); const u = view.data.ui; g.scale(ui.width / u.w, ui.height / u.h); drawGui(g, u.draw);
+	},
+	scene, camera, renderer, draw,
+};
+let sun, ui;
+function aimSun() { const t = controls.target; sun.target.position.copy(t); sun.target.updateMatrixWorld(); sun.position.copy(t).add(sunDir.clone().multiplyScalar(300)); }
+let sunDir;
+function clear() {
+	for (const o of [...scene.children]) {
+		scene.remove(o);
+		if (o.material) { if (o.material.map && o.material.map !== noise) o.material.map.dispose(); o.material.dispose(); }
+		if (o.geometry && !GEO.includes(o.geometry) && o.type === 'Mesh') o.geometry.dispose();
+		if (o.isInstancedMesh) o.dispose();
+		if (o.shadow && o.shadow.map) o.shadow.map.dispose();
+	}
+}
+async function load(name) {
+	const data = await (await fetch('/' + name + '.json')).json();
+	clear();
+	const mood = data.mood, dusk = mood.clock > 17.5;
+	const haze = hex(mood.haze);
+	scene.fog = new THREE.FogExp2(haze, (dusk ? .0016 : .0012) * mood.density / .3);
+	const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d');
+	const gr = g.createLinearGradient(0, 0, 0, 256);
+	if (dusk) { gr.addColorStop(0, '#1b1740'); gr.addColorStop(.35, '#5a3f7d'); gr.addColorStop(.48, '#d98f9a'); gr.addColorStop(.52, '#' + mood.haze); gr.addColorStop(1, '#' + mood.haze); }
+	else { gr.addColorStop(0, '#4d83bd'); gr.addColorStop(.35, '#9cbcd8'); gr.addColorStop(.49, '#e6dccb'); gr.addColorStop(1, '#' + mood.haze); }
+	g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+	const st = new THREE.CanvasTexture(c); st.encoding = THREE.sRGBEncoding;
+	sky = new THREE.Mesh(new THREE.SphereGeometry(2500, 24, 16), new THREE.MeshBasicMaterial({ map: st, side: THREE.BackSide, fog: false, toneMapped: false })); scene.add(sky);
+	scene.add(new THREE.HemisphereLight(hex(mood.ambient), hex(dusk ? '4a3c58' : '8a7c6c'), dusk ? 1.5 : 1.35));
+	sun = new THREE.DirectionalLight(dusk ? 0xffb090 : 0xfff0d8, dusk ? 1.1 : 2.1);
+	sunDir = (dusk ? new THREE.Vector3(-.75, .35, .5) : new THREE.Vector3(-.55, .75, .45)).normalize();
+	sun.castShadow = q.get('shadow') !== '0'; sun.shadow.mapSize.set(2048, 2048);
+	const S = +(q.get('ss') || 130); Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 10, far: 700 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .4;
+	renderer.shadowMap.enabled = sun.castShadow; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+	scene.add(sun, sun.target);
+	const groups = new Map();
+	for (const p of data.parts) {
+		const mat = data.materials[p[1]], tr = Math.round(p[5] * 10) / 10;
+		const kind = mat === 'Neon' ? 'Neon' : mat === 'ForceField' ? 'ForceField' : LOOK[mat] ? mat : 'Rough';
+		const key = [p[0], kind, tr].join('|');
+		if (!groups.has(key)) groups.set(key, []);
+		groups.get(key).push(p);
+	}
+	for (const [key, list] of groups) {
+		const [shape, kind, tr] = key.split('|');
+		const o = { transparent: +tr > 0, opacity: 1 - tr };
+		let m;
+		if (kind === 'Neon') m = new THREE.MeshBasicMaterial({ ...o, toneMapped: false });
+		else if (kind === 'ForceField') m = new THREE.MeshBasicMaterial({ ...o, opacity: (1 - tr) * .35, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+		else { const l = LOOK[kind] || [0, .9]; m = new THREE.MeshStandardMaterial({ ...o, metalness: l[0], roughness: l[1], map: kind === 'Rough' ? noise : null }); if (kind === 'Glass' && +tr === 0) m.envMapIntensity = 1; }
+		if (o.transparent) m.depthWrite = false;
+		const mesh = new THREE.InstancedMesh(GEO[shape], m, list.length);
+		list.forEach((p, i) => {
+			mesh.setMatrixAt(i, matrix(p.slice(9), p[6], p[7], p[8]));
+			const col = lin(p[2], p[3], p[4]); if (kind === 'Neon') col.multiplyScalar(1.25); mesh.setColorAt(i, col);
+		});
+		mesh.castShadow = mesh.receiveShadow = !o.transparent && kind !== 'Neon'; mesh.frustumCulled = false; scene.add(mesh);
+	}
+	await Promise.all(['900 20px Montserrat', '700 20px Montserrat', '400 20px Michroma', '700 20px Fredoka', '400 20px "Luckiest Guy"', '400 20px "Press Start 2P"', '600 20px "Roboto Mono"', '900 20px "Nunito Sans"'].map(f => document.fonts.load(f).catch(() => 0))); for (const t of data.texts) scene.add(label(t));
+	for (const b of Array.isArray(data.beams) ? data.beams : []) scene.add(beam(b));
+	const target = vec(q.get('look'), '0,20,0');
+	const near = (Array.isArray(data.lights) ? data.lights : []).map(l => ({ l, d: target.distanceTo(new THREE.Vector3(l[0], l[1], l[2])) })).sort((a, b) => a.d - b.d).slice(0, +(q.get('lights') || 6));
+	for (const { l } of near) { const p = new THREE.PointLight(hex(l[3]), l[5] * 1.6, l[4] * 1.4, 1.6); p.position.set(l[0], l[1], l[2]); scene.add(p); }
+	// a player for scale
+	for (const s of (q.get('men') || '').split(';').filter(Boolean)) { const p = vec(s); const add = (sz, y, x, col) => { const b = new THREE.Mesh(new THREE.BoxGeometry(...sz), new THREE.MeshStandardMaterial({ color: col })); b.position.set(p.x + x, p.y + y, p.z); b.castShadow = true; scene.add(b); }; add([2, 2, 1], 3, 0, 0x2f7fe0); add([1.2, 1.2, 1.2], 4.6, 0, 0xf0c49a); add([.95, 2, 1], 1, -.5, 0x2b3350); add([.95, 2, 1], 1, .5, 0x2b3350); add([.9, 2, 1], 3, -1.5, 0xf0c49a); add([.9, 2, 1], 3, 1.5, 0xf0c49a); }
+	view.data = data;
+	if (data.camera && !q.get('cam')) { const c = data.camera; view.set(c.cam.join(), c.look.join(), c.fov); }
+	else view.set(q.get('cam') || '60,40,120', q.get('look') || '0,30,0');
+	if (ui) { ui.remove(); ui = null; }
+	if (data.ui && q.get('ui') !== '0') {
+		ui = document.createElement('canvas'); ui.width = renderer.domElement.width; ui.height = renderer.domElement.height;
+		Object.assign(ui.style, { position: 'fixed', left: 0, top: 0, width: renderer.domElement.clientWidth + 'px', height: renderer.domElement.clientHeight + 'px', pointerEvents: 'none' });
+		document.body.appendChild(ui); view.paint(); setTimeout(view.paint, 400); setTimeout(view.paint, 1500);
+	}
+	info.textContent = `${data.parts.length} parts, ${groups.size} batches`;
+	if (q.get('w')) info.remove();
+	window.ready = true;
+}
+controls.addEventListener('change', draw);
+// await view.batch('a,b,c', 'sheet', 3): saves a.jpg, b.jpg, c.jpg and one page with all of them
+view.batch = async (names, sheet, cols = 3, w = 640) => {
+	const list = names.split(','), pics = [];
+	for (const n of list) {
+		await load(n); await new Promise(r => setTimeout(r, 500)); view.paint(); await view.save(n + '.jpg');
+		const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * H / W); const g = c.getContext('2d');
+		g.drawImage(renderer.domElement, 0, 0, c.width, c.height); if (ui) g.drawImage(ui, 0, 0, c.width, c.height);
+		g.fillStyle = '#000a'; g.fillRect(0, c.height - 18, n.length * 8 + 8, 18); g.fillStyle = '#fff'; g.font = '12px monospace'; g.fillText(n, 4, c.height - 5); pics.push(c);
+	}
+	const h = pics[0].height, s = document.createElement('canvas'); s.width = w * cols; s.height = h * Math.ceil(pics.length / cols); const g = s.getContext('2d');
+	pics.forEach((p, i) => g.drawImage(p, (i % cols) * w, Math.floor(i / cols) * h));
+	const b = await new Promise(r => s.toBlob(r, 'image/jpeg', .9)); return (await fetch('/save?name=' + sheet + '.jpg', { method: 'POST', body: b })).text();
+};
+if (q.get('scene') !== 'none') load(q.get('scene') || 'world').catch(e => { info.textContent = 'error: ' + e.message; window.failed = e.stack; });
+</script>

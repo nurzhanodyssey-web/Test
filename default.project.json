@@ -3,23 +3,18 @@
   "tree": {
     "$className": "DataModel",
 
+    "ReplicatedFirst": {
+      "First": {
+        "$path": "src/first"
+      }
+    },
+
     "ReplicatedStorage": {
       "Shared": {
         "$path": "src/shared"
       },
       "Remotes": {
-        "$className": "Folder",
-        "CleanRequest": { "$className": "RemoteEvent" },
-        "BuyTool": { "$className": "RemoteEvent" },
-        "EquipTool": { "$className": "RemoteEvent" },
-        "BuyUpgrade": { "$className": "RemoteEvent" },
-        "BuyWorkshop": { "$className": "RemoteEvent" },
-        "OpenWorkshop": { "$className": "RemoteEvent" },
-        "LiftControl": { "$className": "RemoteEvent" },
-        "StateUpdate": { "$className": "RemoteEvent" },
-        "ProgressUpdate": { "$className": "RemoteEvent" },
-        "Reward": { "$className": "RemoteEvent" },
-        "Notify": { "$className": "RemoteEvent" }
+        "$className": "Folder"
       }
     },
 
@@ -30,6 +25,10 @@
     },
 
     "StarterPlayer": {
+      "$properties": {
+        "CameraMaxZoomDistance": 70,
+        "EnableMouseLockOption": false
+      },
       "StarterPlayerScripts": {
         "Client": {
           "$path": "src/client"
@@ -37,28 +36,36 @@
       }
     },
 
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
+
     "Lighting": {
       "$properties": {
-        "ClockTime": 14.5,
-        "Brightness": 2.5,
+        "ClockTime": 18.15,
+        "Brightness": 1.6,
         "GlobalShadows": true,
-        "Ambient": [0.35, 0.35, 0.4],
-        "OutdoorAmbient": [0.55, 0.55, 0.6]
+        "Technology": "ShadowMap",
+        "Ambient": [0.29, 0.26, 0.38],
+        "OutdoorAmbient": [0.46, 0.39, 0.56]
       }
     },
 
     "Workspace": {
       "$properties": {
-        "Gravity": 196.2
+        "Gravity": 196.2,
+        "StreamingEnabled": false
       },
       "Ground": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
-          "Size": [600, 4, 600],
+          "Size": [2000, 4, 2000],
           "Position": [0, -2, 0],
-          "Color": [0.36, 0.55, 0.3],
-          "Material": "Grass",
+          "Color": [0.2, 0.19, 0.22],
+          "Material": "Asphalt",
           "TopSurface": "Smooth",
           "BottomSurface": "Smooth"
         }
@@ -68,7 +75,7 @@
         "$properties": {
           "Anchored": true,
           "Size": [14, 1, 14],
-          "Position": [0, 0.5, 70],
+          "Position": [0, 0.5, 58],
           "Color": [0.2, 0.6, 1.0],
           "Material": "SmoothPlastic",
           "Duration": 0,

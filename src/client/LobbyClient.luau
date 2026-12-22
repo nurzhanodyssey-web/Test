@@ -1,86 +1,98 @@
--- Lobby client: gears and wins on screen, the workshop window.
+--!nonstrict
+-- The lobby on the client: interface, fly-by over the city, prompts of the stands.
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SoundService = game:GetService("SoundService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local TeleportService = game:GetService("TeleportService")
+local UserInputService = game:GetService("UserInputService")
 
-local Config = require(ReplicatedStorage.Shared.Config)
-local W = require(script.Parent.Widgets)
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local L = require(Shared.LobbyLayout)
+local Net = require(Shared.Net)
+local Ambient = require(script.Parent.Ambient)
+local Cam = require(script.Parent.Cam)
+local Controls = require(script.Parent.Controls)
+local Hud = require(script.Parent.Hud)
+local LobbyUI = require(script.Parent.LobbyUI)
+local Sounds = require(script.Parent.Sounds)
+local Travel = require(script.Parent.Travel)
+local UI = require(script.Parent.UIKit)
+local Windows = require(script.Parent.Windows)
 
 local LobbyClient = {}
 
-local ICONS = { StartTool = "🧽", Power = "💪", Coins = "💰", Run = "👟" }
-local COLORS = {
-	StartTool = Color3.fromRGB(255, 220, 80),
-	Power = Color3.fromRGB(255, 110, 80),
-	Coins = Color3.fromRGB(255, 200, 40),
-	Run = Color3.fromRGB(90, 200, 255),
-}
+local V = Vector3.new
+local player = Players.LocalPlayer
 
-function LobbyClient.Start()
-	local player = Players.LocalPlayer
-	local Remotes = ReplicatedStorage:WaitForChild("Remotes")
-	local C = W.Colors
-
-	local click = Instance.new("Sound")
-	click.SoundId = "rbxasset://sounds/button.wav"
-	click.Volume = 0.5
-	click.Parent = SoundService
-
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "LobbyHUD"
-	gui.ResetOnSpawn = false
-	gui.Parent = player:WaitForChild("PlayerGui")
-
-	local title = W.label(gui, "CLEAN THE GIANT ROBOT", UDim2.new(0.5, 0, 0, 44), Color3.fromRGB(255, 220, 90))
-	title.Position = UDim2.new(0.25, 0, 0, 10)
-	local sub = W.label(gui, "Step into a portal: SOLO or with up to 3 friends", UDim2.new(0.5, 0, 0, 24), C.sub)
-	sub.Position = UDim2.new(0.25, 0, 0, 56)
-
-	local _, gearsText = W.pill(gui, "⚙️", C.gear, UDim2.new(0, 12, 0.3, 0))
-	local _, winsText = W.pill(gui, "🏆", C.coin, UDim2.new(0, 12, 0.3, 58))
-
-	local shop = W.window(gui, "⚙️  WORKSHOP (forever)", 520, 420, Color3.fromRGB(230, 150, 40))
-	local btn = W.button(gui, "⚙️ WORKSHOP", Color3.fromRGB(230, 150, 40), function()
-		click:Play()
-		shop.Toggle()
-	end)
-	btn.Size = UDim2.fromOffset(170, 54)
-	btn.Position = UDim2.new(0, 12, 0.3, 118)
-
-	local rows = {}
-	for i, def in Config.Workshop do
-		local r = W.row(shop.list, i, COLORS[def.id] or C.purple, ICONS[def.id])
-		r.button.MouseButton1Click:Connect(function()
-			click:Play()
-			Remotes.BuyWorkshop:FireServer(def.id)
-		end)
-		rows[def.id] = r
+-- A short flight: the giant, the pads, then down behind the player's back.
+local function flyBy()
+	local character = player.Character
+	local root = character and character:WaitForChild("HumanoidRootPart", 10)
+	if not root then
+		return
 	end
-
-	local toast = W.toaster(gui)
-	Remotes.Notify.OnClientEvent:Connect(toast)
-	Remotes.OpenWorkshop.OnClientEvent:Connect(function()
-		shop.Toggle(true)
-	end)
-
-	Remotes.StateUpdate.OnClientEvent:Connect(function(state)
-		gearsText.Text = Config.FormatNumber(state.gears)
-		winsText.Text = string.format("%d wins", state.wins)
-		for id, r in rows do
-			local def = Config.GetWorkshop(id)
-			local level = state.workshop[id] or 0
-			r.name.Text = string.format("%s  (%d/%d)", def.name, level, #def.cost)
-			r.desc.Text = def.desc
-			local cost = def.cost[level + 1]
-			if not cost then
-				r.button.Text = "MAX"
-				r.button.BackgroundColor3 = C.gray
-			else
-				r.button.Text = "⚙️ " .. cost
-				r.button.BackgroundColor3 = if state.gears >= cost then C.green else C.red
-			end
+	Hud.Cinema(true)
+	Controls.frozen = true
+	local skip = UserInputService.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch or input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA then
+			Cam.Stop()
 		end
 	end)
+	Hud.Title("CLEAN THE ROBOT", "a dead city  ·  a sleeping giant  ·  a Hunter in the dark", UI.C.cyan, 4)
+	local home = root.CFrame
+	Cam.Play({
+		{ t = 0, from = V(-46, 74, -78), look = L.Giant + V(0, 66, 0), fov = 62 },
+		{ t = 2.4, from = V(34, 60, -66), look = L.Giant + V(0, 56, 10), fov = 58 },
+		{ t = 4.2, from = V(44, 26, 6), look = V(0, 6, -20), fov = 70 },
+		{ t = 6, from = home.Position + V(0, 5, 13), look = home.Position + V(0, 2.5, -12), fov = 70 },
+	})
+	skip:Disconnect()
+	Controls.frozen = false
+	Hud.Cinema(false)
+end
+
+function LobbyClient.Start()
+	Hud.Start("Lobby")
+	Windows.Start()
+	LobbyUI.Start()
+	Travel.Start()
+	Cam.Start()
+	Cam.shakeOn = function()
+		return Windows.Shake
+	end
+	Controls.Start()
+	Ambient.Start()
+	Hud.OnProfile(function(p)
+		Controls.baseSpeed = 16 + 2 * (p.workshop.Run or 0)
+	end)
+	Controls.On("Key", function(key)
+		if key == "P" or key == "M" then
+			Windows.Toggle("Servers")
+		end
+	end)
+	ProximityPromptService.PromptTriggered:Connect(function(prompt)
+		local name = prompt:GetAttribute("Window")
+		if name then
+			Windows.Open(name)
+		end
+	end)
+	Net.Get("Ready"):FireServer()
+
+	if not player.Character then
+		player.CharacterAdded:Wait()
+	end
+	player:SetAttribute("Loaded", true)
+	Sounds.Music("Lobby")
+	local back = TeleportService:GetLocalPlayerTeleportData()
+	if not back then
+		task.spawn(flyBy)
+	end
+	task.wait(if back then 1.5 else 7)
+	local p = Hud.profile
+	if p and p.dailyReady and not UI.IsOpen() and p.runs > 0 then
+		Windows.Open("Daily")
+	elseif p and p.runs == 0 then
+		Hud.Announce("STEP INTO A SQUARE TO PLAY", UI.C.cyan, 5)
+	end
 end
 
 return LobbyClient
