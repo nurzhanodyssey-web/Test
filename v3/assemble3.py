@@ -135,8 +135,27 @@ def audio():
     vo = vo * dbg(-16 - integrated(vo))
     duck = S.speech_env(vo)
     m = m * dbg(-23.5 - integrated(m)) * dbg(-6.0 * duck)
-    s = s * dbg(-2.5) * dbg(-1.5 * duck)
-    mix = vo + m + s
+    s = s * 2.0 * dbg(-2.5) * dbg(-1.5 * duck)                               # sfx.wav is stored at half level
+    # an effect must never cover a word: where it comes closer than 6 dB to the voice it is turned down (at most 10 dB)
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d as uf
+    win, hop = int(0.4 * 48000), int(0.05 * 48000)
+    kw = signal.butter(2, 150, "high", fs=48000, output="sos")
+
+    def lev(x):
+        return 10 * np.log10(uf((signal.sosfilt(kw, x) ** 2).mean(0).astype(np.float64), win)[::hop] + 1e-9)
+    ev, es = lev(vo), lev(s)
+    red = np.where(ev > -32, np.clip(ev - 6.0 - es, -10, 0), 0)
+    red = uf(minimum_filter1d(red, 5), 5)
+    s = s * dbg(np.interp(np.arange(n), np.arange(len(red)) * hop, red))
+    es = lev(s)
+    bad = np.where((ev > -30) & (es > ev - 4.0))[0]
+    L = {}
+    for i in bad:
+        t = i * hop / 48000
+        sh = next((q for q in TL if q["f0"] <= t * 24 < q["f1"]), TL[-1])
+        L.setdefault(sh["id"], []).append((round(t * 24 - sh["f0"]), round(float(es[i] - ev[i]), 1)))
+    print(f"turned down {100 * float((red < -1).mean()):.1f}% of the time; still close to the voice:", {k: max(v, key=lambda q: q[1]) + (len(v),) for k, v in L.items()})
+    mix = (vo + m + s) * dbg(1.9)
     # soft limiter: only the peaks above -2 dBFS are pulled down
     a = np.abs(mix).max(0)
     k = int(0.004 * 48000)
@@ -144,6 +163,7 @@ def audio():
     g = np.minimum(1.0, 0.80 / np.maximum(maximum_filter1d(a, 2 * k + 1), 1e-6))
     g = uniform_filter1d(np.minimum(g, 1), 2 * k + 1)
     mix = mix * g
+    mix = mix * dbg(min(0.0, -14.0 - integrated(mix)))
     write_wav(f"{AUD}/mix.wav", mix)
     print(f"voice {integrated(vo):.1f}  music {integrated(m):.1f}  sfx {integrated(s):.1f}  mix {integrated(mix):.1f} LUFS, limiter works {100 * float((g < 0.97).mean()):.1f}% of the time, peak {np.abs(mix).max():.2f}")
 
@@ -159,7 +179,7 @@ def join(preview):
     open(lst, "w").write("".join(f"file '{c}'\n" for c in L))
     out = f"{OUT}/{'preview' if preview else 'final'}.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-i", f"{AUD}/mix.wav", "-map", "0:v", "-map", "1:a",
-                    "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-shortest", "-movflags", "+faststart", out], check=True)
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", out], check=True)
     print(out, f"{os.path.getsize(out) / 2 ** 20:.0f} MiB", "missing:" if miss else "", *miss)
 
 

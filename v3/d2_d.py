@@ -527,8 +527,43 @@ def _(c):
     c.cap("historians", 0.1, False, 1000, 58)
 
 
+def _goods(c, tc):
+    """everything made on earth in 1750 as 32 piles of goods: a quarter of them is India's"""
+    kit2.lightbg(c, 0.55, (240, 243, 247), (255, 255, 255))
+    t, ty = c.w("quarter") - 0.12, c.w("1750")
+    q = c.k(t, 0.42, "back")
+    zo = 1 + 0.018 * c.t                                                    # tiny push-in
+    dx, dy = 172 * zo, 178 * zo
+    x0, y0 = W / 2 - 3.5 * dx, 612 - 1.5 * dy
+    if c.t > t:
+        e = c.k(t, 0.32, "out")
+        a, b = x0 - 0.56 * dx - 26, x0 + 1.56 * dx - 8
+        c.rect(a, y0 - 0.62 * dy, a + (b - a) * e, y0 + 3.66 * dy, (255, 190, 0), 0.95, 26, 0.25)
+    N = ("bale", "crate", "sack", "barrel")
+    for r in range(4):
+        for k in range(8):
+            t0 = 0.10 + 0.075 * k + 0.05 * r
+            b = c.k(t0, 0.42, "back")
+            if c.t < t0:
+                continue
+            im = sprite(N[(k + 2 * r + r // 2) % 4])
+            mine = k < 2
+            s = 142 * zo / im.height * (1 + (0.10 if mine else -0.10) * q) * (0.4 + 0.6 * b)
+            hop = 14 * math.sin(math.pi * min(1, max(0, (c.t - t - 0.05 * r - 0.04 * k) / 0.34))) if mine else 0
+            x = x0 + k * dx + (14 * q if not mine else -12 * q)
+            c.lay(im, x, y0 + r * dy - hop - (1 - min(1, b)) * 60, s, 0, min(1, b * 1.6) * (1 if mine else 1 - 0.66 * min(1, q)), (0.5, 0.5), (6, 11, 11, 0.32 if mine else 0.32 * (1 - min(1, q))))
+    c.text("everything made on earth in 1750", W / 2, 118, 84, (18, 20, 26), "B", 0.06, shadow=0.0, pop=False)
+    if c.t > t:
+        c.text("india", x0 + 2.05 * dx + 40, 560, 150, (214, 120, 0), "B", c.w("quarter") + 0.05, anchor="l", shadow=0.0)
+        c.text("25%", x0 + 2.05 * dx + 34, 740, 300, (214, 120, 0), "B", t + 0.05, anchor="l", shadow=0.0)
+
+
 @d2("chart25")
 def _(c):
+    tc = c.w("By") - 0.66
+    if c.t < tc:
+        _goods(c, tc)
+        return
     kit2.lightbg(c, 0.42, (240, 243, 247), (255, 255, 255))
     X0, X1, Y0, Y1 = 250, 1490, 880, 290
     YR = [1750, 1800, 1830, 1860, 1880, 1900]
@@ -552,20 +587,16 @@ def _(c):
                 a, b, c_, d_ = 2 * t ** 3 - 3 * t * t + 1, t ** 3 - 2 * t * t + t, -2 * t ** 3 + 3 * t * t, t ** 3 - t * t
                 P.append(S(YR[i] + h_ * t, a * V[i] + b * h_ * m[i] + c_ * V[i + 1] + d_ * h_ * m[i + 1]))
         return P + [S(YR[-1], V[-1])]
-    c.text("share of world manufacturing", W / 2, 116, 80, (18, 20, 26), "B", 0.02, shadow=0.0, pop=False)
+    c.text("share of world manufacturing", W / 2, 116, 80, (18, 20, 26), "B", tc - 0.2, shadow=0.0, pop=False)
     for v in (0, 5, 10, 15, 20, 25):
         y = S(1750, v)[1]
         c.line([(X0, y), (X1, y)], (210, 216, 226) if v else (120, 128, 142), 3)
         c.text(f"{v}%", X0 - 26, y, 42, (130, 138, 152), "R", anchor="r", shadow=0.0)
     for yr in (1750, 1800, 1850, 1900):
         c.text(str(yr), S(yr, 0)[0], Y0 + 48, 46, (130, 138, 152), "R", shadow=0.0)
-    ti = c.w("India") - 0.15
     p0 = S(1750, 24.5)
-    if c.t > ti:
-        c.lay(kit2._dot((226, 22, 28)), *p0, 0.36 * c.k(ti, 0.35, "back"))
-    tq = c.w("quarter") - 0.12
-    if c.t > tq:
-        c.text("24.5%", p0[0] + 44, p0[1] - 52, 92, RED, "B", tq, anchor="l", shadow=0.0)
+    c.lay(kit2._dot((226, 22, 28)), *p0, 0.36 * c.k(tc, 0.3, "back"))
+    c.text("24.5%", p0[0] + 44, p0[1] - 52, 92, RED, "B", tc + 0.04, anchor="l", shadow=0.0)
     ts = c.w("By") - 0.30
     u = c.k(ts, c.w("made", 1) + 0.15 - ts, "io")
     if u > 0:
@@ -589,7 +620,7 @@ def _(c):
         s = 1 + 0.06 * math.sin((c.t - t2) * 4)
         c.text("2%", p1[0] + 36, p1[1] - 40, 190 * s, RED, "B", t2, anchor="l", shadow=0.0)
         c.text("india", p1[0] + 92, p1[1] + 70, 58, RED, "B", t2 + 0.05, anchor="l", shadow=0.0)
-    c.text("data: paul bairoch, 1982", W / 2, 1026, 32, (130, 138, 152), "R", 0.1, shadow=0.0, pop=False)
+    c.text("data: paul bairoch, 1982", W / 2, 1026, 32, (130, 138, 152), "R", tc, shadow=0.0, pop=False)
 
 
 @d2("country")

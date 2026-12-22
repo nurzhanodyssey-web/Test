@@ -278,17 +278,19 @@ def _(c):
 
 @ov("fort_truck")
 def _(c):
-    p = c.p("dirt")
-    t = c.w("dirt") - 0.08
-    c.text("dirt", p[0], p[1] - 220, 100, INK, "B", t, shadow=0.0)
-    c.arrow(p[0], p[1] - 20, 0.95, t + 0.08)
+    # measured on the picture: middle of the load of the red truck, then of the blue one
+    for s_, t, F, X in (("dirt", c.w("drive") - 0.05, (14, 50, 84), (537, 1405, 2091)), ("more dirt", 105 / 24, (104, 110, 115, 119), (30, 206, 354, 469))):
+        if t < c.t < F[-1] / 24 + 0.1:
+            x = float(np.interp(c.t * 24, F, X))
+            c.text(s_, max(x, 300 if s_ != "dirt" else 0), 236, 104, WHT, "B", t, shadow=0.75)
+            c.arrow(x, 405, 1.0, t + 0.05)
 
 
 @ov("fort_nograss")
 def _(c):
-    p = c.p("rack")
+    p, h = c.p("rack"), c.p("hole")
     t = c.w("no") - 0.06
-    c.note("no grass", p[0], p[1] - 0.62 * p[3], t, 120, 4)
+    c.note("no grass", p[0] - 10, max(215, p[1] + 0.27 * (h[1] - p[1])), t, min(200, 0.92 * p[3]), 4)
 
 
 @ov("fort_cut")

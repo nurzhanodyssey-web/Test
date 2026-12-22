@@ -91,7 +91,7 @@ MAN = {
     "dig": "2 birds dur=3; 14 swish-soft; 24 rubble -14 dur=.6; 28 shovel; 48 swish-soft p=.95; 58 rubble -14 dur=.6 seed=2; 62 shovel seed=2 p=1.05; 82 swish-soft; 92 rubble -14 dur=.6 seed=3",
     "fort_map": "0 whoosh-medium-soft; 40 whoosh-slow-medium",
     "fort_shop": "1 props-shop-bell +1; 4 birds dur=2.8",
-    "fort_truck": "0 truck dur=5; 0 birds -3 dur=4; 66 pull -4 dur=1.8",
+    "fort_truck": "0 truck dur=3.7; 0 birds -3 dur=4.9; 86 truck -1 dur=2.2 seed=3 pan=-.4",
     "fort_nograss": "26 crickets +5 dur=2.4; @no notification-failure-pluck -1",
     "fort_cut": "0 fan +2 dur=4.9; 0 truck -8 dur=4.8; 6 shovel -3; 30 shovel -4 seed=2; 54 shovel -4 seed=3; 78 shovel -5 seed=4; 102 shovel -5 seed=5; @electric mechanical-switch-heavy; @air:0 whoosh-slow-soft",
     "fort_vault": "6 steps -4; 24 knock -7; 34 thunk +3; 34 crash -11 dur=.6; 34 rubble +2; 55 rubble -7 seed=2; 62 clunk -8",
@@ -183,7 +183,7 @@ MAN = {
     "big64": "8 data-countup-long -3 p=.8; 58 riser-4s-strong -4; 60 stone +4 dur=4.7; 60 bass-rumble-long +1; 84 whoosh-slow-medium; 104 whoosh-slow-medium p=.9; 122 whoosh-slow-hard -3 p=.85; 146 whoosh-slow-hard -3 p=.8; 151 cinematic-slam-massive -2",
     "us_gdp": "2 data-bar-grow -2 p=.7; 14 stone dur=1.8; 14 riser-1s-soft; 54 thunk +1",
     "histo": "1 swish-soft pan=-.5; 2 swish-soft pan=.5; 40 murmur +2 dur=.9",
-    "chart25": "42 pop-small-in; 134 data-decrease-long +1; 180 impact-heavy-soft",
+    "chart25": rows(8, 3, 1.8, "pop-medium-in", -4, 0, .86, .05, (-.5, .5)) + "; 64 whoosh-fast-soft pan=-.5; 66 shimmer-short-soft -2; 125 whoosh-medium-medium -3; 126 pop-small-in; 134 data-decrease-long +1; 180 impact-heavy-soft",
     # ------------------------------------------------ finale
     "sowhat": "0 wind dur=3.2; 30 foley-fabric-slide -4",
     "nots": "4 thunk -1; 33 thunk -1 p=.9; 61 thunk p=.8; 26 whoosh-fast-soft; 54 whoosh-fast-soft",
@@ -378,5 +378,5 @@ if __name__ == "__main__":
     b = mix(E, total)
     pk = float(np.abs(b).max())
     os.makedirs(f"{R}/renders3/audio", exist_ok=True)
-    sf.write(f"{R}/renders3/audio/sfx.wav", np.clip(b.T, -1, 1), SR, subtype="PCM_24")
+    sf.write(f"{R}/renders3/audio/sfx.wav", np.clip(b.T * 0.5, -1, 1), SR, subtype="PCM_24")        # 6 dB below the real level: loud hits stay whole
     print(f"{len(E)} sounds ({sum(e['src'] == 'man' for e in E)} by hand), {total:.2f}s, peak {pk:.2f}")
