@@ -1,6 +1,6 @@
 # Texts for the game page
 
-Creator Dashboard → the game → Configure → Basic Settings. The limit for the description is 1000 characters.
+`tools/update-page.ps1` puts the name and the English description on the page. The limit for the description is 1000 characters.
 
 ## Name
 

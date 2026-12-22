@@ -7,43 +7,18 @@
 # An icon is uploaded when promo/store/<key>.png exists.
 param(
 	[switch]$Create,
-	[string]$UniverseId = "10792044032"
+	[string]$UniverseId = "10792044032",
+	[string]$Api = "https://apis.roblox.com"
 )
-$ErrorActionPreference = "Stop"
+. (Join-Path $PSScriptRoot "open-cloud.ps1")
 $root = Split-Path -Parent $PSScriptRoot
 $file = Join-Path $root "src\shared\Products.luau"
 $icons = Join-Path $root "promo\store"
-$utf8 = New-Object System.Text.UTF8Encoding($false)
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-Add-Type -AssemblyName System.Net.Http
-
-$key = $env:ROBLOX_API_KEY
-if (-not $key) { $key = [Environment]::GetEnvironmentVariable("ROBLOX_API_KEY", "User") }
-if (-not $key) { throw "ROBLOX_API_KEY is not set" }
-$http = New-Object System.Net.Http.HttpClient
-$http.DefaultRequestHeaders.Add("x-api-key", $key)
 
 # the two kinds of things for sale: address, name of the list and of the id in the answers
 $kinds = @{
-	Pass = @{ Url = "https://apis.roblox.com/game-passes/v1/universes/$UniverseId/game-passes"; List = "gamePasses"; Id = "gamePassId"; Scope = "game-pass" }
-	Item = @{ Url = "https://apis.roblox.com/developer-products/v2/universes/$UniverseId/developer-products"; List = "developerProducts"; Id = "productId"; Scope = "developer-product" }
-}
-
-# Sends a request; returns the parsed answer or throws a readable error. Waits when Roblox asks to slow down.
-function Invoke-Roblox([string]$method, [string]$url, [scriptblock]$body, [string]$scope) {
-	foreach ($try in 1..5) {
-		$request = New-Object System.Net.Http.HttpRequestMessage((New-Object System.Net.Http.HttpMethod($method)), $url)
-		if ($body) { $request.Content = & $body }
-		$answer = $http.SendAsync($request).Result
-		$text = $answer.Content.ReadAsStringAsync().Result
-		if ([int]$answer.StatusCode -eq 429) { Start-Sleep -Seconds (2 * $try); continue }
-		if (-not $answer.IsSuccessStatusCode) {
-			$hint = if ([int]$answer.StatusCode -in 401, 403) { " (does the key have the permission $scope ?)" } else { "" }
-			throw "$method $url -> $([int]$answer.StatusCode)$hint $text"
-		}
-		return $text | ConvertFrom-Json
-	}
-	throw "Roblox keeps asking to slow down, try again later"
+	Pass = @{ Url = "$Api/game-passes/v1/universes/$UniverseId/game-passes"; List = "gamePasses"; Id = "gamePassId"; Scope = "game-pass" }
+	Item = @{ Url = "$Api/developer-products/v2/universes/$UniverseId/developer-products"; List = "developerProducts"; Id = "productId"; Scope = "developer-product" }
 }
 
 function Get-Existing($kind) {
@@ -59,21 +34,11 @@ function Get-Existing($kind) {
 	return $all | Where-Object { $_ }
 }
 
-function New-Form($def) {
-	$form = New-Object System.Net.Http.MultipartFormDataContent
-	$fields = [ordered]@{ name = $def.Name; description = $def.Desc; price = "$($def.Price)"; isForSale = "true" }
-	foreach ($k in $fields.Keys) {
-		$part = New-Object System.Net.Http.StringContent($fields[$k], $utf8)
-		$part.Headers.ContentType = $null
-		$form.Add($part, "`"$k`"")
-	}
+function New-ItemForm($def) {
 	$icon = Join-Path $icons "$($def.Key).png"
-	if (Test-Path $icon) {
-		$part = New-Object System.Net.Http.ByteArrayContent(, [IO.File]::ReadAllBytes($icon))
-		$part.Headers.ContentType = New-Object System.Net.Http.Headers.MediaTypeHeaderValue("image/png")
-		$form.Add($part, "`"imageFile`"", "`"$($def.Key).png`"")
-	}
-	return , $form
+	if (-not (Test-Path $icon)) { $icon = "" }
+	$fields = [ordered]@{ name = $def.Name; description = $def.Desc; price = "$($def.Price)"; isForSale = "true" }
+	return , (New-Form $fields "" "imageFile" $icon)
 }
 
 # what the game sells
@@ -104,7 +69,7 @@ foreach ($kindName in "Pass", "Item") {
 			$def.Id = $found.($kind.Id)
 			Write-Host "already there: $($def.Name) -> $($def.Id)"
 		} else {
-			$made = Invoke-Roblox "POST" $kind.Url { New-Form $def } "$($kind.Scope):write"
+			$made = Invoke-Roblox "POST" $kind.Url { New-ItemForm $def } "$($kind.Scope):write"
 			$def.Id = $made.($kind.Id)
 			Write-Host "created: $($def.Name) -> $($def.Id)"
 			Start-Sleep -Milliseconds 500
