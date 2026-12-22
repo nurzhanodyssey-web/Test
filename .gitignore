@@ -56,3 +56,4 @@ ceau/*.mp3
 ceau/*.mp4
 ceau/*.jpg
 __pycache__/
+*.wav
