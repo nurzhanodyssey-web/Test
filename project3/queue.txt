@@ -1,3 +1,4 @@
+h_cop__e
 hotels
 choc
 push1b
@@ -92,3 +93,18 @@ sowhat
 nots
 prison2
 loot3
+carryon__e
+beach_a__e
+t_crash__e
+beach_b__e
+bridge__e
+notbad__e
+h_top__e
+tower64__e
+t_bars__e
+hg_drill__e
+t_queue__e
+papers__e
+t_ladder__e
+row__e
+hg_sneak__e

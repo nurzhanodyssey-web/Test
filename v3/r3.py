@@ -1,5 +1,6 @@
 """Render one 3D shot of video 3:  python3 v3/r3.py <shot_id> [--still F ...] [--n N]
-Every 2nd frame is path traced (EXR with motion vectors); v3/post3.py rebuilds the frames in between."""
+Every 2nd frame is path traced (EXR with motion vectors); v3/post3.py rebuilds the frames in between.
+<shot_id>__e renders the other half of the frames too and weaves them into the finished clip (for shots with fast motion)."""
 import glob
 import importlib
 import json
@@ -53,13 +54,17 @@ def tracks(kit3, N, frames=None):
 def main():
     import kit3
     sid = sys.argv[1]
+    even = sid.endswith("__e")
+    base = sid[:-3] if even else sid
+    if even:
+        os.environ.setdefault("SPP", "4")
     if "--n" in sys.argv:
         N, sh = int(sys.argv[sys.argv.index("--n") + 1]), {}
     else:
-        sh = shot(sid)
+        sh = shot(base)
         N = sh["n"]
     kit3.SHOT = sh
-    fn = find(sid)
+    fn = find(base)
     if fn is None:
         raise SystemExit(f"no scene for {sid}")
     t0 = time.time()
@@ -101,16 +106,22 @@ def main():
     d = f"{OUT}/x/{sid}"
     os.makedirs(d, exist_ok=True)
     json.dump(look, open(f"{d}/look.json", "w"))
-    tr = tracks(kit3, N)
     os.makedirs(f"{OUT}/b", exist_ok=True)
-    json.dump(tr, open(f"{OUT}/b/{sid}.json", "w"))
-    sc.frame_start, sc.frame_end, sc.frame_step = 1, N + 1, 2
+    if not even:
+        json.dump(tracks(kit3, N), open(f"{OUT}/b/{sid}.json", "w"))
+    sc.frame_start, sc.frame_end, sc.frame_step = 1 + even, N + 1 + even, 2
     sc.render.use_overwrite = False
     sc.render.filepath = d + "/"
     t = time.time()
     bpy.ops.render.render(animation=True)
     print(f"rendered {sid} {time.time() - t:.0f}s", flush=True)
+    if even:
+        for f in range(2, N + 3, 2):
+            if os.path.exists(f"{d}/{f:04d}.exr"):
+                os.replace(f"{d}/{f:04d}.exr", f"{d}/{f - 1:04d}.exr")
     subprocess.run([sys.executable, os.path.join(V3, "post3.py"), sid, str(N)], check=True)
+    if even:
+        subprocess.run([sys.executable, os.path.join(V3, "weave3.py"), base], check=True)
 
 
 if __name__ == "__main__":

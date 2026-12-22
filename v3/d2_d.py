@@ -17,6 +17,21 @@ from d2_c import INK, _sil, face  # noqa: F401
 DRED = (196, 16, 22)
 
 
+@functools.lru_cache(8)
+def royal(name, h=None):
+    """3D bust from v3/royal3.py (cut to its outline) or None"""
+    p = os.path.join(kit2.R, "assets", "royal3", f"{name}.png")
+    if not os.path.exists(p):
+        return None
+    q = Image.open(p).convert("RGBA")
+    q = q.crop(q.getchannel("A").point(lambda v: 255 * (v > 40)).getbbox())
+    x = np.asarray(q, np.float32) / 255                                                   # calmer highlights
+    k = 1.32 if name == "clive" else 1.10
+    x = np.dstack([x[..., :3] ** k * (0.93 if name == "clive" else 0.98), x[..., 3:]])
+    q = Image.fromarray((x * 255 + 0.5).astype(np.uint8), "RGBA")
+    return q if h is None else q.resize((round(q.width * h / q.height), h), Image.LANCZOS)
+
+
 @functools.lru_cache(40)
 def medal(name, d=300, crop=(0.1, 0.0, 0.9, 1.0), ring=(212, 166, 70), alt="suit"):
     """round portrait with a gold ring; crop = (x0, y0, x1, y1) of the picture"""
@@ -29,6 +44,15 @@ def medal(name, d=300, crop=(0.1, 0.0, 0.9, 1.0), ring=(212, 166, 70), alt="suit
         k = D_ / min(q.size)
         q = q.resize((math.ceil(q.width * k), math.ceil(q.height * k)), Image.LANCZOS)
         q = q.crop(((q.width - D_) // 2, 0, (q.width - D_) // 2 + D_, D_))
+    elif royal(name) is not None:
+        q = Image.new("RGB", (D_, D_), (222, 214, 196))
+        s = royal(name)
+        s = s.crop((0, 0, s.width, int(s.height * 0.64)))
+        k = D_ * 0.93 / s.height
+        s = s.resize((round(s.width * k), round(s.height * k)), Image.LANCZOS)
+        a = np.asarray(s.getchannel("A"), np.float32)[: int(s.height * 0.45)]
+        cx = float((a.sum(0) * np.arange(a.shape[1])).sum() / a.sum())                    # the face goes to the middle
+        q.paste(s, (round(D_ / 2 - cx), D_ - s.height), s)
     else:
         q = Image.new("RGB", (D_, D_), (206, 210, 218))
         s = _sil(int(D_ * 0.82), alt)
@@ -181,9 +205,10 @@ def _(c):
             c.pic(n, K, 1.04, 1.0, 1.04, kind=lambda u: u)
     else:
         c.pic("lahore1", [(t1, 1.05, 0.5, 0.5), (c.T + 0.4, 1.2, 0.5, 0.45)], 0.8, 0.7)
-        face_ = _sil(700)
-        c.lay(face_, 960, 1080, 1, 0, 1, (0.5, 1.0))
+        q = c.k(t1 + 0.04, 0.5, "back")
+        c.lay(royal("duleep", 860), 900, 1100 + 160 * (1 - q), 1 + 0.035 * (c.t - t1), 0, min(1, q * 2), (0.5, 1.0), (22, 26, 26, 0.5))
     c.vig(0.55, 0.55)
+    c.base(0.62, 300)
     c.cap("maharaja duleep singh, age 10", t1 + 0.06, False, 985, 56)
     ts = c.w("sign") - 0.12
     if c.t > ts:
@@ -650,8 +675,9 @@ def _(c):
             c.pic("clive", [(-0.2, 1.03, 0.5, 0.36), (t1 + 0.5, 1.22, 0.5, 0.26)], 1.05, 1.02, 1.04, box=(x0, 0, x0 + w, H), kind=lambda u: u, minw=1500)
         else:
             c.pic("kolkata", [(-0.2, 1.05, 0.5, 0.5), (t1 + 0.4, 1.2, 0.5, 0.5)], 0.7, 0.7, 1.0)
-            c.lay(_sil(760), 960, 1080, 1, 0, 1, (0.5, 1.0))
+            c.lay(royal("clive", 900), 990, 1110, 1.02 + 0.045 * c.t, 0, 1, (0.5, 1.0), (22, 26, 26, 0.5))
         c.vig(0.55, 0.55)
+        c.base(0.66, 330)
         c.cap("robert clive, 1725–1774", 0.12, False, 985, 58)
         return
     if c.t < t2:

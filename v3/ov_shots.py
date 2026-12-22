@@ -298,15 +298,20 @@ def _(c):
     a, b = c.p("t0"), c.p("t1")
     if a and b:
         dim(c, a, b, "80 m", c.w("eighty") - 0.05, 104, WHT, 78, 0.6, 8)
-    for w, s, ks in (("lights", "electric light", [f"b{k}" for k in range(23)]), ("conditioning", "air conditioning", [f"d{k}" for k in range(23)])):
+    # one lamp and one piece of the pipe, chosen by where they are at the end of the shot
+    for w, s, k0, x1, dy in (("lights", "electric light", "b", 560, 400), ("conditioning", "air conditioning", "d", 1180, 330)):
         t = c.w(w) - 0.25
         if c.t < t:
             continue
-        Q = [c.p(k) for k in ks]
-        Q = [q for q in Q if q and 300 < q[0] < 1620]
-        if Q:
-            q = Q[len(Q) // 3] if w == "lights" else Q[2 * len(Q) // 3]
-            c.lab(s, q[0], q[1] + 330, (q[0], q[1] + 8), WHT, t, 72, "B", 5)
+        end = {}
+        for k, T in c.trk.items():
+            if k[0] == k0 and k[1:].isdigit() and T:
+                q = T[max(T, key=int)]
+                if q:
+                    end[k] = abs(q[0] - x1)
+        q = c.p(min(end, key=end.get))
+        if q:
+            c.lab(s, q[0], q[1] + dy, (q[0], q[1] + 8), WHT, t, 72, "B", 5)
 
 
 @ov("fort_vault")
