@@ -107,7 +107,10 @@ def sprite(img, w, h, loc=(0, 0, 0), col=(1, 1, 1), alpha=1.0, parent=None, name
         nt.links.new(ms.outputs[0], out.inputs[0])
         return m
     m = _mat("Spr_" + img, f)
-    bpy.context.scene.cycles.transparent_max_bounces = 24
+    cy = bpy.context.scene.cycles                                           # a ray must be able to pass all sprites, or thick smoke turns black
+    n_ = min(160, 24 + len(S.get("sprites", [])))
+    cy.transparent_max_bounces = max(cy.transparent_max_bounces, n_)
+    cy.min_transparent_bounces = max(cy.min_transparent_bounces, n_)        # no random stops: they leave dark dots
     o = card(w, h, m, loc, (90, 0, 0), parent, name)
     o.color = (*srgb(col), alpha)
     for a_ in ("visible_shadow", "visible_diffuse", "visible_glossy"):

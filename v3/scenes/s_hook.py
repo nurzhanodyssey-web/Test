@@ -125,7 +125,7 @@ def _studio(N, tgt=(0, 0, 0.6), key=900, rim=500, col=(1, 0.97, 0.92), rough=0.3
 
 def h_toilet(N):
     _studio(N, (0, 0, 0.55), 1300, 420)
-    t = toilet((0, 0, 0.12), 0, 1.5)
+    t = toilet((0, 0, 0.12), 0, 1.5, fine=True)
     cyl(0.72, 0.12, (0, 0.1, 0.06), M("Turn", (0.05, 0.05, 0.055), 0.25, coat=0.5), bevel=0.02, n=72)
     anim(t, "rotation_euler", lambda f: (0, 0, math.radians(-38 + 62 * f / N)))
     light("AREA", (0, -4.5, 3.0), 160, 3.0, (1, 0.95, 0.85), (0, 0, 0.6))

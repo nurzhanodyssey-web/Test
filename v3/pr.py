@@ -69,7 +69,8 @@ def ell(rx, ry, z, n=40, cy=0.0, front=0.0):
 
 
 # ------------------------------------------------------------------ gold toilet
-def toilet(loc=(0, 0, 0), rz=0, s=1.0, mat=None, parent=None, lid=True):
+def toilet(loc=(0, 0, 0), rz=0, s=1.0, mat=None, parent=None, lid=True, fine=False):
+    """fine: more rings on the lid, for close-ups (smooth reflections)"""
     r = root(loc, rz, s, parent, "Toilet")
     m = mat or G()
     dark = M("ToiletIn", (0.55, 0.36, 0.10), 0.2, 0.5, 1.0) if mat is None else mat
@@ -90,8 +91,17 @@ def toilet(loc=(0, 0, 0), rz=0, s=1.0, mat=None, parent=None, lid=True):
     loft(seat + [seat[0]], m, parent=r, cap=False, sub=1, name="Seat")
     if lid:
         e = empty((0, 0.214, 0.430), "Lid", r)
-        L_ = [[(x * k, ((y - 0.203) * k2) * 0.83, z) for x, y, _z in ell(0.190, 0.215, 0, 48, front=0.23)] for k, k2, z in ((0.97, 0.98, 0.0), (1.0, 1.0, 0.004), (1.0, 1.0, 0.014), (0.95, 0.97, 0.021), (0.6, 0.8, 0.026))]
-        loft(L_, m, parent=e, sub=1, name="LidM")
+        prof = ((0.97, 0.98, 0.0), (1.0, 1.0, 0.004), (1.0, 1.0, 0.014), (0.95, 0.97, 0.021), (0.6, 0.8, 0.026))
+        if fine:                                                                    # rings around the middle of the lid
+            up = [(k, 0.005 * (1 - k * k)) for k in (0.04, 0.2, 0.4, 0.58, 0.72, 0.83, 0.91, 0.955)] + [(0.98, 0.0), (0.996, 0.003), (1.0, 0.009), (0.994, 0.015), (0.97, 0.020)] + \
+                [(k, 0.020 + 0.008 * (1 - k * k)) for k in (0.92, 0.84, 0.72, 0.58, 0.4, 0.2, 0.04)]
+            E = [(x, (y - 0.203) * 0.83) for x, y, _z in ell(0.190, 0.215, 0, 96, front=0.23)]
+            my = (min(q[1] for q in E) + max(q[1] for q in E)) / 2
+            loft([[(x * k, my + (y - my) * k, z) for x, y in E] for k, z in up], m, parent=e, sub=0, name="LidM")
+            prof = ()
+        L_ = [[(x * k, ((y - 0.203) * k2) * 0.83, z) for x, y, _z in ell(0.190, 0.215, 0, 48, front=0.23)] for k, k2, z in prof]
+        if L_:
+            loft(L_, m, parent=e, sub=1, name="LidM")
         e.rotation_euler.x = math.radians(-92.5)
         r["lid"] = e.name
     box((0.30, 0.16, 0.10), (0, 0.27, 0.37), m, 0.03, parent=r)

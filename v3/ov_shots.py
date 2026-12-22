@@ -23,9 +23,11 @@ def cnt(c, v0, v1, t0, d, x, y, size=120, col=GRN, fmt=money, shadow=0.55, k="B"
     """number that runs up"""
     if c.t < t0:
         return
+    tip = y + size * 0.62 + 118 * (size / 110)
+    y = max(y, size * 0.82)                                                 # never cut by the upper edge; the arrow gets shorter instead
     c.text(c.count(v0, v1, t0, d, fmt), x, y, size, col, k, t0, shadow=shadow, t1=t1)
     if arrow:
-        c.arrow(x, y + size * 0.62 + 118 * (size / 110), size / 110 * 0.8, t0 + 0.12)
+        c.arrow(x, tip, max(0.35, min(size / 110 * 0.8, (tip - y - size * 0.50) / 125)), t0 + 0.12)
 
 
 def dim(c, a, b, s, t0, size=64, col=WHT, up=54, d=0.45, w=6):
@@ -342,15 +344,19 @@ def _(c):
         p = c.p(f"l{k}")
         if p and 60 < p[0] < W - 60 and p[2] > 0:
             sz = max(26, min(58, 0.20 * p[3]))
-            c.text(s, p[0], p[1], sz, WHT, "B", c.w("protected") - 0.1 + 0.07 * k)
+            q = c.p(f"l{k + 1}") if k < 9 else c.p(f"l{k - 1}")              # a label appears only when its panel has moved clear of the next one
+            if q and abs(q[1] - p[1]) < sz * 0.42 and c.t < t:
+                continue
+            c.text(s, p[0], p[1], sz, WHT, "B", c.w("ten") - 0.12 + 0.05 * k)
     c.text("10 layers of security", W / 2, 120, 104, WHT, "B", t)
 
 
 @ov("aw_dial")
 def _(c):
     t = c.w("hundred") - 0.08
-    cnt(c, 0, 1e8, t, 0.9, W / 2, 150, 150, WHT, lambda v: f"{int(v):,}")
-    c.text("possible codes", W / 2, 268, 76, WHT, "R", c.w("possible") - 0.05)
+    c.base(0.92 * c.k(t - 0.2, 0.4, "io"), 520)
+    cnt(c, 0, 1e8, t, 0.9, W / 2, 850, 160, WHT, lambda v: f"{int(v):,}")
+    c.text("possible codes", W / 2, 985, 80, WHT, "R", c.w("possible") - 0.05)
 
 
 @ov("aw_key")

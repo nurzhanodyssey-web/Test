@@ -44,7 +44,7 @@ MAN = {
     "row": "2 whoosh-slow-soft; 26 swish-soft pan=.3; 45 swish-soft pan=.3 p=1.06; 62 swish-soft pan=.3 p=1.12; 79 swish-soft pan=.3 p=1.18",
     "stairs": rows(17, 5, 5.2, "thunk", -12, 0.35, 0.80, 0.045, (-0.35, 0.6)) + ";" + rows(17, 4, 5.2, "tone-step-1", -8, 0.1, 0.75, 0.0625, (-0.35, 0.6)) + "; 58 whoosh-slow-soft; 100 whoosh-slow-medium -2",
     "h_toilet": "1 shimmer-medium-sparkle +1",
-    "h_cop": "1 whoop; 14 swipe-fast-soft -3",
+    "h_cop": "1 whoop; 9 swipe-fast-soft -3",
     "h_sandw": "0 pop-medium-in; 3 crunch -3",
     "h_nk": "0 whoosh-fast-medium; 3 transform-grow -4; " + rows(11, 38, 2.75, "money-card-tap", -8, 0.2, 0.9, 0.03, (-.4, .4)),
     "h_top": "1 wind +4 dur=3; 8 whoosh-slow-medium; 26 whoosh-slow-soft; 47 shimmer-long-bright +1; 47 boom-drop-soft",
@@ -169,7 +169,7 @@ MAN = {
     "koh": "0 shimmer-long-bright +1",
     "koh_map": "2 shimmer-short-sparkle; 39 swish-soft; 58 swish-soft; 78 swish-soft; 98 swish-soft; 50 shimmer-short-soft -3; 70 shimmer-short-soft -3 p=1.06; 90 shimmer-short-soft -3 p=1.12;"
                "153 knife +5 p=1.2 pan=-.4; 154 cinematic-metal-big -11 p=1.7 pan=-.4; 158 knife +5 p=1.3; 159 cinematic-metal-big -11 p=1.9; 163 knife +5 p=1.25 pan=.4; 164 cinematic-metal-big -11 p=1.8 pan=.4",
-    "duleep": "4 transform-grow -4; 42 transform-fill -2; 42 march -3; 143 foley-paper-slide +2; 151 writing-pen-write +2",
+    "duleep": "91 whoosh-fast-soft -2; 4 transform-grow -4; 42 transform-fill -2; 42 march -3; 143 foley-paper-slide +2; 151 writing-pen-write +2",
     "treaty": "0 foley-paper-slide; " + rows(4, 18, 8.2, "writing-highlighter", 1, 0, .95, .03) + "; 70 swish-soft",
     "tower": "0 mechanical-shutter-light; 30 shimmer-medium-sparkle",
     "asks": "2 swish-soft; 2 shimmer-short-sparkle -2; 57 transform-grow -7; 80 transform-grow -7 p=1.06; 118 transform-grow -7 p=1.12",
