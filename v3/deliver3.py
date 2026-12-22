@@ -29,7 +29,7 @@ COL = ["-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709"
 what = sys.argv[1]
 if what in ("pass1", "pass2"):
     kb = int(MIB * 8388.608 / length() - 256 - 12)                       # video kbit/s that fits
-    v = ["-vf", FIX, "-c:v", "libx264", "-preset", "slow", "-b:v", f"{kb}k", "-maxrate", f"{int(kb * 2.2)}k", "-bufsize", f"{kb * 3}k", "-profile:v", "high", "-g", "48",
+    v = ["-vf", FIX, "-c:v", "libx264", "-preset", "slow" if what == "pass1" else "medium", "-b:v", f"{kb}k", "-maxrate", f"{int(kb * 2.2)}k", "-bufsize", f"{kb * 3}k", "-profile:v", "high", "-g", "48",
          "-passlogfile", OUT + "x264"] + COL
     if what == "pass1":
         run(["-map", "0:v"] + v + ["-pass", "1", "-an", "-f", "null", "/dev/null"], "pass1")
