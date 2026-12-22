@@ -86,6 +86,12 @@ UI.FadeSides = NumberSequence.new({
 	NumberSequenceKeypoint.new(0.78, 0.15),
 	NumberSequenceKeypoint.new(1, 1),
 })
+-- dark enough to read on, fades out only at the right end
+UI.FadeRight = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0.08),
+	NumberSequenceKeypoint.new(0.8, 0.22),
+	NumberSequenceKeypoint.new(1, 1),
+})
 
 ------------------------------------------------------------------------
 -- Screen: a ScreenGui with a root frame designed for 1280 x 720 that scales to any window
@@ -460,16 +466,7 @@ function UI.Counter(parent: Instance?, kind: string, props)
 	local coin = kind == "coin"
 	local color = if coin then C.gold else C.steel
 	local f = New("Frame", { BackgroundColor3 = C.glass, Size = UDim2.fromOffset(190, 32) }, {
-		UI.Gradient(
-			Color3.new(1, 1, 1),
-			Color3.new(1, 1, 1),
-			0,
-			NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.1),
-				NumberSequenceKeypoint.new(0.55, 0.3),
-				NumberSequenceKeypoint.new(1, 1),
-			})
-		),
+		UI.Gradient(Color3.new(1, 1, 1), Color3.new(1, 1, 1), 0, UI.FadeRight),
 	})
 	for k, v in props or {} do
 		f[k] = v
@@ -496,7 +493,7 @@ function UI.Counter(parent: Instance?, kind: string, props)
 	end
 	local extra = UI.Label(f, if coin then "" else "GEARS", {
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -4, 0, 0),
+		Position = UDim2.new(1, -20, 0, 0),
 		Size = UDim2.new(0, 70, 1, -2),
 		TextSize = 12,
 		TextColor3 = if coin then C.green else C.dim,

@@ -121,7 +121,7 @@ local function menu()
 			"TextButton",
 			{ Name = name, LayoutOrder = order, AutoButtonColor = false, Text = "", BackgroundColor3 = C.glass, Size = UDim2.fromOffset(if order == 1 then 186 else 168, if order == 1 then 46 else 36), Parent = list },
 			{
-				UI.Gradient(Color3.new(1, 1, 1), Color3.new(1, 1, 1), 0, NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.6, 0.25), NumberSequenceKeypoint.new(1, 1) })),
+				UI.Gradient(Color3.new(1, 1, 1), Color3.new(1, 1, 1), 0, UI.FadeRight),
 			}
 		)
 		local edge = New("Frame", { BackgroundColor3 = color, Size = UDim2.new(0, 3, 1, 0), Parent = b })

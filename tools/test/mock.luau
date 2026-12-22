@@ -1611,6 +1611,8 @@ end
 ------------------------------------------------------------------------
 -- Virtual physics: lifts slide, characters walk to where the test sends them
 ------------------------------------------------------------------------
+-- Mock.stuckLifts: the servo pushes, but the platform does not move
+local lastHeight = {}
 local function stepSliders(dt: number)
 	for i = #sliders, 1, -1 do
 		local s = sliders[i]
@@ -1621,21 +1623,28 @@ local function stepSliders(dt: number)
 			end
 			continue
 		end
-		local cur, target = s.CurrentPosition, math.clamp(s.TargetPosition, s.LowerLimit, s.UpperLimit)
-		if math.abs(target - cur) < 1e-3 then
+		if s.Enabled and not platform.Anchored and not Mock.stuckLifts then
+			local cur, target = s.CurrentPosition, math.clamp(s.TargetPosition, s.LowerLimit, s.UpperLimit)
+			local d = math.clamp(target - cur, -s.Speed * dt, s.Speed * dt)
+			if math.abs(d) > 1e-3 then
+				s.CurrentPosition = cur + d
+				platform.CFrame += V3.new(0, d, 0)
+			end
+		end
+		-- moved by the servo or by a script: the welded parts and the riders come along
+		local at, half = platform.CFrame.Position, platform.Size / 2
+		local d = at.Y - (lastHeight[s] or at.Y)
+		lastHeight[s] = at.Y
+		if d == 0 then
 			continue
 		end
-		local d = math.clamp(target - cur, -s.Speed * dt, s.Speed * dt)
-		s.CurrentPosition = cur + d
 		local shift = V3.new(0, d, 0)
-		local pcf, half = platform.CFrame, platform.Size / 2
 		for _, c in characters do
-			local rel = c.root.CFrame.Position - pcf.Position
+			local rel = c.root.CFrame.Position - at + shift
 			if math.abs(rel.X) <= half.X and math.abs(rel.Z) <= half.Z and rel.Y > 0 and rel.Y < 7 then
 				c.model:PivotTo(c.root.CFrame + shift)
 			end
 		end
-		platform.CFrame += shift
 		for _, w in platform.Parent:GetDescendants() do
 			if w:IsA("WeldConstraint") and w.Part0 == platform then
 				w.Part1.CFrame += shift

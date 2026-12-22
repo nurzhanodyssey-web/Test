@@ -1,7 +1,8 @@
 -- The real client on the fake Roblox: a bot plays with the mouse, the keys and the buttons.
 --   lune run tools/test/client world [lose] [-v]     a whole run
 --   lune run tools/test/client lobby [-v]            menus, party, solo start
---   add "touch" to play like on a phone
+--   add "touch" to play like on a phone, "friend" for a second player in the world, "leave" if it goes away halfway,
+--   "stuck" if the motors of the lifts do not work
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local Mock = require("./mock")
@@ -13,6 +14,7 @@ local function arg(name: string): boolean
 end
 local mode = if arg("lobby") then "lobby" else "world"
 local touch, lose = arg("touch"), arg("lose")
+local withFriend = arg("friend") and mode == "world"
 Mock.verbose = arg("-v")
 local real = os.clock()
 local ok = true
@@ -24,6 +26,7 @@ local function check(cond, text: string)
 end
 
 Mock.Setup({ world = mode == "world" })
+Mock.stuckLifts = arg("stuck")
 if touch then
 	Mock.game:GetService("UserInputService").TouchEnabled = true
 	Mock.game:GetService("UserInputService").KeyboardEnabled = false
@@ -46,9 +49,10 @@ Mock.data["CleanRobot_v1"] = {
 		workshop = if mode == "world" then { Power = 7, Coins = 5, StartTool = 3, Drone = if lose then 0 else 2, Core = if lose then 0 else 3 } else { Power = 4, Coins = 3 },
 		dailyDay = 0,
 	},
+	u_502 = { wins = 1, xp = 2600, workshop = { Power = 7, StartTool = 3, Drone = 2 } },
 }
 Mock.Run(Mock.serverFolder:FindFirstChild("Main"))
-local player, ctx = Mock.AddPlayer("Ann", { id = 501, touch = touch, joinData = { TeleportData = { team = 1, difficulty = 1 } } })
+local player, ctx = Mock.AddPlayer("Ann", { id = 501, touch = touch, joinData = if mode == "world" then { TeleportData = { team = if withFriend then 2 else 1, difficulty = 1 } } else nil })
 Mock.StartClient(ctx)
 local gui = player.PlayerGui
 local pads = storage
@@ -172,6 +176,13 @@ local function finishTest()
 			print("  sound " .. k .. " " .. n)
 		end
 	end
+	local moved = 0
+	for _, w in Mock.warnings do
+		if string.find(w, "is stuck", 1, true) then
+			moved += 1
+		end
+	end
+	check(moved == 0 or arg("stuck"), "the motors of the lifts work, but " .. moved .. " were replaced")
 	ok = Mock.Summary() and ok
 	print(string.format("%s  (%.0f s of real time, %.0f s of game)", if ok then "ALL OK" else "FAILED", os.clock() - real, Mock.now))
 	process.exit(if ok then 0 else 1)
@@ -344,6 +355,124 @@ if mode == "world" then
 		end)
 	end)
 
+	-- the second player: a bot that sends what its client would send
+	local friend, friendCtx, friendNext, friendCooldown, friendSprays, friendVoted = nil, nil, 0, 0.5, 0, false
+	if withFriend then
+		friend, friendCtx = Mock.AddPlayer("Ben", { id = 502, joinData = { TeleportData = { team = 2, difficulty = 1 } } })
+		Mock.workspace.CurrentCamera = ctx.camera
+		Mock.As(friendCtx, function()
+			storage.Remotes.RunUpdate.OnClientEvent:Connect(function(r)
+				friendCooldown = r.stats and r.stats.cooldown or friendCooldown
+			end)
+			storage.Remotes.Ready:FireServer()
+		end)
+		Mock.As(ctx, function()
+			storage.Remotes.Effect.OnClientEvent:Connect(function(name, d)
+				if name == "Spray" and d.player == friend then
+					friendSprays += 1
+				end
+			end)
+		end)
+	end
+	local function runners(): number
+		local n = 0
+		for _, d in gui:GetDescendants() do
+			if d:IsA("TextLabel") and d.Text == "🏃" and visible(d) then
+				n += 1
+			end
+		end
+		return n
+	end
+	-- is a beam drawn from the tool of the other player?
+	local function friendBeam(): boolean
+		local at = Mock.characters[friend].root.CFrame.Position
+		for _, d in Mock.workspace:GetDescendants() do
+			if d:IsA("Beam") and d.Enabled and d.Attachment0 and (Mock.G.__get(d.Attachment0, "WorldPosition") - at).Magnitude < 7 then
+				return true
+			end
+		end
+		return false
+	end
+	local friendSeen = {}
+	local function friendStep(phase: string)
+		if not friend or not Mock.characters[friend] then
+			return
+		end
+		local scrub = nil
+		if phase == "Chase" then
+			Mock.WalkTo(friend, V3.new(7, 0, 80))
+			friendSeen.runners = math.max(friendSeen.runners or 0, runners())
+		elseif phase == "Clean" and Mock.Attr("ZoneState") == "dirty" then
+			local zone = Mock.Attr("Zone")
+			if arg("leave") and zone == 3 and Mock.Attr("ZoneProgress") > 0.4 then
+				Mock.RemovePlayer(friend, true)
+				friendSeen.left = Mock.now
+				return
+			end
+			for _, d in world.Dirt:GetChildren() do
+				if d:GetAttribute("Zone") == zone then
+					scrub = d -- the last one: Ann takes the nearest
+				end
+			end
+			if scrub and Mock.now >= friendNext then
+				local lift, at = GiantDef.Zones[zone].lift, scrub.CFrame.Position
+				local x = math.clamp(at.X, lift.x - lift.sx / 2 + 1, lift.x + lift.sx / 2 - 1)
+				local z = math.clamp(at.Z, lift.z - lift.sz / 2 + 1, lift.z + lift.sz / 2 - 1)
+				Mock.Put(friend, V3.new(x, math.clamp(at.Y, 4, lift.h), z))
+			end
+			if friendSprays > 4 and not friendSeen.beam then
+				friendSeen.beam = friendBeam()
+			end
+		elseif phase == "Boss" and not lose then
+			Mock.Put(friend, V3.new(34, 3.5, 104))
+			for _, d in world.Hunter:GetDescendants() do
+				if d:IsA("BasePart") and d:GetAttribute("WeakSpot") then
+					scrub = d
+				end
+			end
+		elseif (phase == "Victory" or phase == "Defeat") and not friendVoted and find("EndAgain") then
+			friendVoted = true
+			Mock.As(friendCtx, function()
+				storage.Remotes.EndChoice:FireServer("Again")
+			end)
+			Mock.Wait(0.3)
+			check(said("Ben wants to play again"), "the vote of the other player is on the screen")
+		end
+		if scrub and Mock.now >= friendNext then
+			friendNext = Mock.now + friendCooldown
+			Mock.As(friendCtx, function()
+				storage.Remotes.Scrub:FireServer(scrub)
+			end)
+		end
+	end
+
+	-- off the lift and right under it: after a while it comes down and takes the player along
+	local wasUnder = false
+	local function standUnder()
+		local zone = Mock.Attr("Zone")
+		local lift, model = GiantDef.Zones[zone].lift, world:FindFirstChild("Lift" .. zone)
+		local platform = model and model:FindFirstChild("Platform")
+		if wasUnder or zone < 2 or withFriend or not platform then
+			return
+		end
+		wasUnder = true
+		mouse(false)
+		Mock.WalkTo(player, nil)
+		Mock.Put(player, V3.new(lift.x, platform.CFrame.Position.Y + 3.6, lift.z))
+		key("E", true)
+		local up = Mock.Until(function()
+			return platform.CFrame.Position.Y > 20
+		end, 6, 0.1)
+		key("E", false)
+		check(up, "the lift goes up with the player")
+		Mock.Put(player, V3.new(lift.x, 3.6, lift.z))
+		local taken = Mock.Until(function()
+			return onLift(lift, platform)
+		end, 14, 0.1)
+		check(taken, "the lift takes the player along instead of squeezing")
+		check(platform.CFrame.Position.Y > 3, "it happens in the air, at " .. platform.CFrame.Position.Y)
+	end
+
 	local scriptedSeen, titles = 0, {}
 	local endShot = false
 	local function step()
@@ -353,6 +482,9 @@ if mode == "world" then
 			table.insert(marks, string.format("%s at %.0f s", tostring(phase), Mock.now))
 			lastPhase = phase
 			Mock.WalkTo(player, nil)
+			if friend then
+				Mock.WalkTo(friend, nil)
+			end
 			for k in held do
 				if k == "mouse" then
 					mouse(false)
@@ -372,6 +504,7 @@ if mode == "world" then
 		if not c or not world then
 			return
 		end
+		friendStep(phase)
 		if phase == "Chase" then
 			Mock.WalkTo(player, V3.new(0, 0, 80))
 			look(V3.new(0, 8, 60))
@@ -379,6 +512,7 @@ if mode == "world" then
 		elseif phase == "Clean" then
 			local zone, state = Mock.Attr("Zone"), Mock.Attr("ZoneState")
 			if state == "dirty" then
+				standUnder()
 				buy()
 				local best, bestD = nil, math.huge
 				for _, d in world.Dirt:GetChildren() do
@@ -490,7 +624,14 @@ if mode == "world" then
 	check(player:GetAttribute("Loaded"), "the loading screen closes")
 	check(select(2, find("LoadingScreen")) == 1, "one loading screen while travelling, got " .. select(2, find("LoadingScreen")))
 	local tp = Mock.teleports[1]
-	check(tp and tp.data and tp.data.team == 1, "PLAY AGAIN starts a new world")
+	local together = withFriend and not friendSeen.left
+	check(tp and tp.data and tp.data.team == (if together then 2 else 1), "PLAY AGAIN starts a new world")
+	check(tp and #tp.players == (if together then 2 else 1), "PLAY AGAIN takes everybody who wants it")
+	if withFriend then
+		check(friendSeen.runners == 2, "both players are on the line of the chase, got " .. tostring(friendSeen.runners))
+		check(friendSprays > 20 and friendSeen.beam, string.format("the other player is seen cleaning (%d sprays, beam %s)", friendSprays, tostring(friendSeen.beam)))
+		check(arg("leave") == (friendSeen.left ~= nil), "the other player left halfway")
+	end
 	finishTest()
 end
 

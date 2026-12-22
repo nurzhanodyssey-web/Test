@@ -56,7 +56,7 @@ function WorldServer.Start()
 	local dirtMult, coinMult = 1, 1 -- how much tougher / richer the dirt is than the map builder made it
 	local boostEnd = 0 -- os.clock() when the team coin boost ends
 	local frozen = false
-	local lift = nil
+	local lift, oldLift = nil, nil -- of the zone being cleaned; of the zone before, while it sinks away
 	local runs: { [Player]: any } = {}
 	local ready: { [Player]: boolean } = {}
 	local giantLevels = {}
@@ -729,20 +729,26 @@ function WorldServer.Start()
 			lift.Move(math.clamp(direction, -1, 1))
 		end
 	end)
+	-- Is somebody on it? Who stands under a platform that comes down is put on top of it.
+	local function attend(l): boolean
+		local riding = false
+		for player in runs do
+			local root = rootOf(player)
+			if root and (l.PickUp(player.Character, root) or l.HasRider(root)) then
+				riding = true
+			end
+		end
+		return riding
+	end
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
+			if oldLift and oldLift.platform.Parent then
+				attend(oldLift) -- sinks because its zone is done
+			end
 			local l = lift
 			if l and not l.removed then
-				local riding = false
-				for player in runs do
-					local root = rootOf(player)
-					if root and l.HasRider(root) then
-						riding = true
-						break
-					end
-				end
-				if riding then
+				if attend(l) then
 					l.lastRider = os.clock()
 				elseif os.clock() - l.lastRider > 7 and l.slider.TargetPosition > 0.5 then
 					l.Move(-1) -- nobody on it: come down for the others
@@ -1058,7 +1064,7 @@ function WorldServer.Start()
 			end
 			effectAll("ZoneDone", { zone = zone, coins = coins, text = def.repaired })
 			lift.Remove(1.2)
-			lift = nil
+			oldLift, lift = lift, nil
 			task.wait(2.6)
 		end
 	end

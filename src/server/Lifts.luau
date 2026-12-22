@@ -3,6 +3,7 @@
 -- Only the lift of the zone being cleaned exists; when the zone is done it sinks and fades away
 -- and the next one rises next to the next zone.
 -- Riders hold E / Q (or the on-screen buttons); a PrismaticConstraint servo moves the platform.
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Build = require(script.Parent.Build)
@@ -13,6 +14,7 @@ local V = Vector3.new
 local FRAME = Color3.fromRGB(46, 50, 60)
 local STRIPE = Color3.fromRGB(255, 196, 40)
 local SPEED = 10 -- studs per second
+local REST = 1.1 -- height of the platform's centre when it lies on the pad
 
 -- Pylon side (the side of the platform the pylon stands on, away from the giant).
 local DIRS = {
@@ -88,7 +90,7 @@ function Lifts.Create(parent: Instance, id: number, def, accent: Color3)
 	-- fixed anchor + the moving platform
 	local anchor = Build.Box(model, V(1, 1, 1), CFrame.new(center + V(0, 0.5, 0)), FRAME, Enum.Material.Metal, { Transparency = 1, CanCollide = false, CanQuery = false, Name = "Anchor" })
 	anchor:SetAttribute("BaseTransparency", 1)
-	local platform = Build.Box(model, V(def.sx, 1, def.sz), CFrame.new(center + V(0, 1.1, 0)), Color3.fromRGB(70, 76, 88), Enum.Material.DiamondPlate, { Anchored = false, Name = "Platform" })
+	local platform = Build.Box(model, V(def.sx, 1, def.sz), CFrame.new(center + V(0, REST, 0)), Color3.fromRGB(70, 76, 88), Enum.Material.DiamondPlate, { Anchored = false, Name = "Platform" })
 	platform.CustomPhysicalProperties = PhysicalProperties.new(5, 1, 0, 1, 1)
 	platform:SetAttribute("LiftId", id)
 	local function weld(p: BasePart)
@@ -174,6 +176,43 @@ function Lifts.Create(parent: Instance, id: number, def, accent: Color3)
 		removed = false,
 		lastRider = os.clock(),
 	}
+	local function height(): number
+		return platform.Position.Y - REST
+	end
+
+	-- Safety net: if the servo does not get the platform where it should go (something is in the way),
+	-- the platform is anchored and moved step by step, so the cleaning can always go on.
+	local function takeOver()
+		warn(string.format("Lift %d is stuck at %.1f, moving it without the servo", id, height()))
+		slider.Enabled = false
+		platform.Anchored = true
+		local loop
+		loop = RunService.PreSimulation:Connect(function(dt: number)
+			if not platform.Parent then
+				loop:Disconnect()
+				return
+			end
+			local y = height()
+			local step = math.clamp(slider.TargetPosition - y, -SPEED * dt, SPEED * dt)
+			platform.AssemblyLinearVelocity = V(0, step / dt, 0) -- takes the riders along
+			if step ~= 0 then
+				platform.CFrame = CFrame.new(center + V(0, REST + y + step, 0)) -- the welded parts follow
+			end
+		end)
+	end
+	task.spawn(function()
+		local last, still = 0, 0
+		while still < 3 do
+			task.wait(0.5)
+			if lift.removed or not platform.Parent then
+				return
+			end
+			local y = height()
+			still = if math.abs(slider.TargetPosition - y) > 1 and math.abs(y - last) < 0.3 then still + 1 else 0
+			last = y
+		end
+		takeOver()
+	end)
 
 	-- direction: 1 = up, -1 = down, 0 = stop where it is
 	function lift.Move(direction: number)
@@ -185,7 +224,7 @@ function Lifts.Create(parent: Instance, id: number, def, accent: Color3)
 		elseif direction < 0 then
 			slider.TargetPosition = 0
 		else
-			slider.TargetPosition = math.clamp(slider.CurrentPosition, 0, def.h)
+			slider.TargetPosition = math.clamp(height(), 0, def.h)
 		end
 	end
 
@@ -196,6 +235,21 @@ function Lifts.Create(parent: Instance, id: number, def, accent: Color3)
 		end
 		local d = root.Position - platform.Position
 		return math.abs(d.X) <= def.sx / 2 + 1 and math.abs(d.Z) <= def.sz / 2 + 1 and d.Y > 0 and d.Y < 7.5
+	end
+
+	-- The platform comes down on this character: put it on top instead of squeezing it.
+	function lift.PickUp(character: Model, root: BasePart): boolean
+		if not platform.Parent or slider.TargetPosition > height() - 0.5 then
+			return false
+		end
+		local d = root.Position - platform.Position
+		if math.abs(d.X) > def.sx / 2 + 1 or math.abs(d.Z) > def.sz / 2 + 1 or d.Y > 0 or d.Y < -9 then
+			return false
+		end
+		local x = math.clamp(d.X, 2 - def.sx / 2, def.sx / 2 - 2)
+		local z = math.clamp(d.Z, 2 - def.sz / 2, def.sz / 2 - 2)
+		character:PivotTo(root.CFrame.Rotation + platform.Position + V(x, 4, z))
+		return true
 	end
 
 	prompt.Triggered:Connect(function()
@@ -210,7 +264,7 @@ function Lifts.Create(parent: Instance, id: number, def, accent: Color3)
 		prompt.Enabled = false
 		slider.TargetPosition = 0
 		local t = seconds or 1.5
-		local wait = math.clamp(slider.CurrentPosition / SPEED, 0, 9) + 0.6
+		local wait = math.clamp(height() / SPEED, 0, 9) + 0.6
 		task.delay(wait, function()
 			if model.Parent then
 				fade(model, false, t)

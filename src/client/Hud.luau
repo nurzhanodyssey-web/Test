@@ -39,16 +39,7 @@ local function playerCard(mode: string)
 		card.Position = UDim2.fromOffset(16, inset + 8)
 	end)
 	New("Frame", { Name = "Shade", BackgroundColor3 = C.glass, Position = UDim2.fromOffset(22, 1), Size = UDim2.fromOffset(200, 45), Parent = card }, {
-		UI.Gradient(
-			Color3.new(1, 1, 1),
-			Color3.new(1, 1, 1),
-			0,
-			NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.2),
-				NumberSequenceKeypoint.new(0.6, 0.4),
-				NumberSequenceKeypoint.new(1, 1),
-			})
-		),
+		UI.Gradient(Color3.new(1, 1, 1), Color3.new(1, 1, 1), 0, UI.FadeRight),
 	})
 	-- level: a tilted square with the number
 	local badge = New("Frame", {

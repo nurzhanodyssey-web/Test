@@ -48,9 +48,9 @@ end
 ------------------------------------------------------------------------
 -- Dirt of the current zone
 ------------------------------------------------------------------------
-local patches, patchZone = {}, 0
+local patches, patchZone, collected = {}, 0, 0
 local function collect(zone: number)
-	patches, patchZone = {}, zone
+	patches, patchZone, collected = {}, zone, os.clock()
 	local world = Workspace:FindFirstChild("World")
 	local dirt = world and world:FindFirstChild("Dirt")
 	if not dirt then
@@ -109,8 +109,8 @@ local function findTarget()
 	local me = root.Position
 	if phase == "Clean" and attr("ZoneState") == "dirty" then
 		local zone = attr("Zone")
-		if patchZone ~= zone then
-			collect(zone)
+		if patchZone ~= zone or os.clock() - collected > 5 then
+			collect(zone) -- again now and then: on a slow connection some of the dirt comes late
 		end
 		local range = run.stats.range + 3
 		local best, bestScore = nil, if free then math.huge else 0.62
