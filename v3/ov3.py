@@ -260,6 +260,14 @@ class Cv:
         A = np.asarray(self.im.convert("RGB"), np.float32) * (1 - r)[:, None, None]
         self.im = Image.fromarray(A.astype(np.uint8)).convert(self.im.mode)
 
+    def roof(self, a=0.6, h=360):
+        """darker upper edge for a white number on a busy picture"""
+        r = np.zeros(H, np.float32)
+        u = np.linspace(1, 0, h, dtype=np.float32)
+        r[:h] = a * np.clip(1.6 * u, 0, 1) ** 2 * (3 - 2 * np.clip(1.6 * u, 0, 1))
+        A = np.asarray(self.im.convert("RGB"), np.float32) * (1 - r)[:, None, None]
+        self.im = Image.fromarray(A.astype(np.uint8)).convert(self.im.mode)
+
     def cap(self, s, t0=0.15, pin=False, y=985, size=50, x=W / 2, t1=None):
         """who / where caption at the bottom: white lowercase letters, red map pin for places"""
         if self.t < t0:

@@ -209,7 +209,7 @@ def _(c):
 def _(c):
     p = c.p("hole")
     if c.t > c.w("plumbed") - 0.05:
-        c.note("still plumbed in", 480, 200, c.w("plumbed") - 0.1, 92, 4)
+        c.note("still plumbed in", 425, 170, c.w("plumbed") - 0.1, 88, 4)
 
 
 @ov("t_bars")
@@ -589,7 +589,8 @@ def _(c):
     t = c.w("twelve") - 0.08
     n = int(round(1200 * c.k(t, 0.8, "out")))
     if c.t > t:
-        c.text(f"{n:,}{'+' if n >= 1200 else ''} pairs", W / 2, 150, 150, WHT, "B", t)
+        c.roof(0.72 * c.k(t, 0.3, "out"), 400)
+        c.text(f"{n:,}{'+' if n >= 1200 else ''} pairs", W / 2, 150, 160, WHT, "B", t)
 
 
 @ov("ma_ladder")
@@ -614,15 +615,15 @@ def _(c):
 # ------------------------------------------------------------------ koh-i-noor, india
 @ov("koh")
 def _(c):
-    c.text("koh-i-noor", W / 2, 150, 170, WHT, "B", c.w("Koh") - 0.10)
-    c.text("105.6 carats", W / 2, 290, 74, (206, 220, 244), "R", c.w("Koh") + 0.25)
+    c.text("koh-i-noor", W / 2, 885, 170, WHT, "B", c.w("Koh") - 0.10)
+    c.text("105.6 carats", W / 2, 1010, 70, WHT, "R", c.w("Koh") + 0.25)
 
 
 @ov("souvenir")
 def _(c):
     p, q = c.p("dia"), c.p("ind")
-    if p:
-        c.lab("just a souvenir", p[0] + 380, p[1] - 200, (p[0] + 0.25 * p[3], p[1] - 0.12 * p[3]), INK, c.w("souvenir") - 0.10, 84, "B", 6)
+    if p and c.t < c.w("real"):
+        c.text("just a souvenir", p[0] + 10, p[1] + 0.95 * p[3] + 45, 100, INK, "B", c.w("souvenir") - 0.10, shadow=0.0)    # under the stone
     if q:
         c.note("the real theft", q[0] + 60, q[1] - 0.55 * q[3], c.w("everything") - 0.10, 120, 4)
 
