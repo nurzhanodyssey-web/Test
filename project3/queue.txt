@@ -93,6 +93,8 @@ sowhat
 nots
 prison2
 loot3
+aw_key__e
+aw_leo__e
 t_bars__e
 t_crash__e
 carryon__e

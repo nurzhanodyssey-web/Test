@@ -362,7 +362,7 @@ def _(c):
 @ov("aw_key")
 def _(c):
     a, b = c.p("a"), c.p("b")
-    dim(c, a, b, "1 foot (30 cm)", c.w("foot") - 0.10, 92, WHT, 72)
+    dim(c, (a[0], a[1] - 62), (b[0] + 30, b[1] - 62), "1 foot (30 cm)", c.w("foot") - 0.10, 92, WHT, 72)
 
 
 @ov("aw_sens")

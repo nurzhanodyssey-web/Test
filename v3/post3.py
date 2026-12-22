@@ -17,6 +17,7 @@ V3 = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(V3)
 OUT = os.path.join(R, "renders3")
 W, H = 1920, 1080
+FAR = 25.0                                                               # metres; behind this there are only clouds, sky and towers
 cv2.setNumThreads(2)
 
 
@@ -146,6 +147,13 @@ def clean(c, z, mx, my):
         for x in range(w):
             z0, m0, m1 = z[y, x], mx[y, x], my[y, x]
             lim, up = z0 / 1.02 - 0.03, z0 * 1.02 + 0.03
+            if z0 > FAR:                                                 # sky: only next to something close
+                nr = False
+                for r in range(max(0, y - 3), min(h, y + 4), 3):
+                    for q in range(max(0, x - 3), min(w, x + 4), 3):
+                        nr = nr or z[r, q] < FAR
+                if not nr:
+                    continue
             r1, r2 = 0.0, 0.0                                            # relative motion of a nearer / a farther surface close by
             for r in range(max(0, y - 3), min(h, y + 4)):
                 for q in range(max(0, x - 3), min(w, x + 4)):
@@ -199,7 +207,7 @@ def pick(o, c, z, dx, dy, ez, mv):
     h, w = z.shape
     for y in range(h):
         for x in range(w):
-            if mv[y, x] < 1.0:
+            if mv[y, x] < 1.0 or ez[y, x] > FAR:
                 continue
             u, v = x + dx[y, x], y + dy[y, x]
             i, j = int(np.floor(u)), int(np.floor(v))
@@ -227,6 +235,59 @@ def spread(dx, dy, r=3):
     return np.hypot(cv2.dilate(dx, k) - cv2.erode(dx, k), cv2.dilate(dy, k) - cv2.erode(dy, k)).astype(np.float32)
 
 
+@nb.njit(cache=True)
+def grow(X, Y, Z, edge, rad=14):
+    """clouds far away have wide soft edges: the pixels around them move along with them, less and less with the distance"""
+    h, w = Z.shape
+    X2, Y2, Z2 = X.copy(), Y.copy(), Z.copy()
+    for y in range(h):
+        for x in range(w):
+            if not edge[y, x] or Z[y, x] < FAR:
+                continue
+            best = 1e9
+            for r in range(max(0, y - rad), min(h, y + rad + 1)):
+                for q in range(max(0, x - rad), min(w, x + rad + 1)):
+                    zz = Z[r, q]
+                    if zz > FAR and zz < Z[y, x] * 0.97:
+                        d = (r - y) ** 2 + (q - x) ** 2
+                        if d < best and d <= rad * rad:
+                            best = d
+                            k = min(1.0, (rad - d ** 0.5) / (rad - 5.0))
+                            X2[y, x], Y2[y, x], Z2[y, x] = X[y, x] + k * (X[r, q] - X[y, x]), Y[y, x] + k * (Y[r, q] - Y[y, x]), zz
+    return X2, Y2, Z2
+
+
+def soft_far(X, Y, Z):
+    if not ((Z > FAR) & (Z < 5000)).any():
+        return X, Y, Z
+    lo = cv2.erode(np.where(Z > FAR, Z, 1e12).astype(np.float32), np.ones((29, 29), np.uint8))
+    return grow(X, Y, Z, ((Z > FAR) & (lo < Z * 0.97)).astype(np.uint8))
+
+
+def drift(az, bz, ok):
+    """how much farther the same surfaces are in B than in A (things come closer or move away): local median over about 40 pixels"""
+    h, w = az.shape
+    k = 8
+    H_, W_ = (h + k - 1) // k, (w + k - 1) // k
+    q = np.full((H_ * k, W_ * k), np.nan, np.float32)
+    q[:h, :w] = np.where(ok, bz - az, np.nan)
+    q = np.sort(q.reshape(H_, k, W_, k).transpose(0, 2, 1, 3).reshape(H_, W_, k * k), 2)      # nan goes to the end
+    n = np.isfinite(q).sum(2)
+    m = np.take_along_axis(q, np.maximum(n // 2 - (n > 0), 0)[..., None], 2)[..., 0]
+    m = cv2.medianBlur(np.where(n > 6, m, 0).astype(np.float32), 5)
+    return cv2.resize(m, (W_ * k, H_ * k), interpolation=cv2.INTER_LINEAR)[:h, :w]
+
+
+def feather(k, r=9):
+    """weight that fades out towards places where this picture cannot be used, so that no seam is left"""
+    return k * (0.002 + cv2.blur(k, (2 * r + 1, 2 * r + 1)) ** 4)
+
+
+def stray(k):
+    """thin lines and dots: distance from the local median"""
+    return np.abs(k - cv2.medianBlur(np.minimum(k, 4).astype(np.float32), 5)).max(2)
+
+
 def between(A, B):
     """frame exactly between two rendered ones"""
     (ca, va, za), (cb, vb, zb) = A, B
@@ -237,25 +298,39 @@ def between(A, B):
     ax, ay, az, ah = tidy(*carry(za, *fa))
     bx, by, bz, bh = tidy(*carry(zb, *fb))
     ax, ay, bx, by = (cv2.medianBlur(k, 5) for k in (ax, ay, bx, by))
+    (ax, ay, az), (bx, by, bz) = soft_far(ax, ay, az), soft_far(bx, by, bz)
+    mv = np.maximum(spread(ax, ay, 5), spread(bx, by, 5)) * (np.minimum(az, bz) < FAR)
     a = pick(sample(ca, -ax, -ay), ca, za, -ax, -ay, az, spread(ax, ay, 5))
     b = pick(sample(cb, -bx, -by), cb, zb, -bx, -by, bz, spread(bx, by, 5))
-    near = np.minimum(np.where(ah, 1e12, az), np.where(bh, 1e12, bz))
-    ka = ((~ah) & (az <= near * 1.03 + 0.05)).astype(np.float32)
-    kb = ((~bh) & (bz <= near * 1.03 + 0.05)).astype(np.float32)
+    # which of the two shows the nearest surface: depths are first brought to the middle moment
+    o = drift(az, bz, (~ah) & (~bh) & (np.abs(bz - az) < 0.06 * np.minimum(az, bz)))
+    za2, zb2 = az + o / 2, bz - o / 2
+    near = np.minimum(np.where(ah, 1e12, za2), np.where(bh, 1e12, zb2))
+    lim = near + 0.0016 * near + 0.005 + 0.14 * np.abs(o)
+    ka, kb = (cv2.medianBlur(((~h) & (z <= lim)).astype(np.uint8), 3).astype(np.float32) * (~h) for z, h in ((za2, ah), (zb2, bh)))
     both = ah & bh
     if both.any():                                                       # seen in neither: trust the frame that really shows the far surface there
         ua = (sample(za, -ax, -ay) > az * 0.93).astype(np.float32)
         ub = (sample(zb, -bx, -by) > bz * 0.93).astype(np.float32)
         ka[both], kb[both] = (ua + 0.02)[both], (ub + 0.02)[both]
-    wa, wb = cv2.blur(ka, (3, 3)) * ka, cv2.blur(kb, (3, 3)) * kb
-    none = wa + wb < 1e-3
+    wa, wb = feather(ka), feather(kb)
+    none = wa + wb < 1e-6
     wa[none], wb[none] = ka[none] + 0.01, kb[none] + 0.01
+    # a stray silhouette line in one of the two: use the other one
+    ra, rb = stray(a), stray(b)
+    t = 0.010 + 0.08 * np.minimum(a.mean(2), b.mean(2))
+    g = (mv > 1.0) & (ka > 0.5) & (kb > 0.5)
+    wa[g & (ra > t) & (ra > 2.5 * rb)] *= 0.05
+    wb[g & (rb > t) & (rb > 2.5 * ra)] *= 0.05
     s = wa + wb
     m = (a * (wa / s)[..., None] + b * (wb / s)[..., None]).astype(np.float32)
-    # soften rebuilt silhouettes that move fast (their anti-aliasing was taken off above)
-    mv = np.maximum(spread(ax, ay), spread(bx, by))
-    e = np.clip((mv - 2.0) / 3.0, 0, 1) * 0.85
-    return m + (cv2.GaussianBlur(m, (3, 3), 0.75) - m) * e[..., None]
+    # single dots that are left next to moving edges
+    m3 = cv2.medianBlur(np.minimum(m, 4).astype(np.float32), 3)
+    t = 0.008 + 0.06 * m3.mean(2)
+    m += (m3 - m) * (np.clip((mv - 0.3) / 0.7, 0, 1) * np.clip((np.abs(m - m3).max(2) - t) / t, 0, 1))[..., None]
+    # soften rebuilt silhouettes that move (their anti-aliasing was taken off above)
+    e = np.clip((np.maximum(spread(ax, ay), spread(bx, by)) - 1.2) / 1.5, 0, 1) * np.where(near < FAR, 0.7, 0.35).astype(np.float32)
+    return (m + (cv2.GaussianBlur(m, (3, 3), 0.75) - m) * e[..., None]).astype(np.float32)
 
 
 _GX = _GY = None
