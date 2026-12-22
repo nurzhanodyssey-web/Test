@@ -3,7 +3,7 @@
 -- party is teleported to its own new world. Also: workshop, goals, daily gift, store, leaderboard.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TeleportService = game:GetService("TeleportService")
+
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -17,6 +17,7 @@ local LobbyBuilder = require(script.Parent.LobbyBuilder)
 local Meta = require(script.Parent.Meta)
 local Store = require(script.Parent.Store)
 local Tags = require(script.Parent.Tags)
+local Teleports = require(script.Parent.Teleports)
 
 local LobbyServer = {}
 
@@ -78,6 +79,11 @@ function LobbyServer.Start()
 			player:LoadCharacter()
 		end
 		Meta.Send(player)
+		local sent = player:GetJoinData().TeleportData
+		if type(sent) == "table" and sent.difficulty then
+			Teleports.UseOldWay()
+			notify(player, "Roblox opened the wrong server. Please start again!", "bad")
+		end
 	end
 
 	Store.Start({
@@ -140,7 +146,6 @@ function LobbyServer.Start()
 		party.launchAt = nil
 		party.setupAt = nil
 		party.full = nil
-		party.code = nil
 		party.max = Config.Party.maxPlayers
 		party.difficulty = 1
 		party.friends = false
@@ -156,98 +161,21 @@ function LobbyServer.Start()
 		return best
 	end
 
-	local function reserve(): string
-		local ok, code = pcall(function()
-			return (TeleportService:ReserveServerAsync(game.PlaceId))
-		end)
-		if not ok then
-			code = (TeleportService:ReserveServer(game.PlaceId))
-		end
-		return code
-	end
-
-	-- Asks Roblox for the world's server early, so START does not have to wait for it.
-	local function prepare(party)
-		party.code = nil
-		local token = {}
-		party.token = token
-		task.spawn(function()
-			local ok, code = pcall(reserve)
-			if ok and party.token == token then
-				party.code = code
-			end
-		end)
-	end
-
-	local function present(list: { Player })
-		local out = {}
-		for _, p in list do
-			if p.Parent == Players then
-				table.insert(out, p)
-			end
-		end
-		return out
-	end
-
 	-- trailer: the owner films the game, see Trailer.luau
-	local function launch(team: { Player }, difficulty: number, party, trailer: boolean?)
+	local function launch(team: { Player }, difficulty: number, trailer: boolean?)
 		for _, p in team do
 			busy[p] = true
 			remote.Teleporting:FireClient(p, { to = "World", team = #team, difficulty = difficulty })
 		end
 		task.spawn(function()
 			DataService.SaveAll(team)
-			local ok, err = false, nil
-			for attempt = 1, 3 do
-				team = present(team)
-				if #team == 0 then
-					return
-				end
-				ok, err = pcall(function()
-					local code = party and party.code or reserve()
-					local options = Instance.new("TeleportOptions")
-					options.ReservedServerAccessCode = code
-					options:SetTeleportData({ team = #team, difficulty = difficulty, trailer = trailer })
-					TeleportService:TeleportAsync(game.PlaceId, team, options)
-				end)
-				if ok then
-					break
-				end
-				warn("[Lobby] teleport failed, attempt", attempt, err)
-				if party then
-					party.code = nil
-				end
-				task.wait(1)
-			end
-			if ok then
-				task.wait(40) -- still here after that: let them try again
-			end
-			for _, p in present(team) do
-				busy[p] = nil
-				remote.Teleporting:FireClient(p, { to = "" })
-				if not ok then
-					notify(p, "Could not open the world (it works only in the published game). Try again!", "bad")
-				end
-			end
+			Teleports.Send(team, true, { difficulty = difficulty, trailer = trailer })
 		end)
 	end
-
-	local retries: { [Player]: number } = {}
-	TeleportService.TeleportInitFailed:Connect(function(player: Player, _result, message, placeId, options)
-		retries[player] = (retries[player] or 0) + 1
-		if retries[player] <= 2 and placeId and options then
-			task.wait(1.5)
-			local ok = player.Parent == Players and pcall(function()
-				TeleportService:TeleportAsync(placeId, { player }, options)
-			end)
-			if ok then
-				return
-			end
-		end
-		retries[player] = nil
+	Teleports.Start(function(player: Player, reason: string)
 		busy[player] = nil
 		remote.Teleporting:FireClient(player, { to = "" })
-		notify(player, "Teleport failed: " .. tostring(message), "bad")
+		notify(player, reason, "bad")
 	end)
 
 	local function open(party, max: number, difficulty: number, friends: boolean)
@@ -257,7 +185,6 @@ function LobbyServer.Start()
 		party.friends = friends
 		party.full = nil
 		party.launchAt = os.clock() + (if party.max == 1 then Config.Party.soloSeconds else Config.Party.waitSeconds)
-		prepare(party)
 		changed = true
 	end
 
@@ -339,11 +266,11 @@ function LobbyServer.Start()
 			changed = true
 		end
 		local tier = if type(difficulty) == "number" and difficulty == difficulty then math.floor(difficulty) else 1
-		launch({ player }, math.clamp(tier, 1, Config.MaxDifficulty(bestWins({ player }))), nil)
+		launch({ player }, math.clamp(tier, 1, Config.MaxDifficulty(bestWins({ player }))))
 	end
 	function actions.Trailer(player)
 		if Config.IsOwner(player) and not partyOf(player) then
-			launch({ player }, 1, nil, true)
+			launch({ player }, 1, true)
 		end
 	end
 
@@ -451,7 +378,7 @@ function LobbyServer.Start()
 			if t >= party.launchAt then
 				party.state = "launch"
 				changed = true
-				launch(table.clone(party.members), party.difficulty, party)
+				launch(table.clone(party.members), party.difficulty)
 			end
 		end
 	end
@@ -542,7 +469,6 @@ function LobbyServer.Start()
 		busy[player] = nil
 		ignored[player] = nil
 		warned[player] = nil
-		retries[player] = nil
 		friendship[player] = nil
 		DataService.Release(player)
 	end)

@@ -26,7 +26,8 @@
 | `src/shared/DirtGen.luau`, `DirtData.luau` | Пятна грязи (`DirtData` создаёт `tools/bake_dirt.luau`) |
 | `src/shared/Products.luau` | Всё, что продаётся за робуксы. `id = 0`: предмет ещё не создан, в магазине написано SOON |
 | `src/server/Main.server.luau` | Решает, лобби это или мир |
-| `src/server/LobbyServer.luau`, `LobbyBuilder.luau` | Лобби: квадраты, команды, бронь серверов, карта |
+| `src/server/LobbyServer.luau`, `LobbyBuilder.luau` | Лобби: квадраты, команды, карта |
+| `src/server/Teleports.luau` | Отправляет команду в её собственный мир и обратно в лобби |
 | `src/server/WorldServer.luau`, `WorldBuilder.luau`, `Lifts.luau` | Мир: все этапы, карта, подъёмники |
 | `src/server/DataService.luau`, `Meta.luau`, `Store.luau` | Сохранения, мастерская и цели, покупки |
 | `src/client/` | Интерфейс, управление, эффекты, звуки, кат-сцены, движение роботов |
@@ -87,10 +88,12 @@ lune run tools/test/lobby                    # квадраты, команды,
 lune run tools/test/world 3 win              # сервер мира: 3 игрока, победа (ещё: 1 lose, 2 hard)
 lune run tools/test/client world touch       # весь мир глазами игрока с телефоном
 lune run tools/test/client lobby
+lune run tools/test/teleport                 # команда попадает на один сервер, даже если Roblox ошибся
 lune run tools/test/save                     # прогресс записан, даже если сервер сразу закрылся
 lune run tools/test/trailer                  # режим съёмки
 lune run tools/test/path                     # до каждого пятна грязи можно дотянуться
 lune run tools/bake_dirt check               # пятна совпадают с роботом
+lune run tools/test/api                      # всё, чем пользуется игра, есть в сегодняшней версии Roblox (нужен интернет)
 ```
 
 Картинки сцен: `lune run tools/test/client world shot=Boss+20:fight`, потом `lune run tools/view/server`

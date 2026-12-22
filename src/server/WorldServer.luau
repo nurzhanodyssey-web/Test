@@ -8,7 +8,7 @@
 -- World state is published as attributes of ReplicatedStorage; personal state goes through remotes.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TeleportService = game:GetService("TeleportService")
+
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
@@ -25,6 +25,7 @@ local Lifts = require(script.Parent.Lifts)
 local Meta = require(script.Parent.Meta)
 local Store = require(script.Parent.Store)
 local Tags = require(script.Parent.Tags)
+local Teleports = require(script.Parent.Teleports)
 local WorldBuilder = require(script.Parent.WorldBuilder)
 
 local WorldServer = {}
@@ -1294,50 +1295,16 @@ function WorldServer.Start()
 			remote.Teleporting:FireClient(p, { to = to, team = #group, difficulty = nextDifficulty or 1 })
 		end
 		DataService.SaveAll(group)
-		local ok, err = false, nil
-		for _ = 1, 3 do
-			ok, err = pcall(function()
-				local options = Instance.new("TeleportOptions")
-				if to == "World" then
-					local reserved, code = pcall(function()
-						return (TeleportService:ReserveServerAsync(game.PlaceId))
-					end)
-					options.ReservedServerAccessCode = if reserved then code else (TeleportService:ReserveServer(game.PlaceId))
-					options:SetTeleportData({ team = #group, difficulty = nextDifficulty })
-				else
-					options:SetTeleportData({ from = "World" }) -- no fly-by for people who come back
-				end
-				TeleportService:TeleportAsync(game.PlaceId, group, options)
-			end)
-			if ok then
-				return
-			end
-			warn("[World] teleport failed:", err)
-			task.wait(1)
-		end
-		for _, p in group do
-			leaving[p] = nil
-			if p.Parent then
-				remote.Teleporting:FireClient(p, { to = "" })
-				notify(p, "Could not teleport (works only in the published game).", "bad")
-			end
+		if to == "World" then
+			Teleports.Send(group, true, { difficulty = nextDifficulty })
+		else
+			Teleports.Send(group, false, { from = "World" }) -- no fly-by for people who come back
 		end
 	end
-	local retries: { [Player]: number } = {}
-	TeleportService.TeleportInitFailed:Connect(function(player: Player, _result, message, placeId, options)
-		retries[player] = (retries[player] or 0) + 1
-		if retries[player] <= 2 and placeId and options then
-			task.wait(1.5)
-			local ok = player.Parent == Players and pcall(function()
-				TeleportService:TeleportAsync(placeId, { player }, options)
-			end)
-			if ok then
-				return
-			end
-		end
+	Teleports.Start(function(player: Player, reason: string)
 		leaving[player] = nil
 		remote.Teleporting:FireClient(player, { to = "" })
-		notify(player, "Teleport failed: " .. tostring(message), "bad")
+		notify(player, reason, "bad")
 	end)
 
 	local function sendVotes()

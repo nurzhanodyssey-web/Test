@@ -24,13 +24,13 @@ local real = os.clock()
 
 local bots = {}
 local remotes
-local function join(name: string, saved)
+local function join(name: string, saved, joinData)
 	local id = 7000 + #bots
 	if saved then
 		Mock.data["CleanRobot_v1"] = Mock.data["CleanRobot_v1"] or {}
 		Mock.data["CleanRobot_v1"]["u_" .. id] = saved
 	end
-	local p, ctx = Mock.AddPlayer(name, { id = id })
+	local p, ctx = Mock.AddPlayer(name, { id = id, joinData = joinData })
 	local bot = { player = p, ctx = ctx, notes = {} }
 	table.insert(bots, bot)
 	Mock.As(ctx, function()
@@ -122,7 +122,7 @@ print(string.format("  full party starts %.1f s after it is full", Mock.now - t0
 local tp = Mock.teleports[1]
 if tp then
 	check(#tp.players == 2 and tp.data.team == 2 and tp.data.difficulty == 2, "teleport data")
-	check(tp.code ~= nil, "a reserved server is used")
+	check(tp.world ~= nil and tp.code == nil, "the team gets its own server")
 	check(anna.teleporting and anna.teleporting.to == "World", "the loading screen is shown")
 end
 Mock.Wait(4)
@@ -140,6 +140,7 @@ Mock.Until(function()
 	return #Mock.teleports == 2
 end, 10, 0.1)
 check(#Mock.teleports == 2, "solo party is teleported")
+check(tp and Mock.teleports[2] and Mock.teleports[2].world ~= tp.world, "every party gets another server")
 print(string.format("  solo party starts %.1f s after CREATE", Mock.now - t0))
 check(Mock.now - t0 < 4, "solo start is fast")
 Mock.RemovePlayer(clara.player)
@@ -270,6 +271,22 @@ Mock.RemovePlayer(finn.player)
 Mock.Wait(0.5)
 local saved = Mock.data["CleanRobot_v1"]["u_" .. finn.player.UserId]
 check(saved and saved.trail == "Soap" and saved.settings.music == 0.4, "profile was saved on leave")
+
+-- 8. people who come back from a world are welcome; but if Roblox brought somebody here instead of a new
+-- world, the next team is sent in the old way
+local greta = join("Greta", nil, { TeleportData = { from = "World" } })
+Mock.Wait(0.5)
+send(greta, "PartyAction", "Solo", 1)
+Mock.Wait(3)
+check(not heard(greta, "wrong server") and Mock.teleports[#Mock.teleports].world ~= nil, "Greta is back and plays again")
+Mock.RemovePlayer(greta.player)
+local hugo = join("Hugo", nil, { TeleportData = { team = 1, difficulty = 1 } })
+Mock.Wait(0.5)
+check(heard(hugo, "wrong server"), "Hugo knows why he is in the lobby")
+send(hugo, "PartyAction", "Solo", 1)
+Mock.Wait(3)
+local last = Mock.teleports[#Mock.teleports]
+check(last.players[1] == hugo.player and last.code ~= nil and not last.world, "Hugo gets his world in the old way")
 
 if table.find(process.args, "-r") then
 	for k, n in Mock.remoteLog do

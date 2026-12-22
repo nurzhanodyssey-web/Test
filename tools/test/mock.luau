@@ -7,7 +7,7 @@ local luau = require("@lune/luau")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 
-local Mock = { now = 0, errors = {}, warnings = {}, output = {}, teleports = {}, reserved = 0, verbose = false }
+local Mock = { now = 0, errors = {}, warnings = {}, output = {}, teleports = {}, teleportTries = {}, reserved = 0, verbose = false }
 
 local root = string.gsub(string.gsub(process.cwd, "\\", "/"), "/$", "")
 local CF = require("./cframe")
@@ -838,23 +838,37 @@ local function reserve()
 end
 method("TeleportService", "ReserveServer", reserve)
 method("TeleportService", "ReserveServerAsync", reserve)
+local worlds = {}
+roblox.implementProperty("TeleportOptions", "ReservedServerId", function(self)
+	return worlds[self] or ""
+end, function(self, id)
+	assert(not Mock.oldRoblox, "ReservedServerId is not a valid member of TeleportOptions")
+	assert(type(id) == "string" and not string.find(id, "[{}]"), "ReservedServerId: a plain id is needed")
+	worlds[self] = id
+end)
+-- Mock.teleportTries: every call, Mock.teleports: the calls that worked.
+-- world: the id of the new server, code: the access code of the old way, neither: a public server.
 method("TeleportService", "TeleportAsync", function(_, placeId, list, options)
 	assert(current.kind == "server", "TeleportAsync is server only")
 	assert(type(placeId) == "number" and #list > 0)
 	for _, p in list do
 		assert(p:IsA("Player") and p.Parent == Players, "TeleportAsync: player is gone")
 	end
+	local try = { at = Mock.now, players = table.clone(list) }
+	if options then
+		local world, code = options.ReservedServerId, options.ReservedServerAccessCode
+		assert(world == "" or code == "", "TeleportAsync: Incompatible Parameters")
+		try.world = if world ~= "" then world else nil
+		try.code = if code ~= "" then code else nil
+		try.data = options:GetTeleportData()
+	end
+	table.insert(Mock.teleportTries, try)
 	task.wait(0.2)
 	if Mock.teleportFails and Mock.teleportFails > 0 then
 		Mock.teleportFails -= 1
 		error("TeleportAsync failed (test)")
 	end
-	table.insert(Mock.teleports, {
-		at = Mock.now,
-		players = table.clone(list),
-		code = options and options.ReservedServerAccessCode,
-		data = options and options:GetTeleportData(),
-	})
+	table.insert(Mock.teleports, try)
 end)
 method("TeleportService", "SetTeleportGui", function(_, gui)
 	assert(current.kind == "client" and gui:IsA("ScreenGui"))
@@ -1041,8 +1055,10 @@ end)
 roblox.implementProperty("ContentProvider", "RequestQueueSize", function()
 	return 0
 end, function() end)
-method("HttpService", "GenerateGUID", function()
-	return "guid"
+local guids = 0
+method("HttpService", "GenerateGUID", function(_, braces: boolean?)
+	guids += 1
+	return if braces == false then "guid-" .. guids else "{guid-" .. guids .. "}"
 end)
 method("StarterGui", "SetCoreGuiEnabled", function(_, kind)
 	assert(typeof(kind) == "EnumItem")

@@ -223,9 +223,9 @@ end
 if hard then
 	local tp = Mock.teleports[1]
 	check(tp and tp.data and tp.data.team == team and tp.data.difficulty == 2, "the team goes to a new world together")
-	check(tp and tp.code ~= nil, "a new reserved server is used")
+	check(tp and tp.world ~= nil, "a new server is used")
 else
-	check(Mock.teleports[1] and (Mock.teleports[1].code == nil or Mock.teleports[1].code == ""), "back to the lobby")
+	check(Mock.teleports[1] and not Mock.teleports[1].world and not Mock.teleports[1].code, "back to the lobby")
 end
 for _, m in marks do
 	print("  " .. m)
