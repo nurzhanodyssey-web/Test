@@ -31,6 +31,7 @@ local profiles: { [Player]: any } = {}
 local loaded: { [Player]: boolean } = {} -- false = loading failed, so never overwrite the saved data
 local boardWins: { [Player]: number } = {}
 local savedPrint: { [Player]: string } = {} -- what the DataStore holds, to skip saves without changes
+local saving: { [Player]: boolean } = {} -- a write is on its way to the DataStore
 
 -- Same content -> same text (keys in a fixed order).
 local function fingerprint(v: any): string
@@ -205,6 +206,9 @@ end
 ------------------------------------------------------------------------
 -- Returns true when the DataStore holds the current profile.
 function DataService.Save(player: Player): boolean
+	while saving[player] do
+		task.wait(0.05) -- one write at a time: the newest data must be the last to arrive
+	end
 	local data = profiles[player]
 	if not data or not loaded[player] then
 		return false
@@ -214,6 +218,7 @@ function DataService.Save(player: Player): boolean
 	end
 	local print_ = fingerprint(data)
 	local done = savedPrint[player] == print_
+	saving[player] = true
 	for attempt = 1, 2 do
 		if done then
 			break
@@ -236,6 +241,7 @@ function DataService.Save(player: Player): boolean
 			board:SetAsync(tostring(player.UserId), data.wins)
 		end)
 	end
+	saving[player] = nil
 	return done
 end
 
@@ -256,8 +262,9 @@ function DataService.GrantOnce(player: Player, purchaseId: string, fn): boolean
 	return DataService.Save(player)
 end
 
--- Saves several players at the same time and waits until all are done (before a teleport).
-function DataService.SaveAll(list: { Player })
+-- Saves several players at the same time and waits until all are done (before a teleport),
+-- but not longer than so many seconds.
+function DataService.SaveAll(list: { Player }, seconds: number?)
 	local left = #list
 	for _, p in list do
 		task.spawn(function()
@@ -266,7 +273,7 @@ function DataService.SaveAll(list: { Player })
 		end)
 	end
 	local t0 = os.clock()
-	while left > 0 and os.clock() - t0 < 6 do
+	while left > 0 and os.clock() - t0 < (seconds or 6) do
 		task.wait(0.05)
 	end
 end
@@ -288,8 +295,14 @@ function DataService.StartAutosave(interval: number)
 			end
 		end
 	end)
+	-- The server closes right after the last player leaves: wait until every profile is written,
+	-- also those of players who are gone already (Release is still busy with them).
 	game:BindToClose(function()
-		DataService.SaveAll(Players:GetPlayers())
+		local list = {}
+		for player in profiles do
+			table.insert(list, player)
+		end
+		DataService.SaveAll(list, 25)
 	end)
 end
 

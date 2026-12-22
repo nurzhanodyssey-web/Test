@@ -399,9 +399,9 @@ local SCENES = {
 		end,
 		cues = {
 			{
-				0.5,
+				0.4,
 				function()
-					Effects.ThrowCar(Puppets.HunterChest(), V(-13, 0.4, 296), 1.1)
+					Effects.ThrowCar(Puppets.HunterChest(), V(-13, 0.4, 328), 1) -- comes down right behind the hero
 				end,
 			},
 			{

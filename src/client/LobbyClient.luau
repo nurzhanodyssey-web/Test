@@ -37,7 +37,7 @@ local function flyBy()
 			Cam.Stop()
 		end
 	end)
-	Hud.Title("CLEAN THE ROBOT", "a dead city  ·  a sleeping giant  ·  a Hunter in the dark", UI.C.cyan, 4)
+	Hud.Title("CLEAN THE GIANT ROBOT", "a dead city  ·  a sleeping giant  ·  a Hunter in the dark", UI.C.cyan, 4)
 	local home = root.CFrame
 	Cam.Play({
 		{ t = 0, from = V(-46, 74, -78), look = L.Giant + V(0, 66, 0), fov = 62 },

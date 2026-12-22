@@ -7,7 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LoadingScreen = require(script.Parent:WaitForChild("LoadingScreen"))
 
 local player = Players.LocalPlayer
-local screen = LoadingScreen.Create("CLEAN THE ROBOT", "Loading...")
+local screen = LoadingScreen.Create("CLEAN THE GIANT ROBOT", "Loading...")
 screen.gui.Parent = player:WaitForChild("PlayerGui")
 ReplicatedFirst:RemoveDefaultLoadingScreen()
 screen.Set(0.25)

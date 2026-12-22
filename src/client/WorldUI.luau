@@ -57,12 +57,13 @@ local function hold(button: GuiButton, onChange, holder: GuiObject?)
 			set(true)
 		end
 	end)
+	-- a finger may slide off the button and go on holding (then its state is "Change"); the mouse may not
 	button.InputEnded:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		local lifted = input.UserInputType == Enum.UserInputType.Touch and input.UserInputState ~= Enum.UserInputState.Change
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or lifted then
 			set(false)
 		end
 	end)
-	-- a finger may slide off the button and go on holding; the mouse may not
 	UserInputService.InputEnded:Connect(function(input)
 		if input == finger then
 			set(false)

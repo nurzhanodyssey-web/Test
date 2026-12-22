@@ -307,8 +307,8 @@ local function buildSpawn(parent: Instance)
 	local sign = Build.Box(folder, V(26, 5.4, 1), CFrame.new(0, 21.6, z), INK, M.Metal)
 	Build.Decor(folder, V(26.6, 0.3, 1.1), CFrame.new(0, 24.4, z), PINK, M.Neon)
 	Build.Decor(folder, V(26.6, 0.3, 1.1), CFrame.new(0, 18.8, z), CYAN, M.Neon)
-	Build.Sign(sign, Enum.NormalId.Front, "CLEAN THE ROBOT", WHITE, nil, TITLE)
-	Build.Sign(sign, Enum.NormalId.Back, "CLEAN THE ROBOT", WHITE, nil, TITLE)
+	Build.Sign(sign, Enum.NormalId.Front, "CLEAN THE GIANT ROBOT", WHITE, nil, TITLE)
+	Build.Sign(sign, Enum.NormalId.Back, "CLEAN THE GIANT ROBOT", WHITE, nil, TITLE)
 
 	-- how to play: four big steps
 	local steps = {

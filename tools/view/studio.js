@@ -85,10 +85,11 @@ function roundCylinder(len, dia, r) { // axis X, like in Roblox
 	return keep(`c${len}|${dia}|${r}`, () => {
 		const R = dia / 2, L = len / 2, pts = [new THREE.Vector2(.0001, -L)];
 		for (let i = 0; i <= 5; i++) { const a = -Math.PI / 2 + i / 5 * Math.PI / 2; pts.push(new THREE.Vector2(R - r + Math.cos(a) * r, -L + r + Math.sin(a) * r)); }
+		pts.push(pts[6].clone(), new THREE.Vector2(R, L - r)); // the same rings twice: here the texture of the lid ends and that of the side begins
 		for (let i = 0; i <= 5; i++) { const a = i / 5 * Math.PI / 2; pts.push(new THREE.Vector2(R - r + Math.cos(a) * r, L - r + Math.sin(a) * r)); }
 		pts.push(new THREE.Vector2(.0001, L));
-		const g = new THREE.LatheGeometry(pts, 48); const uv = g.attributes.uv, p = g.attributes.position;
-		for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.PI * dia * TILE, p.getY(i) * TILE);
+		const g = new THREE.LatheGeometry(pts, 48), uv = g.attributes.uv, p = g.attributes.position, n = pts.length;
+		for (let i = 0; i < uv.count; i++) { const side = i % n === 7 || i % n === 8; uv.setXY(i, (side ? uv.getX(i) * Math.PI * dia : p.getX(i)) * TILE, (side ? p.getY(i) : p.getZ(i)) * TILE); }
 		return g.rotateZ(-Math.PI / 2);
 	});
 }
@@ -181,11 +182,12 @@ function person(data, o) {
 		const dome = new THREE.Mesh(new THREE.SphereGeometry(.78, 32, 16, 0, 7, 0, Math.PI / 2), smooth(hat)); dome.position.y = 1.06; dome.scale.y = .95; dome.castShadow = true; head.add(dome);
 		const brim = new THREE.Mesh(roundCylinder(.14, 1.86, .06), smooth(hat)); brim.rotation.z = Math.PI / 2; brim.position.set(0, 1.08, -.08); brim.castShadow = true; head.add(brim); box([.24, .74, 1.62], [0, 1.4, 0], hat, head, .1);
 	}
-	const arms = {};
+	const arms = {}, J = g.userData.joints = { body, head };
 	for (const s of [-1, 1]) {
 		const a = joint(body, [s * 1.5, .75, 0], s < 0 ? p.armL : p.armR); arms[s] = a;
 		box([.98, 1.2, .98], [0, -.35, 0], shirt, a); box([.94, .7, .94], [0, -1.05, 0], skin, a, .1); box([1.04, .56, 1.04], [0, -1.5, 0], glove, a, .18);
 		const l = joint(body, [s * .5, -1, 0], s < 0 ? p.legL : p.legR); const k = joint(l, [0, -1, 0], s < 0 ? p.kneeL : p.kneeR);
+		const S = s < 0 ? 'L' : 'R'; J['arm' + S] = a; J['leg' + S] = l; J['knee' + S] = k;
 		box([.98, 1.2, .98], [0, -.5, 0], pants, l); box([.94, .6, .94], [0, -.35, 0], pants, k, .12); box([1.02, .56, 1.2], [0, -.74, -.1], o.boots || [230, 74, 60], k, .16);
 	}
 	if (o.tank) { for (const s of [-1, 1]) { const t = new THREE.Mesh(roundCylinder(1.9, .84, .3), smooth(o.tank)); t.rotation.z = Math.PI / 2; t.position.set(s * .46, .1, .95); t.castShadow = true; body.add(t); } box([1.5, .3, .5], [0, .2, .8], [60, 66, 84], body, .08); }
@@ -197,6 +199,12 @@ function person(data, o) {
 	}
 	if (o.at) g.position.set(...o.at); g.rotation.y = (o.yaw || 0) * rad; if (o.scale) g.scale.setScalar(o.scale);
 	return g;
+}
+
+// moves a person that is already there
+function pose(g, p) {
+	const J = g.userData.joints; J.body.position.y = 3 + (p.lift || 0);
+	for (const k in J) { const r = p[k] || [0, 0, 0]; J[k].rotation.set(r[0] * rad, r[1] * rad, r[2] * rad, 'YXZ'); }
 }
 
 // ---------------------------------------------------------------- water, foam, light

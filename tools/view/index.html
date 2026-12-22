@@ -54,22 +54,6 @@ const GEO = [
 ];
 GEO[4] = GEO[3];
 
-function label(t) {
-	const c = document.createElement('canvas');
-	c.width = Math.min(2048, Math.max(2, Math.round(t.w))); c.height = Math.min(2048, Math.max(2, Math.round(t.h)));
-	const g = c.getContext('2d'); g.scale(c.width / t.w, c.height / t.h); drawGui(g, t.draw);
-	const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
-	if (t.kind === 'surface') {
-		const s = t.size, w = (t.face === 'Left' || t.face === 'Right') ? s[2] : s[0], h = (t.face === 'Top' || t.face === 'Bottom') ? s[2] : s[1];
-		const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-		const F = { Front: [0, Math.PI, 0, 0, 0, -1], Back: [0, 0, 0, 0, 0, 1], Right: [0, Math.PI / 2, 0, 1, 0, 0], Left: [0, -Math.PI / 2, 0, -1, 0, 0], Top: [-Math.PI / 2, 0, 0, 0, 1, 0], Bottom: [Math.PI / 2, 0, 0, 0, -1, 0] }[t.face];
-		const local = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(F[0], F[1], F[2]));
-		local.setPosition(F[3] * (s[0] / 2 + .03), F[4] * (s[1] / 2 + .03), F[5] * (s[2] / 2 + .03));
-		mesh.applyMatrix4(matrix(t.cf, 1, 1, 1).multiply(local)); return mesh;
-	}
-	const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, toneMapped: false }));
-	s.scale.set(t.sw, t.sh, 1); s.position.set(...t.pos); return s;
-}
 function beam(b) {
 	const [x0, y0, z0, x1, y1, z1, sx, sy, sz, w, color, a0, a1] = b, h = w / 2;
 	const geo = new THREE.BufferGeometry();
@@ -152,7 +136,7 @@ async function load(name) {
 		});
 		mesh.castShadow = mesh.receiveShadow = !o.transparent && kind !== 'Neon'; mesh.frustumCulled = false; scene.add(mesh);
 	}
-	await Promise.all(['900 20px Montserrat', '700 20px Montserrat', '400 20px Michroma', '700 20px Fredoka', '400 20px "Luckiest Guy"', '400 20px "Press Start 2P"', '600 20px "Roboto Mono"', '900 20px "Nunito Sans"'].map(f => document.fonts.load(f).catch(() => 0))); for (const t of data.texts) scene.add(label(t));
+	await Promise.all(['900 20px Montserrat', '700 20px Montserrat', '400 20px Michroma', '700 20px Fredoka', '400 20px "Luckiest Guy"', '400 20px "Press Start 2P"', '600 20px "Roboto Mono"', '900 20px "Nunito Sans"'].map(f => document.fonts.load(f).catch(() => 0))); for (const t of data.texts) scene.add(sign(t));
 	for (const b of Array.isArray(data.beams) ? data.beams : []) scene.add(beam(b));
 	const target = vec(q.get('look'), '0,20,0');
 	const near = (Array.isArray(data.lights) ? data.lights : []).map(l => ({ l, d: target.distanceTo(new THREE.Vector3(l[0], l[1], l[2])) })).sort((a, b) => a.d - b.d).slice(0, +(q.get('lights') || 6));

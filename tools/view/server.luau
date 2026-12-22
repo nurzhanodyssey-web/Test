@@ -6,7 +6,7 @@ local process = require("@lune/process")
 
 local port = tonumber(process.args[1]) or 8123
 local root = process.args[2] or "" -- path of the project folder, with a slash at the end
-local TYPES = { html = "text/html; charset=utf-8", json = "application/json", js = "text/javascript", png = "image/png", jpg = "image/jpeg" }
+local TYPES = { html = "text/html; charset=utf-8", json = "application/json", js = "text/javascript", png = "image/png", jpg = "image/jpeg", mp4 = "video/mp4" }
 
 -- Roblox's own textures (rbxasset://textures/...) come from the installed player, if there is one
 local textures = nil

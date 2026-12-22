@@ -12,6 +12,73 @@ local SHAPES = { Block = 0, Ball = 1, Cylinder = 2 }
 local function r(n: number): number
 	return math.floor(n * 1000 + 0.5) / 1000
 end
+function Scene.Shape(d): number
+	return if d:IsA("WedgePart") then 3 elseif d:IsA("CornerWedgePart") then 4 elseif d:IsA("Part") then SHAPES[d.Shape.Name] or 0 else 0
+end
+-- a sign painted on a part
+function Scene.Surface(d)
+	local s, face = d.Parent.Size, d.Face.Name
+	local w = if face == "Left" or face == "Right" then s.Z else s.X
+	local h = if face == "Top" or face == "Bottom" then s.Z else s.Y
+	local px = d.PixelsPerStud
+	local row = { kind = "surface", face = face, size = { s.X, s.Y, s.Z }, cf = {}, w = w * px, h = h * px, draw = Gui.Layout(d, w * px, h * px) }
+	for _, c in { d.Parent.CFrame:GetComponents() } do
+		table.insert(row.cf, r(c))
+	end
+	return row
+end
+-- A sign that faces the camera. Big ones stand in the scene (first result), small ones are drawn
+-- over the picture (second result: a list for gui.js).
+function Scene.Billboard(Mock, d, ctx, W: number, H: number)
+	local a = d.Adornee or d.Parent
+	if not a or not (a:IsA("BasePart") or a:IsA("Attachment")) or not d.Enabled then
+		return nil, nil
+	end
+	local _, hidden = pcall(function()
+		return d.PlayerToHideFrom
+	end)
+	if ctx and hidden == ctx.player then
+		return nil, nil
+	end
+	local camera = ctx and ctx.camera
+	local cf = Mock.G.__get(a, if a:IsA("Attachment") then "WorldCFrame" else "CFrame")
+	local s = d.Size
+	if s.X.Offset == 0 and s.Y.Offset == 0 and s.X.Scale > 0 then
+		local p = cf.Position + d.StudsOffset
+		local px = 40
+		return { kind = "billboard", pos = { r(p.X), r(p.Y), r(p.Z) }, sw = s.X.Scale, sh = s.Y.Scale, w = s.X.Scale * px, h = s.Y.Scale * px, draw = Gui.Layout(d, s.X.Scale * px, s.Y.Scale * px) }, nil
+	elseif camera then
+		local p = cf.Position + d.StudsOffsetWorldSpace + camera.CFrame:VectorToWorldSpace(d.StudsOffset)
+		local v, on = camera:WorldToViewportPoint(p)
+		if on and (d.MaxDistance == 0 or d.MaxDistance == math.huge or v.Z < d.MaxDistance) then
+			local size = camera.ViewportSize
+			local perStud = size.Y / (2 * math.tan(math.rad(camera.FieldOfView) / 2) * v.Z)
+			local w, h = s.X.Scale * perStud + s.X.Offset, s.Y.Scale * perStud + s.Y.Offset
+			return nil, Gui.Layout(d, w, h, v.X * W / size.X - w / 2, v.Y * H / size.Y - h / 2)
+		end
+	end
+	return nil, nil
+end
+-- everything a player has on the screen, a list for gui.js
+function Scene.Interface(Mock, ctx, W: number, H: number)
+	local out, screens = {}, {}
+	for _, d in ctx.player.PlayerGui:GetDescendants() do
+		if d:IsA("ScreenGui") and d.Enabled then
+			table.insert(screens, d)
+		elseif d:IsA("BillboardGui") then
+			local _, list = Scene.Billboard(Mock, d, ctx, W, H)
+			table.move(list or {}, 1, #(list or {}), #out + 1, out)
+		end
+	end
+	table.sort(screens, function(a, b)
+		return a.DisplayOrder < b.DisplayOrder
+	end)
+	for _, s in screens do
+		local list = Gui.Layout(s, W, H)
+		table.move(list, 1, #list, #out + 1, out)
+	end
+	return out
+end
 
 -- A simple Roblox character where the fake one stands: shirt colour by user id, tool in the hand.
 local SHIRTS = { { 47, 127, 224 }, { 226, 74, 92 }, { 72, 190, 120 }, { 240, 170, 50 } }
@@ -77,39 +144,6 @@ function Scene.Save(Mock, name: string, opts)
 	local camera = opts.ctx and opts.ctx.camera
 	local W, H = opts.w or 1280, opts.h or 720
 
-	-- signs that face the camera: small ones are drawn over the picture, the rest stands in the scene
-	local function billboard(d)
-		local a = d.Adornee or d.Parent
-		if not a or not (a:IsA("BasePart") or a:IsA("Attachment")) or not d.Enabled then
-			return
-		end
-		local _, hidden = pcall(function()
-			return d.PlayerToHideFrom
-		end)
-		if opts.ctx and hidden == opts.ctx.player then
-			return
-		end
-		local cf = Mock.G.__get(a, if a:IsA("Attachment") then "WorldCFrame" else "CFrame")
-		local s = d.Size
-		if s.X.Offset == 0 and s.Y.Offset == 0 and s.X.Scale > 0 then
-			local p = cf.Position + d.StudsOffset
-			local px = 40
-			table.insert(texts, { kind = "billboard", pos = { r(p.X), r(p.Y), r(p.Z) }, sw = s.X.Scale, sh = s.Y.Scale, w = s.X.Scale * px, h = s.Y.Scale * px, draw = Gui.Layout(d, s.X.Scale * px, s.Y.Scale * px) })
-		elseif camera then
-			local p = cf.Position + d.StudsOffsetWorldSpace + camera.CFrame:VectorToWorldSpace(d.StudsOffset)
-			local v, on = camera:WorldToViewportPoint(p)
-			if on and (d.MaxDistance == 0 or d.MaxDistance == math.huge or v.Z < d.MaxDistance) then
-				local size = camera.ViewportSize
-				local perStud = size.Y / (2 * math.tan(math.rad(camera.FieldOfView) / 2) * v.Z)
-				local w, h = s.X.Scale * perStud + s.X.Offset, s.Y.Scale * perStud + s.Y.Offset
-				local x, y = v.X * W / size.X - w / 2, v.Y * H / size.Y - h / 2
-				for _, c in Gui.Layout(d, w, h, x, y) do
-					table.insert(ui, c)
-				end
-			end
-		end
-	end
-
 	for _, d in Mock.workspace:GetDescendants() do
 		local alpha = if d:IsA("BasePart") then 1 - (1 - d.Transparency) * (1 - Mock.Hidden(d)) else 1
 		if alpha < 0.98 and d.ClassName ~= "Terrain" then
@@ -122,8 +156,7 @@ function Scene.Save(Mock, name: string, opts)
 				owner = owner:FindFirstAncestorOfClass("Model")
 			end
 			if not inside then
-				local shape = if d:IsA("WedgePart") then 3 elseif d:IsA("CornerWedgePart") then 4 elseif d:IsA("Part") then SHAPES[d.Shape.Name] or 0 else 0
-				add(shape, d.Material.Name, { d.Color.R * 255, d.Color.G * 255, d.Color.B * 255 }, alpha, d.Size, d.CFrame)
+				add(Scene.Shape(d), d.Material.Name, { d.Color.R * 255, d.Color.G * 255, d.Color.B * 255 }, alpha, d.Size, d.CFrame)
 			end
 		end
 		if d:IsA("Light") and d.Parent:IsA("BasePart") and d.Enabled then
@@ -131,17 +164,13 @@ function Scene.Save(Mock, name: string, opts)
 			table.insert(lights, { r(p.X), r(p.Y), r(p.Z), d.Color:ToHex(), d.Range, d.Brightness })
 		end
 		if d:IsA("SurfaceGui") and d.Enabled and d.Parent:IsA("BasePart") then
-			local s, face = d.Parent.Size, d.Face.Name
-			local w = if face == "Left" or face == "Right" then s.Z else s.X
-			local h = if face == "Top" or face == "Bottom" then s.Z else s.Y
-			local px = d.PixelsPerStud
-			local row = { kind = "surface", face = face, size = { s.X, s.Y, s.Z }, cf = {}, w = w * px, h = h * px, draw = Gui.Layout(d, w * px, h * px) }
-			for _, c in { d.Parent.CFrame:GetComponents() } do
-				table.insert(row.cf, r(c))
-			end
-			table.insert(texts, row)
+			table.insert(texts, Scene.Surface(d))
 		elseif d:IsA("BillboardGui") then
-			billboard(d)
+			local sign, list = Scene.Billboard(Mock, d, opts.ctx, W, H)
+			if sign then
+				table.insert(texts, sign)
+			end
+			table.move(list or {}, 1, #(list or {}), #ui + 1, ui)
 		elseif d:IsA("Beam") and d.Attachment0 and d.Attachment1 and d.Enabled then
 			local c0, c1 = Mock.G.__get(d.Attachment0, "WorldCFrame"), Mock.G.__get(d.Attachment1, "WorldCFrame")
 			local along = c1.Position - c0.Position
@@ -198,22 +227,8 @@ function Scene.Save(Mock, name: string, opts)
 		local cf = camera.CFrame
 		local at, look = cf.Position, cf.Position + cf.LookVector * 20
 		out.camera = { cam = { r(at.X), r(at.Y), r(at.Z) }, look = { r(look.X), r(look.Y), r(look.Z) }, fov = camera.FieldOfView, up = { r(cf.UpVector.X), r(cf.UpVector.Y), r(cf.UpVector.Z) } }
-		local screens = {}
-		for _, d in opts.ctx.player.PlayerGui:GetDescendants() do
-			if d:IsA("ScreenGui") and d.Enabled then
-				table.insert(screens, d)
-			elseif d:IsA("BillboardGui") then
-				billboard(d)
-			end
-		end
-		table.sort(screens, function(a, b)
-			return a.DisplayOrder < b.DisplayOrder
-		end)
-		for _, s in screens do
-			for _, c in Gui.Layout(s, W, H) do
-				table.insert(ui, c)
-			end
-		end
+		local screens = Scene.Interface(Mock, opts.ctx, W, H)
+		table.move(screens, 1, #screens, #ui + 1, ui)
 		out.ui = { w = W, h = H, draw = ui }
 	end
 	fs.writeDir("build/view")

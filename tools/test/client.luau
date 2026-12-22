@@ -190,13 +190,17 @@ if mode == "world" then
 			end)
 		end
 	end
+	local finger = nil
 	local function mouse(down: boolean)
 		if (held.mouse or false) ~= down then
 			held.mouse = down
 			Mock.As(ctx, function()
-				if touch then
-					local b = known("CleanButton")
-					Mock.Fire(b, if down then "InputBegan" else "InputEnded", { UserInputType = roblox.Enum.UserInputType.Touch, KeyCode = roblox.Enum.KeyCode.Unknown })
+				if touch and down then
+					finger = Mock.Finger(ctx, known("CleanButton"))
+					finger.Down()
+					finger.Slide() -- a thumb never stays exactly on the button: the cleaning must go on
+				elseif touch then
+					finger.Up()
 				else
 					Mock.MouseButton(ctx, down)
 				end

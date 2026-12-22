@@ -19,6 +19,23 @@ function gradient(g, d, alpha, base) {
 	for (let i = 0; i <= 12; i++) { const k = i / 12; lg.addColorStop(k, rgba(mul(base, at(k, d.grad.colors, mixHex)), alpha * at(k, d.grad.alpha, (a, b, m) => a * (1 - m) + b * m))); }
 	return lg;
 }
+// a sign of the map: painted on a part (kind "surface") or turned to the camera
+function sign(t) {
+	const c = document.createElement('canvas');
+	c.width = Math.min(2048, Math.max(2, Math.round(t.w))); c.height = Math.min(2048, Math.max(2, Math.round(t.h)));
+	const g = c.getContext('2d'); g.scale(c.width / t.w, c.height / t.h); drawGui(g, t.draw);
+	const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
+	if (t.kind === 'surface') {
+		const s = t.size, f = t.cf, w = (t.face === 'Left' || t.face === 'Right') ? s[2] : s[0], h = (t.face === 'Top' || t.face === 'Bottom') ? s[2] : s[1];
+		const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+		const F = { Front: [0, Math.PI, 0, 0, 0, -1], Back: [0, 0, 0, 0, 0, 1], Right: [0, Math.PI / 2, 0, 1, 0, 0], Left: [0, -Math.PI / 2, 0, -1, 0, 0], Top: [-Math.PI / 2, 0, 0, 0, 1, 0], Bottom: [Math.PI / 2, 0, 0, 0, -1, 0] }[t.face];
+		const local = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(F[0], F[1], F[2]));
+		local.setPosition(F[3] * (s[0] / 2 + .03), F[4] * (s[1] / 2 + .03), F[5] * (s[2] / 2 + .03));
+		mesh.applyMatrix4(new THREE.Matrix4().set(f[3], f[4], f[5], f[0], f[6], f[7], f[8], f[1], f[9], f[10], f[11], f[2], 0, 0, 0, 1).multiply(local)); return mesh;
+	}
+	const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, toneMapped: false }));
+	s.scale.set(t.sw, t.sh, 1); s.position.set(...t.pos); return s;
+}
 function wrapLines(g, text, w) {
 	const out = [];
 	for (const p of text.split('\n')) { let line = ''; for (const word of p.split(' ')) { const t = line ? line + ' ' + word : word; if (line && g.measureText(t).width > w) { out.push(line); line = word; } else line = t; } out.push(line); }

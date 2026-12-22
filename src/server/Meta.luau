@@ -13,7 +13,7 @@ local Store = require(script.Parent.Store)
 
 local Meta = {}
 
-local SETTINGS = { music = "number", sound = "number", shake = "boolean", autoLift = "boolean" }
+local SETTINGS = { music = "number", sound = "number", shake = "boolean" }
 
 local function notify(player: Player, text: string, kind: string)
 	Net.Get("Notify"):FireClient(player, text, kind)

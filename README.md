@@ -58,6 +58,18 @@ Roblox принимает только настоящую съёмку из иг
 Владелец игры открывает в лобби SETTINGS → «Трейлер» → СНЯТЬ и нажимает «ЗАПИСАТЬ»: камера сама
 показывает 12 сцен за 28 секунд, а Roblox записывает видео. Другим игрокам эта строка не видна.
 
+`promo/trailer-preview.mp4` — тот же трейлер, нарисованный без Roblox: для TikTok, YouTube, Discord. На страницу
+игры его ставить нельзя, это не съёмка. Как собрать его заново (около часа на слабом компьютере):
+
+```bash
+lune run tools/view/film                     # проиграть трейлер и записать, что где стоит в каждом кадре
+lune run tools/view/promo                    # модели инструментов
+lune run tools/view/server                   # и открыть http://localhost:8123/film.html
+```
+
+В консоли браузера: `await open(1920, 1080); await shootAll(1, 840)` рисует кадры,
+`await film('trailer.mp4', await soundtrack())` делает музыку и собирает видео в `build/view/`.
+
 ## Проверки без Studio
 
 Игра запускается на маленькой копии Roblox (`tools/test/mock.luau`) в [Lune](https://lune-org.github.io/docs).
@@ -68,6 +80,7 @@ lune run tools/test/lobby                    # квадраты, команды,
 lune run tools/test/world 3 win              # сервер мира: 3 игрока, победа (ещё: 1 lose, 2 hard)
 lune run tools/test/client world touch       # весь мир глазами игрока с телефоном
 lune run tools/test/client lobby
+lune run tools/test/save                     # прогресс записан, даже если сервер сразу закрылся
 lune run tools/test/trailer                  # режим съёмки
 lune run tools/test/path                     # до каждого пятна грязи можно дотянуться
 lune run tools/bake_dirt check               # пятна совпадают с роботом

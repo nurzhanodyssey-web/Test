@@ -762,6 +762,7 @@ end)
 
 -- Data stores (memory)
 Mock.data = {}
+Mock.dataDelay = 0.1 -- seconds a data store needs for an answer
 local function dataStore(name: string)
 	Mock.data[name] = Mock.data[name] or {}
 	local d = Mock.data[name]
@@ -779,7 +780,7 @@ local function dataStore(name: string)
 	end
 	local s = {}
 	local function busy()
-		task.wait(0.1)
+		task.wait(Mock.dataDelay)
 		if Mock.dataDown then
 			error("502: API Services rejected request")
 		end
@@ -976,8 +977,12 @@ local function stepTags()
 end
 Mock.stepTags = stepTags
 Mock.sounds = {}
+Mock.onSound = nil -- fn(sound): the film exporter writes down when what is heard
 method("Sound", "Play", function(self)
 	Mock.sounds[self.Name] = (Mock.sounds[self.Name] or 0) + 1
+	if Mock.onSound then
+		Mock.onSound(self)
+	end
 end)
 method("Sound", "Stop", function() end)
 method("Sound", "Pause", function() end)
@@ -1055,7 +1060,25 @@ method("ReplicatedFirst", "RemoveDefaultLoadingScreen", function() end)
 method("DataModel", "IsLoaded", function()
 	return true
 end)
-method("DataModel", "BindToClose", function() end)
+local closers = {}
+method("DataModel", "BindToClose", function(_, fn)
+	table.insert(closers, { fn = fn, ctx = current })
+end)
+-- The server closes: Roblox waits for the BindToClose functions (30 s at most) and then stops
+-- everything. Returns how many seconds that took.
+function Mock.Close(): number
+	local t0, left = Mock.now, #closers
+	for _, c in closers do
+		Mock.As(c.ctx, function()
+			c.fn()
+			left -= 1
+		end)
+	end
+	while left > 0 and Mock.now - t0 < 30 do
+		Mock.Step(0.05)
+	end
+	return Mock.now - t0
+end
 events("DataModel", { "Loaded" })
 method("UserInputService", "GetMouseLocation", function()
 	return (current.mouse or V2.new(640, 360))
@@ -1480,14 +1503,20 @@ function Mock.AddPlayer(name: string, opts)
 	end
 	return p, ctx
 end
-function Mock.RemovePlayer(p)
-	Mock.Fire(Players, "PlayerRemoving", p)
+-- late: the event comes when the player is gone already (Workspace.SignalBehavior = Deferred)
+function Mock.RemovePlayer(p, late: boolean?)
+	if not late then
+		Mock.Fire(Players, "PlayerRemoving", p)
+	end
 	if p.Character then
 		p.Character:Destroy()
 	end
 	characters[p] = nil
 	Mock.clients[p] = nil
 	p.Parent = nil
+	if late then
+		Mock.Fire(Players, "PlayerRemoving", p)
+	end
 end
 function Mock.StartClient(ctx)
 	if Mock.firstFolder then
@@ -1525,6 +1554,32 @@ function Mock.MouseButton(ctx, down: boolean, processed: boolean?)
 	ctx.keys.MouseButton1 = down
 	local m = ctx.mouse or V2.new(640, 360)
 	signalOf(UIS, (if down then "InputBegan@" else "InputEnded@") .. ctx.player.UserId):Fire(inputObject("MouseButton1", nil, V3.new(m.X, m.Y, 0)), processed == true)
+end
+-- A finger on a button: the same input object from the touch to the release, as in Roblox.
+function Mock.Finger(ctx, button)
+	local input = inputObject("Touch")
+	local finger, slid = {}, false
+	local function everywhere(event: string)
+		signalOf(UIS, event .. "@" .. ctx.player.UserId):Fire(input, true)
+	end
+	function finger.Down()
+		Mock.Fire(button, "InputBegan", input)
+		everywhere("InputBegan")
+	end
+	-- off the button, still on the screen
+	function finger.Slide()
+		slid = true
+		input.UserInputState = roblox.Enum.UserInputState.Change
+		Mock.Fire(button, "InputEnded", input)
+	end
+	function finger.Up()
+		input.UserInputState = roblox.Enum.UserInputState.End
+		if not slid then
+			Mock.Fire(button, "InputEnded", input)
+		end
+		everywhere("InputEnded")
+	end
+	return finger
 end
 function Mock.Click(button)
 	assert(button:IsA("GuiButton"), "Click needs a button")

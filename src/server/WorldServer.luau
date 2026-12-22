@@ -311,14 +311,17 @@ function WorldServer.Start()
 	end
 
 	Players.PlayerRemoving:Connect(function(player: Player)
-		local present = #Players:GetPlayers() - 1
+		local present = 0 -- the others (the one who leaves may still be in the list or not)
+		for _, p in Players:GetPlayers() do
+			present += if p ~= player then 1 else 0
+		end
 		if phase == "Clean" and present >= 1 then
 			rescale(present) -- the rest of the team must not suffer
 		end
 		runs[player] = nil
 		ready[player] = nil
 		lastProfile[player] = nil
-		setState("TeamHave", math.max(0, present))
+		setState("TeamHave", present)
 		DataService.Release(player)
 	end)
 	Store.Start({
