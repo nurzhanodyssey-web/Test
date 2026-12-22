@@ -84,7 +84,7 @@ class Cv:
     # ---- timing
     def w(self, word, k=0, end=False):
         """start (or end) time of the k-th word beginning with `word`"""
-        q = [x for x in self.words if x[0].lower().startswith(word.lower())]
+        q = [x for x in self.words if x[0].lower().lstrip('"“‘\'(').startswith(word.lower())]
         if not q:
             return 0.0
         x = q[min(k, len(q) - 1)]
@@ -266,7 +266,7 @@ class Cv:
             P = pin_icon(int(size * 1.35))
             off = P.width * 0.62
             b = self.k(t0, 0.4, "back")
-            self.put(P, x - L.width / 2 + off * 0.35, yy - size * 0.12 - (1 - b) * 60, q)
+            self.put(P, x - L.width / 2 + off * 0.35 - size * 0.10, yy - size * 0.12 - (1 - b) * 60, q)
         self.put(L, x + off * 0.5, yy, q)
 
     def foot(self, s, t0=0.2, size=27, x=W / 2, y=1046, a=0.85):
@@ -342,6 +342,8 @@ def ov(*ids):
 
 def draw(sid, im, f, sh, trk):
     """im = uint8 RGB frame (f counts from 1) -> frame with overlays"""
+    if sid not in OV:
+        return im
     c = Cv(im, f, sh, trk)
     OV[sid](c)
     return np.asarray(c.im.convert("RGB"))

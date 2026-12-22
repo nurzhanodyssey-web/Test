@@ -63,13 +63,37 @@ def snap(z, v):
 
 
 @nb.njit(cache=True)
+def trust(z, dx, dy):
+    """0 = a stray silhouette pixel: its motion is a mix of two surfaces, so it would land somewhere in between"""
+    h, w = z.shape
+    o = np.ones((h, w), np.uint8)
+    for y in range(h):
+        for x in range(w):
+            n, far = 0, 0.0
+            tol = 0.6 + 0.12 * (dx[y, x] ** 2 + dy[y, x] ** 2) ** 0.5
+            for r in range(max(0, y - 2), min(h, y + 3)):
+                for q in range(max(0, x - 2), min(w, x + 3)):
+                    d = ((dx[r, q] - dx[y, x]) ** 2 + (dy[r, q] - dy[y, x]) ** 2) ** 0.5
+                    if d < tol and abs(z[r, q] / z[y, x] - 1) < 0.04:
+                        n += 1
+                    if d > far:
+                        far = d
+            if n < 9 and far > 2.0:
+                o[y, x] = 0
+    return o
+
+
+@nb.njit(cache=True)
 def carry(z, dx, dy):
     """move the motion field to the middle frame (z-buffered) -> dx, dy, depth; depth = 1e12 where nothing lands"""
     h, w = z.shape
+    good = trust(z, dx, dy)
     zb = np.full((h, w), 1e12, np.float32)
     ox, oy = np.zeros((h, w), np.float32), np.zeros((h, w), np.float32)
     for y in range(h):
         for x in range(w):
+            if not good[y, x]:
+                continue
             u, v = x + dx[y, x], y + dy[y, x]
             i, j = int(np.floor(u)), int(np.floor(v))
             for a in (0, 1):
@@ -112,22 +136,126 @@ def tidy(ox, oy, zb):
     return X2, Y2, Z, hole
 
 
+@nb.njit(cache=True)
+def clean(c, z, mx, my):
+    """silhouette pixels hold a mix of both colours. Where the near thing moves differently from what is behind it, the mix
+    would stay behind as a thin ghost line or travel along as a bright rim: give such pixels the pure colour of their own side"""
+    h, w = z.shape
+    o = c.copy()
+    for y in range(h):
+        for x in range(w):
+            z0, m0, m1 = z[y, x], mx[y, x], my[y, x]
+            lim, up = z0 / 1.02 - 0.03, z0 * 1.02 + 0.03
+            r1, r2 = 0.0, 0.0                                            # relative motion of a nearer / a farther surface close by
+            for r in range(max(0, y - 3), min(h, y + 4)):
+                for q in range(max(0, x - 3), min(w, x + 4)):
+                    zz = z[r, q]
+                    d = ((mx[r, q] - m0) ** 2 + (my[r, q] - m1) ** 2) ** 0.5
+                    if (zz < lim or (zz < z0 - 0.008 and d > 3.0)) and d > r1:
+                        r1 = d
+                    elif (zz > up or (zz > z0 + 0.008 and d > 3.0)) and abs(r - y) <= 1 and abs(q - x) <= 1 and d > r2:
+                        r2 = d
+            if r1 > 0.35:
+                side, t = 1, min(1.0, (r1 - 0.35) / 0.6)
+            elif r2 > 3.0:
+                side, t = 2, min(1.0, (r2 - 3.0) / 3.0)
+            else:
+                continue
+            m = 3 if side == 1 else 1
+            n = 0.0
+            s0 = s1 = s2 = 0.0
+            for rad in ((4, 6, 9) if side == 1 else (2, 3, 4)):
+                for r in range(max(0, y - rad), min(h, y + rad + 1)):
+                    for q in range(max(0, x - rad), min(w, x + rad + 1)):
+                        if abs(z[r, q] / z0 - 1) > 0.05 or abs(mx[r, q] - m0) + abs(my[r, q] - m1) > 3.0:
+                            continue
+                        ok = True                                       # a pixel well inside the same surface
+                        for a in range(max(0, r - m), min(h, r + m + 1)):
+                            for b in range(max(0, q - m), min(w, q + m + 1)):
+                                far = abs(mx[a, b] - m0) + abs(my[a, b] - m1) > 3.0
+                                if (side == 1 and (z[a, b] < lim or (far and z[a, b] < z0))) or (side == 2 and (z[a, b] > up or (far and z[a, b] > z0))):
+                                    ok = False
+                                    break
+                            if not ok:
+                                break
+                        if ok:
+                            k = 1.0 / (1.0 + (r - y) ** 2 + (q - x) ** 2) ** 2
+                            n += k
+                            s0 += k * c[r, q, 0]
+                            s1 += k * c[r, q, 1]
+                            s2 += k * c[r, q, 2]
+                if n > 0:
+                    break
+            if n > 0:
+                o[y, x, 0] += t * (s0 / n - c[y, x, 0])
+                o[y, x, 1] += t * (s1 / n - c[y, x, 1])
+                o[y, x, 2] += t * (s2 / n - c[y, x, 2])
+    return o
+
+
+@nb.njit(cache=True)
+def pick(o, c, z, dx, dy, ez, mv):
+    """near moving silhouettes: bilinear lookup that takes only source pixels of the wanted surface (depth ez)"""
+    h, w = z.shape
+    for y in range(h):
+        for x in range(w):
+            if mv[y, x] < 1.0:
+                continue
+            u, v = x + dx[y, x], y + dy[y, x]
+            i, j = int(np.floor(u)), int(np.floor(v))
+            n, t0, t1, t2 = 0.0, 0.0, 0.0, 0.0
+            for a in (0, 1):
+                for b in (0, 1):
+                    q, r = i + a, j + b
+                    if 0 <= q < w and 0 <= r < h and abs(z[r, q] / ez[y, x] - 1) < 0.06:
+                        k = (1 - abs(u - q)) * (1 - abs(v - r))
+                        n += k
+                        t0 += k * c[r, q, 0]
+                        t1 += k * c[r, q, 1]
+                        t2 += k * c[r, q, 2]
+            if n > 0.03:
+                g = min(1.0, (mv[y, x] - 1.0) / 1.5)
+                o[y, x, 0] += g * (t0 / n - o[y, x, 0])
+                o[y, x, 1] += g * (t1 / n - o[y, x, 1])
+                o[y, x, 2] += g * (t2 / n - o[y, x, 2])
+    return o
+
+
+def spread(dx, dy, r=3):
+    """largest difference of motion in a small window"""
+    k = np.ones((r, r), np.uint8)
+    return np.hypot(cv2.dilate(dx, k) - cv2.erode(dx, k), cv2.dilate(dy, k) - cv2.erode(dy, k)).astype(np.float32)
+
+
 def between(A, B):
     """frame exactly between two rendered ones"""
     (ca, va, za), (cb, vb, zb) = A, B
     # Vector pass: (x, y) = previous - now, (z, w) = now - next, y up
-    ax, ay, az, ah = tidy(*carry(za, -va[..., 2], va[..., 3]))
-    bx, by, bz, bh = tidy(*carry(zb, vb[..., 0], -vb[..., 1]))
+    fa = np.ascontiguousarray(-va[..., 2]), np.ascontiguousarray(va[..., 3])
+    fb = np.ascontiguousarray(vb[..., 0]), np.ascontiguousarray(-vb[..., 1])
+    ca, cb = clean(np.ascontiguousarray(ca), za, *fa), clean(np.ascontiguousarray(cb), zb, *fb)
+    ax, ay, az, ah = tidy(*carry(za, *fa))
+    bx, by, bz, bh = tidy(*carry(zb, *fb))
     ax, ay, bx, by = (cv2.medianBlur(k, 5) for k in (ax, ay, bx, by))
-    a, b = sample(ca, -ax, -ay), sample(cb, -bx, -by)
+    a = pick(sample(ca, -ax, -ay), ca, za, -ax, -ay, az, spread(ax, ay, 5))
+    b = pick(sample(cb, -bx, -by), cb, zb, -bx, -by, bz, spread(bx, by, 5))
     near = np.minimum(np.where(ah, 1e12, az), np.where(bh, 1e12, bz))
     ka = ((~ah) & (az <= near * 1.03 + 0.05)).astype(np.float32)
     kb = ((~bh) & (bz <= near * 1.03 + 0.05)).astype(np.float32)
     both = ah & bh
-    ka[both] = kb[both] = 1
-    ka, kb = cv2.blur(ka, (3, 3)) * np.maximum(ka, 0.02), cv2.blur(kb, (3, 3)) * np.maximum(kb, 0.02)
-    s = np.maximum(ka + kb, 1e-4)
-    return (a * (ka / s)[..., None] + b * (kb / s)[..., None]).astype(np.float32)
+    if both.any():                                                       # seen in neither: trust the frame that really shows the far surface there
+        ua = (sample(za, -ax, -ay) > az * 0.93).astype(np.float32)
+        ub = (sample(zb, -bx, -by) > bz * 0.93).astype(np.float32)
+        ka[both], kb[both] = (ua + 0.02)[both], (ub + 0.02)[both]
+    wa, wb = cv2.blur(ka, (3, 3)) * ka, cv2.blur(kb, (3, 3)) * kb
+    none = wa + wb < 1e-3
+    wa[none], wb[none] = ka[none] + 0.01, kb[none] + 0.01
+    s = wa + wb
+    m = (a * (wa / s)[..., None] + b * (wb / s)[..., None]).astype(np.float32)
+    # soften rebuilt silhouettes that move fast (their anti-aliasing was taken off above)
+    mv = np.maximum(spread(ax, ay), spread(bx, by))
+    e = np.clip((mv - 2.0) / 3.0, 0, 1) * 0.85
+    return m + (cv2.GaussianBlur(m, (3, 3), 0.75) - m) * e[..., None]
 
 
 _GX = _GY = None

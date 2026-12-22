@@ -241,4 +241,75 @@ def notbad(N):
     cam([(1, (-4.6, -6.6, 2.1), (-3.6, 0, 0.9)), (40, (-1.2, -5.4, 1.75), (-0.6, 0, 1.05)), (78, (-0.6, -5.2, 1.7), (0.1, 0, 1.05)), (N, (4.1, -4.4, 1.45), (4.75, 0, 0.72))], 33, "s")
 
 
-SCENES = {"beach_a": beach_a, "beach_b": beach_b, "bridge": bridge, "papers": papers, "carryon": carryon, "notbad": notbad}
+def _hotel(loc, floors=6, bays=5, col=(0.95, 0.93, 0.88), roof=(0.20, 0.55, 0.62), seed=1, sign=True):
+    """generic beach hotel: white slabs, balconies, glass doors, a neutral HOTEL sign"""
+    r = root(loc, 0, 1, None, "Hotel")
+    bw, fh, d = 0.92, 0.62, 2.2
+    w = bays * bw + 0.3
+    h = floors * fh + 0.95
+    wall = flat_mat(f"Hw{seed}", col, 0.8, 0.12)
+    white = flat_mat("HotW", (0.96, 0.96, 0.95), 0.7, 0.15)
+    glass = M("HotG", (0.10, 0.22, 0.30), 0.08, 0.6, coat=0.9)
+    rail = M("HotR", (0.55, 0.74, 0.80), 0.15, 0.5, coat=0.6)
+    acc = flat_mat(f"Ha{seed}", roof, 0.6, 0.2)
+    rnd = random.Random(seed)
+    box((w, d, h), (0, 0, h / 2), wall, 0.03, parent=r)
+    box((w + 0.24, d + 0.24, 0.14), (0, 0, h + 0.07), acc, 0.02, parent=r)
+    for f in range(floors):
+        z = 0.95 + f * fh
+        box((w + 0.02, 0.46, 0.07), (0, -d / 2 - 0.22, z), white, 0.01, parent=r)
+        box((w - 0.06, 0.03, 0.22), (0, -d / 2 - 0.43, z + 0.15), rail, 0.0, parent=r)
+        for b in range(bays):
+            x = (b - (bays - 1) / 2) * bw
+            box((bw * 0.60, 0.05, fh * 0.70), (x, -d / 2 - 0.02, z + fh * 0.40), glass, 0.0, parent=r)
+            box((0.05, 0.42, fh), (x + bw / 2, -d / 2 - 0.21, z + fh / 2), white, 0.0, parent=r)
+            if rnd.random() < 0.5:
+                box((bw * 0.20, 0.03, fh * 0.70), (x + bw * rnd.choice((-0.2, 0.2)), -d / 2 - 0.05, z + fh * 0.40), flat_mat("HotC", (0.93, 0.88, 0.76), 0.9), 0.0, parent=r)
+        box((0.05, 0.42, fh), (-w / 2 + 0.03, -d / 2 - 0.21, z + fh / 2), white, 0.0, parent=r)
+    for k in range(3):                                                 # lobby
+        box((w * 0.27, 0.05, 0.66), ((k - 1) * w * 0.30, -d / 2 - 0.02, 0.40), glass, 0.0, parent=r)
+    box((w * 0.44, 1.0, 0.09), (0, -d / 2 - 0.5, 0.86), acc, 0.02, parent=r)
+    for sx in (-1, 1):
+        cyl(0.045, 0.86, (sx * w * 0.20, -d / 2 - 0.92, 0.0), white, parent=r, n=16, origin="b")
+    if sign:
+        text("HOTEL", (0, -d / 2 + 0.1, h + 0.18), 0.62, acc, parent=r, ext=0.05)
+    return r
+
+
+def hotels(N):
+    ladder(N)
+    X = (-6.4, 0.0, 6.4)
+    H_ = [_hotel((X[0], 1.6, 0), 6, 5, (0.96, 0.90, 0.80), (0.86, 0.42, 0.16), 1), _hotel((X[1], 2.0, 0), 8, 5, (0.95, 0.95, 0.94), (0.12, 0.50, 0.60), 2), _hotel((X[2], 1.6, 0), 5, 5, (0.97, 0.86, 0.80), (0.72, 0.16, 0.26), 3)]
+    f1 = 1
+    for k, h in enumerate(H_):
+        f0 = f1 + 3 * k
+        anim(h, "scale", lambda f, f0=f0: (1, 1, max(1e-3, ease((f - f0 + 6) / 14, "back"))), 1, f0 + 12)
+    for k, (x, y, s_) in enumerate(((-3.35, 0.2, 0.62), (-3.0, 1.2, 0.80), (3.1, 0.3, 0.66), (3.45, 1.4, 0.82), (-9.6, 0.6, 0.72), (9.6, 0.5, 0.72))):
+        palm((x, y, 0), s_, k + 3, 0.35)
+    # a fresh pile of sand behind a tarp, next to the middle hotel
+    mound((-1.2, -2.35, -0.02), 1.55, 1.05, 0.95, "sand", None, 8, 16)
+    tarp = _mat("TarpB", lambda: noise_mat("TarpB", (0.05, 0.22, 0.52), (0.10, 0.34, 0.70), 3, 0.42, 0.4, 0.35, 7, dist=0.03))
+    nx, ny = 34, 26
+    V, F = [], []
+    rnd = random.Random(4)
+    ph = [rnd.uniform(0, 6.28) for _ in range(6)]
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            u, v = i / nx * 2 - 1, j / ny * 2 - 1
+            x, y = -0.72 + 1.15 * u, -2.30 + 1.10 * v
+            q = max(0.0, 1 - ((x + 1.2) / 1.62) ** 2 - ((y + 2.35) / 1.12) ** 2)
+            z = 0.97 * (1 - (1 - q) ** 1.25) + 0.05
+            z += 0.030 * math.sin(7 * u + ph[0] + 3 * v) + 0.022 * math.sin(11 * v + ph[1] - 4 * u) + 0.02 * math.sin(17 * u + ph[2])
+            V.append((x + 0.02 * math.sin(9 * v + ph[3]), y, max(0.015, z)))
+    for j in range(ny):
+        for i in range(nx):
+            a = j * (nx + 1) + i
+            F.append((a, a + 1, a + nx + 2, a + nx + 1))
+    mesh("Tarp", V, F, tarp)
+    for k, x in enumerate(X):
+        track(f"h{k}", (x, 1.4, (4.95, 6.2, 4.3)[k]))
+    track("sand", (-0.9, -2.4, 0.9))
+    cam([(1, (-1.6, -15.2, 4.4), (-0.5, 0.6, 2.5)), (N, (1.5, -13.8, 3.9), (0.35, 0.6, 2.45))], 30, "s")
+
+
+SCENES = {"hotels": hotels, "beach_a": beach_a, "beach_b": beach_b, "bridge": bridge, "papers": papers, "carryon": carryon, "notbad": notbad}
