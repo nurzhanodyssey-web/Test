@@ -198,7 +198,7 @@ def join(preview):
     open(lst, "w").write("".join(f"file '{c}'\n" for c in L))
     out = f"{OUT}/{'preview' if preview else 'final'}.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-i", f"{AUD}/mix.wav", "-map", "0:v", "-map", "1:a",
-                    "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", out], check=True)
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", out], check=True)
     print(out, f"{os.path.getsize(out) / 2 ** 20:.0f} MiB", "missing:" if miss else "", *miss)
 
 
