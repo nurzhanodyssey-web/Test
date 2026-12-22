@@ -223,7 +223,7 @@ def s_carry():
 @shot
 def s_abc():
     sky('#1a1410',.3); desk((0,0,0),2.4,1.6,.72); box((4,.1,3),(0,1.5,1.4),mat(tex='plaster_g',rough=1),0,uv=.5); tw=Typewriter((0,0,.72),paper='abc00',ph=.17,pw=.21); light('AREA',(-.6,-.5,1.6),7,'#ffd29a',.2,(0,0,.9)); light('AREA',(.8,.3,1.3),6,'#6f93e0',.4,(0,0,.85)); sph(.06,(.4,1.2,1.3),emat('#ffb35a',9)); c=Cam(58,3)
-    def u(t,k): n=min(27,int(t*18)); swap(tw.pm,'abc%02d'%n); f=(t*18)%1; tw.strike(1-f if f<.7 else 0); tw.car.location.x=.05-.1*((t*18/9)%1); presskeys(tw,t,28); tw.strike(max(0,1-f*1.6)); q=glide(k); c.look((-.2+.26*q,-.42+.03*q,1.17-.03*q),(0,.1,.955),-.06+.08*q,focus=.6)
+    def u(t,k): l,p=divmod(t*2,1); m=min(1,p/.70); on=l<3 and p<.70; n=min(27,int(l)*9+min(9,int(m*9)+0)) if l<3 else 27; swap(tw.pm,'abc%02d'%n); f=(m*9)%1 if on else 1; tw.car.location.x=.05-.1*(m*(1-ss(p,.70,1)) if l<3 else 0); presskeys(tw,t,28); tw.strike(max(0,1-f*1.6)); q=glide(k); c.look((-.2+.26*q,-.42+.03*q,1.17-.03*q),(0,.1,.955),-.06+.08*q,focus=.6)
     return u
 @shot
 def s_magn():
