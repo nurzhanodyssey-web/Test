@@ -13,6 +13,8 @@ import numba as nb
 import numpy as np
 import OpenEXR
 
+import mend3
+
 V3 = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(V3)
 OUT = os.path.join(R, "renders3")
@@ -430,23 +432,37 @@ def main():
     fr = list(range(1, N + 2, 2))
     get = lambda f: read(f"{d}/{f:04d}.exr")  # noqa: E731
     cur, pm, n = get(fr[0]), None, 0
+    last, wait = None, None
 
-    def put(img):
-        nonlocal n
-        if n < N:
-            e.stdin.write(grade(img, look, n).tobytes())
-            n += 1
+    def put(img, true):
+        """grade and write; a rebuilt frame waits for the rendered one after it and is mended with both (v3/mend3.py)"""
+        nonlocal n, last, wait
+        if n >= N and wait is None:
+            return
+        g = grade(img, look, n)
+        n += 1
+        if not true:
+            wait = g
+            return
+        if wait is not None:
+            e.stdin.write(mend3.mend(last, wait, g).tobytes())
+            wait = None
+        if n <= N:
+            e.stdin.write(g.tobytes())
+        last = g
     for f in fr:
         nx = get(f + 2) if os.path.exists(f"{d}/{f + 2:04d}.exr") else None
         mid = between(cur, nx) if nx is not None else None
-        put(steady(cur[0], cur[1], pm, mid))
+        put(steady(cur[0], cur[1], pm, mid), True)
         if mid is not None:
-            put(mid)
+            put(mid, False)
         if nx is None:
             break
         cur, pm = nx, mid
+    if wait is not None:
+        e.stdin.write(wait.tobytes())
     while n < N:
-        put(cur[0])
+        put(cur[0], True)
     e.stdin.close()
     e.wait()
     os.replace(mp4 + ".tmp.mp4", mp4)

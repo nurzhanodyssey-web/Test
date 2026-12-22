@@ -1,6 +1,7 @@
 """Render one 3D shot of video 3:  python3 v3/r3.py <shot_id> [--still F ...] [--n N]
 Every 2nd frame is path traced (EXR with motion vectors); v3/post3.py rebuilds the frames in between.
-<shot_id>__e renders the other half of the frames too and weaves them into the finished clip (for shots with fast motion)."""
+<shot_id>__e renders the other half of the frames too and weaves them into the finished clip (for shots with fast motion).
+<shot_id>__p does this only for the stretches listed for the shot in project3/parts.json ({id: [[first, last], ...]}, even frames)."""
 import glob
 import importlib
 import json
@@ -54,9 +55,9 @@ def tracks(kit3, N, frames=None):
 def main():
     import kit3
     sid = sys.argv[1]
-    even = sid.endswith("__e")
-    base = sid[:-3] if even else sid
-    if even:
+    even, part = sid.endswith("__e"), sid.endswith("__p")
+    base = sid[:-3] if even or part else sid
+    if even or part:
         os.environ.setdefault("SPP", "4")
     if "--n" in sys.argv:
         N, sh = int(sys.argv[sys.argv.index("--n") + 1]), {}
@@ -102,6 +103,22 @@ def main():
             if "--exr" not in sys.argv:
                 os.remove(p + ".exr")
             print(f"still {sid} {f} {time.time() - t:.1f}s", flush=True)
+        return
+    if part:
+        for q, (a, b) in enumerate(json.load(open(os.path.join(R, "project3", "parts.json")))[base]):
+            d = f"{OUT}/x/{sid}{q}"
+            os.makedirs(d, exist_ok=True)
+            json.dump(look, open(f"{d}/look.json", "w"))
+            sc.frame_start, sc.frame_end, sc.frame_step = a, b, 2
+            sc.render.use_overwrite = False
+            sc.render.filepath = d + "/"
+            t = time.time()
+            bpy.ops.render.render(animation=True)
+            print(f"rendered {sid} {a}-{b} {time.time() - t:.0f}s", flush=True)
+            for f in range(a, b + 1, 2):
+                os.replace(f"{d}/{f:04d}.exr", f"{d}/{f - a + 1:04d}.exr")
+            subprocess.run([sys.executable, os.path.join(V3, "post3.py"), f"{sid}{q}", str(b - a + 1)], check=True)
+        subprocess.run([sys.executable, os.path.join(V3, "weave3.py"), base, "--parts"], check=True)
         return
     d = f"{OUT}/x/{sid}"
     os.makedirs(d, exist_ok=True)
