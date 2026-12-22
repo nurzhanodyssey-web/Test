@@ -47,3 +47,12 @@ robes/*.mp4
 robes/*.mp3
 robes/raw/
 robes/oa/
+ceau/tex/
+ceau/sfx/
+ceau/frames/
+ceau/parts/
+ceau/log_*
+ceau/*.mp3
+ceau/*.mp4
+ceau/*.jpg
+__pycache__/
