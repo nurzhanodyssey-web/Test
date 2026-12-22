@@ -87,24 +87,25 @@ def big64(N):
     def H(f):
         if f < 60:
             return 0.35
-        return 0.35 + 430 * (max(0.0, (f - 60)) / 113.0) ** 3.1
+        return 0.35 + 352 * ease((f - 60) / 104)
     b = box((9, 9, 1), (x, 0, 0), flat_mat("G64", GREEN, 0.5, 0.25), 0.0, origin="b")
     anim(b, "scale", lambda f: (1, 1, H(f)))
     P = Person("Man", "tshirt", fingers=0.2)
     P.mocap("77_02", 1, N + 2, start=5.0, face=-26, at=(x, -1.5), inplace=True, look=lambda f: ((x - 16, -4, 9 if f < 64 else H(f) - 14 * ease((f - 64) / 20)), 0.9))
     z0 = P.ob.location.z
     anim(P.ob, "location", lambda f: (x, -1.5, z0 + H(f)))
-    for z, n, s in ((55, 16, 6.0), (105, 18, 9), (170, 20, 12), (250, 22, 17), (340, 22, 23)):
-        puffs(n, (x - 70, x + 70, 12, 80), z, s, None, int(z))
-        puffs(5, (x - 46, x - 12, -8, 6), z, s * 0.8, None, int(z) + 1)
-        puffs(5, (x + 12, x + 46, -8, 6), z, s * 0.8, None, int(z) + 2)
+    for z, n, s in ((55, 14, 6.0), (105, 16, 9), (170, 18, 12), (250, 18, 16), (338, 24, 20)):
+        puffs(n, (x - 85, x + 85, 14 + 1.6 * s, 110), z, s, None, int(z))    # big cards turn to the camera: far enough behind, or they cut the tower
+        if s < 13:
+            puffs(3, (x - 52, x - 24, 2, 10), z, s * 0.7, None, int(z) + 1)
+            puffs(3, (x + 24, x + 52, 2, 10), z, s * 0.7, None, int(z) + 2)
     track("feet", b, (0, -4.5, 1.0))
     track("man", P.ob, (0, 0, 2.0))
     K = [(1, (x - 1.5, -14.5, 2.4), (x - 1.0, 0, 1.6)), (56, (x - 1.0, -13.0, 2.2), (x - 0.6, 0, 1.5))]
     for f in range(64, N + 3, 6):
         t = ease((f - 60) / 70, "s")
         h = H(f)
-        K.append((f, (x - 1.0 - 9 * t, -13.0 - 20 * t, 2.2 + h - 0.35 + 7.0 * t), (x - 0.6, 0, 1.4 + h - 0.35 - 9.0 * t)))
+        K.append((f, (x - 1.0 - 9 * t, -13.0 - 37 * t, 2.2 + h - 0.35 + 9.0 * t), (x - 0.6, 0, 1.4 + h - 0.35 - 2.6 * t)))
     cam(K, 31, "s", drift=0.006)
 
 

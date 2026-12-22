@@ -628,23 +628,23 @@ def _(c):
 def _(c):
     t = c.w("1765") - 0.05
     y = 1765 + int(round(135 * c.k(c.w("1765") + 0.35, c.w("1900") - c.w("1765") - 0.2, "io")))
-    c.text(str(y), 330, 170, 170, INK, "B", t, shadow=0.0, t1=c.w("around") + 0.1)
-    c.text("+ interest", 330, 292, 80, RED, "B", c.w("interest") - 0.05, shadow=0.0, t1=c.w("around") + 0.1)
+    c.text(str(y), 400, 170, 170, INK, "B", t, shadow=0.0, t1=c.w("around") + 0.1)
+    c.text("+ interest", 400, 292, 80, RED, "B", c.w("interest") - 0.05, shadow=0.0, t1=c.w("around") + 0.1)
     t = c.w("sixty") - 0.08
     if c.t > t:
         v = 64e12 * c.k(t, 1.1, "out")
-        c.text(money(round(v, -9)), W / 2, 170, 168, MGRN, "B", t, shadow=0.0)
+        c.text(money(round(v, -9)), W / 2, 150, 160, MGRN, "B", t, shadow=0.0)
 
 
 @ov("us_gdp")
 def _(c):
     p, q = c.p("us"), c.p("in")
+    for r, h, f0, d, txt, col, t in ((p, 4.4, 2, 18, "us economy,\none year", (247, 247, 250), 0.70), (q, 9.4, 14, 40, "taken\nfrom india", INK, 1.42)):
+        if r:                                                            # on the front of each block, below its number
+            up = 0.02 + h * ease((c.f - f0) / d, "io")
+            c.text(txt, r[0], r[1] + (h + 0.9 - up + 2.8) * r[3], 52, col, "B", t, shadow=0.0)
     if p:
-        c.text("us economy, 1 year", p[0], p[1] - 0.10 * p[3] - 96, 60, INK, "B", 0.10, shadow=0.0)
-        c.text("$29 trillion", p[0], p[1] - 0.10 * p[3] - 20, 92, INK, "B", 0.16, shadow=0.0)
-    if q:
-        c.text("taken from india", q[0], q[1] - 0.10 * q[3] - 96, 60, RED, "B", c.w("twice") - 0.15, shadow=0.0)
-        c.text("$64 trillion", q[0], q[1] - 0.10 * q[3] - 20, 92, RED, "B", c.w("twice") - 0.08, shadow=0.0)
+        c.note("2x", p[0] + 0.3 * p[3], max(135, p[1] - 3.1 * p[3]), c.w("twice") - 0.06, 190, 5)
 
 
 @ov("sowhat")
