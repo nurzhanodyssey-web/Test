@@ -19,15 +19,19 @@ class Ov(D):
         self.M = None
 
 
-def cnt(c, v0, v1, t0, d, x, y, size=120, col=GRN, fmt=money, shadow=0.55, k="B", arrow=False, t1=None):
-    """number that runs up"""
+def cnt(c, v0, v1, t0, d, x, y, size=120, col=GRN, fmt=money, shadow=0.55, k="B", arrow=False, t1=None, ymin=None):
+    """number that runs up; with ymin it stays inside the frame and its arrow hides while the thing below is still out of view"""
     if c.t < t0:
         return
     tip = y + size * 0.62 + 118 * (size / 110)
-    y = max(y, size * 0.82)                                                 # never cut by the upper edge; the arrow gets shorter instead
+    y0, y = y, max(y, ymin or size * 0.82)
     c.text(c.count(v0, v1, t0, d, fmt), x, y, size, col, k, t0, shadow=shadow, t1=t1)
     if arrow:
-        c.arrow(x, tip, max(0.35, min(size / 110 * 0.8, (tip - y - size * 0.50) / 125)), t0 + 0.12)
+        z = min(size / 110 * 0.8, (tip - y - size * 0.50) / 125)                 # not cut by the upper edge: the arrow gets shorter instead
+        if ymin:
+            z = min(size / 110 * 0.8, 1.2 * z) * min(1.0, max(0.0, 1 - (y - y0) / 70))
+        if z > 0.25:
+            c.arrow(x, tip, z, t0 + 0.12)
 
 
 def dim(c, a, b, s, t0, size=64, col=WHT, up=54, d=0.45, w=6):
@@ -370,7 +374,7 @@ def _(c):
     for k, s, w, j in (("sh", "heat", "Heat", 0), ("sl", "light", "light", 0), ("sm", "motion", "motion", 0), ("mag", "magnetic field", "magnetic", 0)):
         p = c.p(k)
         if p and p[2] > 0 and -100 < p[0] < W + 100:
-            c.text(s, p[0], max(90, p[1] - 40), 96, WHT, "B", max(0.05, c.w(w, j) - 0.06))
+            c.text(s, p[0], 930 if k == "mag" else max(90, p[1] - 40), 96, WHT, "B", max(0.05, c.w(w, j) - 0.06))
 
 
 @ov("aw_leo")
@@ -407,7 +411,7 @@ def _(c):
 @ov("aw_dia")
 def _(c):
     p = c.p("top")
-    cnt(c, 0, 1e8, c.w("hundred") - 0.08, 0.9, p[0], max(210, p[1] - 0.25 * p[3] - 70), 128, MGRN, shadow=0.0, arrow=True)
+    cnt(c, 0, 1e8, c.w("hundred") - 0.08, 0.9, p[0], p[1] - 0.25 * p[3] - 70, 128, MGRN, shadow=0.0, arrow=True, ymin=130)
 
 
 @ov("aw_forest")
@@ -472,7 +476,7 @@ def _(c):
 @ov("bo_500")
 def _(c):
     p = c.p("top")
-    cnt(c, 0, 5e8, c.w("five") - 0.08, 0.9, p[0], max(200, p[1] - 0.25 * p[3] - 70), 128, MGRN, shadow=0.0, arrow=True)
+    cnt(c, 0, 5e8, c.w("five") - 0.08, 0.9, p[0], p[1] - 0.25 * p[3] - 70, 128, MGRN, shadow=0.0, arrow=True, ymin=130)
 
 
 @ov("bo_empty")
@@ -497,7 +501,7 @@ def _(c):
 @ov("bd_951")
 def _(c):
     p = c.p("top")
-    cnt(c, 0, 951e6, c.w("nine") - 0.08, 1.7, p[0], max(200, p[1] - 0.25 * p[3] - 70), 128, MGRN, shadow=0.0, arrow=True)
+    cnt(c, 0, 951e6, c.w("nine") - 0.08, 1.7, p[0], p[1] - 0.25 * p[3] - 70, 128, MGRN, shadow=0.0, arrow=True, ymin=130)
 
 
 @ov("bd_print")
@@ -548,7 +552,7 @@ def _(c):
 @ov("bb_ladder")
 def _(c):
     p = c.p("top")
-    cnt(c, 0, 1.5e9, c.w("one") - 0.08, 0.95, p[0], max(190, p[1] - 0.25 * p[3] - 70), 122, MGRN, shadow=0.0, arrow=True)
+    cnt(c, 0, 1.5e9, c.w("one") - 0.08, 0.95, p[0], p[1] - 0.25 * p[3] - 70, 122, MGRN, shadow=0.0, arrow=True, ymin=130)
     t = c.w("minutes") - 0.25
     s = int(max(0, c.t - t) * 1150)
     c.timer(f"{s // 60:02d}:{s % 60:02d}", 330, 240, 150, t)
