@@ -18,6 +18,10 @@ MANUAL = {  # pronunciations for names missing from CMUdict
     "netflix": "N EH T F L IH K S", "excite": "IH K S AY T", "vasa": "V AA S AH",
     "chernobyl": "CH ER N OW B AH L", "deepwater": "D IY P W AO T ER",
     "ardennes": "AA R D EH N",
+    # video 3
+    "fandation": "F AE N D EY SH AH N", "patnaik": "P AH T N AY K", "notarbartolo": "N OW T AA R B AA R T OW L OW",
+    "noor": "N UH R", "wheezers": "W IY Z ER Z", "utsa": "UH T S AA", "seascape": "S IY S K EY P",
+    "fortaleza": "F AO R T AH L EY Z AH", "bybit": "B AY B IH T", "prabhat": "P R AA B AA T",
 }
 
 def spoken(tok):

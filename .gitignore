@@ -55,3 +55,13 @@ renders2/*.log
 renders2/_final.txt
 renders2/*.mp4
 renders2/STOP
+renders3/x/
+renders3/b/
+renders3/d/
+renders3/test/
+renders3/audio/
+renders3/log_*
+renders3/*.log
+renders3/*.mp4
+renders3/*.txt
+project3/photos/

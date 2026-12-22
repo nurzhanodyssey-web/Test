@@ -1,0 +1,89 @@
+"""Render one 3D shot of video 3:  python3 v3/r3.py <shot_id> [--still F ...] [--n N]
+Every 2nd frame is path traced (EXR with motion vectors); v3/post3.py rebuilds the frames in between."""
+import glob
+import importlib
+import json
+import os
+import subprocess
+import sys
+import time
+
+V3 = os.path.dirname(os.path.abspath(__file__))
+R = os.path.dirname(V3)
+sys.path.insert(0, V3)
+sys.path.insert(0, os.path.join(V3, "scenes"))
+OUT = os.path.join(R, "renders3")
+
+
+def find(sid):
+    for f in sorted(glob.glob(os.path.join(V3, "scenes", "s_*.py"))):
+        if f"\"{sid}\"" not in open(f).read():
+            continue
+        mod = importlib.import_module(os.path.basename(f)[:-3])
+        if sid in mod.SCENES:
+            return mod.SCENES[sid]
+    return None
+
+
+def shot(sid):
+    tl = {s["id"]: s for s in json.load(open(os.path.join(R, "project3", "timeline.json")))}
+    return tl[sid]
+
+
+def main():
+    import kit3
+    sid = sys.argv[1]
+    if "--n" in sys.argv:
+        N, sh = int(sys.argv[sys.argv.index("--n") + 1]), {}
+    else:
+        sh = shot(sid)
+        N = sh["n"]
+    kit3.SHOT = sh
+    fn = find(sid)
+    if fn is None:
+        raise SystemExit(f"no scene for {sid}")
+    t0 = time.time()
+    fn(N)
+    bpy = kit3.bpy
+    sc = bpy.context.scene
+    sc.render.resolution_percentage = int(os.environ.get("PCT", 67))
+    im = sc.render.image_settings
+    print(f"built {sid} N={N} {time.time() - t0:.1f}s", flush=True)
+    im.media_type = "MULTI_LAYER_IMAGE"
+    im.file_format = "OPEN_EXR_MULTILAYER"
+    im.color_depth = "16"
+    im.exr_codec = "ZIP"
+    look = {k[5:]: v for k, v in kit3.S.items() if isinstance(k, str) and k.startswith("look_")}
+    if "--still" in sys.argv:
+        import cv2
+        import post3
+        os.makedirs(f"{OUT}/test", exist_ok=True)
+        for a in sys.argv[sys.argv.index("--still") + 1:]:
+            if not a.isdigit():
+                break
+            t = time.time()
+            f = min(int(a), N) if int(a) > 0 else N
+            sc.frame_set(f)
+            p = f"{OUT}/test/{sid}_{int(a):04d}"
+            sc.render.filepath = p + ".exr"
+            bpy.ops.render.render(write_still=True)
+            im8 = post3.grade(post3.read(p + ".exr")[0], look, 0, "--full" in sys.argv)
+            cv2.imwrite(p + ".jpg", im8[..., ::-1], [1, 92])
+            if "--exr" not in sys.argv:
+                os.remove(p + ".exr")
+            print(f"still {sid} {f} {time.time() - t:.1f}s", flush=True)
+        return
+    d = f"{OUT}/x/{sid}"
+    os.makedirs(d, exist_ok=True)
+    json.dump(look, open(f"{d}/look.json", "w"))
+    sc.frame_start, sc.frame_end, sc.frame_step = 1, N + 1, 2
+    sc.render.use_overwrite = False
+    sc.render.filepath = d + "/"
+    t = time.time()
+    bpy.ops.render.render(animation=True)
+    print(f"rendered {sid} {time.time() - t:.0f}s", flush=True)
+    subprocess.run([sys.executable, os.path.join(V3, "post3.py"), sid, str(N)], check=True)
+
+
+if __name__ == "__main__":
+    main()
