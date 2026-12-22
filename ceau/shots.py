@@ -468,11 +468,11 @@ def teaset():
     night_int(-1.05); kitchen(); y=OLDY(loc=(-.22,.30,0),hands=('hold','hold')); y.sit(.45); w=OLDW(loc=(.42,1.0,0),hands=('relax','hold')); b,L=bulb((.05,.45,2.55),power=26,cord=.42,shade='#8a5a2a'); return y,w,b
 @shot
 def s_tea():
-    y,w,b=teaset(); pp=sheet('nota',.26,.367,(0,0,0),(pi/2,0,0),empty(),.004); sheet('pap_blank',.26,.367,(0,.003,0),(pi/2,0,0),pp.parent,.004); K=kettle(); cp=cup((.30,.10,.755)); light('AREA',(-.9,-1.5,1.7),8,'#ffd0a0',.6,(0,.5,1.2)); light('AREA',(1.6,.0,1.8),6,'#ff5a3a',.5,(.3,.9,1.3)); st=tube([(0,0,0),(0,0,-.1)],.005,mat('#6a3412',rough=.1,emit=.2,ecol='#6a3412')); pf=Puff(lambda:(.30,.08,.84),1.1,.2,.22,(0,0,.26),.22); c=Cam(36,2.8)
+    y,w,b=teaset(); pp=sheet('nota',.26,.367,(0,0,0),(pi/2,0,0),empty(),.004); sheet('pap_blank',.26,.367,(0,.003,0),(pi/2,0,0),pp.parent,.004); K=kettle(); cp=cup((.30,.10,.755)); light('AREA',(-.9,-1.5,1.7),8,'#ffd0a0',.6,(0,.5,1.2)); light('AREA',(1.6,.0,1.8),6,'#ff5a3a',.5,(.3,.9,1.3)); st=tube([(0,0,0),(0,0,-.1)],.005,mat('#6a3412',rough=.1,emit=.2,ecol='#6a3412')); pf=[Puff(lambda i=i:(.30+.012*(i%3-1),.08,.825),1.3,i*.26,.085,(.02*(i%2*2-1),0,.15+.02*(i%3)),.11) for i in range(5)]; c=Cam(36,2.8)
     def u(t,k):
         y.L=V((-.15,-.5,.86)); y.R=V((.13,-.5,.86)); y.live(t,(.9,.0),.0,yaw=.12,k=.4,brow=.9); y.face(open=.15,w=.6); g=pp.parent; g.location=(-.22,-.17,.93); g.rotation_euler=(-.55,0,pi); a=ss(t,.25,.7)*(1-ss(t,1.55,1.85)); w.R=V((.05,-.48,1.20)); w.L=V((-.22,-.2,.9)); w.eh=[V((-.8,.4,-.4)),V((.9,.3,-.2))]; w.live(t,(-.2,-.7),.35,pitch=.16,yaw=-.15,lean=.10,k=.5); w.face(smile=.35)
         kp=V((.42+.02,1.0-.62,1.02)); K.location=kp; K.rotation_euler=(0,-.62*a,.35); m=K.matrix_basis@V((-.165,0,.075)); setpts(st,[tuple(m),(.30,.10,.82)]); st.hide_render=a<.85
-        b.rotation_euler=(0,.03*math.sin(t*2),0); pf.u(t); q=glide(k); f=ss(t,.35,.9); c.look((-.35+.28*q,-1.7+.18*q,1.36),(.08+.06*q,.55,1.13),-.02+.03*q,focus=mix(1.75,2.45,f))
+        b.rotation_euler=(0,.03*math.sin(t*2),0); [p_.u(t) for p_ in pf]; q=glide(k); f=ss(t,.35,.9); c.look((-.35+.28*q,-1.7+.18*q,1.36),(.08+.06*q,.55,1.13),-.02+.03*q,focus=mix(1.75,2.45,f))
     return u
 @shot
 def s_smile():

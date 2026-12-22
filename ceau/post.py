@@ -15,13 +15,15 @@ def ss(x,a=0,b=1): x=cl((x-a)/(b-a)); return x*x*(3-2*x)
 def bk(x,a,b,k=2.0): x=cl((x-a)/(b-a))-1; return 1+(k+1)*x**3+k*x*x
 # ---------- субтитры ----------
 RED={'диктаторов','сбежал','милиция','холодно','пальто','сорок','ватт','четырёх','утра','скипетр','королю','пса','тайная','полиция','слушают','не','печатай','строчки','учёте','милицию','почерк','прыгает','«е»','«е»…','ночью','тук','«нам','холодно»','листовки','чёрная','пуста','след','сдал','балкон','свистит','бежит','вырезают','герб','архивы','донос','иона','твоя','печатал','жена','улыбается'}
-CAP=[]
+CAP=[]; PREP={'в','с','на','из','к','и','у','не','за','от','о','ни','со'}
+CAPY=dict(ionpap=1500,awake=1590,jump2=1530,hit1=1420,hit2=1420)
 def norm(w): return w.lower().strip('.,!?:—')
 i=0
 while i<len(WD):
     if WD[i][1]>=4.0 and WD[i][1]<6.6: i+=1; continue      # имя показывает титр
     g=[WD[i]]; 
-    while i+len(g)<len(WD) and WD[i+len(g)][1]-g[-1][2]<.16 and g[-1][0][-1] not in '.!?…:,' and len(' '.join(x[0] for x in g+[WD[i+len(g)]]))<=13 and len(g)<3: g.append(WD[i+len(g)])
+    while i+len(g)<len(WD) and WD[i+len(g)][1]-g[-1][2]<.16 and g[-1][0][-1] not in '.!?…:,' and len(' '.join(x[0] for x in g+[WD[i+len(g)]]))<=(16 if norm(g[0][0]) in PREP else 13) and len(g)<3: g.append(WD[i+len(g)])
+    while len(g)>1 and norm(g[-1][0]) in PREP and i+len(g)<len(WD) and g[-1][0][-1] not in '.!?…:,': g.pop()   # предлог уходит к следующему слову
     CAP.append([g[0][1],g[-1][2],[(x[0].strip('.,—').upper(),norm(x[0]) in RED or abs(x[1]-22.88)<.02) for x in g]]); i+=len(g)
 for a,b in zip(CAP,CAP[1:]): a[1]=min(a[1]+.28,b[0]-.0) if b[0]-a[1]<.5 else a[1]+.22
 CAP[-1][1]=END-.45
@@ -117,7 +119,7 @@ def compose(f,frdir=None):
             if t>=t0: q=bk(t,t0,t0+.16); put(im,title(tx,'RussoOne-Regular',132,c,(200,10,10)),W/2,1290+i*150,.6+.4*q+.03*(t-t0),cl((t-t0)/.06)*(1-ss(t,32.66,32.80)))
     else:
         for a0,b0,ws in CAP:
-            if a0<=t<b0: q=bk(t,a0-.01,a0+.13,2.4); put(im,capimg(ws),W/2,1345,.72+.28*q,cl((t-a0)/.035+.35)); break
+            if a0<=t<b0: q=bk(t,a0-.01,a0+.13,2.4); put(im,capimg(ws),W/2,CAPY.get(name,1345),.72+.28*q,cl((t-a0)/.035+.35)); break
     return im
 def roul(im,t):
     d=ImageDraw.Draw(im,'RGBA')
