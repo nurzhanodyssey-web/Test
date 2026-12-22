@@ -93,8 +93,6 @@ sowhat
 nots
 prison2
 loot3
-t_bars__p
-aw_past__p
 bo_in__p
 aw_dna__p
 aw_ten__p
@@ -104,3 +102,5 @@ bridge__p
 t_rip__p
 dig__p
 aw_perf__p
+bd_key__p
+bd_sofar__p

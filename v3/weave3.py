@@ -38,9 +38,9 @@ def parts(sid):
             new[a + k] = (x, k % 2 == 0)
     for k, x in enumerate(frames(old)):
         if k + 1 in new and not new[k + 1][1]:
-            d.append(float(np.abs(lum(x) - lum(new[k + 1][0])).mean()))
+            d.append(float(np.median(np.abs(lum(x) - lum(new[k + 1][0])))))  # median over the picture: things that move fast do not count
     dif = float(np.median(d)) if d else 0.0
-    if dif > 5.0:
+    if dif > 3.0:
         raise SystemExit(f"{sid}: the scene was changed after the first pass (difference {dif:.1f}), nothing woven")
     tmp = f"{old}.tmp.mp4"
     e = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-s", f"{W}x{H}", "-r", "24", "-i", "-",
