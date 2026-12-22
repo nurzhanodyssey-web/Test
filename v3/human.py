@@ -79,7 +79,7 @@ def _bump(nt, b, scale, strength, dist, aniso=None, detail=3):
 
 def cloth_mat(name, color, tex=None, rough=0.85, denim=False, folds=0.5):
     """cloth: rest-pose noise folds (UV-free, uses the rest position attribute) + optional front/back texture"""
-    m, nt, b = new_mat(name, rough, 0.2, sheen=0.25)
+    m, nt, b = new_mat(name, rough, 0.2, sheen=0.25 if (tex or max(color) > 0.15) else 0.04)
     if tex:
         uv = nt.nodes.new("ShaderNodeUVMap")
         uv.uv_map = "UV"
@@ -1124,11 +1124,14 @@ class Person:
 
     # -------------------------------------------------------------- mocap
     def mocap(self, clip, f0=1, f1=100, start=0.0, speed=1.0, loop=None, yaw=0.0, at=(0, 0), mirror=False, inplace=False,
-              smooth_s=0.03, fps=None, step=1, ground=0.12, ref="first", face=None):
+              smooth_s=0.03, fps=None, step=1, ground=0.12, ref="first", face=None, z=0.0, ik=None, look=None, lean=0.0):
         """retarget clip seconds start.. onto frames f0..f1. at = ground position of the hips on f0 (ref='first')
         or of the average (ref='mean'); yaw rotates the whole clip about the vertical through `at`;
-        face = facing angle in degrees on f0 (0 = -Y, 90 = +X) instead of a relative yaw."""
+        face = facing angle in degrees on f0 (0 = -Y, 90 = +X) instead of a relative yaw. z = floor height.
+        ik = {"R": fn(frame) -> (wrist target (world), weight[, finger direction, palm normal[, elbow direction]])}: hands reach for things.
+        look = fn(frame) -> (world point, weight): the head turns towards it."""
         fps = fps or FPS
+        base_loc = np.array([at[0], at[1], z + getattr(self, "sole", 0) * self.scale])
         D = bvh.load(clip)
         J = {n: i for i, n in enumerate(D["names"])}
         R, pos, dt = D["R"], D["pos"], D["dt"]
@@ -1245,6 +1248,19 @@ class Person:
             f = f0 + k * step
             Rk = arr[k]
             Rw = RW[k]
+            pc = P[k] + (Rk["Hips"]) @ srel
+            xy = pc[:2] - (P[0] + arr[0]["Hips"] @ srel)[:2] if ref == "first" else pc[:2] - base_xy
+            if inplace:
+                xy = xy * 0
+            zh = (pc[2] - T0[J["LeftFoot"]][2]) * ratio + ank
+            tgt = np.array([*(Y[:2, :2] @ xy * ratio), zh])
+            # root bone translation: hip centre after root rotation must land on tgt
+            now = root_rest + Rw["root"] @ (hiprel - root_rest)
+            tr = tgt - now
+            if ground:
+                tr[2] = -low_s[k] - root_rest[2]
+            if ik or look:
+                self._reach(Rw, tr, base_loc, f, ik or {}, look)
             for b in order:
                 p = bones[b]["parent"]
                 while p and p not in Rw:
@@ -1257,23 +1273,121 @@ class Person:
                     q.negate()
                 pb.rotation_quaternion = q
                 pb.keyframe_insert("rotation_quaternion", frame=f)
-            # hip joint centre in the source -> same (scaled) place in the target
-            pc = P[k] + (Rk["Hips"]) @ srel
-            xy = pc[:2] - (P[0] + arr[0]["Hips"] @ srel)[:2] if ref == "first" else pc[:2] - base_xy
-            if inplace:
-                xy = xy * 0
-            z = (pc[2] - T0[J["LeftFoot"]][2]) * ratio + ank
-            tgt = np.array([*(Y[:2, :2] @ xy * ratio), z])
-            # root bone translation: hip centre after root rotation must land on tgt
-            now = root_rest + Rw["root"] @ (hiprel - root_rest)
-            tr = tgt - now
-            if ground:
-                tr[2] = -low_s[k] - root_rest[2]
             loc = rest["root"].T @ tr
             pbs["root"].location = Vector(loc)
             pbs["root"].keyframe_insert("location", frame=f)
-        self.ob.location = (at[0], at[1], getattr(self, "sole", 0) * self.scale)
+        self.ob.location = tuple(base_loc)
         return self
+
+    # -------------------------------------------------------------- hands and head on targets
+    def _chain(self, b):
+        out = []
+        while b:
+            out.append(b)
+            b = self.d["bones"][b]["parent"]
+        return out[::-1]
+
+    def _fkpos(self, Rw, tr, bone):
+        """object-space head position of `bone` for world rotations Rw"""
+        B = self.d["bones"]
+        ch = self._chain(bone)
+        Rp = Rw.get(ch[0], np.eye(3))
+        pos = B[ch[0]]["head"] + tr
+        for a, b in zip(ch, ch[1:]):
+            pos = pos + Rp @ (B[b]["head"] - B[a]["head"])
+            Rp = Rw.get(b, Rp)
+        return pos
+
+    def hand_frame(self, s):
+        """rest-pose hand axes: finger direction and palm normal"""
+        B = self.d["bones"]
+        w = B[f"wrist.{s}"]["head"]
+        fb = np.mean([B[f"finger{k}-1.{s}"]["head"] for k in (2, 3, 4, 5)], 0)
+        f = (fb - w) / np.linalg.norm(fb - w)
+        ac = B[f"finger5-1.{s}"]["head"] - B[f"finger2-1.{s}"]["head"]
+        n = np.cross(ac, f)
+        n /= np.linalg.norm(n)
+        # the palm looks towards the side the fingers curl to: down / inwards in the rest pose
+        tip = np.mean([B[f"finger{k}-3.{s}"]["tail"] for k in (2, 3, 4, 5)], 0)
+        side = np.array([-1.0 if s == "L" else 1.0, 0, 0]) * 0.6 + np.array([0, 0, -0.8])
+        if n @ side < 0:
+            n = -n
+        return f, n, w, tip
+
+    def _reach(self, Rw, tr, base, f, ik, look):
+        B = self.d["bones"]
+        for s, fn in ik.items():
+            v = fn(f)
+            if v is None or v[1] <= 0:
+                continue
+            tw, w = np.array(v[0], float), float(min(1, v[1]))
+            t = (tw - base) / self.scale
+            sh = self._fkpos(Rw, tr, f"upperarm01.{s}")
+            e0 = self._fkpos(Rw, tr, f"lowerarm01.{s}")
+            w0 = self._fkpos(Rw, tr, f"wrist.{s}")
+            t = w0 + (t - w0) * w
+            a, b = np.linalg.norm(e0 - sh), np.linalg.norm(w0 - e0)
+            d = np.clip(np.linalg.norm(t - sh), abs(a - b) + 0.02, a + b - 0.004)
+            u = (t - sh) / max(1e-6, np.linalg.norm(t - sh))
+            out = Rw["root"] @ np.array([1.0 if s == "L" else -1.0, 0.35, 0])
+            pole = (e0 - sh) / a * (1 - w * 0.75) + (np.array([0, 0, -1.0]) + 0.55 * out) * w * 0.75
+            if len(v) > 4 and v[4] is not None:      # explicit elbow direction
+                pole = np.array(v[4], float)
+            pole = pole - u * (pole @ u)
+            if np.linalg.norm(pole) < 1e-3:
+                pole = np.array([0, 0, -1.0]) - u * -u[2]
+            pole /= np.linalg.norm(pole)
+            ca = np.clip((a * a + d * d - b * b) / (2 * a * d), -1, 1)
+            e = sh + u * a * ca + pole * a * math.sqrt(1 - ca * ca)
+            tt = sh + u * d
+            Du, Dl = _align(e0 - sh, e - sh), _align(w0 - e0, tt - e)
+            for q in ("upperarm01.", "upperarm02."):
+                Rw[q + s] = Du @ Rw[q + s]
+            for q in ("lowerarm01.", "lowerarm02.", "wrist."):
+                Rw[q + s] = Dl @ Rw[q + s]
+            if len(v) > 2 and v[2] is not None:
+                fr, nr, _w, _t = self.hand_frame(s)
+                fd, pn = np.array(v[2], float), np.array(v[3], float)
+                fd /= np.linalg.norm(fd)
+                pn = pn - fd * (pn @ fd)
+                pn /= np.linalg.norm(pn)
+                Rt = np.stack([fd, pn, np.cross(fd, pn)], 1) @ np.stack([fr, nr, np.cross(fr, nr)], 1).T
+                old = Rw["wrist." + s]
+                new = _slerp(old, Rt, w)
+                Rw["wrist." + s] = new
+                # half of the forearm twist goes into the lower half of the forearm
+                ax = (tt - e) / np.linalg.norm(tt - e)
+                q = Matrix((new @ old.T).tolist()).to_quaternion()
+                tw_ = 2 * math.atan2(float(np.dot(ax, (q.x, q.y, q.z))), q.w)
+                tw_ = (tw_ + math.pi) % (2 * math.pi) - math.pi
+                Rw["lowerarm02." + s] = np.array(Quaternion(Vector(ax), tw_ * 0.6).to_matrix()) @ Rw["lowerarm02." + s]
+        if look:
+            v = look(f)
+            if v is not None and v[1] > 0:
+                hp = self._fkpos(Rw, tr, "head") + np.array([0, 0, 0.08])
+                d = (np.array(v[0], float) - base) / self.scale - hp
+                h = Rw["head"] @ np.array([0, -1.0, 0])
+                q = Vector(h).rotation_difference(Vector(d / np.linalg.norm(d)))
+                ang = min(q.angle, math.radians(58)) * v[1]
+                for b, k in (("neck01", 0.2), ("neck02", 0.4), ("neck03", 0.6), ("head", 1.0)):
+                    if b in Rw and ang > 1e-4:
+                        Rw[b] = np.array(Quaternion(q.axis, ang * k).to_matrix()) @ Rw[b]
+
+    def grip(self, obj, side="R", loc=(0.035, 0.09, 0.0), rot=(0, 0, 0)):
+        """put an object into the hand. Axes in the hand: x out of the palm, y along the fingers, z = x cross y;
+        loc is measured from the wrist"""
+        f, n, w, _t = self.hand_frame(side)
+        G = np.eye(4)
+        z = np.cross(n, f)
+        G[:3, 0], G[:3, 1], G[:3, 2] = n, f, z
+        G[:3, 3] = w + n * loc[0] + f * loc[1] + z * loc[2]
+        bone = self.ob.data.bones[f"wrist.{side}"]
+        sc = obj.scale.copy()
+        obj.parent, obj.parent_type, obj.parent_bone = self.ob, "BONE", bone.name
+        obj.matrix_parent_inverse = (bone.matrix_local @ Matrix.Translation((0, bone.length, 0))).inverted()
+        M = Matrix(G.tolist()) @ (Quaternion((0, 0, 1), math.radians(rot[2])) @ Quaternion((0, 1, 0), math.radians(rot[1])) @ Quaternion((1, 0, 0), math.radians(rot[0]))).to_matrix().to_4x4()
+        obj.matrix_basis = M @ Matrix.Diagonal((*sc, 1))
+        return obj
 
     def _depth(self, b):
         n = 0

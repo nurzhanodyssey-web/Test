@@ -30,6 +30,26 @@ def shot(sid):
     return tl[sid]
 
 
+def tracks(kit3, N, frames=None):
+    """screen position (1080p pixels), depth and scale of every registered point"""
+    bpy = kit3.bpy
+    T = kit3.S.get("tracks")
+    if not T:
+        return {}
+    sc = bpy.context.scene
+    out = {k: {} for k in T}
+    for f in frames or list(range(1, N + 2, 2)):
+        sc.frame_set(f)
+        c = sc.camera
+        Mi = c.matrix_world.inverted()
+        k = c.data.lens / 36 * 1920
+        for name, on in T.items():
+            p = Mi @ bpy.data.objects[on].matrix_world.translation
+            z = -p.z
+            out[name][f] = (960 + p.x / z * k, 540 - p.y / z * k, z, k / z) if z > 0.01 else None
+    return out
+
+
 def main():
     import kit3
     sid = sys.argv[1]
@@ -68,6 +88,10 @@ def main():
             sc.render.filepath = p + ".exr"
             bpy.ops.render.render(write_still=True)
             im8 = post3.grade(post3.read(p + ".exr")[0], look, 0, "--full" in sys.argv)
+            import ov3
+            if sid in ov3.OV:
+                tr = tracks(kit3, N, [f])
+                im8 = ov3.draw(sid, im8, f, sh, {a: {f: b[f]} for a, b in tr.items()})
             cv2.imwrite(p + ".jpg", im8[..., ::-1], [1, 92])
             if "--exr" not in sys.argv:
                 os.remove(p + ".exr")
@@ -76,6 +100,9 @@ def main():
     d = f"{OUT}/x/{sid}"
     os.makedirs(d, exist_ok=True)
     json.dump(look, open(f"{d}/look.json", "w"))
+    tr = tracks(kit3, N)
+    os.makedirs(f"{OUT}/b", exist_ok=True)
+    json.dump(tr, open(f"{OUT}/b/{sid}.json", "w"))
     sc.frame_start, sc.frame_end, sc.frame_step = 1, N + 1, 2
     sc.render.use_overwrite = False
     sc.render.filepath = d + "/"

@@ -30,3 +30,32 @@ def p4(N):
 
 
 SCENES = {"props1": p1, "props2": p2, "props3": p3, "props4": p4}
+
+
+import pr2
+from pr2 import *
+
+
+def p5(N):
+    _sheet(N, [lambda x: crane((x, 4, 0), 0, 1.0), lambda x: truss_bridge(9, loc=(x + 3, 6, 4)), lambda x: iron_gate((x, 0, 0)), lambda x: bank((x + 4, 4, 0))], 8, -28, 3.5, 40)
+
+
+def p6(N):
+    _sheet(N, [lambda x: palace_door((x, 0, 0), 10), lambda x: panel_wall(2.6, 3.2, (x, 0, 0), 8, n=2), lambda x: chandelier((x, 0, 2.0), 1.3), lambda x: pedestal((x, 0, 0), 2.4, 1.0, plaque=""),
+               lambda x: roulette((x, 0, 0.6), 2.4), lambda x: tree_round((x, 0, 0), 0.8)], 2.9, -15, 1.6, 45)
+
+
+def p7(N):
+    def shelf(x):
+        shelf_shoes(8, 6, (x, 0, 0))
+    _sheet(N, [lambda x: dna((x, 0, 0)), lambda x: police_hat((x, 0, 0.9), 20, 5), lambda x: handcuffs((x, 0, 1.0), 7, (70, 0, 0)), shelf, lambda x: tag_yellow("3", (x, -0.6, 0), 6, 15), lambda x: cash_bag((x, 0, 0), 2.0),
+               lambda x: chips((x, 0, 0.0), 9, s=22), lambda x: relief(["India"], 82, 22, 0.06, 0.2, G(), None, (x, 0, 0.5))], 2.0, -13, 1.1, 45)
+
+
+def p8(N):
+    ladder(N)
+    cell()
+    cam([(1, (0.6, -4.6, 1.7), (0, 1, 1.3))], 28, drift=0)
+
+
+SCENES.update({"props5": p5, "props6": p6, "props7": p7, "props8": p8})

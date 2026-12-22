@@ -89,10 +89,10 @@ def toilet(loc=(0, 0, 0), rz=0, s=1.0, mat=None, parent=None, lid=True):
         seat.append(ringpts(off, z))
     loft(seat + [seat[0]], m, parent=r, cap=False, sub=1, name="Seat")
     if lid:
-        e = empty((0, 0.232, 0.435), "Lid", r)
-        L_ = [[(x * k, (y - 0.203) * k2 + (0.0), z) for x, y, _z in ell(0.190, 0.215, 0, 48, front=0.23)] for k, k2, z in ((0.97, 0.98, 0.0), (1.0, 1.0, 0.004), (1.0, 1.0, 0.014), (0.95, 0.97, 0.021), (0.6, 0.8, 0.026))]
+        e = empty((0, 0.214, 0.430), "Lid", r)
+        L_ = [[(x * k, ((y - 0.203) * k2) * 0.83, z) for x, y, _z in ell(0.190, 0.215, 0, 48, front=0.23)] for k, k2, z in ((0.97, 0.98, 0.0), (1.0, 1.0, 0.004), (1.0, 1.0, 0.014), (0.95, 0.97, 0.021), (0.6, 0.8, 0.026))]
         loft(L_, m, parent=e, sub=1, name="LidM")
-        e.rotation_euler.x = math.radians(-102)
+        e.rotation_euler.x = math.radians(-92.5)
         r["lid"] = e.name
     box((0.30, 0.16, 0.10), (0, 0.27, 0.37), m, 0.03, parent=r)
     box((0.21, 0.20, 0.36), (0, 0.22, 0.19), m, 0.04, parent=r)
@@ -132,6 +132,24 @@ def chocolate(loc=(0, 0, 0), rz=0, s=1.0, parent=None):
     return r
 
 
+def _bitten(pts, c, B):
+    """cut a star-shaped outline where the ray from c first meets a bite circle (keeps the polygon simple)"""
+    out = []
+    for x, y in pts:
+        dx, dy = x - c[0], y - c[1]
+        t = 1.0
+        for bx, by, br in B:
+            ex, ey = c[0] - bx, c[1] - by
+            a_, b_, c_ = dx * dx + dy * dy, 2 * (ex * dx + ey * dy), ex * ex + ey * ey - br * br
+            D = b_ * b_ - 4 * a_ * c_
+            if D > 0 and c_ > 0:
+                u = (-b_ - math.sqrt(D)) / (2 * a_)
+                if 0 < u < t:
+                    t = u
+        out.append([c[0] + dx * t, c[1] + dy * t])
+    return out
+
+
 def _bread(w, d, h, n=44, bite=None, seed=1):
     """bread outline: square loaf slice with two humps; bite = list of (x, y, r)"""
     pts = []
@@ -144,12 +162,7 @@ def _bread(w, d, h, n=44, bite=None, seed=1):
             x *= 1.05
         pts.append([x, y])
     if bite:
-        for bx, by, br in bite:
-            for q in pts:
-                dx, dy = q[0] - bx, q[1] - by
-                L_ = math.hypot(dx, dy)
-                if L_ < br:
-                    q[0], q[1] = bx + dx / max(L_, 1e-6) * br, by + dy / max(L_, 1e-6) * br
+        pts = _bitten(pts, (0.0, 0.0), bite)
     return pts
 
 
@@ -208,16 +221,11 @@ def sandwich(loc=(0, 0, 0), rz=0, s=1.0, bite=True, parent=None):
     sm, sk = _mat("Salami", sal), M("SalSkin", (0.42, 0.08, 0.07), 0.5)
     for k, (x, y) in enumerate(((-0.030, -0.030), (0.028, -0.034), (-0.034, 0.028), (0.012, 0.004), (0.0, 0.036), (-0.002, -0.052), (-0.052, -0.002), (0.046, -0.010))):
         z = 0.0225 + 0.0022 * (k % 3)
-        pts = []
-        for j in range(40):
-            a = 2 * math.pi * j / 40
-            q = [x + 0.027 * math.cos(a), y + 0.027 * math.sin(a)]
-            if B:
-                for bx, by, br in B:
-                    d_ = math.hypot(q[0] - bx, q[1] - by)
-                    if d_ < br:
-                        q = [bx + (q[0] - bx) / d_ * br, by + (q[1] - by) / d_ * br]
-            pts.append(q)
+        pts = [[x + 0.027 * math.cos(2 * math.pi * j / 40), y + 0.027 * math.sin(2 * math.pi * j / 40)] for j in range(40)]
+        if B:
+            if any(math.hypot(x - bx, y - by) < br + 0.004 for bx, by, br in B):
+                continue
+            pts = _bitten(pts, (x, y), B)
         o = extrude(pts, 0.0024, (0, 0, z), sm, parent=r, smooth=True)
         o.rotation_euler = (rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05), 0)
     slab(out, 0.0305, 0.014, crumb, side=crust)
@@ -638,6 +646,8 @@ def frame(w=1.6, h=1.3, loc=(0, 0, 0), rz=0, art=None, parent=None, ornate=True,
         for sx in (-1, 1):
             for sz in (-1, 1):
                 sphere(t * 0.42, (sx * (w / 2 + t * 0.66), -0.10, sz * (h / 2 + t * 0.66)), g, r, 16, 1, 0.5, 1)
+    if art is None and back is None:                                # open frame, the wall shows through
+        return r
     m = img_mat(f"Art{art}", art, 0.45, 0.3) if art else _mat("BackP", lambda: noise_mat("BackP", tuple(c * 0.85 for c in back), back, 5, 0.9, 0.1))
     card(w, h, m, (0, -0.012, 0), (90, 0, 0), r)
     return r
@@ -812,7 +822,7 @@ def shovel(loc=(0, 0, 0), rot=(0, 0, 0), s=1.0, parent=None):
     r.rotation_euler = tuple(math.radians(a) for a in rot)
     w = wood("ShW", (0.55, 0.36, 0.18), (0.70, 0.50, 0.28), 0.6, 0.1)
     cyl(0.018, 1.0, (0, 0, 0.85), w, parent=r, n=16)
-    tube([(-0.06, 0, 1.37), (-0.055, 0, 1.46), (0.055, 0, 1.46), (0.06, 0, 1.37)], 0.012, M("Dark", (0.06, 0.06, 0.07), 0.6), r, 8)
+    tube([(0, 0, 1.33), (-0.05, 0, 1.385), (-0.058, 0, 1.46), (0.058, 0, 1.46), (0.05, 0, 1.385), (0, 0, 1.33)], 0.013, M("Dark", (0.06, 0.06, 0.07), 0.6), r, 8)
     cyl(0.014, 0.12, (0, 0, 1.46), w, (0, 90, 0), r, 12)
     pts = [(-0.10, 0.36), (0.10, 0.36), (0.115, 0.30), (0.11, 0.12), (0.06, 0.03), (0, 0), (-0.06, 0.03), (-0.11, 0.12), (-0.115, 0.30)]
     V = [(x, 0.03 * (1 - (x / 0.115) ** 2) + 0.02 * (z - 0.18) ** 2, z) for x, z in pts] + [(0, 0.035, 0.2)]

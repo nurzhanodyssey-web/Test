@@ -65,3 +65,8 @@ renders3/*.log
 renders3/*.mp4
 renders3/*.txt
 project3/photos/
+renders3/seq/
+renders3/queue.out
+renders3/STOP
+renders3/2d/
+renders3/tmp/

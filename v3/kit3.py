@@ -196,10 +196,11 @@ def dim(seq, at=(0, 0, 0), h=9.0, power=2600, cone=26, off=(0, -1.2)):
     return sp
 
 
-def studio(N, col=(0.045, 0.045, 0.05), spp=None, floor=True, rough=0.35):
-    """black studio with a soft pool of light"""
+def studio(N, col=(0.045, 0.045, 0.05), spp=None, floor=True, rough=0.35, fade=(5.0, 13.0)):
+    """black studio with a soft pool of light; the floor melts into the background (no horizon line)"""
     sc = reset(N, spp)
-    world((0.02, 0.02, 0.024), (0.035, 0.035, 0.04), 0.05, (0.8, 0.85, 1), 1.0)
+    bg = (0.030, 0.030, 0.035)
+    world(bg, bg, 0.05, (0.8, 0.85, 1), 1.0)
     if floor:
         bpy.ops.mesh.primitive_plane_add(size=120)
         o = bpy.context.object
@@ -207,6 +208,20 @@ def studio(N, col=(0.045, 0.045, 0.05), spp=None, floor=True, rough=0.35):
         b.inputs["Base Color"].default_value = (*srgb(col), 1)
         human._bump(nt, b, 3.0, 0.10, 0.02)
         o.data.materials.append(m)
+        g = nt.nodes.new("ShaderNodeNewGeometry")
+        ln = nt.nodes.new("ShaderNodeVectorMath")
+        ln.operation = "LENGTH"
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        mr.interpolation_type = "SMOOTHSTEP"
+        mr.inputs[1].default_value, mr.inputs[2].default_value = fade
+        em, ms = nt.nodes.new("ShaderNodeEmission"), nt.nodes.new("ShaderNodeMixShader")
+        em.inputs[0].default_value = (*srgb(bg), 1)
+        nt.links.new(g.outputs["Position"], ln.inputs[0])
+        nt.links.new(ln.outputs["Value"], mr.inputs[0])
+        nt.links.new(mr.outputs[0], ms.inputs[0])
+        nt.links.new(b.outputs[0], ms.inputs[1])
+        nt.links.new(em.outputs[0], ms.inputs[2])
+        nt.links.new(ms.outputs[0], nt.nodes["Material Output"].inputs[0])
         S["floor"] = o
     return sc
 
@@ -231,7 +246,7 @@ def ease(t, kind="io"):
 
 
 def fcurves(idb):
-    ad = idb.animation_data
+    ad = idb.animation_data if hasattr(idb, "animation_data") else idb.id_data.animation_data
     if not ad or not ad.action:
         return []
     a = ad.action
@@ -378,6 +393,15 @@ def cam(keys, lens=35, kind="io", drift=0.012, dof=None, roll=0.0, sway=0.6):
     linear(c)
     linear(c.data)
     S["cam"] = c
+    for o in S.get("sprites", []):          # clouds and smoke always face the camera
+        t = o.constraints.new("COPY_ROTATION")
+        t.target = c
+        r = o.get("roll", 0.0)
+        if r:
+            t.mix_mode = "BEFORE"
+            o.rotation_euler = (0, 0, math.radians(r))
+        else:
+            o.rotation_euler = (0, 0, 0)
     return c
 
 

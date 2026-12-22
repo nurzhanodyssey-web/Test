@@ -24,8 +24,8 @@ SHOTS = [
     ("t_bars", "B", "Police believe it was"), ("t_ring", "B", "So somewhere out there"),
     # hatton garden
     ("zeros", "B", "Now let's add some"), ("london", "D", "Easter weekend"), ("hg_sneak", "B", "A gang broke into"),
-    ("hg_street", "D", "in Hatton Garden the"), ("hg_vault", "B", "They didn't even try"), ("hg_drill", "B", "They drilled straight"),
-    ("hg_boxes", "B", "They opened seventy"), ("hg_pens", "B", "The best part"), ("hg_76", "B", "The oldest was"),
+    ("hg_street", "D", "in Hatton Garden the"), ("hg_vault", "B", "They didn't even try"), ("hg_drill", "B", "They drilled straight"), ("hg_crawl", "B", "and crawled inside"),
+    ("hg_boxes", "B", "They opened seventy"), ("hg_gems", "B", "and took up to"), ("hg_pens", "B", "The best part"), ("hg_76", "B", "The oldest was"),
     ("hg_paper", "D", "The newspapers called"), ("hg_caught", "B", "Within weeks they"), ("hg_loot", "B", "But most of the loot"),
     # fortaleza
     ("dig", "B", "Of course real"), ("fort_map", "D", "In 2005 a new"), ("fort_shop", "B", "A landscaping company"),
@@ -35,11 +35,11 @@ SHOTS = [
     # antwerp
     ("antw_map", "D", "Next stop"), ("antw_photo", "D", "The diamond capital"), ("aw_layers", "B", "Under the Antwerp"),
     ("aw_dial", "B", "A combination lock"), ("aw_key", "B", "A key a foot"), ("aw_sens", "B", "Heat sensors"),
-    ("aw_leo", "B", "An Italian thief"), ("aw_val", "B", "Then over Valentine's"), ("aw_dia", "B", "They walked out"),
-    ("aw_perf", "B", "It was the perfect"), ("aw_forest", "B", "Until one of them"), ("aw_bag", "B", "Inside the bags"),
+    ("aw_leo", "B", "An Italian thief"), ("aw_office", "B", "rented an office"), ("aw_val", "B", "Then over Valentine's"), ("aw_past", "B", "his crew got through"), ("aw_dia", "B", "They walked out"),
+    ("aw_perf", "B", "It was the perfect"), ("aw_forest", "B", "Until one of them"), ("aw_bag", "B", "Inside the bags"), ("aw_dna", "B", "Including a half eaten"),
     ("aw_ten", "B", "Notarbartolo got ten"),
     # boston
-    ("bo_cut", "B", "But diamonds can be"), ("boston", "D", "Boston 1990"), ("bo_door", "B", "Two men dressed"),
+    ("bo_cut", "B", "But diamonds can be"), ("bo_weird", "B", "Which makes our next"), ("boston", "D", "Boston 1990"), ("bo_door", "B", "Two men dressed"),
     ("gardner", "D", "the Isabella Stewart"), ("bo_in", "B", "The guard lets"), ("bo_tie", "B", "They tie up both"),
     ("bo_81", "B", "and spend eighty one"), ("bo_13", "D", "They take thirteen"), ("bo_500", "B", "Total value"),
     ("bo_fbi", "D", "It's still the biggest"), ("bo_empty", "B", "And the empty frames"),

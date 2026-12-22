@@ -106,8 +106,7 @@ def police(name="police", cloth=(30, 36, 62), patch="POLICE"):
         f = ImageFont.truetype("/usr/share/fonts/opentype/urw-base35/NimbusSans-Bold.otf", 100)
         t = Image.new("RGBA", (520, 130))
         ImageDraw.Draw(t).text((260, 65), patch, font=f, fill=(240, 240, 240), anchor="mm")
-        t = t.resize((int(t.width * 0.5), t.height)).transpose(Image.FLIP_LEFT_RIGHT)
-        # back half is mirrored in u, so flip the word there
+        t = t.resize((int(t.width * 0.5), t.height))
         im.paste(t, (int(W * 0.75 - t.width / 2), int(Z(1.33))), t)
     fabric(im, 4).save(f"{OUT}/top_{name}.png")
 
