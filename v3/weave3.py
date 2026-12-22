@@ -35,7 +35,8 @@ def parts(sid):
     new, d = {}, []
     for q, (a, b) in enumerate(P):
         for k, x in enumerate(frames(f"{B}/{sid}__p{q}.mp4")):
-            new[a + k] = (x, k % 2 == 0)
+            if k % 2 == 0 or not new.get(a + k, (0, False))[1]:              # stretches may overlap: a rendered frame stays
+                new[a + k] = (x, k % 2 == 0)
     for k, x in enumerate(frames(old)):
         if k + 1 in new and not new[k + 1][1]:
             d.append(float(np.median(np.abs(lum(x) - lum(new[k + 1][0])))))  # median over the picture: things that move fast do not count

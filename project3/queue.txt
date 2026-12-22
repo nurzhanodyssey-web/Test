@@ -93,12 +93,10 @@ sowhat
 nots
 prison2
 loot3
-aw_ten__p
-hg_drill__p
-aw_dial__p
-bridge__p
-t_rip__p
-dig__p
-aw_perf__p
 bd_key__p
 bd_sofar__p
+bd_casino__p
+hg_drill__p
+iq_note__p
+t_rip__p
+bb_miss__p

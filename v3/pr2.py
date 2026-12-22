@@ -128,7 +128,10 @@ def seq_card(name, w, h, loc, first=1, col=(1, 1, 1), alpha=1.0, n=150, parent=N
         o = sprite("puff0.png", 0.01, 0.01, (0, 0, -90))
         m = o.data.materials[0].copy()
         t = next(q for q in m.node_tree.nodes if q.type == "TEX_IMAGE")
-        t.image = bpy.data.images.load(os.path.join(R, "renders3", "seq", name, "0001.png"))
+        d = os.path.join(R, "renders3", "seq", name)
+        if not os.path.exists(d + "/0000.png"):                              # in the frame where the card appears Blender still asks for picture 0
+            shutil.copy(d + "/0001.png", d + "/0000.png")
+        t.image = bpy.data.images.load(d + "/0001.png")
         t.image.source = "SEQUENCE"
         u = t.image_user
         u.frame_duration, u.frame_start, u.use_auto_refresh, u.use_cyclic = n, first, True, False
