@@ -45,6 +45,7 @@ CC BY 4.0: Aziz1005
 CC BY-SA 2.0: R Sones, Nigel Swales, (stephan)
 CC BY-SA 3.0: LordAntagonist
 CC BY-SA 4.0: Elisa.rolle
+License texts: https://creativecommons.org/licenses/
 Edits of the BY-SA photos are shared under the same licenses. Portraits and paintings: public domain. The 3D figures of Shah Jahan, Nader Shah, Ahmad Shah, Ranjit Singh, Duleep Singh and Robert Clive are artistic impressions.
 Satellite pictures: NASA Blue Marble; © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)
 

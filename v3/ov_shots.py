@@ -19,12 +19,16 @@ class Ov(D):
         self.M = None
 
 
-def cnt(c, v0, v1, t0, d, x, y, size=120, col=GRN, fmt=money, shadow=0.55, k="B", arrow=False, t1=None, ymin=None):
-    """number that runs up; with ymin it stays inside the frame and its arrow hides while the thing below is still out of view"""
+def cnt(c, v0, v1, t0, d, x, y, size=120, col=GRN, fmt=money, shadow=0.55, k="B", arrow=False, t1=None, ymin=None, side=0, top=None):
+    """number that runs up; with ymin it stays inside the frame and its arrow hides while the thing below is still out of view;
+    side: how far it steps to the left while the upper end of the thing (top) is as high as the number"""
     if c.t < t0:
         return
     tip = y + size * 0.62 + 118 * (size / 110)
     y0, y = y, max(y, ymin or size * 0.82)
+    if side:
+        q = min(1.0, max(0.0, (y + 0.36 * size + 40 - top) / 40))
+        x -= side * q * q * (3 - 2 * q)
     c.text(c.count(v0, v1, t0, d, fmt), x, y, size, col, k, t0, shadow=shadow, t1=t1)
     if arrow:
         z = min(size / 110 * 0.8, (tip - y - size * 0.50) / 125)                 # not cut by the upper edge: the arrow gets shorter instead
@@ -32,6 +36,21 @@ def cnt(c, v0, v1, t0, d, x, y, size=120, col=GRN, fmt=money, shadow=0.55, k="B"
             z = min(size / 110 * 0.8, 1.2 * z) * min(1.0, max(0.0, 1 - (y - y0) / 70))
         if z > 0.25:
             c.arrow(x, tip, z, t0 + 0.12)
+
+
+def above(c, txt, t0, p, off, size, side=0, ymin=88, ylo=850):
+    """price above the thing on a column: off is where the thing ends (metres below the tracked point p). The price keeps inside the frame,
+    gets a red arrow when there is room for one, and steps aside by side pixels while the thing itself is up there"""
+    if c.t < t0:
+        return
+    top = p[1] + off * p[3]
+    y = min(ylo, max(ymin, top - 0.36 * size - 130))
+    room = top - y - 0.36 * size
+    q = min(1.0, max(0.0, (30 - room) / 40))
+    c.text(txt, p[0] - side * q * q * (3 - 2 * q), y, size, MGRN, "B", t0, shadow=0.0)
+    z = min(0.85, (room - 30) / 122)
+    if z > 0.4 and y < ylo:
+        c.arrow(p[0], top - 14, z * min(1.0, (z - 0.4) / 0.12), t0 + 0.12)
 
 
 def dim(c, a, b, s, t0, size=64, col=WHT, up=54, d=0.45, w=6):
@@ -386,8 +405,8 @@ def _(c):
 def _(c):
     p = c.p("bp")
     if p and c.t > c.w("studied") - 0.1:
-        c.circle(p[0] - 0.36 * p[3], p[1] + 0.10 * p[3], 0.30 * p[3], 0.22 * p[3], c.w("studied") - 0.08, 0.5, RED, 12, 3)
-        c.note("vault", p[0] + 0.32 * p[3], p[1] - 0.22 * p[3], c.w("it") + 0.05, 92, 4)
+        c.circle(p[0] - 0.55 * p[3], p[1] + 0.91 * p[3], 0.68 * p[3], 0.66 * p[3], c.w("studied") - 0.08, 0.5, RED, 12, 3)
+        c.note("2+ years", p[0] + 0.30 * p[3], p[1] - 0.20 * p[3], c.w("years") - 0.08, 100, 4)
 
 
 @ov("aw_val")
@@ -397,7 +416,6 @@ def _(c):
         p = c.p(f"d{k}")
         if p:
             c.circle(p[0], p[1], 0.155 * p[3], 0.145 * p[3], t + d, 0.35, RED, 12, k)
-    c.text("february 2003", W / 2, 96, 78, WHT, "B", c.w("Valentine") - 0.05)
 
 
 @ov("aw_past")
@@ -405,7 +423,7 @@ def _(c):
     t = c.w("every") - 0.35
     n = min(10, 1 + int(max(0, c.t - t) / 0.115))
     if c.t > t:
-        c.text(f"{n} / 10", W / 2, 150, 170, WHT if n < 10 else (110, 240, 120), "B", t)
+        c.text(f"{n} / 10", 1480, 940, 170, INK if n < 10 else MGRN, "B", t, shadow=0.0)
 
 
 @ov("aw_dia")
@@ -476,7 +494,7 @@ def _(c):
 @ov("bo_500")
 def _(c):
     p = c.p("top")
-    cnt(c, 0, 5e8, c.w("five") - 0.08, 0.9, p[0], p[1] - 0.25 * p[3] - 70, 128, MGRN, shadow=0.0, arrow=True, ymin=130)
+    cnt(c, 0, 5e8, c.w("five") - 0.08, 0.9, p[0] - 560, 190, 128, MGRN, shadow=0.0)
 
 
 @ov("bo_empty")
@@ -542,20 +560,18 @@ def _(c):
 
 @ov("iq_1b")
 def _(c):
-    p = c.p("top")
-    c.text("$1,000,000,000", p[0], max(120, p[1] - 0.2 * p[3] - 40), 104, MGRN, "B", 0.12, shadow=0.0)
-    t = c.w("greatest") - 0.08
-    c.text("greatest bank robbery\nby a head of state", 480, 300, 80, INK, "B", t, shadow=0.0)
+    above(c, "$1,000,000,000", 0.12, c.p("top"), 0.54, 104, 480)
+    c.text("greatest bank robbery\nby a head of state", 430, 300, 72, INK, "B", c.w("greatest") - 0.08, shadow=0.0)
 
 
 # ------------------------------------------------------------------ bybit
 @ov("bb_ladder")
 def _(c):
     p = c.p("top")
-    cnt(c, 0, 1.5e9, c.w("one") - 0.08, 0.95, p[0], p[1] - 0.25 * p[3] - 70, 122, MGRN, shadow=0.0, arrow=True, ymin=130)
+    cnt(c, 0, 1.5e9, c.w("one") - 0.08, 0.95, p[0], p[1] - 0.25 * p[3] - 70, 122, MGRN, shadow=0.0, ymin=84, side=570, top=p[1] + 0.35 * p[3])
     t = c.w("minutes") - 0.25
     s = int(max(0, c.t - t) * 1150)
-    c.timer(f"{s // 60:02d}:{s % 60:02d}", 330, 240, 150, t)
+    c.timer(f"{s // 60:02d}:{s % 60:02d}", 280, 200, 118, t)
 
 
 @ov("bb_job")
@@ -575,16 +591,14 @@ def _(c):
 
 @ov("ma_ladder")
 def _(c):
-    p = c.p("top")
-    c.price("$5–10 billion", p[0], max(150, p[1] - 0.25 * p[3] - 120), c.w("five") - 0.06, 118)
+    above(c, "$5–10 billion", c.w("five") - 0.06, c.p("top"), 1.21, 118)
     if c.t > 0.2:
         c.text("source: transparency international, 2004", W / 2, 1040, 30, (110, 116, 128), "R", 0.2, shadow=0.0, pop=False)
 
 
 @ov("sh_ladder")
 def _(c):
-    p = c.p("top")
-    c.price("$15–35 billion", p[0], max(150, p[1] - 0.25 * p[3] - 120), c.w("fifteen") - 0.06, 118)
+    above(c, "$15–35 billion", c.w("fifteen") - 0.06, c.p("top"), 0.65, 118)
     if c.t > 0.2:
         c.text("source: transparency international, 2004", W / 2, 1040, 30, (110, 116, 128), "R", 0.2, shadow=0.0, pop=False)
 

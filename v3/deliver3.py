@@ -1,0 +1,42 @@
+"""Delivery copies of the finished film.
+  python3 v3/deliver3.py pass1        analysis for the 1080p copy (runs a few minutes)
+  python3 v3/deliver3.py pass2        renders3/out/video3_1080p.mp4, at most MIB mebibytes
+  python3 v3/deliver3.py 720          renders3/out/video3_720p.mp4
+Each part can run in the background; progress is in renders3/out/<part>.log"""
+import json, os, subprocess, sys
+R = "/home/user/Test/renders3/"
+SRC, OUT = R + "final.mp4", R + "out/"
+MIB = 385
+os.makedirs(OUT, exist_ok=True)
+
+
+def run(cmd, log):
+    with open(OUT + log + ".log", "w") as f:
+        r = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-stats", "-i", SRC] + cmd, stderr=f, stdin=subprocess.DEVNULL)
+    if r.returncode:
+        sys.exit(open(OUT + log + ".log").read()[-600:])
+
+
+def length():
+    p = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", SRC], capture_output=True, text=True)
+    return float(json.loads(p.stdout)["format"]["duration"])
+
+
+AUD = ["-c:a", "aac", "-b:a", "256k", "-ar", "48000"]
+COL = ["-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"]
+what = sys.argv[1]
+if what in ("pass1", "pass2"):
+    kb = int(MIB * 8388.608 / length() - 256 - 12)                       # video kbit/s that fits
+    v = ["-c:v", "libx264", "-preset", "slow", "-b:v", f"{kb}k", "-maxrate", f"{int(kb * 2.2)}k", "-bufsize", f"{kb * 3}k", "-profile:v", "high", "-g", "48",
+         "-passlogfile", OUT + "x264"] + COL
+    if what == "pass1":
+        run(["-map", "0:v"] + v + ["-pass", "1", "-an", "-f", "null", "/dev/null"], "pass1")
+    else:
+        run(["-map", "0:v", "-map", "0:a"] + v + ["-pass", "2"] + AUD + ["-movflags", "+faststart", OUT + "video3_1080p.tmp.mp4"], "pass2")
+        os.replace(OUT + "video3_1080p.tmp.mp4", OUT + "video3_1080p.mp4")
+    print(what, kb, "kbit/s")
+elif what == "720":
+    run(["-map", "0:v", "-map", "0:a", "-vf", "scale=1280:720:flags=lanczos", "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "4M", "-bufsize", "8M",
+         "-profile:v", "high"] + COL + AUD + ["-b:a", "192k", "-movflags", "+faststart", OUT + "video3_720p.tmp.mp4"], "720")
+    os.replace(OUT + "video3_720p.tmp.mp4", OUT + "video3_720p.mp4")
+    print("720 ok")
