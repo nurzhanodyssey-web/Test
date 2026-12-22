@@ -1,5 +1,6 @@
-"""Assemble video 3:  python3 v3/assemble3.py [--watch | --audio | --preview | --final]
+"""Assemble video 3:  python3 v3/assemble3.py [--watch | --all [n] | --audio | --preview | --final]
   --watch    builds the 1080p clip of a shot as soon as its picture is ready (runs next to the render queue)
+  --all      builds every clip that is not up to date, n (3) at a time, and ends
   --audio    voice + music + sound effects -> renders3/audio/mix.wav
   --preview  everything that exists (missing shots = dark cards) -> renders3/preview.mp4
   --final    all shots -> renders3/final.mp4 (-14 LUFS)
@@ -109,6 +110,24 @@ def watch():
         _FN.clear()
 
 
+def build_all(k):
+    os.makedirs(CL, exist_ok=True)
+    todo = [s["id"] for s in TL if sig_of(s) and not fresh(s)]
+    run, t0, left = {}, time.time(), len(todo)
+    print(left, "clips to build", flush=True)
+    while todo or run:
+        while todo and len(run) < k:
+            i = todo.pop(0)
+            run[i] = subprocess.Popen(["nice", "-n", "5", sys.executable, __file__, "--build", i])
+        for i, p in list(run.items()):
+            if p.poll() is not None:
+                del run[i]
+                left -= 1
+                print(time.strftime("%H:%M:%S"), i, "ok" if p.returncode == 0 else "FAILED", left, "left", flush=True)
+        time.sleep(0.3)
+    print(f"finished in {time.time() - t0:.0f}s; not up to date:", *[s["id"] for s in TL if not fresh(s)], flush=True)
+
+
 def card(s):
     """placeholder for a shot that is not rendered yet"""
     out = f"{CL}/_{s['id']}.mp4"
@@ -189,6 +208,8 @@ if __name__ == "__main__":
         build(next(s for s in TL if s["id"] == a[a.index("--build") + 1]))
     elif "--watch" in a:
         watch()
+    elif "--all" in a:
+        build_all(int((a + ["3"])[a.index("--all") + 1]))
     elif "--audio" in a:
         audio()
     elif "--final" in a:

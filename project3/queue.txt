@@ -93,8 +93,6 @@ sowhat
 nots
 prison2
 loot3
-bo_in__p
-aw_dna__p
 aw_ten__p
 hg_drill__p
 aw_dial__p
