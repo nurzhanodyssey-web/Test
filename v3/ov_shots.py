@@ -437,8 +437,9 @@ def _(c):
     p = c.p("bag")
     t = c.w("garbage") - 0.06
     if p:
-        c.text("their garbage", p[0], p[1] - 250, 96, WHT, "B", t)
-        c.arrow(p[0], p[1] - 50, 0.95, t + 0.1)
+        x = min(p[0], 1500)                                              # the bag rolls towards us, the label stays inside the frame
+        c.text("their garbage", x, 380, 96, WHT, "B", t)
+        c.arrow(x + 150, 580, 0.95, t + 0.1)
 
 
 @ov("aw_dna")
@@ -486,9 +487,8 @@ def _(c):
 def _(c):
     t = 0.05
     m = 1 * 60 + 24 + int(round(81 * c.k(c.w("eighty") - 0.1, c.w("frames") - c.w("eighty"), "lin")))
-    p = c.p("clock")
-    c.timer(f"{m // 60}:{m % 60:02d} AM", W / 2, 130, 130, t)
-    c.text("81 minutes", W / 2, 262, 80, WHT, "B", c.w("eighty") + 0.05)
+    c.timer(f"{m // 60}:{m % 60:02d} AM", 335, 140, 110, t)
+    c.text("81 minutes", 335, 258, 76, WHT, "B", c.w("eighty") + 0.05)
 
 
 @ov("bo_500")
@@ -499,7 +499,10 @@ def _(c):
 
 @ov("bo_empty")
 def _(c):
-    c.text("$10,000,000 reward", W / 2, 900, 112, GRN, "B", c.w("hanging") - 0.1)
+    p = c.p("f1")                                                        # inside the empty frame
+    if p:
+        c.text("$10,000,000", p[0], p[1] - 0.34 * p[3], 84, GRN, "B", c.w("hanging") - 0.1)
+        c.text("reward", p[0], p[1] - 0.04 * p[3], 84, GRN, "B", c.w("on") - 0.1)
 
 
 # ------------------------------------------------------------------ bangladesh
@@ -508,7 +511,7 @@ def _(c):
     for k, s, w in (("drill", "a drill", "drill"), ("shovel", "a tunnel", "tunnel"), ("hat", "a costume", "costume")):
         p = c.p(k)
         if p and -200 < p[0] < W + 200:
-            c.text(s, p[0], p[1] - 40, 110, INK, "B", c.w(w) - 0.08, shadow=0.0)
+            c.text(s, p[0], 1000, 100, INK, "B", c.w(w) - 0.08, shadow=0.0)    # below the things: behind them there are the columns
 
 
 @ov("bd_hack")
@@ -531,8 +534,8 @@ def _(c):
         c.lab("", 1430, 250, None, t0=t)
     t = c.w("receipts") - 0.06
     if c.t > t:
-        c.text("35 receipts", 470, 250, 96, WHT, "B", t - 0.02)
-        c.strike(210, 730, 256, t + 0.16, 0.22, RED, 16)
+        c.text("35 receipts", 1430, 374, 88, INK, "B", t - 0.02, shadow=0.0)
+        c.strike(1180, 1680, 380, t + 0.16, 0.22, RED, 16)
 
 
 @ov("bd_casino")
@@ -550,12 +553,12 @@ def _(c):
 # ------------------------------------------------------------------ iraq
 @ov("iq_trucks")
 def _(c):
-    cnt(c, 0, 1e9, c.w("one") - 0.10, 0.9, W / 2, 130, 140, MGRN, lambda v: "~" + money(v), shadow=0.0)
+    cnt(c, 0, 1e9, c.w("one") - 0.10, 0.9, W / 2, 130, 140, GRN, lambda v: "~" + money(v))
     t = c.w("three") - 0.05
     for k in range(3):
         p = c.p(f"t{k}")
         if p and p[2] > 0:
-            c.text(str(k + 1), p[0], p[1] - 40, 130, RED, "B", t + 0.12 * k, shadow=0.0)
+            c.text(str(k + 1), p[0], p[1] + 0.80 * p[3], 104, RED, "B", t + 0.12 * k, shadow=0.0)    # inside the lit truck
 
 
 @ov("iq_1b")
@@ -577,7 +580,7 @@ def _(c):
 @ov("bb_job")
 def _(c):
     t = c.w("government") - 0.06
-    c.note("a day job", 1480, 180, t, 110, 5)
+    c.note("a day job", 1590, 352, t, 110, 5)
 
 
 # ------------------------------------------------------------------ suits

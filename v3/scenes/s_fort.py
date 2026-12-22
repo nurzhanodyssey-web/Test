@@ -385,7 +385,8 @@ def fort_vault(N):
         anim(o, "location", loc)
         anim(o, "rotation_euler", lambda f: tuple(q * max(0, min(f - b0, T)) / 24 * (1 if i < 2 else 1) for i, q in enumerate(w)))
     burst((0, 0, 0.1), b0, 30, 2.6, 0.55, 38, (0.70, 0.68, 0.64), 5, 0.9, alpha=0.6)
-    light("POINT", (0, 0, -0.5), 90, 0.2, (1.0, 0.72, 0.38))
+    light("POINT", (-0.42, 0.50, -0.75), 26, 0.25, (1.0, 0.72, 0.38))    # behind him, not between his legs
+    light("POINT", (0.46, 0.48, -0.75), 20, 0.25, (1.0, 0.72, 0.38))
     cyl(0.98, 1.6, (0, 0, -1.05), SOIL(), n=40, cap=False)
     P = Person("T", "worker", skin="tan", hair="black", beard="moustache", fingers=0.3, top=("long", (0.10, 0.10, 0.11)))
     up = lambda f: -1.95 + 1.12 * ease((f - b0 - 10) / 30, "s")  # noqa: E731
