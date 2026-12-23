@@ -1480,7 +1480,10 @@ class Person:
             v = fn(f)
             if v is None or v[1] <= 0:
                 continue
-            tw, w = np.array(v[0], float), float(min(1, v[1]))
+            tw, w = v[0], float(min(1, v[1]))
+            if isinstance(tw[0], str):                # ("head", offset): the hand stays with that bone (a phone at the ear)
+                tw = base + self.scale * self._fkpos(Rw, tr, tw[0]) + np.array(tw[1], float)
+            tw = np.array(tw, float)
             t = (tw - base) / self.scale
             sh = self._fkpos(Rw, tr, f"upperarm01.{s}")
             e0 = self._fkpos(Rw, tr, f"lowerarm01.{s}")
