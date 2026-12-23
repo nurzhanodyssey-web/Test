@@ -15,6 +15,7 @@ local WorldLayout = {
 	HunterGateZ = 132, -- where it stops when the gate closes
 	HunterRetreatZ = 470,
 	HunterBossZ = 100,
+	EntryPad = Vector3.new(0, 0, 38), -- the way into the head of the giant
 	HunterHidden = Vector3.new(0, -140, 700),
 }
 

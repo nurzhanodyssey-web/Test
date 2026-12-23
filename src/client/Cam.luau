@@ -28,6 +28,11 @@ function Cam.Wide(degrees: number)
 	fovBonus = degrees
 end
 
+-- Does this hold (from Cam.Hold) still have the camera?
+function Cam.Owns(hold): boolean
+	return hold ~= nil and shot == hold
+end
+
 function Cam.Busy(): boolean
 	return shot ~= nil
 end

@@ -78,7 +78,8 @@ local function scan(file: string, code: string)
 	for name in string.gmatch(code, 'GetService%("(%w+)"%)') do
 		check(classes[name] and classes[name].tags.Service, "service " .. name, file)
 	end
-	local own = {}
+	-- the control script that Roblox gives to every player is not in the list
+	local own = { GetControls = true, GetMoveVector = true }
 	for name in string.gmatch(code, "function [%w%.]+:(%w+)%(") do
 		own[name] = true
 	end

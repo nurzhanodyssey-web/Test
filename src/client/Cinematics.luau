@@ -5,6 +5,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local L = require(Shared.WorldLayout)
+local Monsters = require(Shared.Monsters)
 local Cam = require(script.Parent.Cam)
 local Effects = require(script.Parent.Effects)
 local Hud = require(script.Parent.Hud)
@@ -57,17 +58,24 @@ local function play(keys, skippable: boolean?)
 end
 
 local scenes = {}
+local EYES = { Mother = 34.6, Lamplighter = 41, Janitor = 33 } -- how high their faces are on the street
 
--- 5.2 s: the ground shakes behind the team, the Hunter climbs out and roars. Run!
+local function monster()
+	return Monsters.Get(game:GetService("ReplicatedStorage"):GetAttribute("Difficulty"))
+end
+
+-- 5.2 s: the ground shakes behind the team, the monster climbs out and roars. Run!
 function scenes.Intro()
 	local S = L.StreetSpawn
+	local m = Monsters.Get(game:GetService("ReplicatedStorage"):GetAttribute("Difficulty"))
+	local eyes = EYES[m.id]
 	play({
 		{ t = 0, from = V(9, 4.5, S.Z - 17), look = V(0, 4, S.Z), fov = 50 },
 		{ t = 1.15, from = V(6, 3.4, S.Z - 13), look = V(0, 5, S.Z + 4), fov = 46 },
 		{ t = 1.16, from = V(-9, 5, S.Z - 15), look = V(0, 26, L.HunterStartZ), fov = 66, cut = true },
 		{ t = 2.5, from = V(-6, 6, S.Z - 8), look = V(0, 44, L.HunterStartZ), fov = 62 },
-		{ t = 2.51, from = V(12, 30, S.Z + 28), look = V(0, 58, L.HunterStartZ), fov = 56, cut = true },
-		{ t = 4.2, from = V(5, 42, S.Z + 44), look = V(0, 60, L.HunterStartZ), fov = 48 },
+		{ t = 2.51, from = V(12, 26, S.Z + 28), look = V(0, eyes - 9, L.HunterStartZ), fov = 54, cut = true },
+		{ t = 4.2, from = V(5, 30, S.Z + 46), look = V(0, eyes - 7, L.HunterStartZ), fov = 46 },
 		{ t = 4.21, from = V(0, 9, S.Z + 20), look = V(0, 5, S.Z - 40), fov = 72, cut = true },
 		{ t = 5.2, from = V(0, 8, S.Z + 15), look = V(0, 4, S.Z - 40), fov = 82 },
 	})
@@ -87,7 +95,7 @@ function scenes.Intro()
 	at(2.45, function()
 		Sounds.Play("Roar")
 		Sounds.Play("Scream", { volume = 0.7 })
-		Hud.Title("THE HUNTER", "it smells rust", C.red, 1.6)
+		Hud.Title(monster().name, monster().line, C.red, 1.6)
 		for i = 0, 5 do
 			at(i * 0.25, function()
 				Cam.Shake(0.45)
@@ -101,7 +109,7 @@ function scenes.Intro()
 	end)
 end
 
--- 6.5 s: the shield closes in front of the Hunter; the camera turns to the sleeping giant
+-- 6.5 s: the shield closes in front of the monster; the camera turns to the sleeping giant
 function scenes.Arrive()
 	local G = L.GateZ
 	play({
@@ -124,7 +132,7 @@ function scenes.Arrive()
 	end)
 	at(3, function()
 		Sounds.Music("Clean")
-		Hud.Title("TITAN-01", "clean 8 zones and bring the giant back to life", C.cyan, 3.2)
+		Hud.Title("TITAN-01", "sweep the dust off and bring the giant back to life", C.gold, 3.2)
 	end)
 end
 
@@ -142,7 +150,7 @@ function scenes.Awaken()
 	Sounds.Music(nil)
 	Sounds.Play("Awaken")
 	at(1.25, function()
-		Hud.Flash(C.cyan, 0.35, 0.8)
+		Hud.Flash(C.gold, 0.35, 0.8)
 		Sounds.Play("Level")
 		Effects.Burst("shine", Puppets.GiantEyes(), 24)
 	end)
@@ -158,34 +166,38 @@ function scenes.Awaken()
 		Cam.Shake(0.8)
 		Effects.Burst("dust", V(-12, 1, 6), 18)
 		Effects.Burst("dust", V(12, 1, 6), 18)
-		Hud.Title("TITAN-01 IS ONLINE", "the whole city heard it...", C.cyan, 3.4)
+		Hud.Title("TITAN-01 IS AWAKE", "the whole city heard it...", C.gold, 3.4)
 		Sounds.Music("Prep")
 	end)
 	at(6.6, function()
-		Sounds.Play("Swish", { pitch = 0.6 })
+		Sounds.Play("Roar", { pitch = 0.7 })
+		Cam.Shake(0.7)
 	end)
 	at(9.3, function()
 		Puppets.Giant("Stand")
 	end)
 end
 
--- 2.4 s: the two robots face each other
+-- 2.8 s: the two giants face each other
 function scenes.BossStart()
-	Puppets.Giant("Stand")
+	Puppets.Snap()
+	Puppets.Giant("Fight")
 	play({
-		{ t = 0, from = V(-96, 34, 50), look = V(0, 52, 50), fov = 74 },
-		{ t = 2.4, from = V(-84, 26, 58), look = V(0, 56, 54), fov = 68 },
+		{ t = 0, from = V(-116, 30, 50), look = V(0, 56, 50), fov = 74 },
+		{ t = 2.8, from = V(-98, 22, 58), look = V(0, 60, 54), fov = 70 },
 	}, true)
 	Sounds.Play("Roar")
 	Sounds.Music("Boss")
-	Hud.Title("FINAL FIGHT", "scrub the red joints of the Hunter!", C.red, 2.4)
+	Hud.Title(monster().name, "you are the giant now", C.red, 2.4)
 	at(0.4, function()
 		Cam.Shake(0.6)
 	end)
 end
 
 function scenes.Victory()
-	Puppets.Giant("Slash")
+	Puppets.Snap()
+	Puppets.Giant("Fight")
+	Puppets.GiantPunch("R")
 	play({
 		{ t = 0, from = V(-78, 52, 30), look = V(4, 46, 74), fov = 70 },
 		{ t = 2.2, from = V(-60, 38, 44), look = V(0, 16, 108), fov = 58 },
@@ -217,6 +229,7 @@ function scenes.Victory()
 end
 
 function scenes.Defeat()
+	Puppets.Snap()
 	Puppets.Giant("Defeat")
 	play({
 		{ t = 0, from = V(58, 30, 76), look = V(0, 60, 10), fov = 66 },

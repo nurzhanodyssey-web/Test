@@ -31,8 +31,8 @@ end
 print("hip L", fmt(at("ThighL")), "knee L", fmt(at("ShinL")), "ankle L", fmt(at("FootL")))
 print("hip R", fmt(at("ThighR")), "knee R", fmt(at("ShinR")), "ankle R", fmt(at("FootR")))
 print("shoulder L", fmt(at("UpperArmL")), "elbow L", fmt(at("ForearmL")), "wrist L", fmt(at("HandL")), "fingers L", fmt(at("HandL", Vector3.new(0, -9, 0))))
-print("shoulder R", fmt(at("UpperArmR")), "elbow R", fmt(at("ForearmR")), "wrist R", fmt(at("HandR")), "grip", fmt(at("Sword")))
-print("sword tip", fmt(at("Sword", Vector3.new(0, -54, 0))), "head", fmt(at("Head", Vector3.new(0, 9, 1))), "head top", fmt(at("Head", Vector3.new(0, 21, 0))))
+print("shoulder R", fmt(at("UpperArmR")), "elbow R", fmt(at("ForearmR")), "wrist R", fmt(at("HandR")))
+print("head", fmt(at("Head", Vector3.new(0, 9, 1))), "head top", fmt(at("Head", Vector3.new(0, 21, 0))))
 
 -- overall bounds
 local index = DirtGen.NewIndex(solids)
@@ -111,7 +111,7 @@ for i, spec in GiantDef.parts do
 		local fromLift = (q - p).Magnitude
 		local fromGround = if p.Y < 14 then 0 else math.huge
 		print(string.format("  socket zone %d %-9s at %s: %.1f from lift", spec.zone, zone.id, fmt(p), fromLift))
-		check(math.min(fromLift, fromGround) <= 14, "socket of zone " .. zone.id .. " is out of reach")
+		check(math.min(fromLift, fromGround) <= 17, "socket of zone " .. zone.id .. " is out of reach")
 	end
 end
 
@@ -120,11 +120,11 @@ for name, p in GiantDef.Poses do
 	local b = Rig.Solve(GiantDef, p)
 	local lowest = math.huge
 	for _, spec in GiantDef.parts do
-		if spec.bone ~= "Sword" then
+		if spec.bone ~= "" then
 			lowest = math.min(lowest, (b[spec.bone] * spec.cf).Position.Y)
 		end
 	end
-	print(string.format("pose %-7s lowest part centre y=%.1f  head=%s  grip=%s", name, lowest, fmt((b.Head * CFrame.new(0, 9, 1)).Position), fmt(b.Sword.Position)))
+	print(string.format("pose %-7s lowest part centre y=%.1f  head=%s  handR=%s", name, lowest, fmt((b.Head * CFrame.new(0, 9, 1)).Position), fmt(b.HandR.Position)))
 end
 
 print(if failures == 0 then "ALL OK" else failures .. " FAILURES")

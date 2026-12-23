@@ -5,7 +5,7 @@
 -- standing on the ground or riding the lift of the patch's zone.
 local DirtGen = {}
 
-DirtGen.Tile = 5.5 -- patch size on big faces
+DirtGen.Tile = 5.3 -- patch size on big faces
 DirtGen.Reach = 18.5 -- max studs from the player's root part to a patch (starting tool range is 20)
 DirtGen.RootHeight = 3 -- root part height above the floor the player stands on
 DirtGen.EyeHeight = 5 -- camera above the root part

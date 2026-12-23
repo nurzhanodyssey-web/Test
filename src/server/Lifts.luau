@@ -6,6 +6,7 @@
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config)
 local Build = require(script.Parent.Build)
 
 local Lifts = {}
@@ -13,7 +14,7 @@ local Lifts = {}
 local V = Vector3.new
 local FRAME = Color3.fromRGB(46, 50, 60)
 local STRIPE = Color3.fromRGB(255, 196, 40)
-local SPEED = 10 -- studs per second
+local SPEED = 15 -- studs per second
 local REST = 1.1 -- height of the platform's centre when it lies on the pad
 
 -- Pylon side (the side of the platform the pylon stands on, away from the giant).
@@ -161,6 +162,28 @@ function Lifts.Create(parent: Instance, id: number, def, accent: Color3)
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = callBox
 
+	-- the station that buys the dust: a hopper with a glowing mouth, beside the pad
+	local shop = center + out * (halfDepth + 9) + side * 4
+	local dark, rust = Color3.fromRGB(52, 55, 58), Color3.fromRGB(150, 96, 44)
+	local amber = Color3.fromRGB(255, 180, 92)
+	local V90 = CFrame.Angles(0, 0, math.rad(90))
+	Build.Cyl(model, 0.3, Config.Tank.sellRadius * 2, CFrame.new(shop + V(0, 0.27, 0)) * V90, Color3.fromRGB(66, 67, 68), Enum.Material.Concrete, { CanCollide = false })
+	for i = 0, 3 do
+		local a = i * math.pi / 2 + math.pi / 4
+		local at = CFrame.new(shop + V(0, 0.45, 0)) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, Config.Tank.sellRadius - 1.4)
+		Build.Decor(model, V(5, 0.1, 0.5), at, amber, Enum.Material.Neon)
+	end
+	Build.Cyl(model, 4.4, 6.4, CFrame.new(shop + V(0, 2.4, 0)) * V90, dark, Enum.Material.Metal)
+	Build.Cyl(model, 0.8, 7.2, CFrame.new(shop + V(0, 4.6, 0)) * V90, rust, Enum.Material.CorrodedMetal)
+	local mouth = Build.Cyl(model, 0.5, 5.6, CFrame.new(shop + V(0, 4.9, 0)) * V90, amber, Enum.Material.Neon, { CanCollide = false })
+	Build.Light(mouth, amber, 22, 1.6)
+	for i = 0, 2 do
+		local a = i * math.pi * 2 / 3
+		Build.Box(model, V(0.9, 5.2, 0.9), CFrame.new(shop + V(math.sin(a) * 3.5, 2.6, math.cos(a) * 3.5)), rust, Enum.Material.CorrodedMetal)
+	end
+	local board = Build.Billboard(mouth, 11, 3.4, 5.2, 170)
+	Build.Text(board, "SELL DUST", amber, { Font = Enum.Font.GothamBlack })
+
 	remember(model)
 	model.Parent = parent
 	pcall(function()
@@ -175,6 +198,7 @@ function Lifts.Create(parent: Instance, id: number, def, accent: Color3)
 		def = def,
 		removed = false,
 		lastRider = os.clock(),
+		shop = shop,
 	}
 	local function height(): number
 		return platform.Position.Y - REST

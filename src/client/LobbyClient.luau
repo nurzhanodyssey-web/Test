@@ -37,12 +37,12 @@ local function flyBy()
 			Cam.Stop()
 		end
 	end)
-	Hud.Title("CLEAN THE GIANT ROBOT", "a dead city  ·  a sleeping giant  ·  a Hunter in the dark", UI.C.cyan, 4)
+	Hud.Title("CLEAN THE GIANT ROBOT", "a dead city  ·  a sleeping giant  ·  something in the fog", UI.C.gold, 4)
 	local home = root.CFrame
 	Cam.Play({
-		{ t = 0, from = V(-46, 74, -78), look = L.Giant + V(0, 66, 0), fov = 62 },
-		{ t = 2.4, from = V(34, 60, -66), look = L.Giant + V(0, 56, 10), fov = 58 },
-		{ t = 4.2, from = V(44, 26, 6), look = V(0, 6, -20), fov = 70 },
+		{ t = 0, from = V(-16, 7, -70), look = L.Giant + V(0, 74, 0), fov = 64 },
+		{ t = 2.6, from = V(-4, 14, -46), look = L.Giant + V(0, 70, 0), fov = 58 },
+		{ t = 4.4, from = V(8, 13, 24), look = L.Giant + V(0, 42, 0), fov = 66 },
 		{ t = 6, from = home.Position + V(0, 5, 13), look = home.Position + V(0, 2.5, -12), fov = 70 },
 	})
 	skip:Disconnect()
@@ -91,7 +91,7 @@ function LobbyClient.Start()
 	if p and p.dailyReady and not UI.IsOpen() and p.runs > 0 then
 		Windows.Open("Daily")
 	elseif p and p.runs == 0 then
-		Hud.Announce("STEP INTO A SQUARE TO PLAY", UI.C.cyan, 5)
+		Hud.Announce("STEP INTO A SQUARE TO PLAY", UI.C.gold, 5)
 	end
 end
 

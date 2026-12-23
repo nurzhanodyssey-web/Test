@@ -1,6 +1,6 @@
 --!nonstrict
 -- Builds a world: the ruined street of the chase, the safe-zone plaza, the kneeling giant covered
--- in dirt and the Hunter. Everything is anchored parts, made once when the world server starts.
+-- in dirt and the monster. Everything is anchored parts, made once when the world server starts.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -8,7 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local DirtData = require(Shared.DirtData)
 local GiantDef = require(Shared.GiantDef)
-local HunterDef = require(Shared.HunterDef)
+local Monsters = require(Shared.Monsters)
 local Rig = require(Shared.Rig)
 local L = require(Shared.WorldLayout)
 local Build = require(script.Parent.Build)
@@ -27,7 +27,7 @@ local ROAD = rgb(76, 78, 86)
 local SIDEWALK = rgb(118, 115, 112)
 local CONCRETE = rgb(128, 124, 118)
 local FRAME = rgb(48, 52, 62)
-local CYAN = rgb(60, 225, 255)
+local CYAN = rgb(255, 190, 110) -- all the lights of the safe zone: warm lamps
 local AMBER = rgb(255, 186, 60)
 local RED = rgb(255, 60, 50)
 
@@ -113,7 +113,7 @@ local function buildOverpass(parent: Instance, rand)
 		Build.Box(parent, V(6, 26, 8), CFrame.new(s * 36, 13, z), CONCRETE, M.Concrete)
 		Build.Box(parent, V(10, 3, 12), CFrame.new(s * 36, 27.5, z), CONCRETE, M.Concrete)
 	end
-	-- left deck still up, right deck collapsed; the Hunter walks through the hole
+	-- left deck still up, right deck collapsed; the monster walks through the hole
 	Build.Box(parent, V(34, 3, 18), CFrame.new(-32, 30.5, z) * CFrame.Angles(0, 0, rad(-2)), rgb(92, 92, 96), M.Asphalt)
 	Build.Box(parent, V(34, 3, 18), CFrame.new(29, 13.5, z) * CFrame.Angles(0, 0, rad(38)), rgb(92, 92, 96), M.Asphalt)
 	for _, d in { -8.6, 8.6 } do
@@ -266,7 +266,7 @@ local function buildGate(parent: Instance)
 		Build.Light(orb, CYAN, 40, 2)
 		orb:AddTag("Blink")
 	end
-	local top = Instance.new("Folder") -- the Hunter breaks it when it comes back
+	local top = Instance.new("Folder") -- the monster breaks it when it comes back
 	top.Name = "Top"
 	top.Parent = folder
 	Build.Box(top, V(48, 3, 4), CFrame.new(0, 40, L.GateZ), FRAME, M.Metal)
@@ -291,13 +291,13 @@ local FLOWERS = { rgb(255, 120, 170), rgb(255, 214, 92), rgb(150, 130, 255), rgb
 local function flowerBed(parent: Instance, rand, pos: Vector3)
 	Build.Cyl(parent, 1.3, 12, CFrame.new(pos + V(0, 0.65, 0)) * VERTICAL, rgb(140, 136, 128), M.Slate)
 	Build.Cyl(parent, 0.4, 10.6, CFrame.new(pos + V(0, 1.2, 0)) * VERTICAL, rgb(74, 54, 38), M.Ground)
-	Build.Ball(parent, 5, pos + V(0, 2.2, 0), rgb(84, 134, 62), M.LeafyGrass, { CanCollide = false })
+	Build.Ball(parent, 5, pos + V(0, 2.2, 0), rgb(76, 88, 54), M.LeafyGrass, { CanCollide = false })
 	for i = 1, 11 do
 		local a = i * 0.57 + rand(0, 0.3)
 		local r = rand(3, 4.7)
 		local p = pos + V(math.sin(a) * r, 1.4, math.cos(a) * r)
 		local h = rand(1, 2)
-		Build.Decor(parent, V(0.18, h, 0.18), CFrame.new(p + V(0, h / 2, 0)), rgb(70, 130, 56), M.Grass)
+		Build.Decor(parent, V(0.18, h, 0.18), CFrame.new(p + V(0, h / 2, 0)), rgb(80, 88, 52), M.Grass)
 		Build.Ball(parent, rand(0.7, 1), p + V(0, h + 0.2, 0), FLOWERS[(i % #FLOWERS) + 1], M.SmoothPlastic, { CanCollide = false, CanQuery = false, CastShadow = false })
 	end
 end
@@ -407,7 +407,7 @@ end
 ------------------------------------------------------------------------
 local function tuft(parent: Instance, rand, pos: Vector3, size: number)
 	local list = {}
-	local green = rgb(math.floor(rand(74, 110)), math.floor(rand(120, 146)), math.floor(rand(48, 66)))
+	local green = rgb(math.floor(rand(72, 100)), math.floor(rand(84, 100)), math.floor(rand(46, 60)))
 	table.insert(list, Build.Decor(parent, V(size, 0.7, size * rand(0.7, 1.1)), CFrame.new(pos + V(0, 0.2, 0)) * CFrame.Angles(0, rand(0, 3), 0), green, M.Grass))
 	for k = 1, 3 do
 		local a = rand(0, 6.28)
@@ -479,6 +479,17 @@ local function buildGiant(parent: Instance, teamSize: number, rand)
 				for _, d in tuft(tuftParent, rand, part.Position + V(0, top, 0), math.clamp(math.min(part.Size.X, part.Size.Z), 2.5, 6)) do
 					table.insert(giant.deco[zone], d)
 				end
+			elseif perZone[zone] % 4 == 0 then
+				-- a vine that hangs down over the edge of the plate
+				local x, len = rand(-0.35, 0.35) * part.Size.X, part.Size.Y * rand(0.8, 1.25)
+				local from = part.CFrame * CFrame.new(x, part.Size.Y / 2, part.Size.Z / 2 + 0.9)
+				local green = rgb(74, 88, 46)
+				local stem = Build.Decor(tuftParent, V(0.4, len, 0.4), CFrame.new(from.Position - V(0, len / 2, 0)), green, M.Grass)
+				table.insert(giant.deco[zone], stem)
+				for k = 1, math.floor(len / 2.4) do
+					local at = from.Position - V((k % 2 - 0.5) * 1.3, k * 2.3, -0.2)
+					table.insert(giant.deco[zone], Build.Decor(tuftParent, V(1.5, 1.1, 0.25), CFrame.new(at) * CFrame.Angles(0.5, k, k % 2 - 0.5), green:Lerp(rgb(112, 116, 62), rand()), M.Grass))
+				end
 			end
 		end
 	end
@@ -500,10 +511,9 @@ local function buildGiant(parent: Instance, teamSize: number, rand)
 		counts[p.zone] = (counts[p.zone] or 0) + 1
 	end
 	local mult = Config.TeamMult(teamSize)
-	-- a round flat blob; the disc axis (X) points along the face normal of the patch
-	local function blob(parentTo: Instance, look, cf: CFrame, x: number, y: number, d: number, thick: number)
+	-- a square slab of dirt; the X axis points along the face normal of the plate
+	local function slab(parentTo: Instance, look, cf: CFrame, x: number, y: number, w: number, h: number, low: number, thick: number)
 		local b = Instance.new("Part")
-		b.Shape = Enum.PartType.Cylinder
 		b.Anchored = true
 		b.CanCollide = false
 		b.CanTouch = false
@@ -513,18 +523,18 @@ local function buildGiant(parent: Instance, teamSize: number, rand)
 		b.BottomSurface = Enum.SurfaceType.Smooth
 		b.Material = look.material
 		b.Color = look.colors[math.clamp(math.floor(rand() * #look.colors) + 1, 1, #look.colors)]
-		b.Size = V(thick, d, d)
-		b.CFrame = cf * CFrame.new(x, y, (thick - 0.3) / 2) * CFrame.Angles(0, -math.pi / 2, 0)
+		b.Size = V(thick, h, w)
+		b.CFrame = cf * CFrame.new(x, y, low + thick / 2) * CFrame.Angles(0, -math.pi / 2, 0)
 		b.Parent = parentTo
 		return b
 	end
 	for _, p in list do
 		local look = GiantDef.DirtLooks[GiantDef.Zones[p.zone].dirt]
-		local w, h = p.size.X, p.size.Y
-		local short, long = math.min(w, h), math.max(w, h)
-		local d = short * rand(1.1, 1.2)
-		local thick = rand(0.4, 0.55)
-		local part = blob(dirt, look, p.cf, 0, 0, d, thick)
+		local w, h = p.size.X / 0.94, p.size.Y / 0.94
+		-- a layer over the whole plate with a slab on every quarter; the slabs break off one by one
+		-- while the plate is scrubbed ("At" = the share of HP)
+		local base = rand(0.3, 0.42)
+		local part = slab(dirt, look, p.cf, 0, 0, w * 0.97, h * 0.97, -0.1, base)
 		part.Name = "Dirt"
 		part.CanQuery = true
 		local hp = Config.ZoneTotalHP(p.zone) * mult / counts[p.zone]
@@ -533,25 +543,42 @@ local function buildGiant(parent: Instance, teamSize: number, rand)
 		part:SetAttribute("HP", hp)
 		part:SetAttribute("Value", Config.ZoneTotalValue(p.zone) * mult / counts[p.zone])
 		part:SetAttribute("PartIndex", p.partIndex)
-		part:SetAttribute("D", d)
-		-- smaller blobs around it break off one by one while the patch is scrubbed ("At" = HP share)
-		local ends = {}
-		if long / short > 1.25 then
-			local s = long / 2 - short * 0.36
-			ends = if w > h then { { s, 0 }, { -s, 0 } } else { { 0, s }, { 0, -s } }
-			for i, e in ends do
-				blob(part, look, p.cf, e[1], e[2], short * rand(0.68, 0.8), thick * rand(0.6, 0.85)):SetAttribute("At", 1 - i / 3)
-			end
-		else
-			local corner = math.floor(rand(0, 4))
-			for i = 1, 2 do
-				local a = math.rad(45 + 90 * (corner + i * (if rand() < 0.5 then 1 else 2)))
-				local s = short * rand(0.58, 0.74)
-				local r = short * 0.707 - s * 0.5
-				blob(part, look, p.cf, math.cos(a) * r, math.sin(a) * r, s, thick * rand(0.55, 0.85)):SetAttribute("At", 1 - i / 3)
-			end
+		local first = math.floor(rand(0, 3.99))
+		for i = 0, 3 do
+			local q = (first + i * (if i % 2 == 0 then 1 else 3)) % 4
+			local sx, sy = if q % 2 == 0 then -1 else 1, if q < 2 then -1 else 1
+			local piece = slab(part, look, p.cf, sx * w * 0.242, sy * h * 0.242, w * rand(0.45, 0.5), h * rand(0.45, 0.5), base - 0.14, rand(0.3, 0.75))
+			piece:SetAttribute("At", 0.82 - i * 0.21)
 		end
 		table.insert(giant.patches[p.zone], part)
+	end
+	local tiles = Instance.new("Folder") -- the clean plates, see giant.reveal
+	tiles.Name = "Tiles"
+	tiles.Parent = parent
+	giant.tiles = tiles
+	-- the shiny plate under a patch that has just been cleaned
+	function giant.reveal(patch: BasePart)
+		local spec = GiantDef.parts[patch:GetAttribute("PartIndex")]
+		local tone = spec and GiantDef.Tones[spec.tone]
+		if not tone then
+			return
+		end
+		local t = Instance.new("Part")
+		t.Name = "Tile"
+		t.Anchored = true
+		t.CanCollide = false
+		t.CanTouch = false
+		t.CanQuery = false
+		t.CastShadow = false
+		t.TopSurface = Enum.SurfaceType.Smooth
+		t.BottomSurface = Enum.SurfaceType.Smooth
+		t.Material = tone.cleanMaterial or M.Metal
+		t.Color = tone.clean:Lerp(rgb(255, 255, 255), 0.14)
+		t.Reflectance = 0.12
+		t.Size = V(0.14, patch.Size.Y * 0.965, patch.Size.Z * 0.965)
+		t.CFrame = patch.CFrame * CFrame.new(-patch.Size.X / 2 + 0.05, 0, 0)
+		t:SetAttribute("Zone", patch:GetAttribute("Zone"))
+		t.Parent = tiles
 	end
 	model.Parent = parent
 	dirt.Parent = parent
@@ -559,16 +586,24 @@ local function buildGiant(parent: Instance, teamSize: number, rand)
 	return giant
 end
 
-local function buildHunter(parent: Instance)
+-- The monster of this difficulty. Built when the difficulty is known; clients animate it.
+function WorldBuilder.Monster(parent: Instance, kind: number)
+	local def = Monsters.Get(kind)
 	local model = Instance.new("Model")
 	model.Name = "Hunter"
 	local root = CFrame.new(L.HunterHidden) * CFrame.Angles(0, math.pi, 0)
-	Rig.Build(HunterDef, HunterDef.Pose("Stand", root), model, function(p, spec)
+	local parts = Rig.Build(def, def.Pose("Stand", root), model, function(p)
 		p.CanCollide = false
 		p.CanTouch = false
-		p.CanQuery = spec.weak == true
-		p:SetAttribute("WeakSpot", if spec.weak then true else nil)
+		p.CanQuery = false
 	end)
+	local count = 0
+	for _ in parts do
+		count += 1
+	end
+	model:SetAttribute("Parts", count) -- the client waits until all of them have come
+	model:SetAttribute("Kind", kind)
+	model:SetAttribute("HScale", Config.Chase.monsterScale)
 	model:SetAttribute("HX", L.HunterHidden.X)
 	model:SetAttribute("HZ", L.HunterHidden.Z)
 	model:SetAttribute("HYaw", math.pi)
@@ -576,6 +611,24 @@ local function buildHunter(parent: Instance)
 	model:SetAttribute("HAnimStart", 0)
 	model.Parent = parent
 	return model
+end
+
+-- The way into the giant: stand in the light at its feet.
+function WorldBuilder.Entry(parent: Instance)
+	local folder = Instance.new("Folder")
+	folder.Name = "Entry"
+	local at = L.EntryPad
+	Build.Cyl(folder, 0.4, 17, CFrame.new(at + V(0, 0.3, 0)) * VERTICAL, rgb(58, 60, 62), M.DiamondPlate, { CanCollide = false })
+	for i = 0, 7 do
+		local a = i * math.pi / 4
+		Build.Decor(folder, V(3.6, 0.12, 0.6), CFrame.new(at + V(0, 0.55, 0)) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, 7.4), AMBER, M.Neon)
+	end
+	local beam = Build.Cyl(folder, 92, 9, CFrame.new(at + V(0, 46, 0)) * VERTICAL, AMBER, M.Neon, { Transparency = 0.86, CanCollide = false, CanQuery = false, CastShadow = false })
+	Build.Light(beam, AMBER, 40, 1.6)
+	local board = Build.Billboard(Build.Decor(folder, V(1, 1, 1), CFrame.new(at + V(0, 9, 0)), AMBER, M.Neon, { Transparency = 1 }), 16, 4, 0, 300)
+	Build.Text(board, "CLIMB IN", AMBER, { Font = Enum.Font.GothamBlack })
+	folder.Parent = parent
+	return folder
 end
 
 ------------------------------------------------------------------------
@@ -610,7 +663,6 @@ function WorldBuilder.Build(teamSize: number)
 	end)
 
 	world.giant = buildGiant(folder, teamSize, rand)
-	world.hunter = buildHunter(folder)
 
 	-- spawns: the street at first, the plaza from the cleaning phase on
 	local street = Workspace:FindFirstChild("SpawnLocation")

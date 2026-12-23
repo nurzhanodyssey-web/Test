@@ -7,39 +7,39 @@ local Mood = {}
 local rgb = Color3.fromRGB
 
 local PRESETS = {
-	-- neon dusk over the abandoned city
+	-- a grey evening in the fog: the giant is only a shadow at the end of the street
 	Lobby = {
 		light = {
-			ClockTime = 18.15,
-			Brightness = 1.6,
-			ExposureCompensation = 0.35,
-			Ambient = rgb(74, 66, 96),
-			OutdoorAmbient = rgb(118, 100, 142),
-			EnvironmentDiffuseScale = 0.7,
-			EnvironmentSpecularScale = 0.8,
+			ClockTime = 17.4,
+			Brightness = 0.9,
+			ExposureCompensation = 0,
+			Ambient = rgb(50, 56, 55),
+			OutdoorAmbient = rgb(82, 92, 89),
+			EnvironmentDiffuseScale = 0.5,
+			EnvironmentSpecularScale = 0.5,
 			FogEnd = 100000,
 		},
-		atmosphere = { Density = 0.36, Offset = 0.1, Haze = 2.2, Glare = 0.3, Color = rgb(214, 176, 196), Decay = rgb(96, 70, 128) },
-		bloom = { Intensity = 0.85, Size = 28, Threshold = 1.25 },
-		color = { Brightness = 0.02, Contrast = 0.12, Saturation = 0.16, TintColor = rgb(255, 242, 250) },
-		rays = { Intensity = 0.05, Spread = 0.7 },
+		atmosphere = { Density = 0.47, Offset = 0, Haze = 2.6, Glare = 0, Color = rgb(112, 124, 118), Decay = rgb(58, 68, 66) },
+		bloom = { Intensity = 0.5, Size = 24, Threshold = 1.3 },
+		color = { Brightness = -0.02, Contrast = 0.12, Saturation = -0.12, TintColor = rgb(244, 248, 240) },
+		rays = { Intensity = 0, Spread = 0.6 },
 	},
-	-- warm dusty afternoon: the giant must read well while you clean it
+	-- a pale, dusty day: gloomy, but the plates must read well while they are cleaned
 	World = {
 		light = {
-			ClockTime = 15.6,
-			Brightness = 2.4,
-			ExposureCompensation = 0.12,
-			Ambient = rgb(96, 92, 100),
-			OutdoorAmbient = rgb(142, 134, 134),
-			EnvironmentDiffuseScale = 0.8,
-			EnvironmentSpecularScale = 1,
+			ClockTime = 16.2,
+			Brightness = 1.9,
+			ExposureCompensation = 0.08,
+			Ambient = rgb(76, 78, 76),
+			OutdoorAmbient = rgb(120, 122, 116),
+			EnvironmentDiffuseScale = 0.7,
+			EnvironmentSpecularScale = 0.9,
 			FogEnd = 100000,
 		},
-		atmosphere = { Density = 0.31, Offset = 0.05, Haze = 1.6, Glare = 0.25, Color = rgb(222, 204, 180), Decay = rgb(124, 104, 92) },
-		bloom = { Intensity = 0.6, Size = 24, Threshold = 1.5 },
-		color = { Brightness = 0.01, Contrast = 0.1, Saturation = 0.12, TintColor = rgb(255, 249, 240) },
-		rays = { Intensity = 0.06, Spread = 0.6 },
+		atmosphere = { Density = 0.36, Offset = 0, Haze = 2, Glare = 0.1, Color = rgb(178, 174, 158), Decay = rgb(94, 94, 86) },
+		bloom = { Intensity = 0.5, Size = 24, Threshold = 1.5 },
+		color = { Brightness = 0, Contrast = 0.13, Saturation = -0.06, TintColor = rgb(252, 250, 242) },
+		rays = { Intensity = 0.03, Spread = 0.6 },
 	},
 }
 

@@ -56,12 +56,14 @@ Net.Names = {
 	"PartyAction", -- client -> server: (action, args) Create | Start | Leave | Join | Host | Solo
 	"PartyState", -- server -> clients: all pads
 	-- world
-	"Scrub", -- client -> server: (patch or weak spot)
+	"Scrub", -- client -> server: (patch)
 	"Shop", -- client -> server: (action, id)
 	"LiftControl", -- client -> server: (direction)
 	"RunUpdate", -- server -> client: personal run state
 	"Hit", -- server -> client: results of your scrubs
 	"Effect", -- server -> clients: (name, data)
+	"Sell", -- client -> server: throw the dust down from the lift
+	"Pilot", -- client -> server, from the giant's head: (Move, x, z) | (Block, on) | Punch | Laser
 	"EndScreen",
 	"EndChoice", -- client -> server: "Again" | "Lobby"; server -> clients: who wants to play again
 }

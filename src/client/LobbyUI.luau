@@ -74,7 +74,7 @@ local function segments(parent: Instance, props, items, width: number, height: n
 	return function(selected: number, locked)
 		for i, b in buttons do
 			local isLocked = locked and locked(i)
-			UI.Paint(b, if i == selected then items[i].color elseif isLocked then rgb(44, 52, 72) else rgb(70, 84, 114), if i == selected then C.ink elseif isLocked then C.dim else C.text)
+			UI.Paint(b, if i == selected then items[i].color elseif isLocked then rgb(34, 36, 36) else rgb(62, 64, 62), if i == selected then C.ink elseif isLocked then C.dim else C.text)
 			b.Text = if isLocked then "🔒 " .. items[i].text else items[i].text
 		end
 	end
@@ -99,7 +99,7 @@ local function difficultyPicker(parent: Instance, props, width: number)
 	table.insert(refreshers, function()
 		options.difficulty = math.min(options.difficulty, maxDifficulty())
 		local d = Config.Difficulty(options.difficulty)
-		info.Text = if options.difficulty == 1 then "The usual rewards" else string.format("Tougher dirt and Hunter   ·   gears x%s   ·   XP x%s", tostring(d.gears), tostring(d.xp))
+		info.Text = if options.difficulty == 1 then Config.Difficulty(1).monster .. "   ·   the usual rewards" else string.format("%s   ·   gears x%s   ·   XP x%s", d.monster, tostring(d.gears), tostring(d.xp))
 		info.TextColor3 = C.dim
 		paint(options.difficulty, function(i)
 			return i > maxDifficulty()
@@ -111,71 +111,66 @@ end
 -- Side menu
 ------------------------------------------------------------------------
 local function menu()
-	local list = New("Frame", { Name = "Menu", BackgroundTransparency = 1, Size = UDim2.fromOffset(200, 320), Parent = Hud.root }, { UI.List("y", 6) })
+	local list = New("Frame", { Name = "Menu", BackgroundTransparency = 1, Size = UDim2.fromOffset(230, 268), Parent = Hud.root })
 	UI.OnFit(function(_, inset)
-		list.Position = UDim2.fromOffset(16, inset + 110)
+		list.Position = UDim2.fromOffset(24, inset + 92)
 	end)
+	New("Frame", { Name = "Shade", BackgroundColor3 = C.ink, BackgroundTransparency = 0.45, Position = UDim2.fromOffset(-60, -14), Size = UDim2.new(1, 60, 1, 28), ZIndex = 0, Parent = list }, {
+		UI.Gradient(Color3.new(1, 1, 1), Color3.new(1, 1, 1), 0, NumberSequence.new(0, 1)),
+	})
 	local badges = {}
-	local function item(order: number, name: string, icon: string, text: string, color: Color3, onClick)
-		local b = New(
-			"TextButton",
-			{ Name = name, LayoutOrder = order, AutoButtonColor = false, Text = "", BackgroundColor3 = C.glass, Size = UDim2.fromOffset(if order == 1 then 186 else 168, if order == 1 then 46 else 36), Parent = list },
-			{
-				UI.Gradient(Color3.new(1, 1, 1), Color3.new(1, 1, 1), 0, UI.FadeRight),
-			}
-		)
-		local edge = New("Frame", { BackgroundColor3 = color, Size = UDim2.new(0, 3, 1, 0), Parent = b })
-		local label = New("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = b })
-		UI.Label(label, icon, { Position = UDim2.fromOffset(12, 0), Size = UDim2.new(0, 28, 1, 0), TextSize = if order == 1 then 22 else 18, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = color })
-		UI.Label(label, text, { Position = UDim2.fromOffset(48, 0), Size = UDim2.new(1, -48, 1, 0), Font = UI.BLACK, TextSize = if order == 1 then 21 else 15, TextColor3 = if order == 1 then color else C.text })
+	local function item(order: number, name: string, text: string, onClick)
+		local main = order < 5
+		local b = New("TextButton", {
+			Name = name,
+			AutoButtonColor = false,
+			Text = "",
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(0, (order - 1) * 54),
+			Size = UDim2.fromOffset(220, if main then 46 else 36),
+			Parent = list,
+		})
+		local edge = New("Frame", { BackgroundColor3 = C.text, BackgroundTransparency = 0.75, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(3, if main then 24 else 14), Parent = b })
+		local label = UI.Label(b, text, {
+			Position = UDim2.fromOffset(18, 0),
+			Size = UDim2.new(0, 10, 1, 0),
+			AutomaticSize = Enum.AutomaticSize.X,
+			Font = UI.TITLE,
+			TextSize = if main then 21 else 14,
+			TextColor3 = if main then C.text else C.dim,
+		})
+		local badge = UI.Label(b, "", { Name = "Badge", Position = UDim2.fromOffset(182, 0), Size = UDim2.new(0, 30, 1, 0), Font = UI.BLACK, TextSize = 16, TextColor3 = C.gold, Visible = false })
+		local function light(on: boolean)
+			UI.Tween(label, 0.12, { TextColor3 = if on then C.gold elseif main then C.text else C.dim, Position = UDim2.fromOffset(if on then 25 else 18, 0) })
+			UI.Tween(edge, 0.12, { BackgroundColor3 = if on then C.gold else C.text, BackgroundTransparency = if on then 0 else 0.75 })
+		end
 		b.MouseEnter:Connect(function()
-			UI.Tween(label, 0.12, { Position = UDim2.fromOffset(7, 0) })
-			UI.Tween(edge, 0.12, { Size = UDim2.new(0, 7, 1, 0) })
+			light(true)
 			Sounds.Play("Hover")
 		end)
 		b.MouseLeave:Connect(function()
-			UI.Tween(label, 0.15, { Position = UDim2.new() })
-			UI.Tween(edge, 0.15, { Size = UDim2.new(0, 3, 1, 0) })
+			light(false)
 		end)
 		b.Activated:Connect(function()
 			Sounds.Play("Click")
 			onClick()
 		end)
-		local badge = UI.Label(b, "", {
-			Name = "Badge",
-			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.new(1, -18, 0.5, 0),
-			Size = UDim2.fromOffset(22, 20),
-			BackgroundTransparency = 0,
-			BackgroundColor3 = C.red,
-			Font = UI.BLACK,
-			TextSize = 12,
-			TextXAlignment = Enum.TextXAlignment.Center,
-			Visible = false,
-		})
-		UI.Corner(1, true).Parent = badge
 		badges[name] = badge
 	end
-	item(1, "Play", "▶", "PLAY", C.cyan, function()
-		Windows.Toggle("Servers")
-	end)
-	item(2, "Workshop", "🔧", "WORKSHOP", C.gold, function()
+	item(1, "Workshop", "WORKSHOP", function()
 		Windows.Toggle("Workshop")
 	end)
-	item(3, "Goals", "🏆", "GOALS", C.green, function()
-		Windows.Toggle("Goals")
-	end)
-	item(4, "Daily", "🎁", "DAILY GIFT", C.orange, function()
-		Windows.Toggle("Daily")
-	end)
-	item(5, "Trails", "✨", "TRAILS", C.violet, function()
-		Windows.Toggle("Trails")
-	end)
-	item(6, "Store", "🛒", "STORE", C.pink, function()
+	item(2, "Store", "STORE", function()
 		Windows.Toggle("Store")
 	end)
-	item(7, "Settings", "⚙", "SETTINGS", C.steel, function()
+	item(3, "Daily", "GIFTS", function()
+		Windows.Toggle("Daily")
+	end)
+	item(4, "Settings", "SETTINGS", function()
 		Windows.Toggle("Settings")
+	end)
+	item(5, "Play", if UI.Touch then "ALL PARTIES" else "ALL PARTIES  [P]", function()
+		Windows.Toggle("Servers")
 	end)
 	Hud.OnProfile(function(p)
 		local upgrades = 0
@@ -185,18 +180,9 @@ local function menu()
 				upgrades += 1
 			end
 		end
-		local ready = Windows.ReadyGoals(p)
-		for name, n in { Workshop = upgrades, Goals = ready, Daily = if p.dailyReady then 1 else 0 } do
+		for name, n in { Workshop = upgrades, Daily = Windows.ReadyGoals(p) + (if p.dailyReady then 1 else 0) } do
 			badges[name].Visible = n > 0
-			badges[name].Text = if name == "Daily" then "!" else tostring(n)
-		end
-	end)
-	RunService.Heartbeat:Connect(function()
-		local k = 0.5 + 0.5 * math.sin(os.clock() * 5)
-		for _, b in badges do
-			if b.Visible then
-				b.BackgroundColor3 = C.red:Lerp(rgb(255, 140, 120), k)
-			end
+			badges[name].Text = tostring(n)
 		end
 	end)
 end
@@ -206,7 +192,7 @@ end
 ------------------------------------------------------------------------
 local STATE_TEXT = { idle = "FREE", setup = "SETTING UP", open = "OPEN", launch = "LAUNCHING" }
 local function servers()
-	local w = UI.Window(Hud.windowRoot, "CHOOSE A PARTY", C.cyan, 760, 510)
+	local w = UI.Window(Hud.windowRoot, "CHOOSE A PARTY", C.gold, 760, 510)
 	local list = New("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 282), Parent = w.body }, { UI.List("y", 6) })
 	local rows = {}
 	for i = 1, 6 do
@@ -258,7 +244,7 @@ local function servers()
 			local can = (p.state == "open" and #p.members < p.max) or p.state == "idle"
 			join.Active = can
 			join.Text = if p.state == "idle" then "CREATE" elseif p.state == "open" and #p.members >= p.max then "FULL" else "JOIN"
-			UI.Paint(join, if not can then rgb(74, 86, 112) elseif p.state == "idle" then C.cyan else C.green)
+			UI.Paint(join, if not can then rgb(62, 64, 62) elseif p.state == "idle" then C.cyan else C.green)
 		end
 	end
 	local bottom = New("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 106), Parent = w.body })

@@ -1,5 +1,5 @@
 --!nonstrict
--- The robots move here, on the client: the giant (from the moment it wakes up), the Hunter
+-- The robots move here, on the client: the giant (from the moment it wakes up), the monster
 -- (follows its attributes) and the little cleaning drones around the players.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,7 +8,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GiantDef = require(Shared.GiantDef)
-local HunterDef = require(Shared.HunterDef)
+local Monsters = require(Shared.Monsters)
 local Rig = require(Shared.Rig)
 local Cam = require(script.Parent.Cam)
 local Effects = require(script.Parent.Effects)
@@ -26,12 +26,14 @@ local function serverTime(): number
 end
 
 ------------------------------------------------------------------------
--- Hunter
+-- The monster (the model is called "Hunter"; which one it is says its attribute Kind)
 ------------------------------------------------------------------------
-local STEP = 23 -- studs per step while running
 local hunter = {
 	model = nil,
 	puppet = nil,
+	def = Monsters.Get(1),
+	scale = 1,
+	size = 1, -- its height compared with the first drawing: distances of jumps and falls
 	pos = V(0, 0, 0),
 	yaw = math.pi,
 	phase = 0,
@@ -42,91 +44,91 @@ local hunter = {
 Puppets.hunter = hunter
 
 local function hunterPose(name: string, t: number, root: CFrame)
-	local stand = HunterDef.Pose("Stand", root)
+	local def, scale, k0 = hunter.def, hunter.scale, hunter.size
+	local function get(pose: string, at: CFrame?)
+		return def.Pose(pose, at or root, scale)
+	end
+	local stand = get("Stand")
 	if name == "Rise" then
-		-- climbs out of the ground, blades first
+		-- climbs out of the ground, hands first
 		local k = Rig.Ease(t / 2.1)
-		local r = root * CFrame.new(0, -92 * (1 - k), 0) * R(-16 * (1 - k), 0, 0)
-		return Rig.Lerp(HunterDef.Pose("Roar", r), HunterDef.Pose("Stand", r), k * k)
+		local r = root * CFrame.new(0, -92 * k0 * (1 - k), 0) * R(-16 * (1 - k), 0, 0)
+		return Rig.Lerp(get("Roar", r), get("Stand", r), k * k)
 	elseif name == "Roar" then
 		local k = Rig.Ease(t / 0.4) * (1 - Rig.Ease((t - 2.3) / 0.5))
 		local shiver = math.sin(t * 46) * 1.7 * k
-		return Rig.Offset(Rig.Lerp(stand, HunterDef.Pose("Roar", root), k), {
+		return Rig.Offset(Rig.Lerp(stand, get("Roar"), k), {
 			Head = R(shiver, shiver * 0.6, 0),
 			Torso = R(shiver * 0.4, 0, 0),
 			ArmL = R(0, 0, shiver),
 			ArmR = R(0, 0, -shiver),
 		})
 	elseif name == "Run" then
-		return Rig.Offset(HunterDef.Pose("Stand", root * CFrame.new(0, -0.8 - math.abs(math.cos(hunter.phase)) * 1.6, 0)), HunterDef.RunOffsets(hunter.phase))
+		return Rig.Offset(get("Stand", root * CFrame.new(0, (-0.8 - math.abs(math.cos(hunter.phase)) * 1.6) * k0, 0)), def.RunOffsets(hunter.phase))
 	elseif name == "Windup" then
-		local k = Rig.Ease(t / 1.2)
-		return Rig.Lerp(stand, Rig.Offset(HunterDef.Pose("Swipe", root), { Torso = R(-8, 44, 0) }), k)
+		-- slowly, slowly... and a tremble before the hit
+		return Rig.Offset(Rig.Lerp(stand, get("SwipeA"), Rig.Ease(t / 0.8)), { Head = R(0, 0, math.sin(t * 34) * 2 * math.clamp(t - 0.5, 0, 1)) })
 	elseif name == "Swipe" then
-		local swipe = HunterDef.Pose("Swipe", root)
-		local a = Rig.Offset(swipe, { Torso = R(-8, 44, 0) })
-		local b = Rig.Offset(swipe, { Torso = R(4, -86, 0), ArmL = R(20, 0, 10) })
-		if t < 0.3 then
-			return Rig.Lerp(a, b, Rig.Ease(t / 0.3))
+		if t < 0.26 then
+			return Rig.Lerp(get("SwipeA"), get("SwipeB"), Rig.Ease(t / 0.26))
 		end
-		return Rig.Lerp(b, stand, Rig.Ease((t - 0.55) / 0.6))
+		return Rig.Lerp(get("SwipeB"), stand, Rig.Ease((t - 0.55) / 0.6))
 	elseif name == "Stomp" then
-		local stomp = HunterDef.Pose("Stomp", root)
 		if t < 0.42 then
-			return Rig.Lerp(stand, stomp, Rig.Ease(t / 0.42))
+			return Rig.Lerp(stand, get("Stomp"), Rig.Ease(t / 0.42))
 		end
-		return Rig.Lerp(stomp, HunterDef.Pose("Stand", root * CFrame.new(0, -2.4 * (1 - Rig.Ease((t - 0.7) / 0.6)), 0)), Rig.Ease((t - 0.42) / 0.13))
+		return Rig.Lerp(get("Stomp"), get("Stand", root * CFrame.new(0, -2.4 * k0 * (1 - Rig.Ease((t - 0.7) / 0.6)), 0)), Rig.Ease((t - 0.42) / 0.13))
 	elseif name == "Beam" then
-		local k = Rig.Ease(t / 0.8) * (1 - Rig.Ease((t - 1.8) / 0.5))
-		local kick = if t > 1.2 and t < 1.8 then math.sin(t * 60) * 1.2 - 4 else 0
-		return Rig.Offset(Rig.Lerp(stand, HunterDef.Pose("Beam", root), k), { Head = R(kick, 0, 0), Torso = R(kick * 0.5, 0, 0) })
+		local k = Rig.Ease(t / 0.8) * (1 - Rig.Ease((t - 2) / 0.5))
+		local kick = if t > 1.4 and t < 2 then math.sin(t * 60) * 1.2 - 4 else 0
+		return Rig.Offset(Rig.Lerp(stand, get("Beam"), k), { Head = R(kick, 0, 0), Torso = R(kick * 0.5, 0, 0) })
+	elseif name == "Stagger" then
+		local k = Rig.Ease(t / 0.22) * (1 - Rig.Ease((t - 1.8) / 0.5))
+		return Rig.Offset(get("Stand", root * CFrame.new(0, -2 * k0 * k, -5 * k0 * k) * R(-9 * k, 0, 0)), {
+			Head = R(-24 * k, math.sin(t * 5) * 16 * k, math.sin(t * 7) * 12 * k),
+			Torso = R(-12 * k, math.sin(t * 4) * 8 * k, 0),
+			ArmL = R(-22 * k, 0, -36 * k),
+			ArmR = R(-22 * k, 0, 36 * k),
+		})
 	elseif name == "Fall" then
-		-- knees give in, then it drops on its back
+		-- the legs give in, then it drops on its back
 		local a = Rig.Ease(t / 0.9)
 		local b = Rig.Ease((t - 0.9) / 1)
-		local r = root * CFrame.new(0, -13 * a - 13 * b, -20 * b) * R(-78 * b, 0, 6 * b)
-		return Rig.Offset(HunterDef.Pose("Stand", r), {
-			ThighL = R(-34 * a + 30 * b, 0, -6 * b),
-			ThighR = R(-30 * a + 26 * b, 0, 9 * b),
-			ShinL = R(24 * a - 40 * b, 0, 0),
-			ShinR = R(20 * a - 30 * b, 0, 0),
-			Head = R(-24 * a, 18 * b, 0),
-			ArmL = R(-30 * b, 0, -44 * b),
-			ArmR = R(-20 * b, 0, 52 * b),
-		})
+		local r = root * CFrame.new(0, (-13 * a - 13 * b) * k0, -20 * b * k0) * R(-(def.FallTilt or 78) * b, 0, 6 * b)
+		return Rig.Offset(get("Stand", r), def.FallOffsets(a, b))
 	end
 	return stand
 end
 
--- The client may ask for a wind-up before the server's "Swipe".
+-- The client starts the wind-up before the server's "Swipe".
 function Puppets.Windup(seconds: number)
 	hunter.windup = os.clock()
 	hunter.windupEnd = os.clock() + seconds
 end
 function Puppets.HunterBone(name: string): CFrame
-	return if hunter.bones then hunter.bones[name] else CFrame.new(hunter.pos)
+	local bones = hunter.bones
+	return if bones then bones[name] or bones.Pelvis else CFrame.new(hunter.pos)
+end
+local function hunterPoint(p): Vector3
+	return (Puppets.HunterBone(p[1]) * CFrame.new(p[2] * hunter.scale)).Position
 end
 function Puppets.HunterEye(): Vector3
-	return (Puppets.HunterBone("Head") * CFrame.new(0, 2.4, 7.5)).Position
+	return hunterPoint(hunter.def.Eye)
 end
 function Puppets.HunterChest(): Vector3
-	return (Puppets.HunterBone("Torso") * CFrame.new(0, 11.6, 7)).Position
+	return hunterPoint(hunter.def.Chest)
 end
 
 local function bindHunter()
 	local world = Workspace:FindFirstChild("World")
 	local model = world and world:FindFirstChild("Hunter")
-	if not model then
+	if not model or #model:GetChildren() < (model:GetAttribute("Parts") or math.huge) then
 		return false
 	end
 	hunter.model = model
-	hunter.puppet = Rig.Bind(HunterDef, model)
-	hunter.weak = {}
-	for _, p in hunter.puppet.parts do
-		if p:GetAttribute("WeakSpot") then
-			table.insert(hunter.weak, p)
-		end
-	end
+	hunter.def = Monsters.Get(model:GetAttribute("Kind"))
+	hunter.puppet = Rig.Bind(hunter.def, model)
+	hunter.scale = model:GetAttribute("HScale") or 1
 	return true
 end
 
@@ -135,21 +137,30 @@ local function updateHunter(dt: number)
 		return
 	end
 	local m = hunter.model
+	local def = hunter.def
 	local anim = m:GetAttribute("HAnim")
 	local goal = V(m:GetAttribute("HX"), 0, m:GetAttribute("HZ"))
+	local want = m:GetAttribute("HScale") or 1
 	if anim == "Hidden" then
+		hunter.scale = want
 		if hunter.shown then
 			hunter.shown = false
 			hunter.anim = "Hidden"
 			hunter.pose = nil
-			hunter.puppet.Apply(HunterDef.Pose("Stand", CFrame.new(0, -140, 700)))
+			hunter.puppet.Apply(def.Pose("Stand", CFrame.new(0, -140, 700)))
 		end
 		return
 	end
+	hunter.scale += math.clamp(want - hunter.scale, -dt * 0.3, dt * 0.3)
+	local scale = hunter.scale
+	hunter.size = scale * def.RootHeight / 33.8
 	local t = serverTime() - (m:GetAttribute("HAnimStart") or 0)
-	if not hunter.shown or (goal - hunter.pos).Magnitude > 60 then
+	if not hunter.shown or (goal - hunter.pos).Magnitude > 60 or (hunter.snap or 0) > os.clock() then
 		hunter.pos = goal
 		hunter.yaw = m:GetAttribute("HYaw")
+		if not hunter.shown then
+			hunter.scale = want
+		end
 		hunter.shown = true
 	end
 	-- the server moves it 10 times a second: glide between the points
@@ -163,12 +174,13 @@ local function updateHunter(dt: number)
 	if anim == "Run" then
 		-- the legs stop when it stops
 		local old = hunter.phase
-		hunter.phase += moved / STEP * math.pi
+		hunter.phase += moved / (def.Step * scale) * math.pi
 		hunter.speed = (hunter.speed or 0) + (moved / math.max(dt, 1e-3) - (hunter.speed or 0)) * math.min(1, dt * 6)
 		if hunter.speed < 1.5 then
 			name = "Stand"
 		elseif math.floor(old / math.pi + 0.5) ~= math.floor(hunter.phase / math.pi + 0.5) then
-			local foot = Puppets.HunterBone(if math.sin(hunter.phase) > 0 then "FootR" else "FootL").Position
+			hunter.step = (hunter.step or 0) % #def.Feet + 1
+			local foot = Puppets.HunterBone(def.Feet[hunter.step]).Position
 			local at = V(foot.X, 0.5, foot.Z)
 			Effects.Burst("dust", at, 9)
 			Cam.Shake(0.34, at, 210)
@@ -183,9 +195,9 @@ local function updateHunter(dt: number)
 		hunter.from = hunter.pose
 		hunter.blend = 0
 	end
-	local root = CFrame.new(hunter.pos + V(0, HunterDef.RootHeight, 0)) * CFrame.Angles(0, hunter.yaw, 0)
+	local root = CFrame.new(hunter.pos + V(0, def.RootHeight * scale, 0)) * CFrame.Angles(0, hunter.yaw, 0)
 	if name == "Stand" then
-		root *= CFrame.new(0, math.sin(os.clock() * 1.6) * 0.5 - 0.5, 0)
+		root *= CFrame.new(0, (math.sin(os.clock() * 1.6) * 0.5 - 0.5) * scale, 0)
 	end
 	local pose = hunterPose(name, math.max(0, t), root)
 	if hunter.from then
@@ -202,13 +214,13 @@ local function updateHunter(dt: number)
 	if camera and (camera.CFrame.Position - hunter.pos).Magnitude > 900 then
 		return
 	end
-	hunter.bones = hunter.puppet.Apply(pose)
+	hunter.bones = hunter.puppet.Apply(pose, scale)
 end
 
 ------------------------------------------------------------------------
 -- Giant
 ------------------------------------------------------------------------
-local giant = { puppet = nil, bones = nil, action = nil, start = 0, rate = 1, hit = 0 }
+local giant = { puppet = nil, bones = nil, action = nil, start = 0, rate = 1, hit = 0, pos = V(0, 0, 0), yaw = 0, phase = 0, walk = 0, block = 0 }
 Puppets.giant = giant
 local POSES = GiantDef.Poses
 
@@ -223,7 +235,7 @@ local function bindGiant(): boolean
 	return true
 end
 
--- name = Kneel | Awaken | Stand | Slash | Punch | Cheer | Defeat
+-- name = Kneel | Awaken | Stand | Fight | Cheer | Defeat
 -- from = jump to this second of the movement at once, rate = its speed (both for the trailer)
 function Puppets.Giant(name: string, from: number?, rate: number?)
 	if not giant.puppet then
@@ -235,22 +247,34 @@ function Puppets.Giant(name: string, from: number?, rate: number?)
 	giant.from = if from then nil else giant.pose
 end
 -- a blow: the giant staggers
-function Puppets.GiantStagger()
+function Puppets.GiantStagger(strength: number?)
 	giant.hit = os.clock()
+	giant.hitPower = strength or 1
+end
+function Puppets.GiantPunch(hand: string)
+	giant.punch = { hand = hand, start = os.clock() }
+end
+function Puppets.GiantLaser()
+	giant.laser = os.clock()
+end
+-- Both robots jump to where the server has them (for a cut).
+function Puppets.Snap(seconds: number?)
+	hunter.snap = os.clock() + (seconds or 0.5)
+	giant.snap = hunter.snap
 end
 function Puppets.GiantBone(name: string): CFrame
 	local bones = giant.bones or Rig.Solve(GiantDef, POSES.Kneel)
 	return bones[name]
 end
 function Puppets.GiantEyes(): Vector3
-	return (Puppets.GiantBone("Head") * CFrame.new(0, 10, 10)).Position
+	return (Puppets.GiantBone("Head") * CFrame.new(0, 9.6, 12)).Position
 end
 
 local function giantPose(t: number)
 	local a = giant.action
 	local ease = Rig.Ease
 	if a == "Awaken" then
-		-- 0-2: the eyes light up, 2-4.6: gets up from the knee, 4.6-6.6: stands and raises the sword
+		-- 0-2: the lens lights up, 2-4.6: gets up from the knee, 4.6-6.4: stands and roars
 		if t < 2 then
 			return Rig.Offset(POSES.Kneel, { Head = R(-16 * ease(t / 1.6), math.sin(t * 9) * 1.2, 0) })
 		elseif t < 4.6 then
@@ -258,23 +282,32 @@ local function giantPose(t: number)
 		elseif t < 6.4 then
 			return Rig.Lerp(POSES.Rise, POSES.Stand, ease((t - 4.6) / 1.8))
 		end
-		local k = ease((t - 6.4) / 0.7) * (1 - ease((t - 8.6) / 0.8))
-		return Rig.Lerp(POSES.Stand, POSES.Windup, k)
-	elseif a == "Slash" then
-		if t < 0.75 then
-			return Rig.Lerp(POSES.Stand, POSES.Windup, ease(t / 0.75))
-		elseif t < 1.12 then
-			return Rig.Lerp(POSES.Windup, POSES.Slash, ((t - 0.75) / 0.37) ^ 2)
+		local k = ease((t - 6.4) / 0.6) * (1 - ease((t - 8.6) / 0.8))
+		return Rig.Offset(Rig.Lerp(POSES.Stand, POSES.Roar, k), { Head = R(math.sin(t * 44) * 1.4 * k, 0, 0) })
+	elseif a == "Fight" then
+		local pose = Rig.Lerp(POSES.Guard, POSES.Block, ease(giant.block))
+		local now = os.clock()
+		local p = giant.punch
+		if p then
+			local s = now - p.start
+			if s > 0.6 then
+				giant.punch = nil
+			else
+				local k = if s < 0.18 then (s / 0.18) ^ 2 elseif s < 0.28 then 1 else 1 - ease((s - 0.28) / 0.32)
+				pose = Rig.Lerp(pose, if p.hand == "L" then POSES.PunchL else POSES.PunchR, k)
+			end
 		end
-		return Rig.Lerp(POSES.Slash, POSES.Stand, ease((t - 1.5) / 0.9))
-	elseif a == "Punch" then
-		if t < 0.3 then
-			return Rig.Lerp(POSES.Stand, POSES.Punch, ease(t / 0.3))
+		if giant.laser then
+			local s = now - giant.laser
+			if s > 1.5 then
+				giant.laser = nil
+			else
+				pose = Rig.Lerp(pose, POSES.Laser, ease(s / 0.35) * (1 - ease((s - 1.15) / 0.35)))
+			end
 		end
-		return Rig.Lerp(POSES.Punch, POSES.Stand, ease((t - 0.9) / 0.8))
+		return pose
 	elseif a == "Cheer" then
-		local k = ease(t / 0.9)
-		return Rig.Offset(Rig.Lerp(POSES.Stand, POSES.Windup, k), { UpperArmL = R(-120 * k, 0, -20 * k), Head = R(-10 * k, 0, 0) })
+		return Rig.Lerp(POSES.Stand, POSES.Roar, ease(t / 0.9))
 	elseif a == "Defeat" then
 		return Rig.Lerp(POSES.Stand, Rig.Offset(POSES.Rise, { Head = R(26, 0, 0), Torso = R(10, 0, 0) }), ease(t / 1.8))
 	elseif a == "Kneel" then
@@ -283,11 +316,37 @@ local function giantPose(t: number)
 	return POSES.Stand
 end
 
-local function updateGiant()
+-- walks where the pilots drive it
+local function driveGiant(dt: number)
+	local goal = V(ReplicatedStorage:GetAttribute("GX") or 0, 0, ReplicatedStorage:GetAttribute("GZ") or 0)
+	local yaw = ReplicatedStorage:GetAttribute("GYaw") or 0
+	giant.block += math.clamp((if ReplicatedStorage:GetAttribute("GBlock") then 1 else 0) - giant.block, -dt * 6, dt * 6)
+	if (giant.snap or 0) > os.clock() then
+		giant.pos, giant.yaw, giant.walk = goal, yaw, 0
+		return
+	end
+	local before = giant.pos
+	giant.pos = giant.pos:Lerp(goal, 1 - math.exp(-8 * dt))
+	giant.yaw += ((yaw - giant.yaw + math.pi) % (2 * math.pi) - math.pi) * math.min(1, dt * 5)
+	local moved = (giant.pos - before).Magnitude
+	local speed = moved / math.max(dt, 1e-3)
+	giant.walk += (math.clamp(speed / 16, 0, 1) - giant.walk) * math.min(1, dt * 6)
+	local old = giant.phase
+	giant.phase += moved / 19 * math.pi
+	if giant.walk > 0.15 and math.floor(old / math.pi) ~= math.floor(giant.phase / math.pi) then
+		local foot = Puppets.GiantBone(if math.floor(giant.phase / math.pi) % 2 == 0 then "FootL" else "FootR").Position
+		Effects.Burst("dust", V(foot.X, 1, foot.Z), 10)
+		Cam.Shake(0.2)
+		Sounds.Play("Step", { pitch = 0.7, volume = 1.2 })
+	end
+end
+
+local function updateGiant(dt: number)
 	if not giant.puppet or not giant.action then
 		return
 	end
 	local t = (os.clock() - giant.start) * giant.rate
+	driveGiant(dt)
 	local pose = giantPose(t)
 	if giant.from and t < 0.25 then
 		pose = Rig.Lerp(giant.from, pose, Rig.Ease(t / 0.25))
@@ -297,15 +356,24 @@ local function updateGiant()
 	local extra = { Torso = R(breathe * 0.7, 0, 0), UpperArmL = R(0, 0, -breathe * 0.8), Head = R(breathe * 0.9, 0, 0) }
 	local h = os.clock() - giant.hit
 	if h < 0.9 then
-		local k = math.sin(math.min(1, h / 0.9) * math.pi) * (1 - h / 0.9) * 2
+		local k = math.sin(math.min(1, h / 0.9) * math.pi) * (1 - h / 0.9) * 2 * (giant.hitPower or 1)
 		extra.Torso = R(-13 * k, 5 * k, 0)
-		extra.Head = R(-18 * k, 0, 6 * k)
+		extra.Head = R(-10 * k, 0, 6 * k)
+	end
+	if giant.walk > 0.01 then
+		local s, c, w = math.sin(giant.phase), math.cos(giant.phase), giant.walk
+		extra.ThighL = R(-s * 22 * w, 0, 0)
+		extra.ShinL = R(math.max(0, c) * 26 * w, 0, 0)
+		extra.ThighR = R(s * 22 * w, 0, 0)
+		extra.ShinR = R(math.max(0, -c) * 26 * w, 0, 0)
+		pose = { root = pose.root * CFrame.new(0, (math.abs(c) - 1) * 2 * w, 0) * R(0, 0, s * 1.6 * w), rot = pose.rot }
 	end
 	if giant.action ~= "Kneel" and (giant.action ~= "Awaken" or t > 5) then
 		pose = Rig.Offset(pose, extra)
 	end
 	giant.pose = pose
-	giant.bones = giant.puppet.Apply(pose)
+	-- poses are drawn at the origin; giant.from must stay there too
+	giant.bones = giant.puppet.Apply({ root = CFrame.new(giant.pos) * CFrame.Angles(0, giant.yaw, 0) * pose.root, rot = pose.rot })
 end
 
 ------------------------------------------------------------------------
@@ -352,7 +420,7 @@ local function updateDrones(dt: number)
 		end
 		local want = math.min(player:GetAttribute("Drones") or 0, if player == me then 6 else 3)
 		while #list < want do
-			table.insert(list, newDrone(rgb(60, 225, 255)))
+			table.insert(list, newDrone(rgb(255, 190, 110)))
 		end
 		while #list > want do
 			for _, p in table.remove(list).parts do
@@ -398,7 +466,7 @@ function Puppets.DroneShot(player: Player, i: number, pos: Vector3)
 	d.work = pos
 	d.workEnd = os.clock() + 0.7
 	if d.pos then
-		Effects.Ray(d.pos, pos, rgb(80, 230, 255), 0.22, 0.28)
+		Effects.Ray(d.pos, pos, rgb(255, 214, 150), 0.22, 0.28)
 		Effects.Burst("nano", pos, 3)
 	end
 end
@@ -406,7 +474,7 @@ end
 -- Puts both robots into their pose now, not in the next frame (for a cut in the trailer).
 function Puppets.Refresh()
 	updateHunter(1 / 60)
-	updateGiant()
+	updateGiant(1 / 60)
 end
 
 function Puppets.Start()
@@ -425,7 +493,7 @@ function Puppets.Start()
 	RunService.RenderStepped:Connect(function(dt)
 		dt = math.min(dt, 0.1)
 		updateHunter(dt)
-		updateGiant()
+		updateGiant(dt)
 		updateDrones(dt)
 	end)
 end

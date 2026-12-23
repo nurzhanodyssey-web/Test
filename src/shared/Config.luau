@@ -29,10 +29,10 @@ Config.Tools = {
 Config.Zones = {
 	{ id = "LeftLeg", name = "Left Leg", icon = "🦿", repair = "Install the knee gear", repaired = "Knee gear installed!" },
 	{ id = "RightLeg", name = "Right Leg", icon = "🦵", repair = "Pump the hydraulics", repaired = "Hydraulics online!" },
-	{ id = "Sword", name = "Great Sword", icon = "🗡️", repair = "Ignite the blade runes", repaired = "The sword glows again!" },
+	{ id = "Claw", name = "Right Claw", icon = "🖐️", repair = "Fix the claw piston", repaired = "The claws move again!" },
 	{ id = "Chest", name = "Chest", icon = "🛡️", repair = "Insert the reactor core", repaired = "Reactor core online!" },
 	{ id = "LeftArm", name = "Left Arm", icon = "💪", repair = "Fix the wrist servo", repaired = "Left arm works!" },
-	{ id = "RightArm", name = "Sword Arm", icon = "🦾", repair = "Charge the shoulder battery", repaired = "Sword arm charged!" },
+	{ id = "RightArm", name = "Right Arm", icon = "🦾", repair = "Charge the shoulder battery", repaired = "Right arm charged!" },
 	{ id = "Back", name = "Back", icon = "🔋", repair = "Install the power cell", repaired = "Power cell installed!" },
 	{ id = "Head", name = "Head", icon = "🤖", repair = "Reboot the brain", repaired = "Brain online... it moves!" },
 }
@@ -44,12 +44,23 @@ Config.ZoneValueMult = 2.8 -- ... and this much richer
 Config.ZoneClearBonus = 40 -- coins to everyone when a zone is done (x the zone value multiplier)
 Config.TeamHPPerExtraPlayer = 0.8 -- dirt HP x(1 + 0.8 per extra teammate): 4 players are not 4x faster
 Config.RepairHoldSeconds = 1.6
+-- The dust goes into a tank on your back. A full tank is sold at the station next to the lift.
+Config.Tank = {
+	base = 100, -- how much fits at the start
+	perLevel = 50, -- ... and more with every "Big Tank" upgrade
+	perPlate = 10, -- dust on one plate
+	plateBonus = 0.15, -- extra for a plate that is completely clean (share of its value)
+	dropShare = 0.7, -- the price when the dust is thrown down from the lift
+	sellRadius = 11,
+	autoFinish = 0.05, -- the last crumbs of a zone fall off by themselves
+}
 
 ------------------------------------------------------------------------
 -- In-run upgrades (coins, reset every world).
 ------------------------------------------------------------------------
 Config.Upgrades = {
 	{ id = "Power", name = "Muscle", desc = "+25% cleaning power", icon = "💪", base = 15, mult = 1.42, max = 40 },
+	{ id = "Tank", name = "Big Tank", desc = "+50 dust in the tank", icon = "🛢️", base = 25, mult = 1.6, max = 16 },
 	{ id = "Speed", name = "Fast Hands", desc = "Scrub 6% faster", icon = "⚡", base = 45, mult = 2.0, max = 10 },
 	{ id = "Range", name = "Long Arms", desc = "+2 studs reach", icon = "📏", base = 40, mult = 1.7, max = 8 },
 	{ id = "Greed", name = "Greed", desc = "+20% coins", icon = "💰", base = 40, mult = 1.45, max = 40 },
@@ -62,10 +73,10 @@ Config.Upgrades = {
 -- Giant upgrades (coins, shared by the whole team): they decide the final fight.
 -- Anyone can buy them at any time in a world; levels are shared by the team.
 Config.GiantUpgrades = {
-	{ id = "Laser", name = "Eye Laser", desc = "+30% laser damage", icon = "👁️", base = 1500, mult = 1.75, max = 15 },
-	{ id = "Armor", name = "Armor Plating", desc = "-8% damage from the Hunter", icon = "🛡️", base = 2500, mult = 1.8, max = 8 },
-	{ id = "Fist", name = "Rocket Fist", desc = "Punches the Hunter every 8s", icon = "🚀", base = 6000, mult = 2.0, max = 6 },
-	{ id = "Shield", name = "Energy Shield", desc = "Blocks a Hunter beam every 20s", icon = "🔵", base = 12000, mult = 2.4, max = 3 },
+	{ id = "Laser", name = "Eye Laser", desc = "+15% laser damage, charges faster", icon = "👁️", base = 1500, mult = 1.75, max = 15 },
+	{ id = "Armor", name = "Armor Plating", desc = "-8% damage from the monster", icon = "🛡️", base = 2500, mult = 1.8, max = 8 },
+	{ id = "Fist", name = "Steel Fists", desc = "+12% punch damage", icon = "👊", base = 1200, mult = 1.8, max = 12 },
+	{ id = "Shield", name = "Energy Shield", desc = "Takes one hit for you every 20s", icon = "🔵", base = 12000, mult = 2.4, max = 3 },
 	{ id = "Repair", name = "Repair Bots", desc = "Heals the giant during the fight", icon = "🔧", base = 4000, mult = 1.9, max = 6 },
 }
 
@@ -106,7 +117,8 @@ Config.Chase = {
 	waitForTeam = 20, -- seconds to wait for teammates after the first one arrives
 	runBoost = 1.35, -- everybody sprints during the chase
 	hunterSpeed = 18.5, -- players run at 21+
-	startGap = 70, -- the Hunter starts this far behind the team
+	startGap = 70, -- the monster starts this far behind the team
+	monsterScale = 1.15,
 	catchDistance = 10,
 	knockAhead = 45, -- caught players get thrown this far ahead
 	maxSeconds = 55,
@@ -119,29 +131,37 @@ Config.CritMult = 4
 Config.ComboWindow = 1.2 -- seconds between scrubs to keep the combo
 Config.ComboMax = 50
 
+-- The final fight: the team sits in the giant's head and drives it.
 Config.Boss = {
-	baseHP = 1600000, -- x the team multiplier
-	timeLimit = 210,
-	shockEvery = 7, -- red shockwave ring on the ground: jump over it
-	shockDamage = 30,
-	shockSpeed = 45,
-	shockMaxRadius = 150,
-	swipeEvery = 11, -- blade swipe around its feet, warned by a red circle
-	swipeRadius = 24,
-	swipeDamage = 40,
-	swipeWarn = 1.6,
-	beamEvery = 8, -- the Hunter shoots your giant
-	beamDamage = 58,
+	baseHP = 2000000, -- x the team multiplier
+	timeLimit = 240,
 	giantMaxHP = 1000,
-	laserEvery = 5, -- your giant's eye laser
-	laserDamage = 15000,
-	fistEvery = 8,
-	fistDamage = 25000, -- x fist level
-	slashEvery = 13, -- the giant's sword
-	slashDamage = 30000,
+	-- the giant
+	walkSpeed = 24,
+	arena = 58, -- how far from the middle it may go
+	punchEvery = 0.85, -- every pilot has their own fists
+	punchReach = 80, -- from centre to centre
+	closest = 56, -- no closer than this
+	punchDamage = 6000,
+	laserDamage = 45000,
+	laserPerPunch = 7, -- the charge goes from 0 to 100
+	laserPerSecond = 2.5,
+	blockLeft = 0.15, -- what is left of a claw hit behind a block
+	blockPart = 0.5, -- ... of a beam or a stomp
+	perfect = 0.55, -- a block raised this many seconds before the hit stuns the monster
+	stun = 2.4,
+	stunDamage = 1.6,
 	shieldEvery = 20,
 	repairPerLevel = 1.5, -- giant HP per second per level
-	spotCoinShare = 0.02, -- coins per point of damage on a weak spot
+	droneDamage = 500,
+	coinShare = 0.03, -- coins per point of damage
+	-- the monster
+	distance = 66, -- it likes to stand this far away
+	monsterSpeed = 15,
+	attackEvery = 4.8, -- shorter on harder levels, see Difficulties
+	Swipe = { damage = 75, warn = 1.2, reach = 88 }, -- block it
+	Beam = { damage = 95, warn = 1.4, width = 13 }, -- step aside
+	Stomp = { damage = 70, warn = 1.25, reach = 80 }, -- step back
 }
 
 ------------------------------------------------------------------------
@@ -157,11 +177,13 @@ Config.Party = {
 }
 
 -- Picked by the party leader. wins = how many victories unlock it.
--- dirt = dirt HP, coins = coins in the dirt, boss = Hunter HP, damage = Hunter damage, gears / xp = rewards.
+-- Every level has its own monster (see Monsters.luau, the same order).
+-- dirt = dirt HP, coins = coins in the dirt, boss = monster HP, damage = its damage, pace = its speed in
+-- the fight, gears / xp = rewards.
 Config.Difficulties = {
-	{ name = "NORMAL", color = { 92, 232, 148 }, wins = 0, dirt = 1, coins = 1, boss = 1, damage = 1, gears = 1, xp = 1 },
-	{ name = "HARD", color = { 255, 178, 64 }, wins = 1, dirt = 1.8, coins = 1.4, boss = 2, damage = 1.3, gears = 1.75, xp = 1.5 },
-	{ name = "NIGHTMARE", color = { 255, 78, 104 }, wins = 3, dirt = 3, coins = 2, boss = 3.6, damage = 1.7, gears = 3, xp = 2.5 },
+	{ name = "NORMAL", monster = "Rust Mother", color = { 214, 208, 190 }, wins = 0, dirt = 1, coins = 1, boss = 1, damage = 1, pace = 1, gears = 1, xp = 1 },
+	{ name = "HARD", monster = "The Lamplighter", color = { 255, 180, 92 }, wins = 1, dirt = 1.8, coins = 1.4, boss = 1.8, damage = 1.25, pace = 1.18, gears = 1.75, xp = 1.5 },
+	{ name = "NIGHTMARE", monster = "The Janitor", color = { 232, 84, 62 }, wins = 3, dirt = 3, coins = 2, boss = 3, damage = 1.55, pace = 1.35, gears = 3, xp = 2.5 },
 }
 
 ------------------------------------------------------------------------
@@ -174,7 +196,7 @@ Config.Daily = { 3, 4, 5, 6, 8, 10, 20 }
 Config.Goals = {
 	{ id = "cleaned", name = "Scrubber", desc = "Clean %s dirt patches", tiers = { { 100, 5 }, { 400, 10 }, { 1500, 25 }, { 5000, 60 }, { 20000, 150 } } },
 	{ id = "repairs", name = "Mechanic", desc = "Repair %s robot parts", tiers = { { 3, 4 }, { 15, 10 }, { 50, 25 }, { 200, 70 } } },
-	{ id = "wins", name = "Champion", desc = "Defeat the Hunter %s times", tiers = { { 1, 8 }, { 5, 20 }, { 15, 50 }, { 50, 140 } } },
+	{ id = "wins", name = "Champion", desc = "Defeat the monsters %s times", tiers = { { 1, 8 }, { 5, 20 }, { 15, 50 }, { 50, 140 } } },
 	{ id = "level", name = "Veteran", desc = "Reach level %s", tiers = { { 5, 6 }, { 10, 12 }, { 20, 30 }, { 35, 70 }, { 50, 120 } } },
 	{ id = "coop", name = "Team Player", desc = "Finish %s worlds in a team", tiers = { { 1, 5 }, { 5, 15 }, { 20, 40 }, { 60, 100 } } },
 }
@@ -307,6 +329,7 @@ function Config.Stats(run, workshop, perks)
 		crit = 0.04 * (up.Crit or 0) + 0.03 * (ws.Luck or 0),
 		splash = def.splash + (up.Splash or 0),
 		combo = 0.1 * (up.Combo or 0), -- max extra coin multiplier at a full combo
+		tank = Config.Tank.base + Config.Tank.perLevel * (up.Tank or 0),
 		drones = (up.Drones or 0) + (ws.Drone or 0) + (if pass.DroneSquad then Config.Perks.drones else 0),
 		auto = pass.AutoClean == true,
 		dronePower = power * Config.DronePowerShare,

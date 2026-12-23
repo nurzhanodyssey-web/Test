@@ -29,7 +29,7 @@ if what == "world" then
 		workspace:SetAttribute("Built", true)
 		local Shared = game:GetService("ReplicatedStorage").Shared
 		local GiantDef = require(Shared.GiantDef)
-		local HunterDef = require(Shared.HunterDef)
+		local HunterDef = require(Shared.Monsters).Get(workspace:GetAttribute("Monster") or 1)
 		local Rig = require(Shared.Rig)
 		if workspace:GetAttribute("Clean") then
 			world.giant.dirtFolder:Destroy()
@@ -50,7 +50,7 @@ if what == "world" then
 			if world.giant.dirtFolder.Parent then
 				world.giant.dirtFolder:Destroy()
 			end
-			Rig.Bind(GiantDef, world.giant.model).Apply(GiantDef.Poses.Windup)
+			Rig.Bind(GiantDef, world.giant.model).Apply(GiantDef.Poses.Guard)
 		end
 		if workspace:GetAttribute("Boss") then
 			local L = require(Shared.WorldLayout)

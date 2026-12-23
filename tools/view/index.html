@@ -96,18 +96,18 @@ function clear() {
 async function load(name) {
 	const data = await (await fetch('/' + name + '.json')).json();
 	clear();
-	const mood = data.mood, dusk = mood.clock > 17.5;
+	const mood = data.mood, dusk = mood.clock > 17;
 	const haze = hex(mood.haze);
 	scene.fog = new THREE.FogExp2(haze, (dusk ? .0016 : .0012) * mood.density / .3);
 	const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d');
 	const gr = g.createLinearGradient(0, 0, 0, 256);
-	if (dusk) { gr.addColorStop(0, '#1b1740'); gr.addColorStop(.35, '#5a3f7d'); gr.addColorStop(.48, '#d98f9a'); gr.addColorStop(.52, '#' + mood.haze); gr.addColorStop(1, '#' + mood.haze); }
-	else { gr.addColorStop(0, '#4d83bd'); gr.addColorStop(.35, '#9cbcd8'); gr.addColorStop(.49, '#e6dccb'); gr.addColorStop(1, '#' + mood.haze); }
+	if (dusk) { gr.addColorStop(0, '#2c3331'); gr.addColorStop(.35, '#4b5552'); gr.addColorStop(.5, '#' + mood.haze); gr.addColorStop(1, '#' + mood.haze); }
+	else { gr.addColorStop(0, '#6f7f86'); gr.addColorStop(.35, '#98a09c'); gr.addColorStop(.49, '#b8b4a2'); gr.addColorStop(1, '#' + mood.haze); }
 	g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
 	const st = new THREE.CanvasTexture(c); st.encoding = THREE.sRGBEncoding;
 	sky = new THREE.Mesh(new THREE.SphereGeometry(2500, 24, 16), new THREE.MeshBasicMaterial({ map: st, side: THREE.BackSide, fog: false, toneMapped: false })); scene.add(sky);
-	scene.add(new THREE.HemisphereLight(hex(mood.ambient), hex(dusk ? '4a3c58' : '8a7c6c'), dusk ? 1.5 : 1.35));
-	sun = new THREE.DirectionalLight(dusk ? 0xffb090 : 0xfff0d8, dusk ? 1.1 : 2.1);
+	scene.add(new THREE.HemisphereLight(hex(mood.ambient), hex(dusk ? '2e3331' : '7a7468'), dusk ? 1.5 : 1.35));
+	sun = new THREE.DirectionalLight(dusk ? 0xc8d4cc : 0xffeed2, dusk ? .55 : 2);
 	sunDir = (dusk ? new THREE.Vector3(-.75, .35, .5) : new THREE.Vector3(-.55, .75, .45)).normalize();
 	sun.castShadow = q.get('shadow') !== '0'; sun.shadow.mapSize.set(2048, 2048);
 	const S = +(q.get('ss') || 130); Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 10, far: 700 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .4;
@@ -136,7 +136,7 @@ async function load(name) {
 		});
 		mesh.castShadow = mesh.receiveShadow = !o.transparent && kind !== 'Neon'; mesh.frustumCulled = false; scene.add(mesh);
 	}
-	await Promise.all(['900 20px Montserrat', '700 20px Montserrat', '400 20px Michroma', '700 20px Fredoka', '400 20px "Luckiest Guy"', '400 20px "Press Start 2P"', '600 20px "Roboto Mono"', '900 20px "Nunito Sans"'].map(f => document.fonts.load(f).catch(() => 0))); for (const t of data.texts) scene.add(sign(t));
+	await Promise.all(['900 20px Montserrat', '700 20px Montserrat', '400 20px Michroma', '700 20px Fredoka', '400 20px "Luckiest Guy"', '400 20px "Press Start 2P"', '600 20px "Roboto Mono"', '900 20px "Nunito Sans"'].map(f => document.fonts.load(f).catch(() => 0))); for (const t of Array.isArray(data.texts) ? data.texts : []) scene.add(sign(t));
 	for (const b of Array.isArray(data.beams) ? data.beams : []) scene.add(beam(b));
 	const target = vec(q.get('look'), '0,20,0');
 	const near = (Array.isArray(data.lights) ? data.lights : []).map(l => ({ l, d: target.distanceTo(new THREE.Vector3(l[0], l[1], l[2])) })).sort((a, b) => a.d - b.d).slice(0, +(q.get('lights') || 6));

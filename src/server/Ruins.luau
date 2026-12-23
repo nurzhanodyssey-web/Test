@@ -12,16 +12,15 @@ local CONCRETE = {
 	Color3.fromRGB(118, 113, 106),
 	Color3.fromRGB(96, 93, 92),
 	Color3.fromRGB(136, 128, 114),
-	Color3.fromRGB(82, 86, 96),
-	Color3.fromRGB(104, 98, 112),
+	Color3.fromRGB(84, 87, 85),
+	Color3.fromRGB(106, 102, 94),
 }
+-- old signs that still have some power: amber, rust, bone
 local NEON = {
-	Color3.fromRGB(255, 60, 170),
-	Color3.fromRGB(60, 220, 255),
-	Color3.fromRGB(255, 200, 60),
-	Color3.fromRGB(140, 255, 110),
-	Color3.fromRGB(170, 110, 255),
-	Color3.fromRGB(255, 110, 60),
+	Color3.fromRGB(214, 142, 66),
+	Color3.fromRGB(168, 60, 42),
+	Color3.fromRGB(170, 160, 134),
+	Color3.fromRGB(190, 116, 52),
 }
 local SIGNS = {
 	"ROBO-WASH",
@@ -39,9 +38,9 @@ local SIGNS = {
 	"PIXEL BANK",
 	"OPEN 24/7",
 }
-local GLASS = Color3.fromRGB(28, 34, 44)
+local GLASS = Color3.fromRGB(26, 30, 31)
 local RUST = Color3.fromRGB(116, 62, 40)
-local VINE = Color3.fromRGB(62, 112, 48)
+local VINE = Color3.fromRGB(62, 78, 46)
 
 local function pick(rand, list)
 	return list[math.clamp(math.floor(rand() * #list) + 1, 1, #list)]
@@ -53,7 +52,7 @@ end
 
 function Ruins.HoloSign(parent: Instance, cf: CFrame, width: number, text: string, color: Color3)
 	local h = width * 0.28
-	local back = Build.Box(parent, V(width, h, 0.6), cf, Color3.fromRGB(18, 18, 24), Enum.Material.Metal)
+	local back = Build.Box(parent, V(width, h, 0.6), cf, Color3.fromRGB(20, 21, 21), Enum.Material.Metal)
 	-- neon frame
 	Build.Box(parent, V(width + 0.6, 0.35, 0.4), cf * CFrame.new(0, h / 2, -0.3), color, Enum.Material.Neon, { CanCollide = false })
 	Build.Box(parent, V(width + 0.6, 0.35, 0.4), cf * CFrame.new(0, -h / 2, -0.3), color, Enum.Material.Neon, { CanCollide = false })
@@ -113,9 +112,9 @@ function Ruins.Tower(parent: Instance, rand, base: CFrame, w: number, d: number,
 	-- vines and moss
 	for _ = 1, math.floor(rand(1, 4)) do
 		local vh = rand(10, h * 0.7)
-		Build.Decor(m, V(rand(2, 5), vh, 0.5), base * CFrame.new(rand(-w / 3, w / 3), h - vh / 2 - rand(0, 6), -(d / 2 + 0.55)), VINE:Lerp(Color3.fromRGB(96, 128, 60), rand()), Enum.Material.Grass)
+		Build.Decor(m, V(rand(2, 5), vh, 0.5), base * CFrame.new(rand(-w / 3, w / 3), h - vh / 2 - rand(0, 6), -(d / 2 + 0.55)), VINE:Lerp(Color3.fromRGB(88, 94, 58), rand()), Enum.Material.Grass)
 	end
-	Build.Box(m, V(w * 0.8, 0.6, d * 0.8), base * CFrame.new(0, h + 0.3, 0), Color3.fromRGB(80, 118, 56), Enum.Material.Grass)
+	Build.Box(m, V(w * 0.8, 0.6, d * 0.8), base * CFrame.new(0, h + 0.3, 0), Color3.fromRGB(74, 86, 56), Enum.Material.Grass)
 	-- neon sign on the front
 	if rand() < 0.55 and h > 30 then
 		local sw = math.min(w - 2, rand(12, 20))
@@ -234,7 +233,7 @@ function Ruins.Puddle(parent: Instance, rand, pos: Vector3)
 end
 
 function Ruins.Grass(parent: Instance, rand, pos: Vector3)
-	Build.Decor(parent, V(rand(2, 5), 0.3, rand(1, 3)), CFrame.new(pos + V(0, 0.15, 0)) * CFrame.Angles(0, rand(0, 3), 0), Color3.fromRGB(86, 128, 58), Enum.Material.Grass)
+	Build.Decor(parent, V(rand(2, 5), 0.3, rand(1, 3)), CFrame.new(pos + V(0, 0.15, 0)) * CFrame.Angles(0, rand(0, 3), 0), Color3.fromRGB(84, 92, 58), Enum.Material.Grass)
 end
 
 -- Far silhouettes of dead skyscrapers: 2-4 big parts each, only for the horizon.

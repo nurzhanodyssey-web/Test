@@ -7,7 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LoadingScreen = require(script.Parent:WaitForChild("LoadingScreen"))
 
 local player = Players.LocalPlayer
-local screen = LoadingScreen.Create("CLEAN THE GIANT ROBOT", "Loading...")
+local screen = LoadingScreen.Create("CLEAN THE GIANT", "Loading...")
 screen.gui.Parent = player:WaitForChild("PlayerGui")
 ReplicatedFirst:RemoveDefaultLoadingScreen()
 screen.Set(0.25)
@@ -21,11 +21,11 @@ end
 waitFor(function()
 	return game:IsLoaded()
 end, 25)
-screen.Set(0.5, "Building the city...")
+screen.Set(0.5, "Clearing the street...")
 waitFor(function()
 	return ReplicatedStorage:GetAttribute("Mode") ~= nil
 end, 30)
-screen.Set(0.75, if ReplicatedStorage:GetAttribute("Mode") == "World" then "Waking up the Hunter..." else "Switching on the lights...")
+screen.Set(0.75, if ReplicatedStorage:GetAttribute("Mode") == "World" then "Something is waking up..." else "Looking for a lamp that works...")
 waitFor(function()
 	return player:GetAttribute("Loaded") == true -- set by the client script
 end, 40)

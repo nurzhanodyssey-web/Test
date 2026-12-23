@@ -1,6 +1,7 @@
 -- The real client on the fake Roblox: a bot plays with the mouse, the keys and the buttons.
 --   lune run tools/test/client world [lose] [-v]     a whole run
 --   lune run tools/test/client lobby [-v]            menus, party, solo start
+--   diff=2 or diff=3: the other monsters
 --   add "touch" to play like on a phone, "friend" for a second player in the world, "leave" if it goes away halfway,
 --   "stuck" if the motors of the lifts do not work
 local process = require("@lune/process")
@@ -15,6 +16,7 @@ end
 local mode = if arg("lobby") then "lobby" else "world"
 local touch, lose = arg("touch"), arg("lose")
 local withFriend = arg("friend") and mode == "world"
+local level = tonumber(string.match(table.concat(process.args, " "), "diff=(%d)")) or 1
 Mock.verbose = arg("-v")
 local real = os.clock()
 local ok = true
@@ -42,7 +44,7 @@ local GiantDef = Mock.RequireShared("GiantDef")
 Mock.data["CleanRobot_v1"] = {
 	u_501 = {
 		gears = 60,
-		wins = 1,
+		wins = if level > 1 then 9 else 1,
 		runs = 3,
 		xp = 900,
 		cleaned = 380,
@@ -52,7 +54,7 @@ Mock.data["CleanRobot_v1"] = {
 	u_502 = { wins = 1, xp = 2600, workshop = { Power = 7, StartTool = 3, Drone = 2 } },
 }
 Mock.Run(Mock.serverFolder:FindFirstChild("Main"))
-local player, ctx = Mock.AddPlayer("Ann", { id = 501, touch = touch, joinData = if mode == "world" then { TeleportData = { team = if withFriend then 2 else 1, difficulty = 1 } } else nil })
+local player, ctx = Mock.AddPlayer("Ann", { id = 501, touch = touch, joinData = if mode == "world" then { TeleportData = { team = if withFriend then 2 else 1, difficulty = level } } else nil })
 Mock.StartClient(ctx)
 local gui = player.PlayerGui
 local pads = storage
@@ -149,6 +151,13 @@ local function photograph()
 	return #shots == 0
 end
 local onlyShots = #shots > 0
+
+local function station(def)
+	local x = if def.pylon == "+X" then 1 elseif def.pylon == "-X" then -1 else 0
+	local z = if x ~= 0 then 0 elseif def.pylon == "-Z" then -1 else 1
+	local half = (if x ~= 0 then def.sx else def.sz) / 2 + 9
+	return V3.new(def.x + x * half + z * 4, 3.2, def.z + z * half - x * 4)
+end
 
 local seenHints = {}
 local limit = tonumber(string.match(table.concat(process.args, " "), "max=(%d+)"))
@@ -343,6 +352,8 @@ if mode == "world" then
 			nextBuy = Mock.now + 3
 		end
 	end
+	local attack, sold = nil, 0
+	local fought = { punch = 0, block = 0 }
 	Mock.As(ctx, function()
 		storage:WaitForChild("Remotes")
 		storage.Remotes:WaitForChild("RunUpdate").OnClientEvent:Connect(function(r)
@@ -351,6 +362,14 @@ if mode == "world" then
 		storage.Remotes:WaitForChild("Hit").OnClientEvent:Connect(function(h)
 			if Mock.runInfo then
 				Mock.runInfo.coins = h.total
+				Mock.runInfo.dust = h.dust or Mock.runInfo.dust
+			end
+		end)
+		storage.Remotes:WaitForChild("Effect").OnClientEvent:Connect(function(name, d)
+			if name == "Attack" then
+				attack = { kind = d.kind, hit = Mock.now + d.time }
+			elseif name == "Sold" then
+				sold += 1
 			end
 		end)
 	end)
@@ -393,6 +412,75 @@ if mode == "world" then
 		end
 		return false
 	end
+	-- the final fight with the buttons of the cockpit
+	local thumb, bossAt = nil, nil
+	local function press(button: string, k: string, down: boolean)
+		if not touch then
+			key(k, down)
+			return
+		end
+		if (held[button] or false) == down then
+			return
+		end
+		held[button] = down
+		Mock.As(ctx, function()
+			if down then
+				thumb = Mock.Finger(ctx, known(button))
+				thumb.Down()
+			else
+				thumb.Up()
+			end
+		end)
+	end
+	local function fight()
+		if Mock.now < (bossAt or math.huge) + 8 and not visible(known("PunchButton")) then
+			bossAt = bossAt or Mock.now
+			return -- the monster is still being introduced
+		end
+		local soon = attack and Mock.now < attack.hit + 0.4 and attack
+		local block = soon and soon.kind == "Swipe" and Mock.now > soon.hit - 0.3 or false
+		if fought.punch == 0 then
+			check(visible(known("PunchButton")) and visible(known("BlockButton")) and visible(known("LaserButton")), "the buttons of the cockpit are on the screen")
+			check(ctx.camera.CameraType == roblox.Enum.CameraType.Scriptable, "the player looks out of the head")
+			check(not visible(known("ShopButton")) and not visible(known("Toolbar")), "no shop and no tools in the cockpit")
+		end
+		fought.punch += 1
+		if touch then
+			-- one finger: raise the block or punch
+			if block then
+				press("PunchButton", "", false)
+				press("BlockButton", "", true)
+			else
+				press("BlockButton", "", false)
+				press("PunchButton", "", true)
+			end
+		else
+			press("BlockButton", "F", block)
+			Mock.As(ctx, function()
+				if (held.mouse or false) ~= not block then
+					held.mouse = not block
+					Mock.MouseButton(ctx, not block)
+				end
+			end)
+		end
+		-- on a phone these keys stand in for the stick
+		key("W", not soon)
+		key("S", soon and soon.kind == "Stomp" or false)
+		key("D", soon and soon.kind == "Beam" or false)
+		if block then
+			fought.block += 1
+		end
+		if (Mock.Attr("GCharge") or 0) >= 100 and not block then
+			if touch then
+				press("PunchButton", "", false)
+				press("LaserButton", "", true)
+				press("LaserButton", "", false)
+			else
+				key("E", true)
+				key("E", false)
+			end
+		end
+	end
 	local friendSeen = {}
 	local function friendStep(phase: string)
 		if not friend or not Mock.characters[friend] then
@@ -424,12 +512,15 @@ if mode == "world" then
 				friendSeen.beam = friendBeam()
 			end
 		elseif phase == "Boss" and not lose then
-			Mock.Put(friend, V3.new(34, 3.5, 104))
-			for _, d in world.Hunter:GetDescendants() do
-				if d:IsA("BasePart") and d:GetAttribute("WeakSpot") then
-					scrub = d
-				end
+			if Mock.now >= friendNext then
+				friendNext = Mock.now + 0.1
+				Mock.As(friendCtx, function()
+					storage.Remotes.Pilot:FireServer("Punch")
+				end)
 			end
+		elseif phase == "Prep" and Mock.now > (friendSeen.sold or 0) + 1 then
+			friendSeen.sold = Mock.now
+			Mock.Put(friend, V3.new(0, 3.5, 38))
 		elseif (phase == "Victory" or phase == "Defeat") and not friendVoted and find("EndAgain") then
 			friendVoted = true
 			Mock.As(friendCtx, function()
@@ -441,6 +532,9 @@ if mode == "world" then
 		if scrub and Mock.now >= friendNext then
 			friendNext = Mock.now + friendCooldown
 			Mock.As(friendCtx, function()
+				if friendSprays % 12 == 11 then
+					storage.Remotes.Sell:FireServer()
+				end
 				storage.Remotes.Scrub:FireServer(scrub)
 			end)
 		end
@@ -474,6 +568,7 @@ if mode == "world" then
 	end
 
 	local scriptedSeen, titles = 0, {}
+	local fullFor, dropSeen = nil, false
 	local endShot = false
 	local function step()
 		world = Mock.workspace:FindFirstChild("World")
@@ -488,6 +583,8 @@ if mode == "world" then
 			for k in held do
 				if k == "mouse" then
 					mouse(false)
+				elseif string.find(k, "Button", 1, true) then
+					held[k] = false
 				else
 					key(k, false)
 				end
@@ -514,6 +611,28 @@ if mode == "world" then
 			if state == "dirty" then
 				standUnder()
 				buy()
+				local run = Mock.runInfo
+				if run and run.stats and (run.dust or 0) >= run.stats.tank - 0.01 then
+					-- the tank is full: down to the station (or throw it away with G, now and then)
+					mouse(false)
+					fullFor = fullFor or Mock.now
+					local dropping = visible(known("DropButton")) -- only high above the station
+					dropSeen = dropSeen or dropping
+					if sold % 3 == 2 and dropping then
+						if touch then
+							click("DropButton")
+						else
+							key("G", true)
+							key("G", false)
+						end
+					elseif Mock.now - fullFor > 1 then
+						key("E", false)
+						key("Q", false)
+						Mock.Put(player, station(GiantDef.Zones[zone].lift))
+					end
+					return
+				end
+				fullFor = nil
 				local best, bestD = nil, math.huge
 				for _, d in world.Dirt:GetChildren() do
 					if d:GetAttribute("Zone") == zone then
@@ -575,14 +694,13 @@ if mode == "world" then
 				prepAt = prepAt or Mock.now
 				check(visible(known("Shop")) or Mock.now - prepAt < 1, "the shop opens by itself before the fight")
 				click("Buy" .. Config.GiantUpgrades[math.floor(Mock.now * 3) % #Config.GiantUpgrades + 1].id)
+				if Mock.now - prepAt > 6 and not player:GetAttribute("Cockpit") then
+					Mock.Put(player, V3.new(0, 3.5, 38))
+				end
 			end
 		elseif phase == "Boss" then
 			if not lose then
-				if c.hum.Health > 0 then
-					Mock.Put(player, V3.new(26, 3.5, 104))
-				end
-				look(V3.new(world.Hunter:GetAttribute("HX"), 14, world.Hunter:GetAttribute("HZ")))
-				mouse(true)
+				fight()
 			end
 		elseif phase == "Victory" or phase == "Defeat" then
 			mouse(false)
@@ -618,6 +736,9 @@ if mode == "world" then
 	check(Mock.Attr("ZonesDone") == 8, "all 8 zones done, got " .. tostring(Mock.Attr("ZonesDone")))
 	check(Mock.Attr("Phase") == (if lose then "Defeat" else "Victory"), "phase " .. tostring(Mock.Attr("Phase")))
 	check(#world.Dirt:GetChildren() == 0, "no dirt left")
+	check(dropSeen, "the button to drop the dust was there")
+	check(sold >= 4, "the dust was sold " .. sold .. " times")
+	check(lose or (fought.punch > 50 and fought.block > 0), string.format("fought with the buttons (%d steps, %d blocked)", fought.punch, fought.block))
 	check(scriptedSeen > 100, "cutscenes move the camera")
 	check(ctx.camera.CameraType == roblox.Enum.CameraType.Custom, "the camera is free after the cutscenes")
 	check(Mock.animations and Mock.animations >= 1, "the arm holds the tool")
@@ -673,7 +794,7 @@ pic("daily")
 click("Claim")
 Mock.Wait(0.5)
 check(not daily.Visible or text("Claim") == "COME BACK TOMORROW", "the gift is claimed: " .. text("Claim"))
-for _, name in { "Workshop", "Goals", "Trails", "Store", "Settings", "Play", "Daily" } do
+for _, name in { "Workshop", "Daily", "Goals", "Store", "Trails", "Settings", "Play" } do
 	check(click(name), "menu button " .. name)
 	Mock.Wait(0.3)
 	local n = 0
@@ -693,10 +814,14 @@ Mock.Wait(0.2)
 local saved = Mock.data["CleanRobot_v1"].u_501
 click("BuyPower")
 Mock.Wait(0.5)
+click("Daily")
+Mock.Wait(0.2)
 click("Goals")
 Mock.Wait(0.2)
 click("Goalcleaned")
 Mock.Wait(0.5)
+click("Store")
+Mock.Wait(0.2)
 click("Trails")
 Mock.Wait(0.2)
 click("TrailSoap")

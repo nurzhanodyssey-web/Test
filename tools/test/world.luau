@@ -37,6 +37,7 @@ print(string.format("world built in %.1f s of real time, %d instances", os.clock
 local remotes = storage:FindFirstChild("Remotes")
 local bots = {}
 local seen = {}
+local results = {}
 for i = 1, team do
 	local id = 9000 + i
 	if hard then
@@ -49,16 +50,23 @@ for i = 1, team do
 	Mock.As(ctx, function()
 		remotes.RunUpdate.OnClientEvent:Connect(function(r)
 			bot.coins, bot.owned, bot.upgrades, bot.stats, bot.equipped, bot.giant = r.coins, r.owned, r.upgrades, r.stats, r.equipped, r.giant
+			bot.dust = r.dust
 		end)
 		remotes.Hit.OnClientEvent:Connect(function(h)
 			bot.coins = h.total
 			bot.hits = (bot.hits or 0) + 1
+			bot.dust = h.dust or bot.dust
 		end)
 		remotes.EndScreen.OnClientEvent:Connect(function(e)
 			bot.ending = e
 		end)
-		remotes.Effect.OnClientEvent:Connect(function(name)
+		remotes.Effect.OnClientEvent:Connect(function(name, d)
 			seen[name] = (seen[name] or 0) + 1
+			if name == "Attack" then
+				bot.attack = { kind = d.kind, at = Mock.now, hit = Mock.now + d.time }
+			elseif name == "GiantHit" then
+				results[d.result] = (results[d.result] or 0) + 1
+			end
 		end)
 		remotes.Notify.OnClientEvent:Connect(function(text)
 			bot.lastNotify = text
@@ -110,6 +118,14 @@ local function patches(zone)
 end
 
 -- "buy": every item once at its moment, and one at a moment when it cannot be used
+-- the station next to the lift, where the dust is sold
+local function station(def)
+	local x = if def.pylon == "+X" then 1 elseif def.pylon == "-X" then -1 else 0
+	local z = if x ~= 0 then 0 elseif def.pylon == "-Z" then -1 else 1
+	local half = (if x ~= 0 then def.sx else def.sz) / 2 + 9
+	return V3.new(def.x + x * half + z * 4, 3.2, def.z + z * half - x * 4)
+end
+
 local buying = table.find(process.args, "buy") ~= nil
 local Products = Mock.RequireShared("Products")
 local bought, foamAt, foamTime = {}, nil, nil
@@ -170,7 +186,10 @@ local function step()
 			end
 			local list = patches(zone)
 			for i, b in bots do
-				if b.stats and Mock.now >= b.nextScrub and #list > 0 then
+				if b.stats and (b.dust or 0) >= b.stats.tank - 0.01 then
+					Mock.Put(b.player, station(lift))
+					b.trips = (b.trips or 0) + 1
+				elseif b.stats and Mock.now >= b.nextScrub and #list > 0 then
 					b.nextScrub = Mock.now + b.stats.cooldown
 					local target = list[(i * 7) % #list + 1]
 					local c = Mock.characters[b.player]
@@ -198,6 +217,13 @@ local function step()
 			end
 		end
 	elseif phase == "Prep" then
+		if Mock.now - (Mock.Attr("PhaseEnd") or 0) > -12 then
+			for _, b in bots do
+				if not b.player:GetAttribute("Cockpit") then
+					Mock.Put(b.player, V3.new(0, 3.2, 38))
+				end
+			end
+		end
 		if Mock.now - lastBuy > 0.4 then
 			lastBuy = Mock.now
 			for i, b in bots do
@@ -221,18 +247,18 @@ local function step()
 		end
 	elseif phase == "Boss" and not lose then
 		purchase("RepairGiant", "repair")
-		local spots = {}
-		for _, d in world.Hunter:GetDescendants() do
-			if d:IsA("BasePart") and d:GetAttribute("WeakSpot") then
-				table.insert(spots, d)
-			end
-		end
-		for i, b in bots do
-			Mock.Put(b.player, V3.new(20 + i * 4, 3.5, 100))
-			if b.stats and Mock.now >= b.nextScrub then
-				b.nextScrub = Mock.now + b.stats.cooldown
+		for _, b in bots do
+			if Mock.now >= b.nextScrub then
+				b.nextScrub = Mock.now + 0.1
+				check(b.player:GetAttribute("Cockpit"), "everybody sits in the cockpit")
+				local a = b.attack
+				local soon = a and Mock.now < a.hit + 0.4
 				Mock.As(b.ctx, function()
-					remotes.Scrub:FireServer(spots[math.random(1, #spots)])
+					local block = soon and a.kind == "Swipe" and Mock.now > a.hit - 0.25
+					remotes.Pilot:FireServer("Block", block == true)
+					remotes.Pilot:FireServer("Move", if soon and a.kind == "Beam" then 1 else 0, if soon and a.kind == "Stomp" then -1 elseif soon then 0 else 1)
+					remotes.Pilot:FireServer("Punch")
+					remotes.Pilot:FireServer("Laser")
 				end)
 			end
 		end
@@ -265,8 +291,18 @@ check(ended, "the run ends and the team goes back to the lobby (phase " .. tostr
 check(Mock.Attr("ZonesDone") == 8, "all 8 zones are done, got " .. tostring(Mock.Attr("ZonesDone")))
 check(Mock.Attr("Phase") == (if lose then "Defeat" else "Victory"), "phase is " .. tostring(Mock.Attr("Phase")))
 check(#world.Dirt:GetChildren() == 0, "no dirt left: " .. #world.Dirt:GetChildren())
-for _, name in { "Cinematic", "Cleaned", "ZoneStart", "Repaired", "ZoneDone", "GateBreak", "Laser", "BossHit", "Beam", "Shock", "SwipeWarn", "Swipe" } do
+for _, name in { "Cinematic", "Cleaned", "ZoneStart", "Repaired", "ZoneDone", "GateBreak", "Sold", "Attack", "GiantHit" } do
 	check(seen[name], "effect " .. name .. " was sent")
+end
+if not lose then
+	for _, name in { "Punch", "Laser", "BossHit" } do
+		check(seen[name], "effect " .. name .. " was sent")
+	end
+	local line = {}
+	for k, n in results do
+		table.insert(line, k .. " " .. n / team)
+	end
+	print("  blows of the monster: " .. table.concat(line, ", "))
 end
 if buying then
 	for _, name in { "early", "foam", "boost", "repair" } do

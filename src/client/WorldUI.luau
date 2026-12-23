@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Monsters = require(Shared.Monsters)
 local Net = require(Shared.Net)
 local Products = require(Shared.Products)
 local L = require(Shared.WorldLayout)
@@ -26,7 +27,7 @@ local rgb = Color3.fromRGB
 local me = Players.LocalPlayer
 local CENTER = Enum.TextXAlignment.Center
 local RIGHT = Enum.TextXAlignment.Right
-local GREY = rgb(74, 86, 112)
+local GREY = rgb(62, 64, 62)
 
 local root
 local run = nil -- the last RunUpdate
@@ -83,38 +84,39 @@ local function hold(button: GuiButton, onChange, holder: GuiObject?)
 	end)
 end
 
+UI.Hold = hold
+
 ------------------------------------------------------------------------
 -- Top of the screen: one card per phase
 ------------------------------------------------------------------------
 local top = {}
 
 local function buildZoneCard()
-	local f = UI.Panel(root, { Name = "ZoneCard", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(470, 80), BackgroundTransparency = 0.18, Visible = false }, C.cyan)
-	local icon = UI.Label(f, "", { Position = UDim2.fromOffset(12, 6), Size = UDim2.fromOffset(34, 32), TextSize = 24, TextXAlignment = CENTER })
-	local name = UI.Label(f, "", { Position = UDim2.fromOffset(52, 5), Size = UDim2.fromOffset(280, 20), Font = UI.TITLE, TextSize = 17 })
-	local count = UI.Label(f, "", { Position = UDim2.fromOffset(52, 24), Size = UDim2.fromOffset(280, 14), TextSize = 12, TextColor3 = C.dim })
-	local percent = UI.Label(f, "", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 6), Size = UDim2.fromOffset(150, 30), Font = UI.BLACK, TextSize = 27, TextXAlignment = RIGHT })
-	local bar = UI.Bar(f, C.cyan, { Position = UDim2.fromOffset(14, 43), Size = UDim2.new(1, -28, 0, 12) })
-	local pips = {}
+	local f = New("Frame", { Name = "ZoneCard", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(470, 84), Visible = false, Parent = root })
+	New("Frame", { BackgroundColor3 = C.ink, Position = UDim2.fromOffset(-60, -4), Size = UDim2.new(1, 120, 1, 0), ZIndex = 0, Parent = f }, { UI.Gradient(Color3.new(1, 1, 1), Color3.new(1, 1, 1), 0, UI.FadeSides) }).BackgroundTransparency =
+		0.45
+	local percent = UI.Label(f, "", { Size = UDim2.new(1, 0, 0, 36), Font = UI.BLACK, TextSize = 34, TextXAlignment = CENTER })
+	local name = UI.Label(f, "", { Position = UDim2.fromOffset(0, 12), Size = UDim2.fromOffset(170, 20), Font = UI.TITLE, TextSize = 16 })
+	local count = UI.Label(f, "", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 13), Size = UDim2.fromOffset(170, 18), TextSize = 13, TextColor3 = C.dim, TextXAlignment = RIGHT })
+	local bar = UI.Bar(f, C.text, { Position = UDim2.fromOffset(0, 40), Size = UDim2.new(1, 0, 0, 5) })
+	-- the tank with the dust
+	local dust = UI.Label(f, "", { Position = UDim2.fromOffset(0, 52), Size = UDim2.fromOffset(200, 18), TextSize = 13 })
+	local worth = UI.Label(f, "", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 52), Size = UDim2.fromOffset(200, 18), TextSize = 13, TextColor3 = C.gold, TextXAlignment = RIGHT })
+	local tank = UI.Bar(f, C.gold, { Position = UDim2.fromOffset(0, 73), Size = UDim2.new(1, 0, 0, 4) })
 	local n = #Config.Zones
-	local w = (470 - 28 - (n - 1) * 5) / n
-	for i = 1, n do
-		pips[i] = New("Frame", { Position = UDim2.fromOffset(14 + (i - 1) * (w + 5), 64), Size = UDim2.fromOffset(w, 5), BackgroundColor3 = C.ink, Parent = f }, { UI.Corner(1, true) })
-	end
 	top.zone = f
 	return function()
 		local zone = attr("Zone") or 1
 		local state = attr("ZoneState")
 		local progress = attr("ZoneProgress") or 0
 		local def = Config.Zones[zone]
-		icon.Text = def.icon
 		name.Text = string.upper(def.name)
-		local color = if state == "repair" then C.orange elseif state == "done" then C.green else C.cyan
+		local color = if state == "repair" then C.gold elseif state == "done" then C.green else C.text
 		if state == "repair" then
-			count.Text = "CLEAN!  NOW REPAIR IT"
-			percent.Text = "REPAIR"
+			count.Text = "NOW REPAIR IT"
+			percent.Text = "CLEAN"
 		elseif state == "done" then
-			count.Text = def.repaired
+			count.Text = "REPAIRED"
 			percent.Text = "DONE"
 		else
 			count.Text = string.format("ZONE %d OF %d", zone, n)
@@ -125,9 +127,14 @@ local function buildZoneCard()
 		percent.TextColor3 = color
 		bar.Color(color)
 		bar.Set(progress)
-		local done = attr("ZonesDone") or 0
-		for i, p in pips do
-			p.BackgroundColor3 = if i <= done then C.green elseif i == zone then color:Lerp(C.ink, 0.35 + 0.3 * math.sin(os.clock() * 4)) else rgb(44, 54, 78)
+		if run then
+			local have, max = run.dust or 0, run.stats.tank
+			local full = have >= max - 0.01
+			dust.Text = if full then "TANK FULL" else string.format("DUST  %d / %d", have, max)
+			dust.TextColor3 = if full then C.red:Lerp(C.gold, 0.5 + 0.5 * math.sin(os.clock() * 6)) else C.text
+			worth.Text = if (run.worth or 0) > 0 then "worth " .. Config.FormatNumber(run.worth) else ""
+			tank.Set(have / max)
+			tank.Color(if full then C.red else C.gold)
 		end
 	end
 end
@@ -136,7 +143,7 @@ local function buildChase()
 	local f = UI.Panel(root, { Name = "Chase", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(560, 76), BackgroundTransparency = 0.18, Visible = false }, C.red)
 	UI.Label(f, "RUN TO THE SAFE ZONE!", { Position = UDim2.fromOffset(16, 8), Size = UDim2.fromOffset(360, 20), Font = UI.TITLE, TextSize = 16, TextColor3 = C.red })
 	local gap = UI.Label(f, "", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 8), Size = UDim2.fromOffset(190, 20), TextSize = 14, TextXAlignment = RIGHT })
-	local track = New("Frame", { Position = UDim2.fromOffset(28, 52), Size = UDim2.new(1, -76, 0, 4), BackgroundColor3 = rgb(60, 72, 98), Parent = f }, { UI.Corner(1, true) })
+	local track = New("Frame", { Position = UDim2.fromOffset(28, 52), Size = UDim2.new(1, -76, 0, 4), BackgroundColor3 = rgb(62, 64, 62), Parent = f }, { UI.Corner(1, true) })
 	local danger = New("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.red, Parent = track }, { UI.Corner(1, true) })
 	local function mark(icon: string, color: Color3, size: number)
 		local m = New(
@@ -147,9 +154,9 @@ local function buildChase()
 		UI.Label(m, icon, { Size = UDim2.fromScale(1, 1), TextSize = math.floor(size * 0.56), TextXAlignment = CENTER })
 		return m
 	end
-	local gate = mark("🛡️", C.cyan, 30)
+	local gate = mark("🚪", C.cyan, 30)
 	gate.Position = UDim2.new(1, 12, 0.5, 0)
-	local hunter = mark("👹", C.red, 32)
+	local hunter = mark("💀", C.red, 32)
 	local faces = {}
 	local from, to = L.HunterStartZ, L.GateZ
 	local function share(z: number): number
@@ -201,44 +208,8 @@ local function buildInfo()
 			big.Text = string.format("WAITING FOR THE TEAM  %d / %d", attr("TeamHave") or 0, attr("TeamNeed") or 1)
 			small.Text = Config.Difficulty(attr("Difficulty")).name .. "  ·  get ready to run"
 		elseif phase == "Prep" then
-			big.Text = string.format("THE HUNTER IS HERE IN %d", math.ceil(timeLeft()))
-			small.Text = "Spend your coins: make the giant stronger!"
-		end
-	end
-end
-
-local function buildFight()
-	local f = New("Frame", { Name = "Fight", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(700, 66), Visible = false, Parent = root })
-	local function side(x: number, name: string, color: Color3, right: boolean)
-		local p = UI.Panel(f, { Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(300, 58), BackgroundTransparency = 0.18 }, color)
-		local align = if right then RIGHT else Enum.TextXAlignment.Left
-		UI.Label(p, name, { Position = UDim2.fromOffset(14, 6), Size = UDim2.new(1, -28, 0, 20), Font = UI.TITLE, TextSize = 15, TextColor3 = color, TextXAlignment = align })
-		local hp = UI.Label(p, "", { Position = UDim2.fromOffset(14, 6), Size = UDim2.new(1, -28, 0, 20), TextSize = 13, TextXAlignment = if right then Enum.TextXAlignment.Left else RIGHT })
-		local bar = UI.Bar(p, color, { Position = UDim2.fromOffset(12, 32), Size = UDim2.new(1, -24, 0, 14) })
-		return p, bar, hp
-	end
-	local giantPanel, giantBar, giantHP = side(0, "TITAN-01", C.cyan, false)
-	local _, bossBar, bossHP = side(400, "HUNTER", C.red, true)
-	local clock = UI.Panel(f, { Position = UDim2.fromOffset(308, 4), Size = UDim2.fromOffset(84, 50), BackgroundTransparency = 0.1 }, C.gold)
-	local time = UI.Label(clock, "", { Size = UDim2.fromScale(1, 1), Font = UI.BLACK, TextSize = 24, TextXAlignment = CENTER })
-	local shields = {}
-	for i = 1, 3 do
-		shields[i] = UI.Label(giantPanel, "🛡️", { Position = UDim2.fromOffset(14 + (i - 1) * 24, 60), Size = UDim2.fromOffset(22, 22), TextSize = 17, Visible = false })
-	end
-	top.fight = f
-	return function()
-		local g, gm = attr("GiantHP") or 0, attr("GiantMaxHP") or 1
-		giantBar.Set(g / gm)
-		giantBar.Color(if g / gm < 0.3 then C.orange else C.cyan)
-		giantHP.Text = string.format("%d / %d", math.ceil(g), gm)
-		local b, bm = attr("BossHP") or 0, attr("BossMaxHP") or 1
-		bossBar.Set(b / bm)
-		bossHP.Text = string.format("%s  ·  %d%%", Config.FormatNumber(b), math.ceil(b / bm * 100))
-		local t = timeLeft()
-		time.Text = Config.FormatTime(t)
-		time.TextColor3 = if t < 30 then C.red else C.text
-		for i, s in shields do
-			s.Visible = i <= (attr("GiantShield") or 0)
+			big.Text = string.format("%s IS HERE IN %d", Monsters.Get(attr("Difficulty")).name, math.ceil(timeLeft()))
+			small.Text = "Make the giant stronger, then climb in"
 		end
 	end
 end
@@ -248,7 +219,7 @@ local function buildTop()
 	updaters.zone = buildZoneCard()
 	updaters.chase = buildChase()
 	updaters.info = buildInfo()
-	updaters.fight = buildFight()
+
 	-- one line of advice under the card
 	local strip = New(
 		"Frame",
@@ -268,8 +239,8 @@ function WorldUI.Hint(text: string?, color: Color3?)
 	end
 end
 
-local CARD = { Gather = "info", Chase = "chase", Clean = "zone", Prep = "info", Boss = "fight" }
-local SHOP_OPEN = { Clean = true, Prep = true, Boss = true }
+local CARD = { Gather = "info", Chase = "chase", Clean = "zone", Prep = "info" }
+local SHOP_OPEN = { Clean = true, Prep = true }
 local shopState = { tab = "Upgrades", rows = { Tools = {}, Upgrades = {}, Giant = {} } }
 local clean = nil -- the CLEAN button of phones
 local function updateTop()
@@ -279,18 +250,18 @@ local function updateTop()
 	if shopState.button.Visible ~= offer then
 		shopState.button.Visible = offer
 	end
-	local tools = SHOP_OPEN[phase] == true
+	local tools = phase == "Clean"
 	if WorldUI.toolbar.Visible ~= tools then
 		WorldUI.toolbar.Visible = tools
 		WorldUI.toolInfo.Visible = tools
 	end
 	if clean then
-		local scrub = (phase == "Clean" or phase == "Boss") and not shopState.panel.Visible
+		local scrub = phase == "Clean" and not shopState.panel.Visible
 		if clean.Visible ~= scrub then
 			clean.Visible = scrub
 		end
 	end
-	for _, k in { "zone", "chase", "info", "fight" } do
+	for _, k in { "zone", "chase", "info" } do
 		if top[k].Visible ~= (k == name) then
 			top[k].Visible = k == name
 		end
@@ -392,8 +363,8 @@ local TABS = { { "Tools", "TOOLS", C.cyan }, { "Upgrades", "UPGRADES", C.green }
 local function buildShop()
 	local button = UI.Button(root, {
 		Name = "ShopButton",
-		Text = if UI.Touch then "🛒  SHOP" else "🛒  SHOP  [B]",
-		Color = C.green,
+		Text = if UI.Touch then "UPGRADES" else "UPGRADES  [B]",
+		Color = C.gold,
 		TextSize = 16,
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -14, 0, 104),
@@ -416,6 +387,9 @@ local function buildShop()
 	})
 	UI.Corner(1, true).Parent = badge
 	local panel = UI.Panel(root, { Name = "Shop", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 64), Size = UDim2.fromOffset(362, 424), BackgroundTransparency = 0.06, Visible = false, Active = true, ZIndex = 6 }, C.green)
+	UI.OnFit(function(_, inset)
+		panel.Position = UDim2.new(1, -14, 0, inset + 58) -- under the coins
+	end)
 	local tabButtons = {}
 	for i, t in TABS do
 		tabButtons[t[1]] = UI.Button(panel, {
@@ -594,7 +568,7 @@ function WorldUI.Refresh()
 		local on = shopState.tab == t[1]
 		shopState.pages[t[1]].Visible = on
 		local b = shopState.tabs[t[1]]
-		UI.Paint(b, if on then t[3] else rgb(52, 62, 86), if on then C.ink else C.text)
+		UI.Paint(b, if on then t[3] else rgb(48, 50, 49), if on then C.ink else C.text)
 		b.Text = if count[t[1]] > 0 then string.format("%s %d", t[2], count[t[1]]) else t[2]
 		b.TextSize = 12
 	end
@@ -623,7 +597,7 @@ local function buildLift()
 	end
 	arrow("Up", 0, 0, "HOLD E", 1)
 	arrow("Down", 78, 180, "HOLD Q", -1)
-	local rail = New("Frame", { Position = UDim2.fromOffset(16, 4), Size = UDim2.fromOffset(6, 140), BackgroundColor3 = rgb(50, 62, 90), Parent = f }, { UI.Corner(3) })
+	local rail = New("Frame", { Position = UDim2.fromOffset(16, 4), Size = UDim2.fromOffset(6, 140), BackgroundColor3 = rgb(52, 54, 53), Parent = f }, { UI.Corner(3) })
 	local knob = New("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromOffset(22, 8), BackgroundColor3 = C.cyan, Parent = rail }, { UI.Corner(3) })
 	lift.frame, lift.knob = f, knob
 end
@@ -649,19 +623,44 @@ local function buildTouch()
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -176, 1, -26),
 		Size = UDim2.fromOffset(118, 118),
-		BackgroundColor3 = C.cyan,
-		BackgroundTransparency = 0.25,
+		BackgroundColor3 = C.glass,
+		BackgroundTransparency = 0.35,
 		Parent = root,
 	}, {
 		UI.Corner(1, true),
-		UI.Stroke(rgb(220, 250, 255), 3, 0.2),
+		UI.Stroke(C.gold, 2.5, 0.1),
 	})
-	UI.Label(clean, "🧽", { Position = UDim2.fromOffset(0, 16), Size = UDim2.new(1, 0, 0, 50), TextSize = 42, TextXAlignment = CENTER })
-	UI.Label(clean, "CLEAN", { Position = UDim2.fromOffset(0, 72), Size = UDim2.new(1, 0, 0, 22), TextSize = 17, Font = UI.BLACK, TextColor3 = C.ink, TextXAlignment = CENTER })
+	UI.Label(clean, "SWEEP", { Size = UDim2.fromScale(1, 1), TextSize = 23, Font = UI.BLACK, TextXAlignment = CENTER })
 	hold(clean, function(down)
 		Controls.Touch(down)
-		clean.BackgroundTransparency = if down then 0 else 0.25
+		clean.BackgroundTransparency = if down then 0.1 else 0.35
 	end)
+end
+
+-- the tank is full and the station is far below: throw the dust down for a part of the price
+local drop = nil
+local function buildDrop()
+	drop = UI.Button(root, {
+		Name = "DropButton",
+		Text = "",
+		Color = C.gold,
+		TextSize = 14,
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -142),
+		Size = UDim2.fromOffset(300, 40),
+		Visible = false,
+		OnClick = function()
+			Net.Get("Sell"):FireServer()
+		end,
+	})
+end
+function WorldUI.Drop(on: boolean)
+	if drop.Visible ~= on then
+		drop.Visible = on
+	end
+	if on and run then
+		drop.Text = string.format("DROP THE DUST  %s  (%d%%)%s", Config.FormatNumber((run.worth or 0) * Config.Tank.dropShare), Config.Tank.dropShare * 100, if UI.Touch then "" else "  [G]")
+	end
 end
 
 local combo = {}
@@ -686,7 +685,7 @@ local boost = nil
 local function buildSide()
 	local f = New("Frame", { Name = "Side", BackgroundTransparency = 1, Size = UDim2.fromOffset(200, 220), Parent = root })
 	UI.OnFit(function(_, inset)
-		f.Position = UDim2.fromOffset(16, inset + 142)
+		f.Position = UDim2.fromOffset(20, inset + 68)
 	end)
 	for i, def in { { "Goals", "🏆", C.green }, { "Store", "🛍️", C.pink }, { "Settings", "⚙️", C.steel } } do
 		local b = UI.Button(f, {
@@ -706,7 +705,7 @@ local function buildSide()
 	boost = UI.Label(f, "", { Position = UDim2.fromOffset(2, 40), Size = UDim2.fromOffset(190, 20), TextSize = 14, Font = UI.BLACK, TextColor3 = C.orange, Visible = false })
 	UI.Stroke(C.ink, 1.4, 0.2, true).Parent = boost
 	-- help for the whole team (Robux); only what can be used right now is shown
-	local list = New("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 64), Size = UDim2.fromOffset(190, 120), Parent = f }, { UI.List("y", 6) })
+	local list = New("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 64), Size = UDim2.fromOffset(222, 120), Parent = f }, { UI.List("y", 6) })
 	local help = {}
 	for i, key in { "CoinBoost", "CleanZone", "RepairGiant" } do
 		local def = Products.Item(key)
@@ -717,14 +716,14 @@ local function buildSide()
 			Color = look[2],
 			Ghost = true,
 			LayoutOrder = i,
-			Size = UDim2.fromOffset(176, 34),
+			Size = UDim2.fromOffset(222, 34),
 			OnClick = function()
 				StoreClient.Prompt(def)
 			end,
 		})
 		b.BackgroundTransparency = 0.12
 		UI.Label(b, look[1], { Position = UDim2.fromOffset(6, 0), Size = UDim2.new(0, 26, 1, 0), TextSize = 17, TextXAlignment = CENTER })
-		UI.Label(b, def.name, { Position = UDim2.fromOffset(36, 0), Size = UDim2.new(0, 88, 1, 0), TextSize = 12, Font = UI.BLACK, TextTruncate = Enum.TextTruncate.AtEnd })
+		UI.Label(b, def.name, { Position = UDim2.fromOffset(36, 0), Size = UDim2.new(0, 132, 1, 0), TextSize = 12, Font = UI.BLACK, TextTruncate = Enum.TextTruncate.AtEnd })
 		UI.Robux(b, 14, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(1, -48, 0.5, 0) })
 		local price = UI.Label(b, "", { Position = UDim2.new(1, -31, 0, 0), Size = UDim2.new(0, 28, 1, 0), TextSize = 13, Font = UI.BLACK })
 		help[key] = { button = b, def = def, price = price }
@@ -762,7 +761,7 @@ function WorldUI.End(data)
 	UI.Label(p, if data.won then "VICTORY!" else "THE GIANT FELL", { Position = UDim2.fromOffset(0, 16), Size = UDim2.new(1, 0, 0, 44), Font = UI.TITLE, TextSize = 38, TextColor3 = color, TextXAlignment = CENTER })
 	UI.Label(
 		p,
-		if data.won then "The Hunter is scrap metal. The city is safe... for now." else string.format("%d of %d zones cleaned. Stronger giant upgrades will win it!", data.zones, #Config.Zones),
+		if data.won then "It will not come back. The city is safe... for now." else string.format("%d of %d zones cleaned. Stronger giant upgrades will win it!", data.zones, #Config.Zones),
 		{ Position = UDim2.fromOffset(0, 62), Size = UDim2.new(1, 0, 0, 20), TextSize = 14, TextColor3 = C.dim, TextXAlignment = CENTER }
 	)
 	UI.Line(p, color, { Position = UDim2.fromOffset(0, 92) })
@@ -779,7 +778,7 @@ function WorldUI.End(data)
 	stat(1, "⏱️", "Time", data.seconds, Config.FormatTime)
 	stat(2, "🧽", "Dirt cleaned", data.cleaned, Config.FormatNumber)
 	stat(3, "💰", "Coins earned", data.coins, Config.FormatNumber)
-	stat(4, "⚔️", "Hunter damage", data.bossDamage, Config.FormatNumber)
+	stat(4, "👊", "Damage", data.bossDamage, Config.FormatNumber)
 	stat(5, "🔧", "Zones restored", data.zones, function(n)
 		return string.format("%d / %d", n + 0.01, #Config.Zones)
 	end)
@@ -886,6 +885,11 @@ function WorldUI.Run(update)
 	WorldUI.toolInfo.Text = string.format("%s   ·   power %s   ·   reach %d", Config.GetTool(s.tool).name, if s.power < 100 then string.format("%.1f", s.power) else Config.FormatNumber(s.power), s.range)
 	WorldUI.Refresh()
 end
+function WorldUI.Dust(dust: number, worth: number)
+	if run then
+		run.dust, run.worth = dust, worth
+	end
+end
 -- coins changed by a scrub (between two RunUpdates)
 function WorldUI.Coins(total: number)
 	if run then
@@ -904,6 +908,7 @@ function WorldUI.Start()
 	buildShop()
 	buildLift()
 	buildTouch()
+	buildDrop()
 	buildCombo()
 	local side = buildSide()
 	Net.Get("EndChoice").OnClientEvent:Connect(WorldUI.Votes)

@@ -22,12 +22,8 @@ local Teleports = require(script.Parent.Teleports)
 local LobbyServer = {}
 
 local V = Vector3.new
-local COLORS = {
-	idle = Color3.fromRGB(60, 225, 255),
-	setup = Color3.fromRGB(255, 186, 70),
-	open = Color3.fromRGB(92, 232, 148),
-	launch = Color3.fromRGB(196, 130, 255),
-}
+local AMBER = Color3.fromRGB(255, 180, 92)
+local BONE = Color3.fromRGB(217, 210, 193)
 
 function LobbyServer.Start()
 	local remote = {}
@@ -195,7 +191,7 @@ function LobbyServer.Start()
 			return
 		end
 		local side = math.sign(pad.position.X)
-		local spot = pad.position + V(if inside then math.random(-4, 4) else -side * (L.PadHalf + 6), L.DeckY + 3.2, if inside then math.random(-4, 4) else math.random(-3, 3))
+		local spot = pad.position + V(if inside then math.random(-4, 4) else -side * (L.PadHalf + 5), L.PadTop + 3.2, if inside then math.random(-4, 4) else math.random(-3, 3))
 		c:PivotTo(CFrame.lookAt(spot, spot + V(0, 0, -1)))
 	end
 
@@ -417,51 +413,40 @@ function LobbyServer.Start()
 	end
 
 	local function paint(party)
-		local pad = party.pad
-		local g = pad.gui
-		local color = COLORS[party.state]
-		if party.shown ~= party.state then
-			party.shown = party.state
-			for _, l in pad.lines do
-				l.Color = color
-			end
-			pad.glow.Color = color
-			for _, b in pad.curtain do
-				b.Color = ColorSequence.new(color)
-			end
-			if pad.light then
-				pad.light.Color = color
-			end
-			g.title.TextColor3 = color
+		local g = party.pad.gui
+		local lit = party.state ~= "idle"
+		if party.lit ~= lit then
+			party.lit = lit
+			LobbyBuilder.Light(party.pad, lit)
+			g.status.TextColor3 = if lit then AMBER else BONE
+			g.status.TextTransparency = if lit then 0 else 0.35
 		end
-		local count = #party.members
-		if party.state == "idle" then
-			g.status.Text = "STEP IN"
-			g.detail.Text = "to create a party"
-			g.tier.Text = ""
+		local function set(label, text: string)
+			if label.Text ~= text then
+				label.Text = text
+			end
+		end
+		if not lit then
+			g.status.Size = UDim2.fromScale(1, 0.24)
+			g.status.Position = UDim2.fromScale(0, 0.5)
+			set(g.status, "STEP IN")
+			set(g.detail, "")
+			set(g.tier, "")
+			return
+		end
+		g.status.Size = UDim2.fromScale(1, 0.5)
+		g.status.Position = UDim2.fromScale(0, 0)
+		set(g.status, string.format("%d / %d", #party.members, party.max))
+		local tier = Config.Difficulty(party.difficulty)
+		if party.state == "setup" then
+			set(g.detail, "CHOOSING...")
+			set(g.tier, party.leader.DisplayName)
+		elseif party.state == "launch" then
+			set(g.detail, "GOOD LUCK")
+			set(g.tier, "")
 		else
-			local tier = Config.Difficulty(party.difficulty)
-			g.tier.Text = tier.name
-			g.tier.TextColor3 = Color3.fromRGB(tier.color[1], tier.color[2], tier.color[3])
-			if party.state == "setup" then
-				g.status.Text = party.leader.DisplayName
-				g.detail.Text = "is setting up the party..."
-				g.tier.Text = ""
-			elseif party.state == "launch" then
-				g.status.Text = "LAUNCHING"
-				g.detail.Text = "good luck!"
-			else
-				g.status.Text = string.format("%d / %d   ·   %ds", count, party.max, math.max(0, math.ceil(party.launchAt - os.clock())))
-				g.detail.Text = if party.friends then "friends of " .. party.leader.DisplayName .. " only" elseif party.max == 1 then "solo run" else "step in to join " .. party.leader.DisplayName
-			end
-		end
-		for i, slot in g.slots do
-			local p = party.members[i]
-			local image = if p then string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150", p.UserId) else ""
-			if slot.Image ~= image then
-				slot.Image = image
-			end
-			slot.Visible = party.state == "idle" or i <= math.max(party.max, count)
+			set(g.detail, string.format("%s  ·  %d s", tier.name, math.max(0, math.ceil(party.launchAt - os.clock()))))
+			set(g.tier, if party.friends then "friends only" elseif party.max == 1 then "" else tier.monster)
 		end
 	end
 

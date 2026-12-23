@@ -1,9 +1,9 @@
 --!nonstrict
 -- One world = one team. The run, phase by phase:
---   Gather  wait for the team          Intro   the Hunter climbs out behind them
+--   Gather  wait for the team          Intro   the monster climbs out behind them
 --   Chase   run to the safe zone       Arrive  the gate closes, meet the giant
---   Clean   8 zones: scrub -> repair   Awaken  the giant stands up
---   Prep    buy giant upgrades         Boss    giant + team vs the Hunter
+--   Clean   8 zones: scrub, sell the dust, repair      Awaken  the giant stands up
+--   Prep    buy giant upgrades, climb in               Boss    the team drives the giant and fights
 --   Victory / Defeat, then back to the lobby
 -- World state is published as attributes of ReplicatedStorage; personal state goes through remotes.
 local Players = game:GetService("Players")
@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local GiantDef = require(Shared.GiantDef)
+local Monsters = require(Shared.Monsters)
 local Net = require(Shared.Net)
 local L = require(Shared.WorldLayout)
 
@@ -31,7 +32,7 @@ local WorldBuilder = require(script.Parent.WorldBuilder)
 local WorldServer = {}
 
 local V = Vector3.new
-local CYAN = Color3.fromRGB(60, 225, 255)
+local AMBER = Color3.fromRGB(255, 180, 92)
 local TICK = 0.1
 
 function WorldServer.Start()
@@ -42,7 +43,7 @@ function WorldServer.Start()
 
 	local world = WorldBuilder.Build(1)
 	local giant = world.giant
-	local hunter = world.hunter
+	local hunter = nil -- the monster: built when the difficulty is known
 
 	------------------------------------------------------------------------
 	-- Shared state
@@ -98,6 +99,11 @@ function WorldServer.Start()
 	setState("GiantHP", 0)
 	setState("GiantMaxHP", Config.Boss.giantMaxHP)
 	setState("GiantShield", 0)
+	setState("GX", 0) -- where the giant is, while the team drives it
+	setState("GZ", 0)
+	setState("GYaw", 0)
+	setState("GBlock", false)
+	setState("GCharge", 0)
 	setState("Difficulty", 1)
 	setState("BoostEnd", 0)
 	for _, u in Config.GiantUpgrades do
@@ -209,6 +215,8 @@ function WorldServer.Start()
 		local stats = statsOf(player)
 		remote.RunUpdate:FireClient(player, {
 			coins = run.coins,
+			dust = run.dust,
+			worth = run.worth,
 			equipped = run.equipped,
 			owned = run.owned,
 			upgrades = run.upgrades,
@@ -261,6 +269,8 @@ function WorldServer.Start()
 		end
 		return {
 			coins = 0,
+			dust = 0, -- in the tank
+			worth = 0, -- what it brings
 			equipped = Config.Tools[first].id,
 			owned = owned,
 			upgrades = {},
@@ -277,6 +287,47 @@ function WorldServer.Start()
 		}
 	end
 
+	-- Empties the tank for coins. share = the part of the price the player gets.
+	local function sell(player: Player, share: number)
+		local run = runs[player]
+		if not run or run.worth <= 0 then
+			return
+		end
+		local coins = run.worth * share
+		run.dust, run.worth = 0, 0
+		addCoins(player, coins)
+		remote.Effect:FireClient(player, "Sold", { coins = coins, share = share })
+		sendRun(player)
+	end
+
+	-- The seats in the giant's head. The characters wait under the ground, the camera is in the head.
+	local pilots: { [Player]: any } = {}
+	local function board(player: Player)
+		local c = player.Character
+		local hum = c and c:FindFirstChildOfClass("Humanoid")
+		local root = c and c:FindFirstChild("HumanoidRootPart")
+		if not runs[player] or not hum or not root or hum.Health <= 0 or (pilots[player] and pilots[player].character == c) then
+			return
+		end
+		pilots[player] = { x = 0, z = 0, block = false, blockAt = 0, punchAt = 0, character = c }
+		c:PivotTo(CFrame.new((player.UserId % 7) * 8 - 24, -40, 0))
+		root.Anchored = true
+		player:SetAttribute("Cockpit", true)
+	end
+	local function unboard(player: Player, place: number)
+		if not pilots[player] then
+			return
+		end
+		pilots[player] = nil
+		player:SetAttribute("Cockpit", nil)
+		local c = player.Character
+		local root = c and c:FindFirstChild("HumanoidRootPart")
+		if root then
+			c:PivotTo(CFrame.new(L.PlazaSpawn + V((place - 2.5) * 6, 4, 8)))
+			root.Anchored = false
+		end
+	end
+
 	local products = {} -- Robux items that work inside a world, see "Robux items" below
 
 	local function onCharacter(player: Player, character: Model)
@@ -287,6 +338,9 @@ function WorldServer.Start()
 		end
 		Cosmetics.Refresh(player)
 		applySpeed(player)
+		if phase == "Boss" then
+			task.delay(0.5, board, player)
+		end
 	end
 
 	-- spawnNow: the player joined while the map was being built, when automatic spawning was off
@@ -320,6 +374,7 @@ function WorldServer.Start()
 			rescale(present) -- the rest of the team must not suffer
 		end
 		runs[player] = nil
+		pilots[player] = nil
 		ready[player] = nil
 		lastProfile[player] = nil
 		setState("TeamHave", present)
@@ -362,10 +417,12 @@ function WorldServer.Start()
 	------------------------------------------------------------------------
 	local onZoneClean -- set by the cleaning phase
 
-	local function cleanedOne(player: Player?, patch: BasePart)
+	local cleanedOne
+	function cleanedOne(player: Player?, patch: BasePart)
 		local zone = patch:GetAttribute("Zone")
 		local k = patch:GetAttribute("PartIndex")
-		effectAll("Cleaned", { pos = patch.Position, color = patch.Color, zone = zone })
+		effectAll("Cleaned", { pos = patch.Position, normal = patch.CFrame.RightVector, color = patch.Color, zone = zone })
+		giant.reveal(patch)
 		patch:Destroy()
 		patchesOnPart[k] = (patchesOnPart[k] or 1) - 1
 		if patchesOnPart[k] <= 0 and giant.partsByIndex[k] then
@@ -380,6 +437,19 @@ function WorldServer.Start()
 				data.cleaned += 1
 			end
 			addXP(player, Config.XPPerPatch * zone)
+		end
+		if z.left > 0 and z.left <= z.count * Config.Tank.autoFinish and not z.finishing then
+			-- the last crumbs come off by themselves
+			z.finishing = true
+			for i, p in giant.patches[zone] do
+				if p.Parent then
+					task.delay(0.15 + i * 0.004, function()
+						if p.Parent then
+							cleanedOne(nil, p)
+						end
+					end)
+				end
+			end
 		end
 		if z.left <= 0 then
 			z.remaining = 0
@@ -407,8 +477,6 @@ function WorldServer.Start()
 		end
 		patch:SetAttribute("HP", hp)
 		local share = hp / maxHP
-		local d = patch:GetAttribute("D") * (0.45 + 0.55 * share)
-		patch.Size = V(patch.Size.X, d, d)
 		for _, b in patch:GetChildren() do
 			if share <= (b:GetAttribute("At") or 0) then
 				b:Destroy()
@@ -459,6 +527,10 @@ function WorldServer.Start()
 		run.lastCombo = t
 		local crit = math.random() < stats.crit
 		local damage = stats.power * (if crit then Config.CritMult else 1)
+		if run.dust >= stats.tank - 0.01 then
+			hint(player, run, "The tank is FULL!  Sell the dust at the station")
+			return
+		end
 		local list = { { target, damage } }
 		if stats.splash > 0 then
 			local near = {}
@@ -478,36 +550,66 @@ function WorldServer.Start()
 			end
 		end
 		local comboMult = 1 + stats.combo * run.combo / Config.ComboMax
-		local hits, earned = {}, 0
+		local hits, earned, dust = {}, 0, 0
 		for _, item in list do
 			local patch = item[1]
-			local value = patch:GetAttribute("Value") / patch:GetAttribute("MaxHP")
+			local max = patch:GetAttribute("MaxHP")
+			local value = patch:GetAttribute("Value") / max
 			local pos = patch.Position
 			local dealt, gone = damagePatch(player, patch, item[2])
 			if dealt > 0 then
 				local coins = dealt * value * stats.coinMult * comboMult
+				if gone then
+					coins += value * max * stats.coinMult * Config.Tank.plateBonus
+				end
 				earned += coins
+				dust += dealt / max * Config.Tank.perPlate
 				table.insert(hits, { p = pos, d = dealt, c = gone })
 			end
 		end
-		addCoins(player, earned)
-		remote.Hit:FireClient(player, { hits = hits, crit = crit, coins = earned, total = run.coins, combo = run.combo })
-		Tags.SetStat(player, "Coins", run.coins)
+		run.dust = math.min(stats.tank, run.dust + dust)
+		run.worth += earned
+		remote.Hit:FireClient(player, { hits = hits, crit = crit, coins = earned, total = run.coins, combo = run.combo, dust = run.dust, worth = run.worth, got = dust })
 		spray(player, run, at, Config.GetTool(run.equipped).fx)
 	end
 
-	local function hitBoss(player: Player, run, stats, amount: number, drone: boolean?)
-		if not boss or boss.hp <= 0 then
+	local function hitBoss(player: Player, amount: number, by: string)
+		local run = runs[player]
+		if not boss or boss.hp <= 0 or not run then
 			return
 		end
-		local crit = not drone and math.random() < stats.crit
-		local damage = amount * (if crit then Config.CritMult else 1)
+		local stats = statsOf(player)
+		local crit = by ~= "Drones" and math.random() < stats.crit
+		local damage = amount * (if crit then 2 else 1) * (if os.clock() < boss.stun then Config.Boss.stunDamage else 1)
 		boss.hp = math.max(0, boss.hp - damage)
 		run.bossDamage += damage
-		local coins = damage * Config.Boss.spotCoinShare * stats.coinMult
-		addCoins(player, coins)
-		remote.Hit:FireClient(player, { spot = true, drone = drone, d = damage, crit = crit, coins = coins, total = run.coins })
+		addCoins(player, damage * Config.Boss.coinShare * stats.coinMult)
+		effectAll("BossHit", { damage = damage, by = by, crit = crit, player = player })
+		remote.Hit:FireClient(player, { spot = true, total = run.coins })
 	end
+	remote.Sell.OnServerEvent:Connect(function(player: Player)
+		if phase == "Clean" then
+			sell(player, Config.Tank.dropShare)
+		end
+	end)
+	-- whoever stands at the station sells
+	task.spawn(function()
+		while true do
+			task.wait(0.2)
+			local l = lift
+			if phase == "Clean" and l and not l.removed then
+				for player, run in runs do
+					local root = run.worth > 0 and rootOf(player)
+					if root then
+						local d = root.Position - l.shop
+						if d.Y < 9 and V(d.X, 0, d.Z).Magnitude < Config.Tank.sellRadius then
+							sell(player, 1)
+						end
+					end
+				end
+			end
+		end
+	end)
 
 	remote.Scrub.OnServerEvent:Connect(function(player: Player, target: any)
 		if typeof(target) ~= "Instance" or not target:IsA("BasePart") then
@@ -523,14 +625,6 @@ function WorldServer.Start()
 		end
 		if phase == "Clean" and target.Parent == giant.dirtFolder then
 			scrubPatch(player, run, stats, target)
-		elseif phase == "Boss" and target:GetAttribute("WeakSpot") and target:IsDescendantOf(hunter) then
-			local root = rootOf(player)
-			local dx, dz = root.Position.X - hunter:GetAttribute("HX"), root.Position.Z - hunter:GetAttribute("HZ")
-			if math.sqrt(dx * dx + dz * dz) <= stats.range + 30 then
-				run.lastScrub = os.clock()
-				hitBoss(player, run, stats, stats.power)
-				spray(player, run, V(hunter:GetAttribute("HX"), 10, hunter:GetAttribute("HZ")), Config.GetTool(run.equipped).fx)
-			end
 		end
 	end)
 
@@ -576,7 +670,7 @@ function WorldServer.Start()
 							remote.Hit:FireClient(player, { hits = hits, drone = true, coins = earned, total = run.coins })
 						end
 					elseif phase == "Boss" then
-						hitBoss(player, run, stats, stats.dronePower * stats.drones, true)
+						hitBoss(player, Config.Boss.droneDamage * stats.drones, "Drones")
 					end
 				end
 			end
@@ -758,7 +852,7 @@ function WorldServer.Start()
 	end)
 
 	------------------------------------------------------------------------
-	-- The Hunter (clients animate it from these attributes)
+	-- The monster (clients animate it from these attributes)
 	------------------------------------------------------------------------
 	local hx, hz = 0, L.HunterStartZ
 	local function hunterAnim(name: string)
@@ -840,6 +934,7 @@ function WorldServer.Start()
 		end
 		difficulty = math.clamp(math.floor(wanted), 1, Config.MaxDifficulty(bestWins()))
 		tier = Config.Difficulty(difficulty)
+		hunter = WorldBuilder.Monster(world.folder, difficulty)
 		setState("Difficulty", difficulty)
 		rescale(#Players:GetPlayers())
 	end
@@ -952,6 +1047,7 @@ function WorldServer.Start()
 	local function zoneBonus(zone: number)
 		local coins = Config.ZoneClearBonus * Config.ZoneValueMult ^ (zone - 1)
 		for player in runs do
+			sell(player, 1) -- the rest of the tank
 			addCoins(player, coins * statsOf(player).coinMult)
 			addXP(player, Config.XPPerZone * zone)
 			sendRun(player)
@@ -1036,7 +1132,7 @@ function WorldServer.Start()
 			setState("Zone", zone)
 			setState("ZoneProgress", 0)
 			setState("ZoneState", "dirty")
-			lift = Lifts.Create(world.folder, zone, GiantDef.Zones[zone].lift, CYAN)
+			lift = Lifts.Create(world.folder, zone, GiantDef.Zones[zone].lift, AMBER)
 			effectAll("ZoneStart", { zone = zone })
 			local finished = zones[zone].left <= 0
 			onZoneClean = function(z)
@@ -1077,6 +1173,7 @@ function WorldServer.Start()
 		freeze(true)
 		-- off the last lift, down to the plaza
 		Lifts.Clear(world.folder)
+		giant.tiles:Destroy() -- the plates under them are clean by now
 		local place = 0
 		for player in runs do
 			if rootOf(player) then
@@ -1099,8 +1196,10 @@ function WorldServer.Start()
 
 	local function prep()
 		setPhase("Prep", Config.PrepSeconds)
-		notifyAll("The Hunter is coming back! Upgrade your giant!", "big")
+		notifyAll("IT IS COMING BACK.  Upgrade the giant and climb in!", "big")
 		hunterAt(0, L.HunterRetreatZ, math.pi)
+		hunter:SetAttribute("HScale", Monsters.Get(difficulty).Boss) -- it has grown
+		local entry = WorldBuilder.Entry(world.folder)
 		task.spawn(function()
 			hunterWalk(0, L.HunterGateZ, 14, "Run")
 			local wall = world.gate.wall
@@ -1114,27 +1213,35 @@ function WorldServer.Start()
 			hunter:SetAttribute("HYaw", math.pi)
 			hunterAnim("Stand")
 		end)
-		task.wait(Config.PrepSeconds)
+		local t0 = os.clock()
+		while os.clock() - t0 < Config.PrepSeconds do
+			task.wait(0.2)
+			local all = next(runs) ~= nil
+			for player in runs do
+				local root = rootOf(player)
+				if root and not pilots[player] then
+					all = false
+					if V(root.Position.X - L.EntryPad.X, 0, root.Position.Z - L.EntryPad.Z).Magnitude < 8 and root.Position.Y < 12 then
+						board(player)
+					end
+				end
+			end
+			-- everybody is in: no need to wait, but the monster has to get here
+			if all and os.clock() - t0 < Config.PrepSeconds - 4 and hz <= L.HunterBossZ + 1 then
+				break
+			end
+		end
+		entry:Destroy()
 	end
 
 	------------------------------------------------------------------------
 	-- Phase: Boss
 	------------------------------------------------------------------------
-	local function hurt(player: Player, damage: number, away: Vector3?)
-		local c = player.Character
-		local hum = c and c:FindFirstChildOfClass("Humanoid")
-		if hum and hum.Health > 0 then
-			hum:TakeDamage(damage)
-			if away then
-				remote.Effect:FireClient(player, "Knock", { dir = away })
-			end
-		end
-	end
-
 	local function bossFight(): boolean
 		local B = Config.Boss
+		local monster = Monsters.Get(difficulty)
 		local team = math.max(1, #Players:GetPlayers())
-		boss = { hp = B.baseHP * (1 + 0.6 * (team - 1)) * tier.boss, rings = {}, giantHP = B.giantMaxHP }
+		boss = { hp = B.baseHP * (1 + 0.85 * (team - 1)) * tier.boss, giantHP = B.giantMaxHP, stun = 0 }
 		boss.max = boss.hp
 		local shield = 0
 		local core = 0
@@ -1144,140 +1251,281 @@ function WorldServer.Start()
 		setState("BossMaxHP", boss.max)
 		setState("BossHP", boss.hp)
 		setState("GiantHP", boss.giantHP)
+		setState("GCharge", 0)
 		setPhase("Boss", B.timeLimit)
+		for player in runs do
+			board(player)
+		end
 		hunterAt(0, L.HunterBossZ, math.pi)
 		hunterAnim("Roar")
 		effectAll("Cinematic", { scene = "BossStart" })
-		task.wait(2)
+		task.wait(3)
 
-		local function giantDamage(amount: number, name: string, delay: number)
-			effectAll(name, { damage = amount })
-			task.delay(delay, function()
-				if boss and boss.hp > 0 then
-					boss.hp = math.max(0, boss.hp - amount)
-					effectAll("BossHit", { damage = amount, by = name })
+		local gx, gz, gyaw = 0, 0, 0
+		local charge = 0
+		local start = os.clock()
+		local nextAttack, nextShield = 2, 2
+		local busyUntil = 0 -- the monster stands still while it strikes
+		local moving = false
+		local raged = false
+
+		local function alive(): boolean
+			return boss ~= nil and boss.hp > 0 and boss.giantHP > 0
+		end
+		local front = monster.Front or 0
+		local function gap(): number
+			return math.sqrt((hx - gx) ^ 2 + (hz - gz) ^ 2) - front
+		end
+		-- the pilot who raised the block last, if anybody holds it
+		local function blocker()
+			local best = nil
+			for _, p in pilots do
+				if p.block and (not best or p.blockAt > best.blockAt) then
+					best = p
+				end
+			end
+			return best
+		end
+		-- the monster hits the giant; left = what a block leaves of it
+		local function giantHit(kind: string, left: number)
+			local b = blocker()
+			if shield > 0 then
+				shield -= 1
+				setState("GiantShield", shield)
+				effectAll("GiantHit", { kind = kind, result = "Shield" })
+				return
+			end
+			local perfect = b ~= nil and kind == "Swipe" and os.clock() - b.blockAt <= B.perfect
+			local damage = B[kind].damage * tier.damage * (1 - 0.08 * giantLevels.Armor)
+			damage *= if perfect then 0 elseif b then left else 1
+			boss.giantHP = math.max(0, boss.giantHP - damage)
+			if perfect then
+				boss.stun = os.clock() + B.stun
+				busyUntil = boss.stun
+				nextAttack = os.clock() - start + B.stun + 1.2
+				charge = math.min(100, charge + 20)
+				hunterAnim("Stagger")
+			end
+			effectAll("GiantHit", { kind = kind, damage = damage, result = if perfect then "Perfect" elseif b then "Block" else "Hit" })
+		end
+
+		local attacks = {}
+		function attacks.Swipe()
+			task.wait(B.Swipe.warn)
+			if not alive() then
+				return
+			end
+			hunterAnim("Swipe")
+			task.wait(0.16)
+			if gap() <= B.Swipe.reach then
+				giantHit("Swipe", B.blockLeft)
+			else
+				effectAll("GiantHit", { kind = "Swipe", result = "Miss" })
+			end
+		end
+		function attacks.Beam()
+			hunterAnim("Beam")
+			task.wait(B.Beam.warn * 0.45)
+			local ax, az = gx, gz -- it aims here
+			task.wait(B.Beam.warn * 0.55)
+			if not alive() then
+				return
+			end
+			local dx, dz = ax - hx, az - hz
+			local d = math.max(1, math.sqrt(dx * dx + dz * dz))
+			local side = math.abs((gx - hx) * dz - (gz - hz) * dx) / d
+			effectAll("MonsterBeam", { x = ax, z = az })
+			if side < B.Beam.width then
+				giantHit("Beam", B.blockPart)
+			else
+				effectAll("GiantHit", { kind = "Beam", result = "Miss" })
+			end
+		end
+		function attacks.Stomp()
+			task.wait(B.Stomp.warn - 0.55)
+			hunterAnim("Stomp")
+			task.wait(0.55)
+			if not alive() then
+				return
+			end
+			effectAll("Shock", { pos = V(hx, 0, hz), reach = B.Stomp.reach })
+			if gap() <= B.Stomp.reach then
+				giantHit("Stomp", B.blockPart)
+			else
+				effectAll("GiantHit", { kind = "Stomp", result = "Miss" })
+			end
+		end
+		local function choose(): string
+			local far = gap() > B.Swipe.reach
+			local total = 0
+			for name, weight in monster.Style do
+				total += if far and name ~= "Beam" then 0 else weight
+			end
+			local roll = math.random() * total
+			for _, name in { "Swipe", "Stomp", "Beam" } do
+				roll -= if far and name ~= "Beam" then 0 else monster.Style[name]
+				if roll <= 0 then
+					return name
+				end
+			end
+			return "Beam"
+		end
+
+		boss.punch = function(player: Player, pilot)
+			local t = os.clock()
+			if pilot.block or t - pilot.punchAt < B.punchEvery * 0.8 then
+				return
+			end
+			pilot.punchAt = t
+			pilot.hand = if pilot.hand == "L" then "R" else "L"
+			local hit = gap() <= B.punchReach
+			effectAll("Punch", { player = player, hand = pilot.hand, hit = hit })
+			if hit then
+				task.delay(0.22, function()
+					if alive() then
+						charge = math.min(100, charge + B.laserPerPunch)
+						hitBoss(player, B.punchDamage * (1 + 0.12 * giantLevels.Fist), "Punch")
+					end
+				end)
+			end
+		end
+		boss.laser = function(player: Player)
+			if charge < 100 then
+				return
+			end
+			charge = 0
+			setState("GCharge", 0)
+			effectAll("Laser", { player = player })
+			task.delay(0.55, function()
+				if alive() then
+					hitBoss(player, B.laserDamage * (1 + 0.15 * giantLevels.Laser) * (1 + 0.15 * core), "Laser")
 				end
 			end)
 		end
 
-		local start = os.clock()
-		local timer = { shock = 4, swipe = 9, beam = 6, laser = 2.5, fist = 5, slash = 10, shield = 2 }
-		local hunterCenter = V(0, 0, L.HunterBossZ)
-		local lastState = 0
+		local lastState, last = 0, os.clock()
 		while true do
-			task.wait(TICK)
+			task.wait()
 			local t = os.clock() - start
-			if boss.hp <= 0 then
+			local dt = math.min(0.2, os.clock() - last)
+			last = os.clock()
+			if not alive() or t > B.timeLimit or #Players:GetPlayers() == 0 then
 				break
 			end
-			if boss.giantHP <= 0 or t > B.timeLimit or #Players:GetPlayers() == 0 then
-				break
-			end
-			-- our giant
-			boss.giantHP = math.min(B.giantMaxHP, boss.giantHP + B.repairPerLevel * giantLevels.Repair * TICK)
-			if giantLevels.Shield > 0 and t > timer.shield then
-				timer.shield = t + B.shieldEvery
+			-- our giant: every pilot pushes it a little
+			boss.giantHP = math.min(B.giantMaxHP, boss.giantHP + B.repairPerLevel * giantLevels.Repair * dt)
+			charge = math.min(100, charge + B.laserPerSecond * (1 + 0.1 * giantLevels.Laser) * dt)
+			if giantLevels.Shield > 0 and t > nextShield then
+				nextShield = t + B.shieldEvery
 				if shield < giantLevels.Shield then
 					shield += 1
 					setState("GiantShield", shield)
 					effectAll("ShieldUp", { count = shield })
 				end
 			end
-			if t > timer.laser then
-				timer.laser = t + B.laserEvery
-				giantDamage(B.laserDamage * (1 + 0.3 * giantLevels.Laser) * (1 + 0.15 * core), "Laser", 0.6)
-			elseif t > timer.slash then
-				timer.slash = t + B.slashEvery
-				giantDamage(B.slashDamage * (1 + 0.15 * core), "Slash", 1.1)
-			elseif giantLevels.Fist > 0 and t > timer.fist then
-				timer.fist = t + B.fistEvery
-				giantDamage(B.fistDamage * giantLevels.Fist, "Fist", 1)
-			end
-			-- the Hunter: stomp ring, blade swipe, eye beam at the giant (one attack at a time)
-			if t > timer.beam then
-				timer.beam = t + B.beamEvery
-				timer.shock = math.max(timer.shock, t + 2.2)
-				timer.swipe = math.max(timer.swipe, t + 2.2)
-				hunterAnim("Beam")
-				effectAll("Beam", {})
-				task.delay(1.2, function()
-					if not boss or boss.hp <= 0 then
-						return
-					end
-					if shield > 0 then
-						shield -= 1
-						setState("GiantShield", shield)
-						effectAll("ShieldBlock", {})
-					else
-						local dmg = B.beamDamage * tier.damage * (1 - 0.08 * giantLevels.Armor)
-						boss.giantHP = math.max(0, boss.giantHP - dmg)
-						effectAll("GiantHit", { damage = dmg })
-					end
-				end)
-			elseif t > timer.swipe then
-				timer.swipe = t + B.swipeEvery
-				timer.shock = math.max(timer.shock, t + 3)
-				timer.beam = math.max(timer.beam, t + 3)
-				effectAll("SwipeWarn", { pos = hunterCenter, radius = B.swipeRadius, time = B.swipeWarn })
-				task.delay(B.swipeWarn, function()
-					if not boss or boss.hp <= 0 then
-						return
-					end
-					hunterAnim("Swipe")
-					effectAll("Swipe", { pos = hunterCenter, radius = B.swipeRadius })
-					for player in runs do
-						local root = rootOf(player)
-						if root then
-							local flat = V(root.Position.X, 0, root.Position.Z) - hunterCenter
-							if flat.Magnitude <= B.swipeRadius then
-								hurt(player, B.swipeDamage * tier.damage, if flat.Magnitude > 0.1 then flat.Unit else V(0, 0, -1))
-							end
-						end
-					end
-				end)
-			elseif t > timer.shock then
-				timer.shock = t + B.shockEvery
-				timer.beam = math.max(timer.beam, t + 2)
-				hunterAnim("Stomp")
-				task.delay(0.55, function()
-					if boss and boss.hp > 0 then
-						table.insert(boss.rings, { start = os.clock(), hit = {} })
-						effectAll("Shock", { pos = hunterCenter, speed = B.shockSpeed, max = B.shockMaxRadius })
-					end
-				end)
-			end
-			-- shock rings: jump over them
-			for i = #boss.rings, 1, -1 do
-				local ring = boss.rings[i]
-				local r = (os.clock() - ring.start) * B.shockSpeed
-				if r > B.shockMaxRadius then
-					table.remove(boss.rings, i)
-				else
-					for player in runs do
-						local root = rootOf(player)
-						if root and not ring.hit[player] then
-							local flat = V(root.Position.X, 0, root.Position.Z) - hunterCenter
-							local feet = root.Position.Y - 3
-							if math.abs(flat.Magnitude - r) < 2.6 and feet < 1.8 then
-								ring.hit[player] = true
-								hurt(player, B.shockDamage * tier.damage, if flat.Magnitude > 0.1 then flat.Unit else nil)
-							end
-						end
-					end
+			local ix, iz, n = 0, 0, 0
+			for _, p in pilots do
+				if p.x ~= 0 or p.z ~= 0 then
+					ix += p.x
+					iz += p.z
+					n += 1
 				end
 			end
-			if t - lastState > 0.2 then
+			local toX, toZ = hx - gx, hz - gz
+			local d = math.max(0.1, math.sqrt(toX * toX + toZ * toZ))
+			toX, toZ = toX / d, toZ / d
+			d -= front
+			gyaw = math.atan2(toX, toZ) -- it always looks at the enemy
+			if n > 0 then
+				local speed = B.walkSpeed * (if blocker() then 0.45 else 1) * dt / n
+				-- forward = towards the enemy, right = (-toZ, toX)
+				local nx = gx + (toX * iz - toZ * ix) * speed
+				local nz = gz + (toZ * iz + toX * ix) * speed
+				local fromMonster = math.sqrt((hx - nx) ^ 2 + (hz - nz) ^ 2) - front
+				if fromMonster > B.closest or fromMonster > d then
+					local r = math.sqrt(nx * nx + nz * nz)
+					local k = if r > B.arena then B.arena / r else 1
+					gx, gz = nx * k, nz * k
+				end
+			end
+			-- the monster
+			local yaw = math.atan2(gx - hx, gz - hz)
+			if t > nextAttack and os.clock() > busyUntil then
+				local kind = choose()
+				local pace = tier.pace * (if raged then 1.2 else 1)
+				nextAttack = t + B.attackEvery / pace * (0.85 + math.random() * 0.3)
+				busyUntil = os.clock() + B[kind].warn + 0.9
+				moving = false
+				hunterAnim("Stand")
+				effectAll("Attack", { kind = kind, time = B[kind].warn })
+				task.spawn(attacks[kind])
+			elseif os.clock() > busyUntil then
+				if d > B.distance + 5 or (moving and d > B.distance) then
+					if not moving then
+						moving = true
+						hunterAnim("Run")
+					end
+					hunterAt(hx - toX * B.monsterSpeed * tier.pace * dt, hz - toZ * B.monsterSpeed * tier.pace * dt, yaw)
+				elseif moving then
+					moving = false
+					hunterAnim("Stand")
+				end
+			end
+			if not raged and boss.hp < boss.max * 0.45 then
+				raged = true
+				effectAll("Rage", {})
+			end
+			if t - lastState > 0.1 then
 				lastState = t
+				hunter:SetAttribute("HYaw", yaw)
+				setState("GX", gx)
+				setState("GZ", gz)
+				setState("GYaw", gyaw)
+				setState("GBlock", blocker() ~= nil)
+				setState("GCharge", math.floor(charge))
 				setState("BossHP", boss.hp)
 				setState("GiantHP", boss.giantHP)
 			end
 		end
 		setState("BossHP", boss.hp)
 		setState("GiantHP", boss.giantHP)
-		local won = boss.hp <= 0
-		boss.rings = {}
-		return won
+		setState("GBlock", false)
+		-- the last shots are taken at the usual places
+		setState("GX", 0)
+		setState("GZ", 0)
+		setState("GYaw", 0)
+		hunterAt(0, L.HunterBossZ, math.pi)
+		return boss.hp <= 0
 	end
+
+	remote.Pilot.OnServerEvent:Connect(function(player: Player, action: any, a: any, b: any)
+		local pilot = pilots[player]
+		if not pilot or phase ~= "Boss" or not boss then
+			return
+		end
+		if action == "Move" then
+			if type(a) == "number" and type(b) == "number" and a == a and b == b then
+				local size = math.sqrt(a * a + b * b)
+				local k = if size > 1 then 1 / size else 1
+				if size < math.huge then
+					pilot.x, pilot.z = a * k, b * k
+				end
+			end
+		elseif action == "Block" then
+			local on = a == true
+			-- the clock starts only when it goes up again after a pause: no hammering for a perfect block
+			if on and not pilot.block then
+				pilot.blockAt = if os.clock() - (pilot.dropAt or 0) > 0.7 then os.clock() else 0
+			elseif not on and pilot.block then
+				pilot.dropAt = os.clock()
+			end
+			pilot.block = on
+		elseif action == "Punch" and boss.punch then
+			boss.punch(player, pilot)
+		elseif action == "Laser" and boss.laser then
+			boss.laser(player)
+		end
+	end)
 
 	------------------------------------------------------------------------
 	-- Phase: Victory / Defeat, rewards, back to the lobby
@@ -1351,6 +1599,11 @@ function WorldServer.Start()
 		local seconds = os.clock() - startedAt
 		local team = #Players:GetPlayers()
 		task.wait(4.5) -- the cutscene
+		local place = 0
+		for player in runs do
+			place += 1
+			unboard(player, place)
+		end
 		for player, run in runs do
 			local data = DataService.Get(player)
 			if data then
@@ -1431,7 +1684,7 @@ function WorldServer.Start()
 	-- The owner films the game: two lifts wait at the right height, the rest happens on the client.
 	local function film()
 		for zone, height in { [4] = 43, [8] = 74 } do
-			local l = Lifts.Create(world.folder, zone, GiantDef.Zones[zone].lift, CYAN)
+			local l = Lifts.Create(world.folder, zone, GiantDef.Zones[zone].lift, AMBER)
 			l.slider.TargetPosition = height
 			for _, d in l.model:GetDescendants() do
 				if d:IsA("ProximityPrompt") then

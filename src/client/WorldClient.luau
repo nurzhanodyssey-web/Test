@@ -14,6 +14,7 @@ local L = require(Shared.WorldLayout)
 local Ambient = require(script.Parent.Ambient)
 local Cam = require(script.Parent.Cam)
 local Cinematics = require(script.Parent.Cinematics)
+local Cockpit = require(script.Parent.Cockpit)
 local Controls = require(script.Parent.Controls)
 local Effects = require(script.Parent.Effects)
 local Hud = require(script.Parent.Hud)
@@ -144,21 +145,6 @@ local function findTarget()
 		aim.inRange = best ~= nil
 		aim.nearest = close
 		aim.nearestDistance = closeD
-	elseif phase == "Boss" then
-		local hunter = Puppets.hunter
-		if not hunter.weak then
-			return
-		end
-		local flat = V(hunter.pos.X - me.X, 0, hunter.pos.Z - me.Z).Magnitude
-		local best, bestScore = nil, if free then math.huge else 0.7
-		for _, p in hunter.weak do
-			local s = score(p.CFrame.Position, nil, origin, direction)
-			if s < bestScore then
-				best, bestScore = p, s
-			end
-		end
-		aim.target = best
-		aim.inRange = best ~= nil and flat <= run.stats.range + 29
 	end
 end
 
@@ -169,8 +155,9 @@ local function buildReticle()
 	local ring = UI.New("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(40, 40), BackgroundTransparency = 1, Parent = gui }, { UI.Corner(1, true) })
 	local stroke = UI.Stroke(C.cyan, 2.4, 0)
 	stroke.Parent = ring
-	local bar = UI.Bar(gui, C.cyan, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3), Size = UDim2.fromOffset(52, 6) })
-	reticle = { gui = gui, ring = ring, stroke = stroke, bar = bar }
+	local text = UI.Label(ring, "", { Size = UDim2.fromScale(1, 1), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Center })
+	UI.Stroke(C.ink, 1.6, 0.2, true).Parent = text
+	reticle = { gui = gui, ring = ring, stroke = stroke, text = text }
 end
 local function paintReticle(scrubbing: boolean)
 	local t = aim.target
@@ -181,17 +168,11 @@ local function paintReticle(scrubbing: boolean)
 	end
 	if reticle.gui.Adornee ~= t then
 		reticle.gui.Adornee = t
-		reticle.bar.Set((t:GetAttribute("HP") or 1) / (t:GetAttribute("MaxHP") or 1), true)
 	end
-	local color = if not aim.inRange then C.red elseif t:GetAttribute("WeakSpot") then C.orange else C.cyan
-	reticle.stroke.Color = color
-	reticle.bar.Color(color)
-	local hp = t:GetAttribute("HP")
-	reticle.bar.frame.Visible = hp ~= nil
-	if hp then
-		reticle.bar.Set(hp / t:GetAttribute("MaxHP"))
-	end
-	local s = if scrubbing and aim.inRange then 34 + 8 * math.abs(math.sin(os.clock() * 14)) else 40
+	local clean = 1 - (t:GetAttribute("HP") or 1) / (t:GetAttribute("MaxHP") or 1)
+	reticle.stroke.Color = if not aim.inRange then C.red else C.text:Lerp(C.gold, clean)
+	reticle.text.Text = if aim.inRange and clean > 0 then math.floor(clean * 100) .. "%" else ""
+	local s = if scrubbing and aim.inRange then 44 + 6 * math.abs(math.sin(os.clock() * 14)) else 46
 	reticle.ring.Size = UDim2.fromOffset(s, s)
 end
 
@@ -248,12 +229,13 @@ local lastScrub = 0
 local cleanedAny = false
 
 local function normalOf(t: BasePart): Vector3
-	if t:GetAttribute("WeakSpot") then
-		local camera = Workspace.CurrentCamera
-		return (camera.CFrame.Position - t.CFrame.Position).Unit
-	end
 	return t.CFrame.RightVector
 end
+local function tankFull(): boolean
+	local run = WorldUI.run
+	return run ~= nil and (run.dust or 0) >= run.stats.tank - 0.01
+end
+local fullSaid = 0
 
 local function scrub()
 	local run = WorldUI.run
@@ -262,6 +244,13 @@ local function scrub()
 		return
 	end
 	lastScrub = t
+	if tankFull() then
+		if t - fullSaid > 2.5 then
+			fullSaid = t
+			Hud.Toast("The tank is FULL!  Sell the dust at the station", "bad")
+		end
+		return
+	end
 	local target = aim.target
 	Net.Get("Scrub"):FireServer(target)
 	local fx = Config.GetTool(run.stats.tool).fx
@@ -289,15 +278,7 @@ end
 local function onHit(hit)
 	WorldUI.Coins(hit.total)
 	if hit.spot then
-		local eye = if aim.target and aim.target:GetAttribute("WeakSpot") then aim.target.CFrame.Position else Puppets.HunterBone("ShinL").Position
-		if hit.drone then
-			Effects.Number(eye + V(math.random(-4, 4), 3, 0), Config.FormatNumber(hit.d), C.cyan, 15)
-		else
-			Effects.Number(eye, Config.FormatNumber(hit.d) .. (if hit.crit then "!" else ""), if hit.crit then C.orange else C.text, if hit.crit then 32 else 22)
-			Effects.Burst("sparks", eye, if hit.crit then 14 else 6)
-			Sounds.Play(if hit.crit then "Crit" else "Clang", { volume = 0.5, gap = 0.12 })
-		end
-		return
+		return -- a blow of the giant, see Cockpit
 	end
 	local first = hit.hits and hit.hits[1]
 	if not first then
@@ -312,9 +293,10 @@ local function onHit(hit)
 	end
 	cleanedAny = true
 	WorldUI.Combo(hit.combo or 0)
+	WorldUI.Dust(hit.dust, hit.worth)
 	local color = Color3.fromRGB(150, 130, 100)
 	local normal = UP
-	if aim.target and (aim.target:GetAttribute("HP") ~= nil) then
+	if aim.target and aim.target.Parent and aim.target:GetAttribute("HP") ~= nil then
 		color = aim.target.Color
 		normal = aim.target.CFrame.RightVector
 	end
@@ -348,15 +330,18 @@ function on.Cleaned(d)
 	local camera = Workspace.CurrentCamera
 	local root = rootOf()
 	local near = root ~= nil and (root.Position - d.pos).Magnitude < 45
-	Effects.DirtGone(d.pos, (camera.CFrame.Position - d.pos).Unit, d.color, near)
+	Effects.DirtGone(d.pos, d.normal or (camera.CFrame.Position - d.pos).Unit, d.color, near)
+	if near then
+		Effects.Burst("shine", d.pos + (d.normal or UP) * 0.6, 5)
+	end
 end
 function on.Caught(d)
-	-- thrown forward by the Hunter
+	-- thrown forward by the monster
 	local root = rootOf()
 	Hud.Flash(C.red, 0.6, 0.7)
 	Cam.Shake(0.9)
 	Sounds.Play("Crash")
-	Hud.Toast("The Hunter hit you! KEEP RUNNING!", "bad")
+	Hud.Toast("It got you!  KEEP RUNNING!", "bad")
 	if root then
 		root.AssemblyLinearVelocity = V(0, 52, -(d.ahead or 45) * 1.9)
 	end
@@ -433,128 +418,34 @@ function on.GateBreak(d)
 	for _ = 1, 4 do
 		Effects.Burst("sparks", d.pos + V(math.random(-18, 18), math.random(4, 26), 0), 14)
 	end
-	Hud.Toast("The Hunter broke the shield!", "bad")
+	Hud.Toast("The shield is broken!", "bad")
 end
 
--- the fight
-function on.Laser()
-	Sounds.Play("GiantLaser")
-	Effects.Burst("nano", Puppets.GiantEyes(), 12)
-	task.delay(0.45, function()
-		Effects.Ray(Puppets.GiantEyes, Puppets.HunterChest, C.cyan, 3.2, 0.7)
-		Cam.Shake(0.2)
-	end)
-end
-function on.Slash()
-	Puppets.Giant("Slash")
-	task.delay(0.7, function()
-		Sounds.Play("Swish")
-	end)
-end
-function on.Fist()
-	Puppets.Giant("Punch")
-	Sounds.Play("Rocket")
-	local from = (Puppets.GiantBone("HandL") * CFrame.new(0, -8, 0)).Position
-	task.delay(0.3, function()
-		-- the fist is a burning ball that flies in an arc
-		local ball = Effects.Bubble(from, 4, Color3.fromRGB(255, 190, 90), 0.75, Enum.Material.Neon, 0)
-		Effects.Animate(0.7, function(k)
-			local to = Puppets.HunterChest()
-			ball.CFrame = CFrame.new(from:Lerp(to, k) + V(0, math.sin(k * math.pi) * 14, 0))
-			if math.random() < 0.5 then
-				Effects.Burst("smoke", ball.CFrame.Position, 1)
-			end
-		end)
-	end)
-end
-function on.BossHit(d)
-	local pos = Puppets.HunterChest()
-	Effects.Number(pos + V(0, 8, 0), Config.FormatNumber(d.damage), C.cyan, 34)
-	if d.by == "Laser" then
-		Effects.Burst("sparks", pos, 26)
-		Sounds.Play("Explosion", { volume = 0.5 })
-	elseif d.by == "Slash" then
-		Effects.Burst("sparks", pos, 40)
-		Sounds.Play("Clang", { volume = 1.5, pitch = 0.7 })
-		Cam.Shake(0.5)
-	else
-		Effects.Explosion(pos, 1.6)
-	end
-end
-function on.ShieldUp()
-	Effects.Bubble(V(0, 60, 0), 62, C.cyan, 0.9, Enum.Material.ForceField, 0.55)
-	Sounds.Play("Shield")
-	Hud.Toast("Energy shield charged", "good")
-end
-function on.ShieldBlock()
-	Effects.Ray(Puppets.HunterEye, function()
-		return V(0, 74, 34)
-	end, C.red, 3.4, 0.6)
-	Effects.Bubble(V(0, 60, 0), 62, C.cyan, 0.8, Enum.Material.ForceField, 0.2)
-	Effects.Burst("sparks", V(0, 74, 36), 30)
-	Sounds.Play("Shield", { volume = 1.6 })
-	Hud.Toast("BLOCKED by the shield!", "good")
-end
-function on.Beam()
-	Sounds.Play("Awaken", { pitch = 2.2, length = 1.4, volume = 0.6 })
-	Hud.Toast("The Hunter charges its beam!", "bad")
-end
-function on.GiantHit(d)
-	Effects.Ray(Puppets.HunterEye, function()
-		return (Puppets.GiantBone("Torso") * CFrame.new(0, 18, 10)).Position
-	end, C.red, 3.4, 0.7)
-	Puppets.GiantStagger()
-	local chest = (Puppets.GiantBone("Torso") * CFrame.new(0, 18, 12)).Position
-	Effects.Explosion(chest, 1.6)
-	Effects.Number(chest + V(0, 12, 0), "-" .. math.floor(d.damage), C.red, 34)
-	Sounds.Play("Beam")
-end
-function on.SwipeWarn(d)
-	Effects.Circle(d.pos, d.radius, d.time)
-	Puppets.Windup(d.time)
+function on.Sold(d)
 	local root = rootOf()
-	if root and V(root.Position.X - d.pos.X, 0, root.Position.Z - d.pos.Z).Magnitude < d.radius + 4 then
-		Hud.Announce("GET OUT OF THE RED CIRCLE!", C.red, 1.4)
-	end
-	Sounds.Play("Servo", { pitch = 0.6, volume = 1.5 })
+	local at = if root then root.Position + V(0, 4, 0) else V(0, 0, 0)
+	Effects.Number(at, "+" .. Config.FormatNumber(d.coins), C.gold, 34)
+	Effects.Burst("gold", at, 16)
+	Effects.Burst("dust", at - V(0, 3, 0), 8)
+	Sounds.Play("Coins")
+	Sounds.Play("Buy", { volume = 0.5 })
 end
-function on.Swipe(d)
-	Sounds.Play("Swish", { pitch = 0.7, volume = 1.3 })
-	task.delay(0.15, function()
-		for i = 0, 7 do
-			local a = i / 8 * math.pi * 2
-			Effects.Burst("sparks", d.pos + V(math.sin(a) * d.radius * 0.8, 2, math.cos(a) * d.radius * 0.8), 6)
-		end
-		Cam.Shake(0.5, d.pos, 160)
-		Sounds.Play("Clang", { pitch = 0.6 })
-	end)
-end
-local jumpHint = 0
-function on.Shock(d)
-	Effects.Ring(d.pos + V(0, 0.2, 0), d.speed, d.max, C.red, 1.7)
-	Effects.Burst("dust", d.pos + V(0, 1, 0), 16)
-	Cam.Shake(0.6, d.pos, 200)
-	Sounds.Play("Boom")
-	jumpHint += 1
-	if jumpHint <= 4 then
-		Hud.Announce("JUMP OVER THE WAVE!", C.orange, 1.5)
-	end
-end
-function on.GiantHeal()
-	for i = 1, 6 do
-		task.delay(i * 0.1, function()
-			Effects.Burst("nano", Puppets.GiantBone("Torso").Position + V(math.random(-14, 14), math.random(-6, 24), 12), 12)
-		end)
-	end
-	Effects.Bubble(V(0, 58, 0), 50, C.green, 1, Enum.Material.ForceField, 0.4)
-	Sounds.Play("Repair")
+for name, fn in Cockpit.on do
+	on[name] = fn
 end
 
 ------------------------------------------------------------------------
 -- Advice: one line that always says what to do next, and a marker in the world
 ------------------------------------------------------------------------
-local liftMark, fixMark, dirtMarks = nil, nil, {}
-local mouse = if UI.Touch then "Hold CLEAN" else "Hold the LEFT MOUSE BUTTON"
+local liftMark, fixMark, sellMark, entryMark, dirtMarks = nil, nil, nil, nil, {}
+local mouse = if UI.Touch then "Hold SWEEP" else "Hold the LEFT MOUSE BUTTON"
+-- where the dust is sold: the same place as in Lifts.Create
+local function shopNow(): Vector3
+	local def = GiantDef.Zones[attr("Zone") or 1].lift
+	local out = if def.pylon == "+X" then V(1, 0, 0) elseif def.pylon == "-X" then V(-1, 0, 0) elseif def.pylon == "-Z" then V(0, 0, -1) else V(0, 0, 1)
+	local half = if math.abs(out.X) > 0 then def.sx / 2 else def.sz / 2
+	return V(def.x, 0, def.z) + out * (half + 9) + V(out.Z, 0, -out.X) * 4
+end
 
 local function liftNow()
 	local world = Workspace:FindFirstChild("World")
@@ -568,7 +459,8 @@ local function advice()
 	local root = rootOf()
 	local run = WorldUI.run
 	local text, color = nil, C.text
-	local liftAt, fixAt = nil, nil
+	local liftAt, fixAt, sellAt, entryAt = nil, nil, nil, nil
+	local drop = false
 	local marks = 0
 	local height = nil -- how high the lift under the player is, 0..1
 	WorldClient.onLift = false
@@ -602,7 +494,16 @@ local function advice()
 			end
 		elseif state == "dirty" then
 			local near = aim.nearest
-			if aim.inRange then
+			if tankFull() then
+				sellAt = shopNow()
+				color = C.gold
+				if WorldClient.onLift and height and height > 0.12 then
+					text = if UI.Touch then "Tank full:  hold ▼ and sell the dust below" else "Tank full:  hold Q, sell the dust below"
+					drop = true
+				else
+					text = "Tank full:  step on the SELL station"
+				end
+			elseif aim.inRange then
 				local index = Config.ToolIndex(run.equipped)
 				local nextTool = Config.Tools[index + 1]
 				if nextTool and not run.owned[nextTool.id] and run.coins >= nextTool.price then
@@ -615,7 +516,7 @@ local function advice()
 			elseif near and near.Parent then
 				goal = near.CFrame.Position
 				-- show where the last bits are
-				if #patches <= 8 or (goal - root.Position).Magnitude < 60 then
+				if sellAt == nil and (#patches <= 8 or (goal - root.Position).Magnitude < 60) then
 					marks = 1
 				end
 			end
@@ -640,15 +541,19 @@ local function advice()
 			end
 		end
 	elseif phase == "Prep" then
-		text = if WorldUI.ShopOpen() then nil elseif UI.Touch then "Open the SHOP and upgrade the giant" else "Press B: upgrade the giant before the fight"
+		if not Cockpit.inside then
+			entryAt = L.EntryPad
+			text = if WorldUI.ShopOpen() then nil else "Step into the light at the giant's feet: climb in"
+		end
 		color = C.gold
-	elseif phase == "Boss" then
-		text = if aim.inRange then mouse .. " on the red joints!" elseif attr("BossHP") > 0 then "Come closer and hit the red joints of the Hunter" else nil
 	elseif phase == "Chase" then
 		text = if UI.Touch then "Run along the street!" else "Hold W and do not stop!"
 		color = C.gold
 	end
 	WorldUI.Lift(height)
+	WorldUI.Drop(drop)
+	sellMark.Set(if sellAt then sellAt + V(0, 7, 0) else nil, "SELL")
+	entryMark.Set(if entryAt then entryAt + V(0, 7, 0) else nil, "CLIMB IN")
 	WorldUI.Hint(text, color)
 	liftMark.Set(if liftAt then liftAt + V(0, 8, 0) else nil, "LIFT")
 	fixMark.Set(if fixAt then fixAt + V(0, 2.5, 0) else nil, "REPAIR")
@@ -659,7 +564,7 @@ local function advice()
 end
 
 ------------------------------------------------------------------------
--- The Hunter hurls cars over the runner. They land ahead beside the lane: a show, no damage.
+-- The monster hurls cars over the runner. They land ahead beside the lane: a show, no damage.
 ------------------------------------------------------------------------
 local nextCar = 0
 local function throwCars()
@@ -691,8 +596,8 @@ local function feel(dt: number)
 		local gap = Puppets.hunter.pos.Z - root.Position.Z
 		Hud.Danger(if root.Position.Z < L.GateZ then 0 else math.clamp((62 - gap) / 48, 0, 1))
 	else
-		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-		Hud.Danger(if phase == "Boss" and hum and hum.Health > 0 and hum.Health < 40 then 0.6 else 0)
+		local share = (attr("GiantHP") or 0) / math.max(1, attr("GiantMaxHP") or 1)
+		Hud.Danger(if phase == "Boss" and share > 0 and share < 0.3 then 0.45 else 0)
 	end
 	local moving = false
 	if WorldClient.onLift then
@@ -751,6 +656,8 @@ function WorldClient.Start()
 	buildReticle()
 	liftMark = Effects.Marker(C.cyan, "⬆️")
 	fixMark = Effects.Marker(C.orange, "🔧")
+	sellMark = Effects.Marker(C.gold, "💰")
+	entryMark = Effects.Marker(C.gold, "⬆️")
 	for i = 1, 4 do
 		dirtMarks[i] = Effects.Marker(C.gold, "🧽")
 	end
@@ -758,6 +665,12 @@ function WorldClient.Start()
 		player.DevCameraOcclusionMode = Enum.DevCameraOcclusionMode.Invisicam -- the lift never blocks the view
 	end)
 
+	Cockpit.Start()
+	Controls.On("Key", function(key)
+		if key == "G" and tankFull() then
+			Net.Get("Sell"):FireServer()
+		end
+	end)
 	Net.Get("RunUpdate").OnClientEvent:Connect(function(run)
 		Controls.baseSpeed = run.stats.walkSpeed
 		WorldUI.Run(run)
@@ -780,7 +693,9 @@ function WorldClient.Start()
 	Controls.On("Cycle", WorldUI.CycleTool)
 	Controls.On("Shop", WorldUI.ToggleShop)
 	Controls.On("Lift", function(direction: number)
-		Net.Get("LiftControl"):FireServer(direction)
+		if not Cockpit.inside then
+			Net.Get("LiftControl"):FireServer(direction)
+		end
 	end)
 
 	RunService.RenderStepped:Connect(function(dt)

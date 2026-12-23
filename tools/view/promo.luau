@@ -12,7 +12,7 @@ Mock.Run(Mock.TestScript([[
 ]]))
 Mock.Wait(0.2)
 local GiantDef = Mock.RequireShared("GiantDef")
-local HunterDef = Mock.RequireShared("HunterDef")
+local HunterDef = Mock.RequireShared("Monsters").Get(1)
 local Rig = Mock.RequireShared("Rig")
 local ToolModels = Mock.RequireShared("ToolModels")
 local CFrame = Mock.G.CFrame
@@ -112,7 +112,7 @@ local function hunterPose(name: string, pose)
 		out.hunterPoses[name][i] = numbers(bones[spec.bone] * spec.cf)
 	end
 end
-for _, name in { "Roar", "Stomp", "Beam", "Swipe", "Stand" } do
+for _, name in { "Roar", "Stomp", "Beam", "SwipeB", "Stand" } do
 	hunterPose(name, HunterDef.Pose(name, root))
 end
 for i = 0, 7 do

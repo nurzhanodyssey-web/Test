@@ -23,11 +23,11 @@ function Travel.Start()
 			return
 		end
 		local world = info.to == "World"
-		local status = "Back to the city..."
+		local status = "The street is quiet again..."
 		if world then
 			status = string.format("%s  ·  %s", Config.Difficulty(info.difficulty).name, if info.team == 1 then "solo run" else info.team .. " players")
 		end
-		screen = LoadingScreen.Create(if world then "GET READY TO RUN" else "GOOD JOB!", status)
+		screen = LoadingScreen.Create(if world then "DON'T STOP RUNNING" else "BACK TO THE CITY", status)
 		screen.gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 		pcall(function()
 			TeleportService:SetTeleportGui(screen.gui) -- stays on the screen while the new server loads

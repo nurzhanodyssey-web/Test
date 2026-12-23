@@ -89,7 +89,7 @@ local function workshop()
 			local cost = def.cost[level + 1]
 			b.Active = cost ~= nil
 			if cost then
-				set(tostring(cost), if p.gears >= cost then C.green else rgb(92, 104, 130), true)
+				set(tostring(cost), if p.gears >= cost then C.green else rgb(62, 64, 62), true)
 			else
 				set("MAX", C.gold, false)
 			end
@@ -141,7 +141,7 @@ local function goals()
 			count.Text = string.format("%s / %s", Config.FormatNumber(math.min(value, state.need)), Config.FormatNumber(state.need))
 			bar.Set(value / state.need)
 			b.Active = state.ready
-			set(string.format("+%d", state.gears), if state.ready then C.green else rgb(74, 86, 112), true)
+			set(string.format("+%d", state.gears), if state.ready then C.green else rgb(62, 64, 62), true)
 		end
 	end
 	Hud.OnProfile(function(p)
@@ -167,7 +167,7 @@ end
 -- Daily gift
 ------------------------------------------------------------------------
 local function daily()
-	local w = UI.Window(root, "DAILY GIFT", C.orange, 720, 300)
+	local w = UI.Window(root, "DAILY GIFT", C.gold, 720, 300)
 	UI.Label(w.body, "Come back every day: the gift grows. Miss a day and it starts again.", { TextColor3 = C.dim, TextSize = 14 })
 	local row = New("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 32), Size = UDim2.new(1, 0, 0, 112), Parent = w.body }, { UI.List("x", 8) })
 	local days = {}
@@ -191,7 +191,23 @@ local function daily()
 			meta("Daily")
 		end,
 	})
+	local more = UI.Button(w.body, {
+		Name = "Goals",
+		Text = "GOALS",
+		Color = C.text,
+		Ghost = true,
+		TextSize = 15,
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.fromScale(1, 1),
+		Size = UDim2.fromOffset(150, 46),
+		OnClick = function()
+			Windows.Open("Goals")
+		end,
+	})
 	Hud.OnProfile(function(p)
+		local ready = Windows.ReadyGoals(p)
+		more.Text = if ready > 0 then "GOALS  (" .. ready .. ")" else "GOALS"
+		more.TextColor3 = if ready > 0 then C.gold else C.text
 		-- the streak starts again after the last day
 		local taken = if p.dailyReady then p.dailyStreak % #Config.Daily else p.dailyStreak
 		for i, d in days do
@@ -205,7 +221,7 @@ local function daily()
 		claim.Active = p.dailyReady
 		claim.Text = if p.dailyReady then "CLAIM" else "COME BACK TOMORROW"
 		claim.TextSize = if p.dailyReady then 19 else 14
-		UI.Paint(claim, if p.dailyReady then C.orange else rgb(74, 86, 112))
+		UI.Paint(claim, if p.dailyReady then C.orange else rgb(62, 64, 62))
 	end)
 	Windows.Daily = w
 end
@@ -253,7 +269,7 @@ local function trails()
 			elseif def.vip then
 				set("VIP ONLY", C.gold, false)
 			else
-				set(tostring(def.cost), if p.gears >= def.cost then C.green else rgb(92, 104, 130), true)
+				set(tostring(def.cost), if p.gears >= def.cost then C.green else rgb(62, 64, 62), true)
 			end
 		end
 	end
@@ -305,7 +321,7 @@ local function robuxButton(parent: Instance, props, def)
 		b.Active = ready and not owned
 		icon.Visible = ready and not owned
 		b.Text = if owned then "OWNED" elseif ready then "    " .. StoreClient.Price(def) else "SOON"
-		UI.Paint(b, if owned then C.gold elseif ready then C.green else rgb(74, 86, 112))
+		UI.Paint(b, if owned then C.gold elseif ready then C.green else rgb(62, 64, 62))
 	end
 end
 Windows.RobuxButton = robuxButton
@@ -333,6 +349,18 @@ local function store()
 			table.insert(refreshers, robuxButton(f, { Name = "Robux" .. def.key, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -9), Size = UDim2.fromOffset(104, 32) }, def))
 		end
 	end
+	UI.Button(scroll, {
+		Name = "Trails",
+		Text = "TRAILS   ·   a line of light behind you, for gears",
+		Color = C.text,
+		Ghost = true,
+		TextSize = 14,
+		LayoutOrder = 0,
+		Size = UDim2.new(1, -8, 0, 40),
+		OnClick = function()
+			Windows.Open("Trails")
+		end,
+	})
 	section(1, "GAME PASSES", "bought once, yours forever", Products.Passes, 2, 104)
 	section(3, "GEARS", "for the workshop and trails", { Products.Item("Gears25"), Products.Item("Gears100"), Products.Item("Gears300") }, 3, 104)
 	section(5, "TEAM HELP", "buttons appear inside a world", { Products.Item("CoinBoost"), Products.Item("CleanZone"), Products.Item("RepairGiant") }, 3, 104)
@@ -392,7 +420,7 @@ local function settings()
 		end
 		table.insert(setters, function()
 			for k, b in steps do
-				UI.Paint(b, if k / 5 <= values[def[1]] + 0.01 then C.cyan else rgb(60, 72, 98))
+				UI.Paint(b, if k / 5 <= values[def[1]] + 0.01 then C.cyan else rgb(62, 64, 62))
 			end
 		end)
 	end
@@ -411,7 +439,7 @@ local function settings()
 	})
 	table.insert(setters, function()
 		shake.Text = if values.shake then "ON" else "OFF"
-		UI.Paint(shake, if values.shake then C.green else rgb(92, 104, 130))
+		UI.Paint(shake, if values.shake then C.green else rgb(62, 64, 62))
 	end)
 	if owner then
 		local film = card(list, 4, { Size = UDim2.new(1, 0, 0, 60) }, C.pink)

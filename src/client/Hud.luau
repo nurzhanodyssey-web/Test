@@ -34,41 +34,30 @@ end
 -- Player card: level, XP, counters
 ------------------------------------------------------------------------
 local function playerCard(mode: string)
-	local card = New("Frame", { Name = "Card", BackgroundTransparency = 1, Size = UDim2.fromOffset(240, 130), Parent = root })
-	UI.OnFit(function(_, inset)
-		card.Position = UDim2.fromOffset(16, inset + 8)
-	end)
-	New("Frame", { Name = "Shade", BackgroundColor3 = C.glass, Position = UDim2.fromOffset(22, 1), Size = UDim2.fromOffset(200, 45), Parent = card }, {
-		UI.Gradient(Color3.new(1, 1, 1), Color3.new(1, 1, 1), 0, UI.FadeRight),
+	-- left: level, name, a thin line of XP
+	local card = UI.Panel(root, { Name = "Card", Size = UDim2.fromOffset(222, 50), BackgroundTransparency = 0.38 })
+	local level = UI.Label(card, "1", { Position = UDim2.fromOffset(4, 0), Size = UDim2.new(0, 46, 1, 0), Font = UI.BLACK, TextSize = 24, TextColor3 = C.gold, TextXAlignment = Enum.TextXAlignment.Center })
+	local badgeScale = New("UIScale", { Parent = level })
+	UI.Label(card, Players.LocalPlayer.DisplayName, { Position = UDim2.fromOffset(54, 9), Size = UDim2.fromOffset(156, 18), TextSize = 15, TextTruncate = Enum.TextTruncate.AtEnd }).Name = "PlayerName"
+	local xpBar = UI.Bar(card, C.gold, { Position = UDim2.fromOffset(54, 33), Size = UDim2.fromOffset(150, 4) })
+	-- right: what the player owns
+	local purse = New("Frame", { Name = "Purse", AnchorPoint = Vector2.new(1, 0), BackgroundTransparency = 1, Size = UDim2.fromOffset(400, 40), Parent = root }, {
+		UI.List("x", 8, { HorizontalAlignment = Enum.HorizontalAlignment.Right }),
 	})
-	-- level: a tilted square with the number
-	local badge = New("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(22, 22),
-		Size = UDim2.fromOffset(31, 31),
-		Rotation = 45,
-		BackgroundColor3 = C.violet,
-		Parent = card,
-	}, { UI.Corner(7), UI.Stroke(Color3.fromRGB(226, 208, 255), 1.6, 0.1), UI.Gradient(Color3.new(1, 1, 1), Color3.fromRGB(150, 130, 200), 45) })
-	local badgeScale = New("UIScale", { Parent = badge })
-	local level = UI.Label(card, "1", { Position = UDim2.fromOffset(0, 8), Size = UDim2.fromOffset(44, 28), Font = UI.BLACK, TextSize = 17, TextXAlignment = Enum.TextXAlignment.Center })
-	UI.Stroke(C.ink, 1.5, 0.3, true).Parent = level
-	UI.Label(card, Players.LocalPlayer.DisplayName, { Position = UDim2.fromOffset(52, 3), Size = UDim2.fromOffset(170, 18), TextSize = 15, TextTruncate = Enum.TextTruncate.AtEnd }).Name = "PlayerName"
-	local xpBar = UI.Bar(card, C.violet, { Position = UDim2.fromOffset(52, 24), Size = UDim2.fromOffset(138, 5) })
-	local xpText = UI.Label(card, "", { Position = UDim2.fromOffset(52, 30), Size = UDim2.fromOffset(170, 14), TextSize = 11, TextColor3 = C.dim })
-	local y = 54
+	UI.OnFit(function(_, inset)
+		card.Position = UDim2.fromOffset(20, inset + 8)
+		purse.Position = UDim2.new(1, -16, 0, inset + 8)
+	end)
 	if mode == "World" then
-		Hud.coins = UI.Counter(card, "coin", { Name = "Coins", Position = UDim2.fromOffset(0, y) })
-		y += 37
+		Hud.coins = UI.Counter(purse, "coin", { Name = "Coins", LayoutOrder = 1 })
 	end
-	Hud.gears = UI.Counter(card, "gear", { Name = "Gears", Position = UDim2.fromOffset(0, y) })
+	Hud.gears = UI.Counter(purse, "gear", { Name = "Gears", LayoutOrder = 2 })
 	Hud.card = card
 
 	local lastLevel, lastGears = nil, nil
 	Hud.OnProfile(function(p)
 		level.Text = tostring(p.level)
 		xpBar.Set(p.xpInto / math.max(1, p.xpNeed), lastLevel == nil or p.level ~= lastLevel)
-		xpText.Text = string.format("%s / %s XP", Config.FormatNumber(p.xpInto), Config.FormatNumber(p.xpNeed))
 		Hud.gears.Set(p.gears, lastGears == nil)
 		if lastLevel and p.level > lastLevel then
 			badgeScale.Scale = 1.5
@@ -283,7 +272,7 @@ local function placeChat(mode: string)
 			window.WidthScale = 0.8
 		end
 	end)
-	for _, kind in { Enum.CoreGuiType.Backpack, if mode == "World" then Enum.CoreGuiType.PlayerList else nil } do
+	for _, kind in { Enum.CoreGuiType.Backpack, Enum.CoreGuiType.PlayerList } do
 		pcall(function()
 			game:GetService("StarterGui"):SetCoreGuiEnabled(kind, false)
 		end)

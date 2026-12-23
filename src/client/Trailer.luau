@@ -148,6 +148,10 @@ local function hunter(anim: string, x: number, z: number, from: number?)
 	end
 end
 
+local function pilotEye(): Vector3
+	return (Puppets.GiantBone("Head") * CFrame.new(0, 10, 15.5)).Position
+end
+
 ------------------------------------------------------------------------
 -- The hero: the owner's own character, moved by hand
 ------------------------------------------------------------------------
@@ -624,7 +628,7 @@ local SCENES = {
 	-- 9: sword against blades
 	{
 		seconds = 1.6,
-		text = "FIGHT THE HUNTER TOGETHER",
+		text = "CLIMB IN AND FIGHT",
 		textSeconds = 3.7,
 		color = C.red,
 		camera = {
@@ -634,11 +638,17 @@ local SCENES = {
 		start = function()
 			show(set.gate, false)
 			hunter("Swipe", 0, L.HunterBossZ, 0)
-			Puppets.Giant("Slash", 0.35)
+			Puppets.Giant("Fight")
 			stand(V(-40, 0.2, 64), V(0, 0, 90))
 			Sounds.Play("Swish")
 		end,
 		cues = {
+			{
+				0.4,
+				function()
+					Puppets.GiantPunch("R")
+				end,
+			},
 			{
 				0.62,
 				function()
@@ -679,39 +689,43 @@ local SCENES = {
 			},
 		},
 	},
-	-- 11: the players burn the red joints
+	-- 11: the same fight from inside the head
 	{
-		seconds = 1.3,
+		seconds = 1.5,
 		camera = {
-			{ 0, near(9, 2.4, -18), near(-8, 15, 20), 80 },
-			{ 1.3, near(6, 2, -14), near(-9, 15, 20), 84 },
+			{ 0, pilotEye, Puppets.HunterChest, 74 },
+			{ 1.5, pilotEye, Puppets.HunterChest, 70 },
 		},
 		start = function()
-			hunter("Stomp", 0, L.HunterBossZ, 0)
-			work.spray, work.number = 0, 0
-		end,
-		step = function(t: number)
-			stand(V(20 - t * 3, 0.2, 74), V(6, 0, 98))
-			local joint = Puppets.HunterBone("ShinL").Position
-			local out = (hero.pos - joint).Unit
-			if os.clock() > work.spray then
-				work.spray = os.clock() + 0.1
-				Effects.Spray(player, hero.character, joint + out * 2, out, hero.fx, true)
-				Effects.Burst("sparks", joint + out * 2, 5)
-			end
-			if os.clock() > work.number then
-				work.number = os.clock() + 0.24
-				Effects.Number(joint + out * 3, Config.FormatNumber(2140 + math.random(0, 900)) .. "!", C.orange, 30)
-			end
+			Puppets.Giant("Fight")
+			hunter("Stagger", 0, L.HunterBossZ, 0)
 		end,
 		cues = {
 			{
-				0.55,
+				0.1,
 				function()
-					local p = V(0, 0.4, L.HunterBossZ)
-					Effects.Ring(p, 46, 34, C.red, 1.7)
-					Effects.Burst("dust", p + V(0, 1, 0), 20)
-					Cam.Shake(0.7)
+					Puppets.GiantPunch("L")
+				end,
+			},
+			{
+				0.3,
+				function()
+					Effects.Burst("sparks", Puppets.HunterChest(), 40)
+					Cam.Shake(0.6)
+					Sounds.Play("Clang", { volume = 1.6, pitch = 0.7 })
+				end,
+			},
+			{
+				0.75,
+				function()
+					Puppets.GiantPunch("R")
+				end,
+			},
+			{
+				0.95,
+				function()
+					Effects.Explosion(Puppets.HunterChest(), 1.4)
+					Cam.Shake(0.8)
 					Sounds.Play("Boom")
 				end,
 			},

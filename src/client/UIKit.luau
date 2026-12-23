@@ -1,5 +1,5 @@
 --!nonstrict
--- Building blocks of the interface: dark glass, thin lines, drawn icons, animated buttons and bars.
+-- Building blocks of the interface: dark panels, thin lines, bone-white text and one colour: amber.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -14,23 +14,23 @@ local UI = {}
 
 local rgb = Color3.fromRGB
 local C = {
-	ink = rgb(9, 12, 21),
-	glass = rgb(15, 20, 34),
-	glass2 = rgb(27, 35, 56),
-	line = rgb(104, 132, 188),
-	text = rgb(240, 245, 255),
-	dim = rgb(150, 166, 198),
-	cyan = rgb(60, 225, 255),
-	pink = rgb(255, 78, 172),
-	gold = rgb(255, 204, 72),
-	steel = rgb(178, 202, 232),
-	green = rgb(92, 232, 148),
-	red = rgb(255, 84, 98),
-	violet = rgb(172, 124, 255),
-	orange = rgb(255, 156, 58),
+	ink = rgb(9, 10, 11),
+	glass = rgb(15, 17, 18),
+	glass2 = rgb(30, 33, 34),
+	line = rgb(122, 118, 106),
+	text = rgb(236, 230, 216),
+	dim = rgb(158, 153, 140),
+	cyan = rgb(222, 208, 176), -- neutral: bone
+	pink = rgb(222, 128, 84),
+	gold = rgb(255, 180, 92), -- the colour of the lens
+	steel = rgb(176, 178, 172),
+	green = rgb(164, 204, 128),
+	red = rgb(232, 84, 62),
+	violet = rgb(255, 180, 92),
+	orange = rgb(246, 146, 66),
 }
 UI.C = C
-UI.TITLE = Enum.Font.Michroma
+UI.TITLE = Enum.Font.GothamBlack
 UI.BLACK = Enum.Font.GothamBlack
 UI.BOLD = Enum.Font.GothamBold
 UI.TEXT = Enum.Font.GothamMedium
@@ -171,8 +171,8 @@ end
 
 function UI.Panel(parent: Instance?, props, accent: Color3?)
 	local p = New("Frame", { BackgroundColor3 = C.glass, BackgroundTransparency = 0.1 }, {
-		UI.Corner(10),
-		UI.Stroke(accent or C.line, 1.2, if accent then 0.35 else 0.6),
+		UI.Corner(12),
+		UI.Stroke(if accent then accent:Lerp(C.line, 0.6) else C.line, 1, 0.72),
 	})
 	for k, v in props or {} do
 		p[k] = v
@@ -221,7 +221,7 @@ function UI.Button(parent: Instance?, opts)
 	local color = opts.Color or C.cyan
 	local ghost = opts.Ghost
 	local scale = New("UIScale", {})
-	local stroke = UI.Stroke(if ghost then color else color:Lerp(C.ink, 0.45), if ghost then 1.4 else 1.6, if ghost then 0.25 else 0)
+	local stroke = UI.Stroke(if ghost then color else color:Lerp(C.ink, 0.45), 1, if ghost then 0.6 else 0.4)
 	local b = New("TextButton", {
 		AutoButtonColor = false,
 		BackgroundColor3 = if ghost then color:Lerp(C.ink, 0.82) else color,
@@ -234,7 +234,7 @@ function UI.Button(parent: Instance?, opts)
 		UI.Corner(opts.Radius or 8),
 		stroke,
 		scale,
-		UI.Gradient(Color3.new(1, 1, 1), if ghost then Color3.new(1, 1, 1) else rgb(196, 200, 216), 90),
+		UI.Gradient(Color3.new(1, 1, 1), if ghost then Color3.new(1, 1, 1) else rgb(228, 224, 216), 90),
 	})
 	for k, v in opts do
 		if k ~= "Text" and k ~= "Color" and k ~= "TextColor" and k ~= "TextSize" and k ~= "Font" and k ~= "Ghost" and k ~= "Sound" and k ~= "OnClick" and k ~= "Radius" then
@@ -289,12 +289,10 @@ end
 function UI.Bar(parent: Instance?, color: Color3, props)
 	local fill = New("Frame", { Name = "Fill", BackgroundColor3 = color, Size = UDim2.fromScale(0, 1) }, {
 		UI.Corner(1, true),
-		UI.Gradient(Color3.new(1, 1, 1), rgb(170, 180, 205), 90),
 	})
 	local ghost = New("Frame", { Name = "Ghost", BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.55, Size = UDim2.fromScale(0, 1) }, { UI.Corner(1, true) })
 	local back = New("Frame", { BackgroundColor3 = C.ink, BackgroundTransparency = 0.25, Size = UDim2.new(1, 0, 0, 8) }, {
 		UI.Corner(1, true),
-		UI.Stroke(color, 1, 0.65),
 		ghost,
 		fill,
 	})
@@ -323,7 +321,6 @@ function UI.Bar(parent: Instance?, color: Color3, props)
 	function bar.Color(c: Color3)
 		if fill.BackgroundColor3 ~= c then
 			fill.BackgroundColor3 = c
-			back.UIStroke.Color = c
 		end
 	end
 	bar.Set(0, true)
@@ -460,43 +457,31 @@ function UI.ToolIcon(parent: Instance?, toolId: string, size: UDim2, props)
 end
 
 ------------------------------------------------------------------------
--- Counters: a slim strip that fades out to the right. kind = "coin" | "gear"
+-- Counters: a small dark pill with an icon and a number. kind = "coin" | "gear"
 ------------------------------------------------------------------------
 function UI.Counter(parent: Instance?, kind: string, props)
 	local coin = kind == "coin"
-	local color = if coin then C.gold else C.steel
-	local f = New("Frame", { BackgroundColor3 = C.glass, Size = UDim2.fromOffset(190, 32) }, {
-		UI.Gradient(Color3.new(1, 1, 1), Color3.new(1, 1, 1), 0, UI.FadeRight),
-	})
+	local f = UI.Panel(nil, { Size = UDim2.fromOffset(if coin then 196 else 108, 40), BackgroundTransparency = 0.38 })
 	for k, v in props or {} do
 		f[k] = v
 	end
-	New("Frame", { BackgroundColor3 = color, Position = UDim2.new(0, 0, 1, -2), Size = UDim2.new(1, 0, 0, 2), Parent = f }, {
-		UI.Gradient(Color3.new(1, 1, 1), Color3.new(1, 1, 1), 0, NumberSequence.new(0, 1)),
-	})
-	local icon = if coin then UI.Coin(f, 26) else UI.Gear(f, 27)
+	local icon = if coin then UI.Coin(f, 22) else UI.Gear(f, 22, nil, C.gold)
 	icon.AnchorPoint = Vector2.new(0.5, 0.5)
-	icon.Position = UDim2.new(0, 18, 0.5, -1)
+	icon.Position = UDim2.new(0, 23, 0.5, 0)
 	local pop = New("UIScale", { Parent = icon })
 	local number = UI.Label(f, "0", {
-		Position = UDim2.fromOffset(38, 0),
-		Size = UDim2.new(0, 10, 1, -2),
+		Position = UDim2.fromOffset(42, 0),
+		Size = UDim2.new(0, 10, 1, 0),
 		AutomaticSize = Enum.AutomaticSize.X,
 		Font = UI.BLACK,
 		TextSize = 20,
-		TextColor3 = Color3.new(1, 1, 1),
 	})
-	if coin then
-		UI.Gradient(rgb(255, 244, 190), rgb(255, 184, 48), 90).Parent = number
-	else
-		UI.Gradient(rgb(244, 250, 255), rgb(140, 176, 222), 90).Parent = number
-	end
-	local extra = UI.Label(f, if coin then "" else "GEARS", {
+	local extra = UI.Label(f, "", {
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -20, 0, 0),
-		Size = UDim2.new(0, 70, 1, -2),
+		Position = UDim2.new(1, -12, 0, 0),
+		Size = UDim2.new(0, 70, 1, 0),
 		TextSize = 12,
-		TextColor3 = if coin then C.green else C.dim,
+		TextColor3 = C.green,
 		TextXAlignment = Enum.TextXAlignment.Right,
 	})
 	f.Parent = parent

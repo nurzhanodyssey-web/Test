@@ -13,7 +13,7 @@ local function r(n: number): number
 	return math.floor(n * 1000 + 0.5) / 1000
 end
 function Scene.Shape(d): number
-	return if d:IsA("WedgePart") then 3 elseif d:IsA("CornerWedgePart") then 4 elseif d:IsA("Part") then SHAPES[d.Shape.Name] or 0 else 0
+	return if d:FindFirstChildOfClass("SpecialMesh") then 1 elseif d:IsA("WedgePart") then 3 elseif d:IsA("CornerWedgePart") then 4 elseif d:IsA("Part") then SHAPES[d.Shape.Name] or 0 else 0
 end
 -- a sign painted on a part
 function Scene.Surface(d)
