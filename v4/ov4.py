@@ -466,13 +466,11 @@ def _(c):
 # ------------------------------------------------------------------ the top of the ladder
 @ov("tp_tree")
 def _(c):
-    for k, (s, w) in enumerate((("2 parents", "two"), ("4 grandparents", "four"), ("8 great-grandparents", "eight"))):
-        p = c.p(f"r{k}")
-        t = c.w(w) - 0.05
-        if p and c.t >= t:
-            z = min(1.0, max(0.35, p[3] / 130))
-            L = font("B", 78 * z).getlength(s)
-            c.text(s, min(1900 - L / 2, p[0] + 30 * z + L / 2), p[1], 78 * z, INK, "B", t, shadow=0.0, t1=c.w("Go") + 0.35)
+    W_ = (("2 parents", "two"), ("4 grandparents", "four"), ("8 great-grandparents", "eight"), ("", "Go"))   # one line on the free sky, it counts up
+    for k in range(3):
+        t, t1 = c.w(W_[k][1]) - 0.05, c.w(W_[k + 1][1]) - 0.05 + (0.45 if k == 2 else 0)
+        if t <= c.t < t1:
+            c.text(W_[k][0], W / 2, 165, 130, INK, "B", t, shadow=0.0)
     t = c.w("thousands") - 0.05
     if c.t > t:
         c.roof(0.55 * c.k(t, 0.3), 460)
