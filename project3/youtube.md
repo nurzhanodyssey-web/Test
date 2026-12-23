@@ -49,6 +49,14 @@ License texts: https://creativecommons.org/licenses/
 Edits of the BY-SA photos are shared under the same licenses. Portraits and paintings: public domain. The 3D figures of Shah Jahan, Nader Shah, Ahmad Shah, Ranjit Singh, Duleep Singh and Robert Clive are artistic impressions.
 Satellite pictures: NASA Blue Marble; © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)
 
+Thumbnail photos (cropped, recolored and combined; some are illustrations, not the actual objects or places)
+CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/):
+• "Broken Toilet Seat" by Michael Pereckas, flickr.com/photos/beigephotos/2415281070
+• "More Diamond Necklace" by Prayitno, flickr.com/photos/prayitnophotography/8126361958
+• "Taj Mahal, Agra, India" by Miltos Gikas, flickr.com/photos/aries_tottle/2450411286/
+• "Gold frame" by Carolyn Coles, flickr.com/photos/carolyncoles/502306155
+Painting: Rembrandt, The Storm on the Sea of Galilee (public domain).
+
 #heist #history #money
 ```
 
@@ -58,6 +66,7 @@ most expensive things ever stolen, biggest heists in history, golden toilet, ble
 ```
 
 ## Upload settings
+- Thumbnails (real photos, up to 3 in Test & Compare): `covers/out/v3_a_three.jpg`, `covers/out/v3_b_frame.jpg`, `covers/out/v3_c_toilet.jpg`
 - Subtitles: `final.srt`, English
 - Category: Education. Not made for kids.
 - Altered or synthetic content: the voice and the 3D scenes are synthetic; the 3D scenes are clearly animated.

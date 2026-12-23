@@ -43,7 +43,14 @@ About the stories
 • Stanislav Petrov: interview with the BBC, 2013.
 
 All people are shown as 3D figures and painted puppets: artistic impressions, not real footage.
-Earth pictures: NASA Blue Marble. Photos on the thumbnail: NASA/KSC and NASA/GSFC/Jefferson Beck. NASA does not endorse this video.
+Earth pictures: NASA Blue Marble.
+
+Thumbnail photos (cropped, recolored and combined; some are illustrations, not the actual objects or places)
+CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/):
+• "264 Lightning strike on Sears tower" by Ben Townsend, flickr.com/photos/bwtownsend/4887134484
+• "contrails 737-700" by BobMacInnes, flickr.com/photos/lonetown/387121711
+• "cristinalyn's four leaf clover." by angeladellatorre, flickr.com/photos/57593460@N05/5774349822
+Lightning: NASA/KSC. Mountains: NASA/GSFC/Jefferson Beck. NASA does not endorse this video.
 
 #history #luck #truestory
 ```
@@ -54,6 +61,7 @@ luckiest people who ever lived, luckiest people in history, vesna vulovic, highe
 ```
 
 ## Upload settings
+- Thumbnails (real photos, up to 3 in Test & Compare): `covers/out/v4_a_three.jpg`, `covers/out/v4_b_fall.jpg`, `covers/out/v4_c_strike.jpg`
 - Subtitles: `video4_en.srt`, English
 - Category: Education. Not made for kids.
 - Altered or synthetic content: the voice and the 3D scenes are synthetic; the scenes are clearly animated.
