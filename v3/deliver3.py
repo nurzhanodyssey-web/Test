@@ -37,11 +37,11 @@ if what in ("pass1", "pass2"):
     if what == "pass1":
         run(["-map", "0:v"] + v + ["-pass", "1", "-an", "-f", "null", "/dev/null"], "pass1")
     else:
-        run(["-map", "0:v", "-map", "0:a"] + v + ["-pass", "2"] + AUD + ["-movflags", "+faststart", OUT + "video3_1080p.tmp.mp4"], "pass2")
-        os.replace(OUT + "video3_1080p.tmp.mp4", OUT + "video3_1080p.mp4")
+        run(["-map", "0:v", "-map", "0:a"] + v + ["-pass", "2"] + AUD + ["-movflags", "+faststart", OUT + f"video{VID}_1080p.tmp.mp4"], "pass2")
+        os.replace(OUT + f"video{VID}_1080p.tmp.mp4", OUT + f"video{VID}_1080p.mp4")
     print(what, kb, "kbit/s")
 elif what == "720":
     run(["-map", "0:v", "-map", "0:a", "-vf", "scale=1280:720:flags=lanczos," + FIX, "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "4M", "-bufsize", "8M",
-         "-profile:v", "high"] + COL + AUD + ["-b:a", "192k", "-movflags", "+faststart", OUT + "video3_720p.tmp.mp4"], "720")
-    os.replace(OUT + "video3_720p.tmp.mp4", OUT + "video3_720p.mp4")
+         "-profile:v", "high"] + COL + AUD + ["-b:a", "192k", "-movflags", "+faststart", OUT + f"video{VID}_720p.tmp.mp4"], "720")
+    os.replace(OUT + f"video{VID}_720p.tmp.mp4", OUT + f"video{VID}_720p.mp4")
     print("720 ok")

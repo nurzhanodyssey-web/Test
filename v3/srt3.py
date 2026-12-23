@@ -17,16 +17,39 @@ def ts(x):
 
 
 W = [(w, a + s["f0"] / 24, b + s["f0"] / 24) for s in TL for w, a, b in s["words"]]
-C, cur = [], []
-for i, w in enumerate(W):
-    if cur:
-        n = len(" ".join(x[0] for x in cur)) + 1 + len(w[0])
-        gap = w[1] - cur[-1][2]
-        if n > 64 or gap > 0.9 or (re.search(r'[.!?]["”’\']?$', cur[-1][0]) and (n > 26 or gap > 0.45)) or (re.search(r"[,:;]$", cur[-1][0]) and n > 46):
-            C.append(cur)
-            cur = []
+SENT, cur = [], []
+for i, w in enumerate(W):                                                  # sentences (or pieces between long pauses)
+    if cur and (w[1] - cur[-1][2] > 0.9 or re.search(r'[.!?]["”’\']?$', cur[-1][0])):
+        SENT.append(cur)
+        cur = []
     cur.append(w)
-C.append(cur)
+SENT.append(cur)
+txt = lambda c: " ".join(x[0] for x in c)  # noqa: E731
+
+
+def fits(t):
+    return max(map(len, lines(t).split("\n"))) <= 42
+
+
+def split(S_):
+    """best cuts of one sentence: full captions, at commas and pauses, no single words left over"""
+    n = len(S_)
+    best = [(0.0, -1)] + [(1e9, -1)] * n
+    for e in range(1, n + 1):
+        for a in range(e):
+            t = txt(S_[a:e])
+            if len(t) > 84 or not fits(t):
+                continue
+            c = best[a][0] + 1.0 + ((max(0, 40 - len(t)) / 20) ** 2 if n > e or a else 0)
+            if e < n:
+                c += 0 if re.search(r"[,:;]$", S_[e - 1][0]) else 0.9 - min(0.6, 2 * max(0, S_[e][1] - S_[e - 1][2]))
+            if c < best[e][0]:
+                best[e] = (c, a)
+    o, e = [], n
+    while e > 0:
+        o.append(S_[best[e][1]:e])
+        e = best[e][1]
+    return o[::-1]
 
 
 def lines(t):
@@ -37,6 +60,14 @@ def lines(t):
     return " ".join(ws[:k]) + "\n" + " ".join(ws[k:])
 
 
+C = []
+for S_ in SENT:
+    for c in split(S_):
+        # short sentences right after each other share a caption
+        if C and len(txt(C[-1])) + len(txt(c)) < 60 and c[0][1] - C[-1][-1][2] < 0.45 and len(txt(c)) < 26 and re.search(r'[.!?]["”’\']?$', C[-1][-1][0]):
+            C[-1] = C[-1] + c
+        else:
+            C.append(c)
 out = f"{R}/{REN}/final.srt"
 with open(out, "w") as f:
     for i, c in enumerate(C, 1):
