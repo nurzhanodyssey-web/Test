@@ -121,40 +121,6 @@ function mesh(p, m, bevel = .22) {
 }
 function place(o, f) { const g = new THREE.Group(); g.matrixAutoUpdate = false; g.matrix.copy(matrix(f)); g.add(o); return g; }
 
-// ---------------------------------------------------------------- the robots
-// side 'clean' | 'dirty'; clip = { id, planes } shows only a part of the space
-function giant(data, pose, side, clip, opts = {}) {
-	const g = new THREE.Group(), at = data.giantPoses[pose];
-	data.giant.forEach((p, i) => {
-		if ((p.kind === 'fixed') !== (side === 'clean') && (p.kind === 'fixed' || p.kind === 'socket')) return;
-		if (opts.skip && opts.skip(p, i)) return;
-		const l = side === 'dirty' && p.kind === 'eye' && opts.eye ? { m: 'Neon', c: opts.eye } : p[side]; g.add(place(mesh(p, material(l.m, l.c, side, 0, clip), Math.min(.45, Math.min(...p.z) * .16)), at[i]));
-	});
-	if (side === 'dirty' && !opts.bare) for (const list of [data.dirt, data.moss]) for (const d of list) {
-		const c = list === data.moss ? d.c : opts.dirt ? pick(opts.dirt) : d.c;
-		const o = place(mesh(d, material('Grass', c, 'raw', 0, clip), .1), d.f); o.matrix.premultiply(matrix(at[d.p])); g.add(o);
-	}
-	return g;
-}
-function hunter(data, pose, tint = 1) {
-	const g = new THREE.Group();
-	data.hunter.forEach((p, i) => { const c = p.m === 'Neon' ? p.c : p.c.map(v => Math.min(255, v * tint)); g.add(place(mesh(p, material(p.m, c, 'clean'), Math.min(.4, Math.min(...p.z) * .16)), data.hunterPoses[pose][i])); });
-	return g;
-}
-function city(data, keepPart) { // instanced: thousands of parts
-	const groups = new Map(), g = new THREE.Group(), box = new THREE.BoxGeometry(1, 1, 1), cyl = new THREE.CylinderGeometry(.5, .5, 1, 24).rotateZ(Math.PI / 2), geo = [box, ballGeo, cyl, wedgeGeo];
-	for (const p of data.city) { if (keepPart && !keepPart(p)) continue; const k = [p.s, p.m === 'Neon' ? 'n' : p.m === 'Glass' ? 'g' : 'r', Math.round(p.t * 5) / 5].join('|'); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
-	for (const [k, list] of groups) {
-		const [s, kind, t] = k.split('|'), o = { transparent: +t > 0, opacity: 1 - t, depthWrite: +t === 0 };
-		const m = kind === 'n' ? new THREE.MeshBasicMaterial({ ...o, toneMapped: false }) : new THREE.MeshStandardMaterial({ ...o, roughness: kind === 'g' ? .15 : .9, metalness: kind === 'g' ? .3 : 0, map: kind === 'r' ? wall : null });
-		if (kind === 'n') m.userData.glow = true;
-		const o2 = new THREE.InstancedMesh(geo[s], m, list.length);
-		list.forEach((p, i) => { o2.setMatrixAt(i, matrix(p.f).scale(new V3(...p.z))); o2.setColorAt(i, col(p.c)); });
-		o2.castShadow = o2.receiveShadow = !o.transparent && kind !== 'n'; o2.frustumCulled = false; g.add(o2);
-	}
-	return g;
-}
-
 // ---------------------------------------------------------------- people (stand on y 0, look along -Z)
 const face = mood => texture(canvas(256, 256, g => {
 	g.fillStyle = '#1b1d26'; g.lineCap = 'round'; g.strokeStyle = '#1b1d26';
@@ -219,29 +185,6 @@ function foam(points, size, count, spread = 1) { // heaps of small balls around 
 	for (const p of points) for (let k = 0; k < count; k++) { const s = size * rnd(.35, 1.15), q = size * spread; m.makeScale(s, s, s).setPosition(p.x + rnd(-q, q), p.y + rnd(-q, q), p.z + rnd(-q, q)); o.setMatrixAt(i++, m); }
 	o.castShadow = o.receiveShadow = true; o.frustumCulled = false; return o;
 }
-// a lump of mud or moss on a surface: overlapping flat uneven balls, with drips running down
-const lumps = Array.from({ length: 5 }, () => { const g = new THREE.IcosahedronGeometry(.5, 4), p = g.attributes.position, a = [rnd(6), rnd(6), rnd(6)], v = new V3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + .13 * Math.sin(v.x * 9 + a[0]) * Math.cos(v.y * 8 + a[1]) + .1 * Math.sin(v.z * 13 + a[2] + v.x * 5); p.setXYZ(i, v.x * k, v.y * k, v.z * k); } g.computeVertexNormals(); return g; });
-const mudMats = new Map();
-function splat(at, normal, r, c, clip, drip = .5) {
-	const key = c + (clip ? clip.id : ''); if (!mudMats.has(key)) mudMats.set(key, new THREE.MeshStandardMaterial({ color: col(c), roughness: .78, map: wall, bumpMap: grime, bumpScale: .12, envMapIntensity: .5, clippingPlanes: clip ? clip.planes : [], clipShadows: !!clip }));
-	const g = new THREE.Group(); g.position.copy(at); g.quaternion.setFromUnitVectors(new V3(0, 0, 1), normal);
-	const blob = (x, y, w, h, t) => { const m = new THREE.Mesh(pick(lumps), mudMats.get(key)); m.position.set(x, y, 0); m.scale.set(w, h, t); m.rotation.z = rnd(6.28); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
-	blob(0, 0, r * 2, r * 1.7, r * .5); const n = 4 + rnd(4) | 0;
-	for (let i = 0; i < n; i++) { const a = i / n * 6.28 + rnd(.7), s = r * rnd(.55, 1.15), q = r * rnd(.6, 1); blob(Math.cos(a) * q, Math.sin(a) * q, s, s * rnd(.8, 1.1), r * rnd(.22, .42)); }
-	if (Math.abs(normal.y) < .5) for (let i = 0; i < 4; i++) if (rnd() < drip) { const x = rnd(-r, r) * .8, l = r * rnd(.8, 2.2), m = blob(x, -r * .5 - l / 2, r * rnd(.16, .3), l, r * .24); m.rotation.z = 0; const e = blob(x, -r * .5 - l, r * .34, r * .42, r * .3); e.rotation.z = 0; }
-	return g;
-}
-// throws mud at the front of a robot inside the given window
-function mud(target, box, count, size, colours, clip, avoid) {
-	const ray = new THREE.Raycaster(), g = new THREE.Group(); let made = 0;
-	for (let i = 0; i < count * 6 && made < count; i++) {
-		const x = rnd(box[0], box[1]), y = rnd(box[2], box[3]); if (avoid && avoid(x, y)) continue;
-		ray.set(new V3(x, y, 200), new V3(0, 0, -1)); const hit = ray.intersectObject(target, true)[0]; if (!hit) continue;
-		const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld); if (n.z < .25) continue;
-		g.add(splat(hit.point, n, rnd(size[0], size[1]), pick(colours), clip)); made++;
-	}
-	return g;
-}
 // the platform of a lift: rails, yellow and black stripes, a lamp. The top is at y 0.
 function platform(w, d) {
 	const g = new THREE.Group(), yellow = material('Metal', [255, 190, 30], 'clean'), dark = material('Metal', [48, 54, 68], 'clean');
@@ -249,24 +192,6 @@ function platform(w, d) {
 	box([w, .7, d], [0, -.35, 0], dark); for (const s of [-1, 1]) { box([w + .3, .5, .3], [0, -.2, s * d / 2], yellow); box([.3, .5, d], [s * w / 2, -.2, 0], yellow); }
 	for (const x of [-1, 1]) for (const z of [-1, 1]) box([.35, 3.2, .35], [x * (w / 2 - .2), 1.5, z * (d / 2 - .2)], yellow);
 	for (const y of [1.6, 3]) { for (const x of [-1, 1]) box([.26, .26, d], [x * (w / 2 - .2), y, 0], yellow); for (const z of [-1, 1]) box([w, .26, .26], [0, y, z * (d / 2 - .2)], yellow); }
-	return g;
-}
-// a jet from a to b; drop = how much it bends down; width in studs
-function jet(a, b, width = .5, drop = 0, splash = 1) {
-	const g = new THREE.Group(), mid = a.clone().lerp(b, .5); mid.y += drop;
-	const curve = new THREE.QuadraticBezierCurve3(a, mid, b), len = a.distanceTo(b), dir = b.clone().sub(a).normalize();
-	const tube = (r0, r1, m) => { const n = 60, geo = new THREE.TubeGeometry(curve, n, 1, 14, false), p = geo.attributes.position; for (let i = 0; i <= n; i++) { const c = curve.getPointAt(i / n), r = (r0 + (r1 - r0) * i / n) * (1 + .18 * Math.sin(i * 1.7) + rnd(-.08, .08)); for (let k = 0; k <= 14; k++) { const j = i * 15 + k; p.setXYZ(j, c.x + (p.getX(j) - c.x) * r, c.y + (p.getY(j) - c.y) * r, c.z + (p.getZ(j) - c.z) * r); } } geo.computeVertexNormals(); return new THREE.Mesh(geo, m); };
-	g.add(tube(width * .3, width * .95, waterMat));
-	g.add(tube(width * .55, width * 1.9, new THREE.MeshBasicMaterial({ color: col('#8fdcff'), transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })));
-	const n = Math.round(260 * splash), drops = new THREE.InstancedMesh(ballGeo, waterMat, n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new V3(0, 1, 0);
-	for (let i = 0; i < n; i++) {
-		const flying = i < n * .3, s = width * rnd(.12, .5); let p, v;
-		if (flying) { const t = rnd(.15, 1); p = curve.getPointAt(t); const w = width * (1 + t * 2.4); p.add(new V3(rnd(-w, w), rnd(-w, w), rnd(-w, w))); v = dir; }
-		else { v = new V3(rnd(-1, 1), rnd(-.75, 1.1), rnd(-1, 1)).addScaledVector(dir, -.7).normalize(); p = b.clone().addScaledVector(v, width * splash * Math.pow(rnd(), .7) * 13); }
-		q.setFromUnitVectors(up, v); m.compose(p, q, new V3(s, s * rnd(1, 2.6), s)); drops.setMatrixAt(i, m);
-	}
-	drops.frustumCulled = false; g.add(drops);
-	for (let i = 0; i < 16 * splash; i++) g.add(sprite(dot, b.clone().addScaledVector(dir, -width * rnd(1, 6)).add(new V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(width * splash * 5)), width * rnd(6, 14), '#e8f8ff', .3));
 	return g;
 }
 function lights({ sun = [-.5, .8, .6], power = 2.4, color = '#fff3dc', sky = '#bfe4ff', ground = '#8a7a6a', fill = .9, rims = [], area = 60, target = [0, 0, 0] }) {
@@ -290,14 +215,14 @@ const blacks = [0, 1, 2].map(() => new THREE.MeshBasicMaterial({ color: 0 })); /
 const black = o => blacks[o.isInstancedMesh ? (o.instanceColor ? 2 : 1) : 0];
 const blackClip = new Map();
 const copy = (w, h) => canvas(w, h, g => g.drawImage(renderer.domElement, 0, 0, w, h));
-function shoot(w, h, { glow = .8, exposure = 1 } = {}) { // one layer: picture + light of the neon parts
+function shoot(w, h, { glow = .8, exposure = 1, only = false } = {}) { // one layer: picture + light of the neon parts (only = just the light)
 	renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.toneMappingExposure = exposure;
 	renderer.render(scene, camera); const c = copy(w, h); if (!glow) return c;
 	const swapped = [];
 	scene.traverse(o => { if (!o.material) return; if (o.isSprite ? !o.material.userData.glow : false) { o.visible = false; swapped.push([o, null]); return; } if (o.material.userData.glow || !o.isMesh) return; swapped.push([o, o.material]); const planes = o.material.clippingPlanes; if (o.material.transparent) { o.visible = false; return; } if (planes && planes.length) { if (!blackClip.has(planes)) blackClip.set(planes, new THREE.MeshBasicMaterial({ color: 0, clippingPlanes: planes, side: THREE.DoubleSide })); o.material = blackClip.get(planes); } else o.material = black(o); });
 	const env = scene.environment; scene.environment = null; renderer.render(scene, camera); scene.environment = env;
 	const light = copy(w, h); for (const [o, m] of swapped) { o.visible = true; if (m) o.material = m; }
-	const g = c.getContext('2d'); g.globalCompositeOperation = 'lighter';
+	const g = c.getContext('2d'); if (only) g.clearRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
 	for (const [r, a] of [[.004, .5], [.014, .55], [.045, .6]]) { g.filter = `blur(${Math.max(1, r * w)}px)`; g.globalAlpha = a * glow; g.drawImage(light, 0, 0); }
 	g.filter = 'none'; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; return c;
 }

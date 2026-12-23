@@ -1,186 +1,121 @@
-// The pictures of the game page: await make('icon') saves build/view/icon.png and so on.
-let data;
-const DIRT = [[122, 74, 38], [104, 62, 34], [146, 92, 48], [92, 118, 46], [110, 136, 58], [84, 66, 48]];
+// The pictures of the game page and of the store: await make('icon') saves build/view/icon.png and so on.
+let data, streets;
 const show = c => { const o = document.getElementById('out'); o.innerHTML = ''; o.append(c); return c; };
-
-// sun rays from a point, for backgrounds
-function rays(g, w, h, x, y, n, a, b, alpha) {
+let W2 = 1920, H2 = 1080;
+function rays(g, w, h, x, y, n, a, b, alpha) { // sun rays from a point, for the store
 	g.save(); g.translate(x, y); g.fillStyle = a; g.globalAlpha = alpha; const R = Math.hypot(w, h);
 	for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2 + .08; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, t, t + Math.PI / n); g.closePath(); g.fill(); }
 	g.restore(); const k = g.createRadialGradient(x, y, 0, x, y, R * .62); k.addColorStop(0, b); k.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = k; g.fillRect(0, 0, w, h);
 }
 function vignette(g, w, h, a = .45, c = '6,14,44') { const k = g.createRadialGradient(w / 2, h * .48, Math.min(w, h) * .42, w / 2, h / 2, Math.hypot(w, h) * .56); k.addColorStop(0, `rgba(${c},0)`); k.addColorStop(1, `rgba(${c},${a})`); g.fillStyle = k; g.fillRect(0, 0, w, h); }
 
-// half dirty, half clean: the border is a leaning plane through (x, y)
-function halves(pose, x, y, lean, opts = {}) {
-	const n = new V3(Math.cos(lean * rad), Math.sin(lean * rad), 0), p = new V3(x, y, 0);
-	const clean = { id: 'clean' + x + lean, planes: [new THREE.Plane().setFromNormalAndCoplanarPoint(n, p)] }, dirty = { id: 'dirty' + x + lean, planes: [new THREE.Plane().setFromNormalAndCoplanarPoint(n.clone().negate(), p)] };
-	const a = giant(data, pose, 'dirty', dirty, { dirt: DIRT, ...opts }), b = giant(data, pose, 'clean', clean, opts);
-	scene.add(a, b); scene.updateMatrixWorld(true);
-	return { a, b, x: yy => x - (yy - y) * Math.tan(lean * rad) };
+const DIRT = [[104, 90, 70], [88, 75, 57], [118, 104, 83], [80, 84, 55], [106, 74, 52], [76, 68, 54], [92, 80, 62]];
+// the head of the giant, one half still under the dust; x, y, lean = the line between the halves
+function halfHead({ x = 1.5, y = 72, lean = 9, pose = 'Kneel', thick = 2, power = 1.2, shine = 1 } = {}) {
+	const c = cutAt(x, y, lean), jag = new Map(), wob = a => { const k = Math.round(a[1] / 2.4) + ',' + Math.round(a[2] / 6); if (!jag.has(k)) jag.set(k, rnd(-1.6, 1.6)); return jag.get(k); };
+	const wide = p => (p.s === 2 ? Math.max(p.z[1], p.z[2]) : Math.max(p.z[0], 1)) * .5 + .4; // half of the part along X
+	const g = titan(data, pose, { cut: { dirty: c.left, clean: c.right }, thick, power, shine, mud: '#5d4f3b', paint: (a, k) => pick(DIRT).map((v, i) => v * .72 + k[i] * .28),
+		tone: (a, p) => { const s = c.side(a); return Math.abs(s) < Math.min(wide(p), 14) && Math.abs(a[0]) < 6.4 ? 'both' : s < 0 ? 'dirty' : 'clean'; }, dust: a => c.side(a) + wob(a) < 0 });
+	// the mud on the lens ends with a ragged edge
+	const i = data.giant.findIndex(p => p.kind === 'eye'), m = matrix(data.giantPoses[pose][i]), l = [[], [], []], q = new THREE.Quaternion(), e = new THREE.Euler();
+	for (let k = 0; k < 900; k++) { const a = rnd(6.283), r = 3.1 * Math.sqrt(rnd()), p = new V3(-.62, r * Math.cos(a), r * Math.sin(a)).applyMatrix4(m), s = c.side(p.toArray()); if (s > rnd(-.5, .55)) continue; const z = rnd(.12, .5) * (rnd() < .15 ? 1.6 : 1), v = pick(DIRT); l[k % 3].push({ c: v, at: new THREE.Matrix4().compose(p, q.setFromEuler(e.set(rnd(6), rnd(6), rnd(6))), new V3(z, z, z * .7)) }); }
+	l.forEach((v, k) => g.add(many(grit[k], dusty('#ffffff'), v)));
+	scene.add(g); scene.updateMatrixWorld(true); return { g, cut: c };
 }
-// points on the front of the robot along the border
-function seam(h, y0, y1, step, wobble = .5) {
-	const ray = new THREE.Raycaster(), list = [];
-	for (let y = y0; y <= y1; y += step) { const x = h.x(y) + Math.sin(y * 1.9) * wobble; ray.set(new V3(x, y, 200), new V3(0, 0, -1)); const hit = ray.intersectObject(h.b, true)[0]; if (hit) list.push(hit.point); }
-	return list;
-}
-
-let W2 = 1920, H2 = 1080;
-const board = p => p.f[0] > -31.6 && p.f[0] < -16 && p.f[2] > 75 && p.f[2] < 90 && p.f[1] > 1.6 && !/Grass/.test(p.m); // the info screen: only its posts would be left
-const tall = p => p.f[1] + p.z[1] / 2 > 9 || Math.max(...p.z) > 60 && p.f[1] > 4 || board(p); // houses and other high things
-function floor() { const o = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: col('#9a93a0'), roughness: .9 })); o.rotation.x = -Math.PI / 2; o.position.y = -.05; o.receiveShadow = true; return o; } // under everything, for cameras that look over the edge of the map
-function sky(g, w, h, colours) { const s = g.createLinearGradient(0, 0, 0, h * .92); colours.forEach((c, i) => s.addColorStop(i / (colours.length - 1), c)); g.fillStyle = s; g.fillRect(0, 0, w, h); }
-function car(at, turn, c) { // like the cars the Hunter throws in the game
-	const g = new THREE.Group(), add = (z, p, k, m = 'Metal') => { const o = new THREE.Mesh(roundBox(...z, .3), material(m, k, 'clean')); o.position.set(...p); o.castShadow = true; g.add(o); };
-	add([6, 2, 12], [0, 0, 0], c); add([5.2, 1.9, 6], [0, 1.8, .8], c.map(v => v * .75)); add([5.4, 1.1, 5], [0, 1.9, .8], [26, 32, 46], 'Glass'); for (const x of [-1, 1]) for (const z of [-3.7, 3.7]) { const o = new THREE.Mesh(roundCylinder(1, 2.4, .2), material('Plastic', [26, 26, 32], 'clean')); o.position.set(x * 2.9, -.9, z); o.castShadow = true; g.add(o); } for (const x of [-1.9, 1.9]) add([1.2, .5, .2], [x, .1, -6], [255, 240, 190], 'Neon');
-	g.position.set(...at); g.rotation.set(...turn); scene.add(g);
-}
-function fire(x, y, z, s) { for (let i = 0; i < 26; i++) { const t = rnd(), p = new V3(x + rnd(-s, s) * .4 * (1 - t * .5), y + t * s * 1.15, z + rnd(-s, s) * .3); scene.add(sprite(dot, p, s * (1 - t * .55) * rnd(.4, .85), t < .3 ? '#ffe27a' : t < .65 ? '#ff8a2c' : '#e8421c', .5, true)); } for (let i = 0; i < 9; i++) scene.add(sprite(dot, new V3(x + rnd(-s, s) * .5, y + s * rnd(.8, 1.9), z + 1), s * rnd(.6, 1.1), '#3a2c34', .35)); }
-// lines that rush towards a point
-function speed(g, w, h, x, y) { g.save(); g.translate(x, y); for (let i = 0; i < 110; i++) { const a = rnd(6.28), r = Math.hypot(w, h) * rnd(.36, .62), l = w * rnd(.05, .2), t = w * rnd(.0004, .0016); g.globalAlpha = rnd(.12, .5); g.fillStyle = '#fff'; g.save(); g.rotate(a); g.beginPath(); g.moveTo(r, 0); g.lineTo(r + l, -t); g.lineTo(r + l, t); g.fill(); g.restore(); } g.restore(); }
-
+// the page is for everybody: the Janitor's mask without the black streaks and the stitches, the Mother in rust and not in red
+const calm = p => p.bone === 'Head' && p.m === 'SmoothPlastic' && (p.s === 2 && p.z[1] < .19 || p.s === 0 && p.z[0] < .13);
+const rust = ([r, g, b]) => r > 150 ? [r, g, b] : [r, Math.max(g, r * .68), Math.max(b, r * .44)];
 const pictures = {
-	icon() {
-		const w = 1024, h = 1024; reset();
-		scene.environment = reflections('#2f8dff', '#f4fbff', '#3a4c7c', [[-60, 70, 70, 60, 5], [90, 10, 50, 40, 2.4], [0, 120, 0, 80, 3]]);
-		scene.add(lights({ sun: [-.45, .8, .85], power: 2, fill: .62, area: 42, target: [0, 105, 0], rims: [[[.9, .35, -.7], '#6fe3ff', 3], [[-.9, .3, -.6], '#ff9a5c', 1.8]] }));
-		const g = halves('Stand', 1.4, 108, 8, { skip: p => p.kind === 'socket', bare: true, eye: [205, 38, 24] });
-		const clip = { id: 'mud', planes: [new THREE.Plane(new V3(-Math.cos(8 * rad), -Math.sin(8 * rad), 0), 1.4 * Math.cos(8 * rad) + 108 * Math.sin(8 * rad))] };
-		scene.add(mud(g.a, [-15, 0, 96, 119], 26, [.45, 1.35], DIRT, clip, (x, y) => x > -7.5 && x < -1 && y > 106.5 && y < 110));
-		const line = seam(g, 95, 122, .4, .35);
-		scene.add(foam(line, .5, 9, 1.1), foam(line.filter((p, i) => i % 3 === 0), .95, 5, 1.2));
-		// the cleaner on a lift
-		const lift = platform(9, 7); lift.scale.setScalar(1.25); lift.position.set(-11.6, 94.4, 17); lift.rotation.y = .16; scene.add(lift);
-		const man = person(data, { at: [-12, 94.4, 17], scale: 1.9, yaw: -114, face: 'grin', shirt: [30, 120, 255], pants: [40, 52, 100], tank: [255, 110, 40], tool: 'Washer', toolScale: 1.15, pose: { body: [0, 0, 5], head: [8, -62, 0], armR: [94, 30, 0], armL: [84, -24, 0], legL: [22, 0, -6], legR: [-16, 0, 6], kneeL: [-14, 0, 0] } });
-		scene.add(man); scene.updateMatrixWorld(true);
-		const hit = line.reduce((p, q) => Math.abs(q.y - 106) < Math.abs(p.y - 106) ? q : p);
-		scene.add(jet(man.userData.tip(), hit.clone().add(new V3(-.4, 0, .5)), .62, .8, 1.25), foam([hit], 1.1, 26, 1.7));
-		for (const [x, y, z, k] of [[8.4, 113.2, 9, 5.5], [5.6, 103.4, 11, 3.2], [12.5, 106, 6, 3], [6.2, 117.5, 8, 2.6]]) scene.add(sprite(star, new V3(x, y, z), k, '#ffffff', 1, true));
-		aim([-9.4, 101.5, 60], [-1.9, 106.1, 0], 31, -4);
-		for (let i = 0, n = 0; i < 90 && n < 17; i++) { // bubbles, but not over the faces
-			const p = new V3(rnd(-26, 18), rnd(88, 126), rnd(8, 26)), [x, y] = screen(p); if (x < .04 || x > .96 || y < .04 || y > .95 || (x < .5 && y > .36 && y < .86) || (x > .28 && x < .92 && y > .2 && y < .95)) continue;
-			n++; scene.add(sprite(bubbleMap, p, rnd(.9, 3), '#ffffff', .95));
-		}
-		const front = shoot(w, h, { glow: .8, exposure: .95 });
-		return canvas(w, h, k => {
-			const s = k.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#0a55e8'); s.addColorStop(.5, '#1fa8ff'); s.addColorStop(1, '#a6f1ff'); k.fillStyle = s; k.fillRect(0, 0, w, h);
-			rays(k, w, h, w * .56, h * .42, 18, '#ffffff', 'rgba(255,255,255,.9)', .17);
-			k.drawImage(front, 0, 0); vignette(k, w, h, .4);
+	fight() { // the clean giant is awake: the moment before the first blow
+		const w = W2, h = H2, u = w / 1920, Z = 60; reset(); fogOf('#52605a', .0034); air('#a3b3ad', '#66726d', '#15110f', .5, '#1b1412', [[80, 60, 60, 70, 2.4], [-70, 50, 30, 40, .9]]);
+		scene.add(town(clear(data.city, [4, Z + 30], 70), { neon: .8, dim: .8, dry: .7 }));
+		const hero = titan(data, 'Laser', { power: 1.05 }); hero.position.set(-50, 0, Z - 40); hero.rotation.y = 50 * rad; scene.add(hero); hero.updateMatrixWorld(true);
+		const foe = monster(data, 'Janitor', 'SwipeA', { skip: calm, tint: 1.15 }); foe.scale.setScalar(2.4); foe.position.set(57, 0, Z - 54); foe.rotation.y = -44 * rad; scene.add(foe);
+		torch('#fbf4e6', 4.8, [30, 150, Z + 190], [-46, 60, Z - 34], 22, 600, .8); torch('#94c4d2', 4.8, [-150, 190, Z - 190], [-30, 50, Z - 34], 30, 700); torch([255, 158, 92], 4.2, [190, 100, Z - 130], [60, 70, Z - 54], 14, 600, 1); torch('#e6ebe4', 2.8, [-10, 80, Z + 90], [50, 70, Z - 50], 18, 400, 1); torch('#94c4d2', 3, [70, 190, Z - 220], [56, 60, Z - 54], 18, 700, 1);
+		const lens = new V3(...data.giantPoses.Laser[data.giant.findIndex(p => p.kind === 'eye')].slice(0, 3)).applyMatrix4(hero.matrixWorld), out = lens.clone().add(new V3(3, 0, 3)); lamp(AMBER, 2.6, [lens.x + 6, lens.y, lens.z + 6], 44); scene.add(sprite(dot, out, 38, '#ff9a34', .36, true), sprite(star, out, 32, '#ffd9a0', .75, true));
+		mist(18, [-110, 120, 2, 20, Z - 60, Z + 50], 80, '#8fa099', .08); motes(80, [-60, 80, 4, 90, Z - 20, Z + 70], '#ffd2a0', .4);
+		const S = { head: [38, 0, 0], legL: [4, 0, -3], legR: [-4, 0, 3], armR: [16, 0, 8], armL: [6, 0, -8] }; scene.add(worker(data, { at: [4, .4, Z + 32], yaw: 6, pose: S, broom: 'R', hold: [-10, 0, 0] })); torch('#dfeaea', 2.4, [-16, 26, Z + 64], [4, 3, Z + 32], 14, 200, 1);
+		aim([4, 6, Z + 64], [4, 51, Z - 40], 70); const front = layer(w, h, { exposure: 1.4, radius: 5, glow: .55 });
+		return canvas(w, h, g => {
+			sky(g, w, h, ['#1d2523', '#4a5651', '#6a7872', '#3a4340'], { x: .5, y: .5, r: .38, a: .55, clouds: .16 }); g.drawImage(front, 0, 0); shade(g, w, h, .72);
+			title(g, 'FIGHT', w * .5, 616 * u, 118 * u, { space: 3 * u, align: 'center', wear: .3 }); title(g, 'BACK', w * .5, 722 * u, 118 * u, { space: 3 * u, align: 'center', c: AMBER, wear: .3 }); grain(g, w, h, 5);
 		});
 	},
-
-	// the whole team washes the giant
-	clean() {
-		const w = W2, h = H2; reset();
-		scene.environment = reflections('#3f97ff', '#f6f8ff', '#8a7f74', [[-90, 90, 90, 80, 4], [120, 30, 60, 50, 2]]);
-		const sunny = () => lights({ sun: [-.55, .75, .8], power: 2.3, fill: .8, area: 95, target: [0, 32, 40], rims: [[[.9, .4, -.7], '#8fe6ff', 2], [[-.8, .3, -.8], '#ffb070', 1]] });
-		aim([-9, 4.4, 123], [5, 42.5, 0], 51, -2);
-		// far away: soft
-		scene.fog = new THREE.FogExp2(col('#cfe6ff'), .0028); scene.add(sunny(), city(data, p => p.f[2] < 60 && tall(p)));
-		const back = shoot(w, h, { glow: .5 });
-		reset(); scene.environment = reflections('#3f97ff', '#f6f8ff', '#8a7f74', [[-90, 90, 90, 80, 4], [120, 30, 60, 50, 2]]); scene.add(sunny(), city(data, p => p.f[2] < 150 && !tall(p)));
-		const lean = 5, g = halves('Kneel', 1, 50, lean, { skip: p => p.kind === 'socket', bare: true, eye: [205, 38, 24] });
-		const clip = { id: 'mud', planes: [new THREE.Plane(new V3(-Math.cos(lean * rad), -Math.sin(lean * rad), 0), Math.cos(lean * rad) + 50 * Math.sin(lean * rad))] };
-		scene.add(mud(g.a, [-44, 0, 3, 92], 58, [1.3, 3.6], DIRT, clip, (x, y) => x > -6 && y > 74 && y < 80));
-		const line = seam(g, 3, 96, 1, .8); scene.add(foam(line, 1.3, 9, 1.1), foam(line.filter((p, i) => i % 3 === 0), 2.4, 5, 1.2));
-		const near = y => line.reduce((p, q) => Math.abs(q.y - y) < Math.abs(p.y - y) ? q : p);
-		// people: two in front, one on a lift, one on the shoulder
-		const crew = [
-			{ at: [-22, 0, 97], scale: 1.45, yaw: -34, face: 'grin', shirt: [30, 120, 255], pants: [40, 52, 100], tank: [255, 110, 40], tool: 'Washer', toolScale: 1.2, pose: { head: [4, 88, 0], body: [-6, 0, 0], armR: [118, 6, 0], armL: [102, -34, 0], legL: [26, 0, -8], legR: [-20, 0, 8], kneeL: [-20, 0, 0] }, to: 34, w: .75 },
-			{ at: [9.4, 0, 97], scale: 1.45, yaw: 178, face: 'grin', shirt: [255, 84, 120], pants: [88, 60, 150], hat: null, hair: [120, 62, 32], bun: true, tool: 'Sponge', hand: -1, toolScale: 1.7, pose: { head: [4, 10, 4], armL: [158, 0, -26], armR: [20, 0, 34], legL: [6, 0, -8], legR: [-6, 0, 8] } },
-			{ at: [47, 41, 40], scale: 1.8, yaw: 66, face: 'grin', shirt: [70, 200, 110], pants: [52, 70, 60], hat: [255, 120, 40], tool: 'Hose', toolScale: 1.5, pose: { head: [0, 60, 0], armR: [96, 0, 0], armL: [84, -30, 0], legL: [14, 0, -6], legR: [-12, 0, 6] }, to: 58, w: .9, lift: true },
-		];
-		for (const c of crew) {
-			const m = person(data, c); scene.add(m); scene.updateMatrixWorld(true);
-			if (c.lift) { const l = platform(10, 8); l.scale.setScalar(1.35); l.position.set(...c.at); scene.add(l); const pole = new THREE.Mesh(roundBox(1.6, c.at[1], 1.6, .2), material('Metal', [255, 190, 30], 'clean')); pole.position.set(c.at[0] + 7.4, c.at[1] / 2, c.at[2]); pole.castShadow = true; scene.add(pole); }
-			if (c.to) { const p = near(c.to); scene.add(jet(m.userData.tip(), p, c.w, 3, 1.3), foam([p], 2, 24, 1.8)); }
-		}
-		for (const [x, y, z, k] of [[14, 66, 22, 15], [24, 40, 26, 9], [12, 84, 22, 8], [31, 58, 30, 8]]) scene.add(sprite(star, new V3(x, y, z), k, '#ffffff', 1, true));
-		for (let i = 0, n = 0; i < 160 && n < 24; i++) { const p = new V3(rnd(-50, 50), rnd(4, 90), rnd(40, 108)), [x, y] = screen(p); if (x < .03 || x > .97 || y < .05 || y > .95 || (x > .3 && x < .7)) continue; n++; scene.add(sprite(bubbleMap, p, rnd(1.2, 3.6), '#ffffff', .95)); }
-		const front = shoot(w, h, { glow: .75, exposure: .97 });
-		return canvas(w, h, k => {
-			sky(k, w, h, ['#1a74ec', '#58b6ff', '#cfeeff', '#fff3dc']); rays(k, w, h, w * .56, h * .3, 20, '#ffffff', 'rgba(255,255,255,.75)', .12);
-			k.filter = `blur(${w * .0016}px)`; k.drawImage(back, 0, 0); k.filter = 'none'; k.drawImage(front, 0, 0); vignette(k, w, h, .35);
-			lettering(k, 'CLEAN THE', w * .036, h * .16, h * .125, { align: 'left', tilt: -3 });
-			lettering(k, 'ROBOT!', w * .034, h * .335, h * .2, { align: 'left', tilt: -3, fill: ['#fffbe0', '#ffe14a', '#ff9a1f'], ink: '#5a1a08' });
+	friends() { // the street of the lobby and the giant that sleeps at its end
+		const w = W2, h = H2, u = w / 1920; reset(); fogOf('#5b6a64', .0050); air('#9fb0aa', '#5b6762', '#15130f', .5, '#1b1814', [[60, 60, 60, 60, 1.8], [-70, 50, 30, 40, .9]]);
+		scene.add(town(clear(rowsOf(streets), [0, 62], 14), { neon: .85, dim: .9 }));
+		torch('#cfe6e8', 6.5, [50, 190, -250], [0, 10, -30], 36, 700, .9); torch('#ffe9c8', 2.8, [-20, 24, 78], [0, 3, 40], 28, 160, .9); torch('#d8e6e2', 1.6, [0, 60, 30], [0, 70, -110], 24, 400, 1); lamp(AMBER, 2.4, [0, 58, -84], 60);
+		const S = [{ head: [18, 0, 0], legL: [4, 0, -3], legR: [-4, 0, 3], armR: [14, 0, 8], armL: [6, 0, -8] }, { head: [18, 14, 0], legL: [-4, 0, -4], legR: [4, 0, 4], armR: [6, 0, 8], armL: [150, 0, -14] }];
+		scene.add(worker(data, { at: [-6.6, 0, 41], yaw: -4, pose: S[0], broom: 'R', hold: [-10, 0, 0] }), worker(data, { at: [-1.6, 0, 39], yaw: 4, hat: [226, 220, 204], pose: S[1], broom: 'L' }), worker(data, { at: [3.6, 0, 40], yaw: 2, hat: [92, 132, 140], pose: S[0], broom: 'R', hold: [-8, 0, 0] }), worker(data, { at: [8.6, 0, 42], yaw: 8, hat: [196, 92, 62], pose: { ...S[0], armR: [30, 0, 10] } }));
+		mist(16, [-30, 30, 0, 8, -90, 20], 40, '#9fb0a8', .09); motes(70, [-24, 24, 1, 26, 10, 56], '#ffd2a0', .14);
+		aim([0, 5.6, 64], [0, 21.5, -20], 54); const front = layer(w, h, { exposure: 1.4, radius: 2.4, glow: .65 });
+		return canvas(w, h, g => {
+			sky(g, w, h, ['#27322f', '#5c6b65', '#73827b', '#2c3532'], { x: .5, y: .26, r: .4, a: .6, clouds: .14 }); g.drawImage(front, 0, 0); shade(g, w, h, .74);
+			title(g, '1–4 PLAYERS', 88 * u, 190 * u, 112 * u, { space: 3 * u }); title(g, 'BRING YOUR CREW', 92 * u, 256 * u, 48 * u, { space: 3 * u, c: AMBER, wear: 0 }); grain(g, w, h, 5);
 		});
 	},
-
-	// the chase: run or be scrap
-	run() {
-		const w = W2, h = H2; reset(); const Z = 300;
-		const light = () => { scene.environment = reflections('#3a2a6a', '#ffb27a', '#3a2c3c', [[-60, 40, -90, 70, 4], [90, 30, 40, 40, 1.4]]); scene.fog = new THREE.FogExp2(col('#ff9a6a'), .0042); scene.add(lights({ sun: [-.7, .55, -.5], power: 2.4, color: '#ffc890', sky: '#b49cff', ground: '#6a4a44', fill: .95, area: 70, target: [0, 10, Z + 50], rims: [[[.6, .5, -.9], '#ffd9b0', 1.5], [[0, .3, 1], '#ff4a3c', 2.2]] })); };
-		light(); aim([-7, 3.2, Z], [2.5, 19, Z + 62], 58, 5);
-		scene.add(city(data, p => p.f[2] > Z - 20)); const street = shoot(w, h, { glow: .7 }); reset(); light();
-		scene.add(city(data, p => p.f[2] > Z - 20 && p.f[1] < 3 && !tall(p)));
-		const beast = hunter(data, 'Roar', .62); beast.position.set(4, 0, Z + 74); beast.rotation.y = Math.PI; scene.add(beast);
-		const crew = [
-			{ at: [-9.5, .6, Z + 15.5], yaw: 14, face: 'scared', shirt: [30, 120, 255], pants: [40, 52, 100], tool: 'Mop', pose: { body: [-14, 0, -4], head: [10, -8, 6], armR: [118, 0, -34], armL: [-60, 0, -14], legL: [62, 0, 0], kneeL: [-70, 0, 0], legR: [-42, 0, 0], kneeR: [-46, 0, 0] } },
-			{ at: [1.2, 1.2, Z + 19], yaw: -8, face: 'scared', shirt: [255, 84, 120], pants: [88, 60, 150], hat: null, hair: [120, 62, 32], bun: true, pose: { body: [-16, 0, 5], head: [12, 10, -6], armR: [160, 0, 28], armL: [165, 0, -28], legL: [-46, 0, 0], kneeL: [-60, 0, 0], legR: [66, 0, 0], kneeR: [-64, 0, 0] } },
-			{ at: [9.6, .4, Z + 25], yaw: -22, face: 'scared', shirt: [70, 200, 110], pants: [52, 70, 60], hat: [255, 120, 40], tool: 'Sponge', toolScale: 1.3, pose: { body: [-16, 0, 0], head: [8, 16, 0], armR: [-50, 0, 14], armL: [80, 0, -14], legL: [58, 0, 0], kneeL: [-66, 0, 0], legR: [-40, 0, 0], kneeR: [-50, 0, 0] } },
-		];
-		for (const c of crew) scene.add(person(data, { scale: 1.15, ...c }));
-		car([-17, 17, Z + 42], [.5, .6, .9], [240, 176, 40]); car([21, 24, Z + 56], [-.7, 1.2, -.5], [70, 150, 230]); car([-23, 2.6, Z + 60], [.1, .5, 2.7], [200, 60, 60]);
-		for (const [x, y, z, s] of [[-17, 17, Z + 43, 9], [21, 24, Z + 57, 9], [-23, 5, Z + 61, 13]]) fire(x, y, z, s);
-		scene.updateMatrixWorld(true); beast.traverse(o => { if (o.isMesh && o.material.userData.glow && o.scale.x < 9) { const p = new THREE.Box3().setFromObject(o), c = p.getCenter(new V3()); if (c.y > 44) scene.add(sprite(dot, c.add(new V3(0, 0, -4)), 11, '#ff3020', .55, true)); } });
-		const front = shoot(w, h, { glow: 1.1, exposure: 1.02 });
-		return canvas(w, h, k => {
-			sky(k, w, h, ['#251a5a', '#7a3f8c', '#ff7d5a', '#ffd08a']); k.filter = `blur(${w * .0015}px)`; k.drawImage(street, 0, 0); k.filter = 'none';
-			const r = k.createRadialGradient(w * .55, h * .3, 0, w * .55, h * .3, w * .4); r.addColorStop(0, 'rgba(255,90,50,.55)'); r.addColorStop(1, 'rgba(255,60,40,0)'); k.fillStyle = r; k.fillRect(0, 0, w, h);
-			k.drawImage(front, 0, 0); speed(k, w, h, w * .55, h * .34); vignette(k, w, h, .55, '30,4,20');
-			lettering(k, 'RUN!', w * .035, h * .3 + h * .022, h * .3, { align: 'left', tilt: -7, fill: ['#fff6c8', '#ffd23c', '#ff5a1f'], ink: '#4a0612' });
+	three() { // who comes tonight: the three monsters, one for every level
+		const w = W2, h = H2, u = w / 1920; reset(); fogOf('#55635e', .0056); air('#7f918c', '#4b5752', '#0d0c0b', .34, '#141210', [[0, 60, 90, 60, 1.2]]);
+		scene.add(town(clear(data.city, [0, 40], 86).filter(d => d.f[2] < 100 || d.f[1] < .8), { neon: .5, dim: .7, dry: .7 }));
+		const put = (id, pose, x, z, k, yaw, how) => { const m = monster(data, id, pose, how); m.scale.setScalar(k); m.position.set(x, 0, z); m.rotation.y = yaw * rad; scene.add(m); return m; };
+		put('Mother', 'Stand', -43, -10, 1.1, 20, { paint: rust }); put('Lamplighter', 'Stand', 0, -14, 1.16, 0); put('Janitor', 'Stand', 43, -10, 1.14, -18, { skip: calm });
+		torch('#a9cfd6', 6.5, [-40, 120, -190], [0, 10, 10], 40, 700, .9); lamp([255, 176, 104], 4, [-42, 10, -2], 21); lamp(AMBER, 3.4, [0, 46.5, -4], 70); torch('#e6ebe4', 1.5, [20, 60, 60], [43, 34, -10], 9, 200, 1); torch('#e6ebe4', 1.6, [-20, 60, 60], [-43, 36, -10], 8, 200, 1);
+		shaft([0, 47, -11], [0, 0, 8], 26, '#ffb45c', .075, 1);
+		const S = { head: [26, 0, 0], legL: [4, 0, -3], legR: [-4, 0, 3], armR: [14, 0, 8], armL: [6, 0, -8] }; scene.add(worker(data, { at: [-8, .4, 41], yaw: -6, pose: S, broom: 'R', hold: [-10, 0, 0] })); torch('#dfeaea', 2.2, [-30, 24, 74], [-8, 3, 41], 14, 200, 1);
+		mist(16, [-80, 80, 0, 10, -40, 30], 50, '#8fa099', .09); motes(70, [-60, 60, 2, 60, 0, 50], '#ffd2a0', .25);
+		aim([0, 5, 72], [0, 23.6, -10], 45); const front = layer(w, h, { exposure: 1.72, radius: 3, glow: .6 });
+		return canvas(w, h, g => {
+			sky(g, w, h, ['#1f2927', '#51605a', '#687771', '#2c3532'], { x: .5, y: .42, r: .46, a: .55, clouds: .14 }); g.drawImage(front, 0, 0); shade(g, w, h, .74);
+			const at = v => screen(new V3(...v))[0] * w; for (const [name, level, c, x] of [['RUST MOTHER', 'NORMAL', BONE, -43], ['THE LAMPLIGHTER', 'HARD', AMBER, 2], ['THE JANITOR', 'NIGHTMARE', '#e8543e', 43]]) { title(g, name, at([x, 8, -10]), 814 * u, 47 * u, { align: 'center', space: 2 * u, wear: 0 }); title(g, level, at([x, 8, -10]), 864 * u, 34 * u, { align: 'center', space: 7 * u, c, wear: 0 }); }
+			grain(g, w, h, 5);
 		});
 	},
-
-	// four friends in front of the clean giant
-	friends() {
-		const w = W2, h = H2; reset();
-		const light = () => { scene.environment = reflections('#3f97ff', '#f6f8ff', '#8a7f74', [[-90, 90, 90, 80, 4], [120, 30, 60, 50, 2]]); scene.fog = new THREE.FogExp2(col('#cfe6ff'), .0026); scene.add(lights({ sun: [-.5, .7, .9], power: 2.3, fill: .85, area: 80, target: [0, 32, 50], rims: [[[.9, .4, -.7], '#8fe6ff', 2], [[-.8, .3, -.8], '#ffd070', 1.4]] })); };
-		light(); aim([1, 3.6, 154], [1, 47, 0], 57, 0); scene.add(city(data, p => p.f[2] < 60 && tall(p))); const back = shoot(w, h, { glow: .5 }); reset(); light();
-		scene.add(city(data, p => p.f[2] < 108 && !tall(p)), floor(), giant(data, 'Stand', 'clean', null, { skip: p => p.kind === 'socket' }));
-		const base = { armR: [20, 0, 14], armL: [20, 0, -14], legL: [6, 0, -7], legR: [-6, 0, 7] };
-		const crew = [
-			{ at: [-15.6, 0, 124], yaw: 170, face: 'smile', shirt: [70, 200, 110], pants: [52, 70, 60], hat: [255, 120, 40], tool: 'Hose', toolScale: 1.3, pose: { ...base, head: [2, -6, 5], armR: [128, 0, 24], armL: [14, 0, -30] } },
-			{ at: [-5.2, 0, 127], yaw: 176, face: 'grin', shirt: [30, 120, 255], pants: [40, 52, 100], tank: [255, 110, 40], tool: 'Washer', toolScale: 1.2, pose: { ...base, head: [4, -4, -4], armR: [150, 0, 20], armL: [30, 0, -34] } },
-			{ at: [6.6, 0, 127], yaw: 184, face: 'grin', shirt: [255, 84, 120], pants: [88, 60, 150], hat: null, hair: [120, 62, 32], bun: true, tool: 'Sponge', toolScale: 1.7, pose: { ...base, head: [4, 6, 5], armR: [158, 0, 20], armL: [160, 0, -22] } },
-			{ at: [17, 0, 124], yaw: 190, face: 'smile', shirt: [255, 196, 50], pants: [60, 60, 74], hat: [235, 60, 60], skin: [172, 116, 80], tool: 'Mop', toolScale: 1.25, pose: { ...base, head: [2, 8, -4], armR: [152, 0, 26], armL: [30, 0, -34] } },
-		];
-		for (const c of crew) scene.add(person(data, { scale: 1.3, ...c }));
-		for (const [x, y, z, k] of [[-13, 92, 22, 12], [17, 70, 26, 14], [-20, 58, 24, 9], [10, 104, 20, 9]]) scene.add(sprite(star, new V3(x, y, z), k, '#ffffff', 1, true));
-		const paper = [[255, 90, 120], [255, 206, 60], [80, 220, 140], [90, 190, 255], [190, 120, 255]];
-		for (let i = 0; i < 150; i++) { const o = new THREE.Mesh(new THREE.PlaneGeometry(.9, .55), new THREE.MeshBasicMaterial({ color: col(pick(paper)), side: THREE.DoubleSide, toneMapped: false })); o.position.set(rnd(-46, 46), rnd(3, 78), rnd(60, 128)); o.rotation.set(rnd(6), rnd(6), rnd(6)); scene.add(o); }
-		const front = shoot(w, h, { glow: .75, exposure: .97 });
-		return canvas(w, h, k => {
-			sky(k, w, h, ['#1a74ec', '#58b6ff', '#cfeeff', '#fff3dc']); rays(k, w, h, w * .5, h * .3, 22, '#ffffff', 'rgba(255,255,255,.8)', .14);
-			k.filter = `blur(${w * .0016}px)`; k.drawImage(back, 0, 0); k.filter = 'none'; k.drawImage(front, 0, 0); vignette(k, w, h, .35);
-			lettering(k, 'PLAY WITH', w * .028, h * .17, h * .13, { align: 'left', tilt: -3 });
-			lettering(k, 'FRIENDS!', w * .026, h * .335, h * .175, { align: 'left', tilt: -3, fill: ['#fffbe0', '#ffe14a', '#ff9a1f'], ink: '#5a1a08' });
-			lettering(k, '1-4', w * .885, h * .2, h * .19, { fill: ['#ffffff', '#b8ffcf', '#2fd673'], ink: '#0b4a2a' }); lettering(k, 'PLAYERS', w * .885, h * .29, h * .075, { fill: ['#ffffff', '#b8ffcf', '#2fd673'], ink: '#0b4a2a' });
+	run() { // the street, the crew and what is behind them
+		const w = W2, h = H2, u = w / 1920, Z = 300; reset(); fogOf('#56645f', .0064); air('#6f807b', '#44504c', '#0d0c0b', .36, '#141210', [[0, 60, 90, 60, 1.4], [-80, 40, -20, 40, .8]]);
+		scene.add(town(clear(data.city, [0, Z + 8], 16).filter(d => !(d.s === 1 && d.m === 'Neon' && Math.abs(d.f[0]) < 5 && d.f[2] < Z + 80)), { neon: .8, dim: .75, dry: .6 })); // no lamp of the garland in front of her
+		const mum = monster(data, 'Mother', 'Run2', { paint: rust }); mum.scale.setScalar(1.16); mum.position.set(1, 0, Z + 88); mum.rotation.y = Math.PI; scene.add(mum);
+		torch('#b4d6dc', 7, [0, 86, Z + 250], [0, 10, Z + 40], 40, 700, .9); lamp([255, 176, 104], 5, [1, 9, Z + 80], 22); torch('#e6ebe4', 2.6, [0, 30, Z + 20], [1, 41, Z + 82], 7, 200, 1);
+		torch('#ffe9c8', 3.2, [-14, 22, Z - 26], [0, 3, Z + 12], 34, 160, .9);
+		const R1 = { lift: .3, body: [-12, 0, 2], head: [10, 0, 0], armL: [158, 0, -18], armR: [170, 0, 16], legL: [62, 0, 0], kneeL: [-46, 0, 0], legR: [-30, 0, 0], kneeR: [-66, 0, 0] }, R2 = { lift: .1, body: [-20, 8, 0], head: [14, 0, 0], armL: [74, 0, -8], armR: [-58, 0, 10], legL: [-38, 0, 0], kneeL: [-56, 0, 0], legR: [60, 0, 0], kneeR: [-44, 0, 0] };
+		scene.add(worker(data, { at: [-6.2, 0, Z + 6.4], yaw: 8, face: 'scared', pose: R1, broom: 'L' }), worker(data, { at: [6.6, 0, Z + 9.5], yaw: -8, face: 'scared', hat: [226, 220, 204], skin: [150, 104, 76], pose: R2 }),
+			worker(data, { at: [-3.6, 0, Z + 27], yaw: 6, face: 'scared', hat: [92, 132, 140], pose: R2 }), worker(data, { at: [2.4, 0, Z + 22], yaw: -4, face: 'scared', hat: [196, 92, 62], skin: [240, 200, 168], pose: { ...R1, armL: [80, 0, -10], armR: [-40, 0, 10] } }));
+		mist(14, [-22, 22, 0, 8, Z + 30, Z + 110], 40, '#8fa09a', .1); motes(60, [-20, 20, 1, 24, Z - 2, Z + 40], '#ffd2a0', .12);
+		aim([0, 4.2, Z - 9], [0, 12.6, Z + 40], 52); const front = layer(w, h, { exposure: 1.3, radius: 2.4, glow: .75 });
+		return canvas(w, h, g => {
+			sky(g, w, h, ['#1f2927', '#53625c', '#6a7a74', '#2c3532'], { x: .5, y: .34, r: .4, a: .6, clouds: .12 }); g.drawImage(front, 0, 0); shade(g, w, h, .8);
+			title(g, 'RUN', 88 * u, 238 * u, 210 * u, { space: 4 * u }); title(g, "DON'T LOOK BACK", 94 * u, 312 * u, 52 * u, { space: 3 * u, c: AMBER, wear: 0 }); grain(g, w, h, 5);
 		});
 	},
-
-	// the giant against the Hunter
-	fight() {
-		const w = W2, h = H2; reset();
-		const light = () => { scene.environment = reflections('#2a3f8c', '#ffd2a8', '#4a3f4c', [[-90, 60, 40, 70, 4], [60, 60, -90, 50, 2]]); scene.fog = new THREE.FogExp2(col('#ffc79a'), .0019); scene.add(lights({ sun: [-.8, .6, -.1], power: 2.5, color: '#ffe0b8', sky: '#a8c4ff', ground: '#7a6660', fill: .85, area: 95, target: [0, 40, 50], rims: [[[.9, .5, -.5], '#58d8ff', 2.6], [[.9, .5, .9], '#ff4a3c', 2.6]] })); };
-		light(); aim([-124, 5, 47], [0, 53, 50], 57, -2); scene.add(city(data, p => p.f[0] > 20 && tall(p))); const back = shoot(w, h, { glow: .6 }); reset(); light();
-		scene.add(city(data, p => !tall(p) && p.f[2] < 210 && p.f[0] > -100 && !(p.f[0] < -26 && p.f[1] + p.z[1] / 2 > 2.4))); scene.add(floor());
-		scene.add(giant(data, 'Slash', 'clean', null, { skip: p => p.kind === 'socket' }));
-		const beast = hunter(data, 'Stomp', .8); beast.position.set(0, 0, 92); beast.rotation.y = Math.PI; beast.scale.setScalar(1.18); scene.add(beast);
-		const hit = new V3(-4, 52, 72); for (const [k, c, a] of [[40, '#8feaff', .5], [41, '#ffffff', .9], [30, '#ffb050', .5]]) scene.add(sprite(k === 41 ? star : dot, hit, k, c, a, true));
-		const sparks = new THREE.InstancedMesh(ballGeo, material('Neon', [255, 214, 110], 'raw'), 220), m = new THREE.Matrix4(), q = new THREE.Quaternion(); for (let i = 0; i < 220; i++) { const v = new V3(rnd(-1, .4), rnd(-.8, 1), rnd(-1, 1)).normalize(), d = Math.pow(rnd(), .6) * 46; q.setFromUnitVectors(new V3(0, 1, 0), v); m.compose(hit.clone().addScaledVector(v, d), q, new V3(.3, rnd(1, 4.6), .3)); sparks.setMatrixAt(i, m); } sparks.frustumCulled = false; scene.add(sparks);
-		const crew = [
-			{ at: [-97, 0, 64], yaw: -112, face: 'grin', shirt: [30, 120, 255], pants: [40, 52, 100], tank: [255, 110, 40], tool: 'Laser', toolScale: 1.4, pose: { head: [6, 96, 0], body: [-6, 0, 0], armR: [112, 0, 0], armL: [98, -34, 0], legL: [24, 0, -8], legR: [-20, 0, 8], kneeL: [-18, 0, 0] } },
-			{ at: [-97, 0, 28], yaw: 74, face: 'smile', shirt: [255, 84, 120], pants: [88, 60, 150], hat: null, hair: [120, 62, 32], bun: true, pose: { head: [4, 14, 0], armR: [172, 0, 18], armL: [172, 0, -18], legL: [8, 0, -10], legR: [-8, 0, 10] } },
-		];
-		for (const c of crew) { const p = person(data, { scale: 1.5, ...c }); scene.add(p); scene.updateMatrixWorld(true); if (c.tool === 'Laser') { const a = p.userData.tip(), b = new V3(-10, 30, 88), mid = a.clone().lerp(b, .5), beam = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, a.distanceTo(b), 12), material('Neon', [255, 70, 150], 'raw')); beam.position.copy(mid); beam.quaternion.setFromUnitVectors(new V3(0, 1, 0), b.clone().sub(a).normalize()); scene.add(beam, sprite(star, b, 22, '#ff9ad0', 1, true)); } }
-		for (const [x, y, z, s] of [[8, 6, 104, 20], [-6, 40, 100, 12], [6, 64, 96, 10]]) fire(x, y, z, s);
-		const front = shoot(w, h, { glow: 1, exposure: 1 });
-		return canvas(w, h, k => {
-			sky(k, w, h, ['#1c3a9c', '#4f7fe0', '#ffb988', '#ffe3b4']); rays(k, w, h, w * .57, h * .42, 22, '#ffffff', 'rgba(255,240,210,.8)', .13); k.filter = `blur(${w * .0016}px)`; k.drawImage(back, 0, 0); k.filter = 'none'; k.drawImage(front, 0, 0); vignette(k, w, h, .5, '20,8,40');
-			lettering(k, 'FINAL FIGHT', w * .5, h * .95, h * .17, { tilt: -2, fill: ['#fffbe0', '#ffe14a', '#ff7a1f'], ink: '#4a0a1c' });
+	clean() { // the whole giant, half of it still under the dust
+		const w = W2, h = H2, u = w / 1920; reset(); fogOf('#4d5853', .0036); air('#a3b3ad', '#717d78', '#1b1a17', .55, '#1b1814', [[80, 60, 60, 70, 2.4], [-70, 50, 30, 40, .9]]);
+		scene.add(town(clear(data.city, [-26, 82], 42), { neon: .8, dim: .85, dry: .7 }));
+		const c = cutAt(1, 50, 5), jag = new Map(), wob = a => { const k = Math.round(a[1] / 5) + ',' + Math.round(a[2] / 9); if (!jag.has(k)) jag.set(k, rnd(-4, 4)); return jag.get(k); }, wide = p => (p.s === 2 ? Math.max(p.z[1], p.z[2]) : p.z[0]) * .5 + .4;
+		scene.add(titan(data, 'Kneel', { cut: { dirty: c.left, clean: c.right }, thick: 2, power: 1, mud: '#5d4f3b', crust: 4, paint: (a, k) => pick(DIRT).map((v, i) => v * .72 + k[i] * .28),
+			tone: (a, p) => { const s = c.side(a); return Math.abs(s) < Math.min(wide(p), 14) && Math.abs(a[0]) < 6.4 ? 'both' : s < 0 ? 'dirty' : 'clean'; }, dust: a => c.side(a) + wob(a) < 0 }));
+		torch('#fbf4e6', 4.4, [120, 170, 170], [10, 44, 0], 24, 600, .8); torch('#94c4d2', 4, [-160, 190, -110], [0, 50, 0], 30, 700); lamp(AMBER, 2, [2, 70, 34], 60); lamp(AMBER, 1.6, [0, 46, 26], 50);
+		scene.add(lift(data, 5, 62));
+		const sweep = { body: [-4, 0, 0], armR: [120, 0, 6], armL: [104, -30, 0], head: [16, 0, 0], legL: [14, 0, -5], legR: [-12, 0, 6] };
+		const up = [worker(data, { at: [-44.6, 62, 2.5], yaw: -78, broom: 'R', pose: sweep }), worker(data, { at: [-44, 62, 11], yaw: -98, broom: 'R', hat: [226, 220, 204], pose: { ...sweep, armR: [138, 0, 0] } })]; scene.add(...up); lamp('#ffe2b0', 2.2, [-46, 71, 16], 26);
+		for (const m of up) { const t = m.userData.brush(); crumbs(t, 70, 6, .5, [-.2, -1, .4]); mist(4, [t.x - 2, t.x + 2, t.y - 8, t.y, t.z - 1, t.z + 3], 8, '#a08f74', .14); }
+		// two of the crew look up from the square
+		scene.add(worker(data, { at: [-33.5, .4, 77], yaw: -24, broom: 'R', hold: [-10, 0, 0], pose: { armR: [20, 0, 10], armL: [6, 0, -8], head: [34, 0, 0], legL: [4, 0, -3], legR: [-4, 0, 3] } }), worker(data, { at: [-23.5, .4, 73], yaw: -4, hat: [226, 220, 204], broom: 'L', pose: { armL: [152, 0, -12], armR: [4, 0, 8], head: [36, 0, 0], legL: [-5, 0, -3], legR: [4, 0, 3] } }));
+		torch('#dfeaea', 2.2, [-50, 26, 106], [-29, 3, 75], 15, 200, 1);
+		mist(16, [-90, 90, 2, 12, -40, 50], 60, '#8fa099', .07); motes(70, [-60, 20, 4, 60, 30, 80], '#ffe0b0', .35); scene.add(sprite(dot, new V3(3, 71, 30), 30, '#ff9a34', .22, true));
+		aim([-30, 6, 98], [-23, 33.4, 0], 65); glints([[.727, .213, 8], [.693, .232, 6], [.728, .575, 9], [.785, .345, 7]].map(([x, y, k]) => [...seen(x, y, w, h).toArray(), k])); const front = layer(w, h, { exposure: 1.32, radius: 4, glow: .55 });
+		return canvas(w, h, g => {
+			sky(g, w, h, ['#1d2523', '#4a5651', '#5b6762', '#3a4340'], { x: .64, y: .2, r: .42, a: .5, clouds: .16 }); g.drawImage(front, 0, 0); shade(g, w, h, .72);
+			title(g, 'CLEAN', 88 * u, 214 * u, 172 * u, { space: 4 * u }); title(g, 'THE GIANT', 92 * u, 322 * u, 97 * u, { space: 3 * u, c: AMBER, wear: .3 }); grain(g, w, h, 5);
 		});
+	},
+	icon() { // the face of the giant: the eye wakes up under the brush
+		const w = W2 > 1000 ? 1024 : 512, h = w; reset(); fogOf('#2b3431', .0062); air('#7f918c', '#4b5651', '#12100d', .34, '#15120f', [[70, 50, 50, 60, 2.4], [-70, 40, 30, 30, .7]]);
+		halfHead({ x: .3, power: .75, shine: .95 });
+		torch('#f3f4f2', 3.1, [70, 92, 90], [8, 72, 16], 12, 400, .8); torch('#8fbecb', 3.4, [-70, 120, -30], [0, 78, 10], 24, 400); lamp(AMBER, 1.5, [2.6, 70, 28], 26); torch('#d6e6e6', 2, [-26, 74, 74], [-4, 64, 30], 12, 200, 1);
+		const floor = 60.4, man = worker(data, { at: [-5, floor, 32.4], yaw: -12, broom: 'R', pose: { body: [-6, 0, 0], armR: [148, 0, 8], armL: [126, -34, 0], head: [26, 0, 0], legL: [16, 0, -5], legR: [-12, 0, 6] } });
+		scene.add(lift(data, 8, floor, { tower: false, skip: d => d.f[0] > 0 || d.f[0] < -17 || d.m === 'Neon' }), man);
+		const tip = man.userData.brush(); crumbs(tip.clone().add(new V3(-.6, -1, 0)), 95, 4.2, .27, [-.35, -1.15, .5]); motes(46, [tip.x - 7, tip.x + 7, tip.y - 6, tip.y + 6, tip.z - 1, tip.z + 8], '#ffd9a0', .13); mist(7, [tip.x - 3, tip.x + 1, tip.y - 4, tip.y, tip.z, tip.z + 3], 6, '#8d7f68', .1);
+		aim([-5.2, 61.6, 54], [.1, 72.6, 20], 43.5); const front = layer(w, h, { exposure: 1.12, radius: 2.4, glow: .45 });
+		return canvas(w, h, g => { wash(g, w, h, '#222d2a', '#53645e', '#26302d', '#0c0e0d'); g.drawImage(front, 0, 0); shade(g, w, h, .7); grain(g, w, h, 5); });
 	},
 };
 
@@ -242,7 +177,7 @@ for (const [key, d] of Object.entries(store)) pictures[key] = () => {
 };
 
 async function make(name, type, small) { [W2, H2] = small ? [960, 540] : [1920, 1080];
-	if (!data) data = await (await fetch('/promo.json')).json();
+	if (!data) [data, streets] = await Promise.all(['/promo.json', '/lobby.json'].map(async f => (await fetch(f)).json()));
 	await Promise.all(['60px "Luckiest Guy"', '700 60px Fredoka', '900 60px Montserrat', '60px Michroma'].map(f => document.fonts.load(f, 'CLEAN').catch(() => 0)));
 	const t = performance.now(), c = show(pictures[name]()); return await save(c, name + (type === 'jpg' ? '.jpg' : '.png'), type === 'jpg' ? 'image/jpeg' : 'image/png') + ` in ${((performance.now() - t) / 1000).toFixed(1)} s`;
 }

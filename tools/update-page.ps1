@@ -19,10 +19,11 @@ $memory = Join-Path $promo "page-assets.json"
 
 # the pictures of the page in their order, with a text for people who cannot see them
 $pictures = @(
-	@{ File = "thumbnail-1-clean.jpg"; Text = "Workers wash moss and rust off a giant robot: one half is dirty, the other half shines" }
-	@{ File = "thumbnail-2-run.jpg"; Text = "Three workers run from the Hunter, a red robot that throws burning cars" }
-	@{ File = "thumbnail-3-fight.jpg"; Text = "The clean giant robot hits the Hunter with its sword in the final fight" }
-	@{ File = "thumbnail-4-friends.jpg"; Text = "Four workers with their tools stand in front of the clean giant robot" }
+	@{ File = "thumbnail-1-clean.jpg"; Text = "Two workers with brooms look up at a giant robot: one half is under rust and dirt, the other half is clean" }
+	@{ File = "thumbnail-2-run.jpg"; Text = "Four workers run down a dark street from Rust Mother, a huge metal spider with a white mask" }
+	@{ File = "thumbnail-3-monsters.jpg"; Text = "The three monsters: Rust Mother is NORMAL, The Lamplighter is HARD, The Janitor is NIGHTMARE" }
+	@{ File = "thumbnail-4-fight.jpg"; Text = "The clean giant robot stands against The Janitor in the ruined city" }
+	@{ File = "thumbnail-5-friends.jpg"; Text = "A crew of four workers looks at the giant robot that sleeps at the end of the street" }
 )
 
 # the indented lines under a heading of description.md

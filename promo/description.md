@@ -8,40 +8,52 @@
 
 ## Description (English, the main language of the page)
 
-    🧽 A giant robot sleeps under rust, moss and mud. Wash it, fix it and wake it up... before the Hunter finds you!
+    Something hunts in this dead city. Your only hope is a giant robot that sleeps under years of rust and dirt.
 
-    🏃 ESCAPE - run through a dead city while the Hunter throws cars at you
-    🚿 CLEAN - 8 zones and 8 tools, from a soap sponge to a nano swarm
-    🔧 REPAIR - install the knee gear, the reactor core and the brain
-    ⚔️ FIGHT - stand next to your giant in the final battle
+    🏃 RUN - get away from the monster
+    🧹 CLEAN - sweep the giant plate by plate, fill your tank, sell the dust
+    🔧 REPAIR - the knee gear, the reactor core, the brain
+    🤖 FIGHT - climb into its head and drive: punch, block, laser
 
-    👥 Play solo or with friends: step into a square in the lobby and go (1-4 players)
-    ⬆️ Upgrades, drones, trails and a workshop that stays forever
-    🎁 Daily gifts, goals, levels and 3 difficulties
+    👁️ WHO COMES TONIGHT?
+    NORMAL - Rust Mother
+    HARD - The Lamplighter
+    NIGHTMARE - The Janitor
+
+    👥 1-4 players: step onto a square in the lobby, alone or with friends
+    ⬆️ 8 tools, upgrades, cleaning drones and a workshop that stays forever
+    🎁 Daily gifts, goals, levels and trails
 
     🎮 CONTROLS
-    Hold the mouse or CLEAN - wash
+    Hold the mouse or SWEEP - clean
     E / Q - lift up / down
     F - repair, B - shop, Shift - run
+    Inside the giant: click - punch, F - block, E - laser
 
-    👍 Like and ⭐ favorite the game for new robots!
+    👍 Like and ⭐ favorite the game if you made it out alive!
 
 ## Описание (русский, для перевода страницы: Localization → Russian)
 
-    🧽 Гигантский робот спит под ржавчиной, мхом и грязью. Отмой его, почини и разбуди... пока вас не нашёл Охотник!
+    В этом мёртвом городе кто-то охотится. Спасти вас может только гигантский робот, который спит под ржавчиной и грязью.
 
-    🏃 БЕГИ - по мёртвому городу, пока Охотник швыряет в вас машины
-    🚿 ЧИСТИ - 8 зон и 8 инструментов, от губки до роя нанороботов
-    🔧 ЧИНИ - поставь шестерню в колено, реактор в грудь, запусти мозг
-    ⚔️ СРАЖАЙСЯ - вместе со своим гигантом в последнем бою
+    🏃 БЕГИ - уйди от чудовища
+    🧹 ЧИСТИ - мети гиганта плиту за плитой, наполняй бак, продавай пыль
+    🔧 ЧИНИ - шестерня в колено, реактор в грудь, мозг в голову
+    🤖 ДЕРИСЬ - залезь к нему в голову и управляй: удар, блок, лазер
 
-    👥 Играй один или с друзьями: встань на квадрат в лобби и вперёд (1-4 игрока)
-    ⬆️ Улучшения, дроны, следы и мастерская, которая остаётся навсегда
-    🎁 Подарки каждый день, цели, уровни и 3 сложности
+    👁️ КТО ПРИДЁТ СЕГОДНЯ?
+    NORMAL - Ржавая Мать
+    HARD - Фонарщик
+    NIGHTMARE - Уборщик
+
+    👥 1-4 игрока: встань на квадрат в лобби, один или с друзьями
+    ⬆️ 8 инструментов, улучшения, дроны-уборщики и мастерская, которая остаётся навсегда
+    🎁 Подарки каждый день, цели, уровни и следы
 
     🎮 УПРАВЛЕНИЕ
-    Держи мышь или кнопку CLEAN - мыть
+    Держи мышь или кнопку SWEEP - чистить
     E / Q - лифт вверх / вниз
     F - чинить, B - магазин, Shift - бежать
+    Внутри гиганта: клик - удар, F - блок, E - лазер
 
-    👍 Ставь лайк и добавляй в ⭐ избранное, чтобы появились новые роботы!
+    👍 Ставь лайк и добавляй в ⭐ избранное, если выбрался живым!

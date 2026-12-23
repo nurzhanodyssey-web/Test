@@ -379,7 +379,7 @@ local SCENES = {
 	-- 2: the chase
 	{
 		seconds = 5.4,
-		text = "RUN FROM THE HUNTER!",
+		text = "RUN FROM THE MONSTER!",
 		color = C.red,
 		camera = {
 			{ 0, near(-3, 1.6, -13), near(1, 9, 22), 74 },
