@@ -289,7 +289,7 @@ def s_chase4():
 @shot
 def s_light():
     deadend(); p=ME(loc=(-.18,.1,0),yaw=pi); d=Dog((.42,.22,0),pi-.2,seed=5); d.wash(9); T_=light('SPOT',(.25,4.2,1.55),1500,'#fff0cf',.05,(0,0,1.15),44); light('AREA',(-1.7,.6,2.4),30,'#7f9dff',.5,(0,0,1.1)); c=Cam(40)
-    def u(t,k): a=ss(t,.10,.38)*(1-.45*ss(t,.8,1.2)); p.R=mix(V((.28,-.10,.8)),V((.10,-.34,1.56)),a); p.eh[1]=V((.9,-.1,-.5)); p.hr[1]=(0,0,-1.3*a); p.L=V((-.30,-.14,.84)); p.live(t,(.0,0),.42*a+.1,brow=.7,yaw=.16*a,lean=-.10*a,k=.4,dz=0); p.face(smile=-.9,open=.12); T_.location=(.25-.3*k,4.2-.3*k,1.55); d.stand(t); d.face(t,(-.3,0),lid=.45*a,ear=-.45,pitch=.06); d.tailp(0,-.5,-.6); q=glide(k); c.look((-.45+.5*q,3.15-.45*q,1.28),(.13,0,1.08+.03*q),-.03+.04*q)
+    def u(t,k): a=ss(t,.10,.38)*(1-.45*ss(t,.8,1.2)); p.R=mix(V((.28,-.10,.8)),V((.10,-.34,1.56)),a); p.eh[1]=V((.9,-.1,-.5)); p.hr[1]=(0,0,-1.3*a); p.L=V((-.30,-.14,.84)); p.live(t,(.0,0),.42*a+.1,brow=.7,yaw=.16*a,lean=.03*a,k=.4,dz=0); p.face(smile=-.9,open=.12); T_.location=(.25-.3*k,4.2-.3*k,1.55); d.stand(t); d.face(t,(-.3,0),lid=.45*a,ear=-.45,pitch=.06); d.tailp(0,-.5,-.6); q=glide(k); c.look((-.45+.5*q,3.15-.45*q,1.28),(.13,0,1.08+.03*q),-.03+.04*q)
     return u
 @shot
 def s_mcface():
