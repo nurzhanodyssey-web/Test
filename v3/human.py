@@ -761,7 +761,7 @@ class Person:
         body &= (nz < 0) | (ax > 0.095)
         lim = tu < 0.60 if kind == "short" else tl < (0.93 if kind == "jacket" else 0.97)
         F = F[body | (arm & lim)]
-        loose = {"short": 0.006, "long": 0.006, "jacket": 0.012, "hoodie": 0.015}[kind]
+        loose = self.O.get("loose", {"short": 0.006, "long": 0.006, "jacket": 0.012, "hoodie": 0.015}[kind])
         V = self.V
         N = vert_normals(V, np.array(self.d["groups"]["helper-tights"]))
         idx = np.unique(F)
@@ -781,7 +781,7 @@ class Person:
             o += inarm * (0.004 + 0.012 * np.exp(-((tl_ - 0.72) / 0.22) ** 2)) - inarm * 0.016 * sstep(tl_, 0.84, 0.92)
             o += (1 - inarm) * 0.010 * np.exp(-((P[:, 2] - 1.02) / 0.07) ** 2)
         else:
-            o += inarm * 0.006
+            o += inarm * (0.002 if "loose" in self.O else 0.006)
         k = np.zeros(len(P))
         bd = boundary(FF)
         k[bd] = 0.6
