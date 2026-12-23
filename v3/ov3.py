@@ -2,9 +2,13 @@
 money, red arrows, small lowercase labels with leader lines, red marker notes, strike-throughs, timers."""
 import math
 import os
+import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from vid import VID  # noqa: E402
 
 V3 = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(V3)
@@ -254,6 +258,7 @@ class Cv:
 
     def base(self, a=0.6, h=320):
         """darker lower edge, so that a white caption can be read on a light picture"""
+        self._based = True
         r = np.zeros(H, np.float32)
         u = np.linspace(0, 1, h, dtype=np.float32)
         r[-h:] = a * u * u * (3 - 2 * u)
@@ -275,6 +280,8 @@ class Cv:
         q = self.k(t0, 0.3)
         if t1 is not None:
             q *= 1 - self.k(t1, 0.2)
+        if VID == "4" and not getattr(self, "_based", False):              # a soft dark ground, so that it reads on snow and clouds
+            self.base(0.42 * q, 300)
         L = text_layer(s, "R", size, WHT, 0.85, blur=7)
         yy = y + (1 - q) * 18
         off = 0

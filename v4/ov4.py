@@ -77,6 +77,7 @@ def _(c):
 
 @ov("hk_fall")
 def _(c):
+    c.base(0.5, 340)
     c.cap("flight attendant, 22 years old", c.w("twenty") + 0.05, size=62, t1=c.w("no") - 0.12)
     c.text("no parachute", W / 2, 950, 140, WHT, "B", c.w("no") - 0.04, shadow=0.85)
 
@@ -91,8 +92,8 @@ def _(c):
 @ov("hk_coin")
 def _(c):
     t1, t2 = c.w("luckiest") - 0.04, c.w("unluckiest") - 0.04
-    c.text("luckiest?", 232, 540, 88, (120, 232, 130), "B", t1, shadow=0.8)
-    c.text("unluckiest?", 1682, 540, 80, (255, 86, 74), "B", t2, shadow=0.8)
+    c.text("luckiest?", 226, 540, 74, (120, 232, 130), "B", t1, shadow=0.8)
+    c.text("unluckiest?", 1694, 540, 68, (255, 86, 74), "B", t2, shadow=0.8)
 
 
 # ------------------------------------------------------------------ the ladder
@@ -132,7 +133,7 @@ def _(c):
 # ------------------------------------------------------------------ Bill Morgan
 @ov("bl_lad")
 def _(c):
-    who(c, "Bill Morgan", "truck driver, australia", c.w("Bill") - 0.05, 430, 270)
+    who(c, "Bill Morgan", "truck driver, australia", c.w("Bill") - 0.05, 370, 270)
 
 
 @ov("bl_bed")

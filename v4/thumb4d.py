@@ -164,7 +164,7 @@ def real_clover(e, s=1.0):
 
         def height(px, py):
             f = abs(px) / 0.95
-            return 0.30 * f ** 1.15 * (1 - 0.35 * py / 1.9) + lift * (py / 1.9) ** 1.3 + 0.05 * math.sin(3.1 * py + k) * f + 0.0045 * math.sin(58 * (py - 0.62 * abs(px) + 0.03 * math.sin(5 * px + k))) * min(1, 3 * abs(px)) + 0.02 * math.sin(4.3 * px + 2.1 * py + 2 * k)
+            return 0.30 * f ** 1.15 * (1 - 0.35 * py / 1.9) + lift * (py / 1.9) ** 1.3 + 0.07 * math.sin(3.1 * py + k) * f + 0.0016 * math.sin(58 * (py - 0.62 * abs(px) + 0.03 * math.sin(5 * px + k))) * min(1, 3 * abs(px)) + 0.02 * math.sin(4.3 * px + 2.1 * py + 2 * k)
 
         def pos(px, py):
             z = height(px, py)
@@ -180,10 +180,10 @@ def real_clover(e, s=1.0):
                 vein = 0.5 + 0.5 * math.sin(58 * (py - 0.62 * abs(px) + 0.03 * math.sin(5 * px + k)))
                 mid = math.exp(-(abs(px) / 0.018) ** 2)
                 chev = math.exp(-((py - (1.12 - 0.62 * abs(px) ** 1.4 - 0.10 * abs(px))) / 0.085) ** 2) * (1 if abs(px) < 0.74 else math.exp(-((abs(px) - .74) / .08) ** 2))
-                c0 = np.array([0.022, 0.120, 0.014]) * (0.88 + 0.55 * vein ** 8) * (0.94 + 0.12 * r2.random()) * (1 + 0.16 * math.sin(7 * px + 3 * k) * math.sin(5 * py + k)) * np.array([1 + 0.5 * t ** 6, 1, 1])
+                c0 = np.array([0.022, 0.120, 0.014]) * (0.92 + 0.30 * vein ** 10) * (0.94 + 0.12 * r2.random()) * (1 + 0.16 * math.sin(7 * px + 3 * k) * math.sin(5 * py + k)) * np.array([1 + 0.5 * t ** 6, 1, 1])
                 c0 = c0 * (1 - 0.8 * mid) + np.array([0.16, 0.34, 0.09]) * 0.8 * mid
                 chev *= 0.75 + 0.25 * math.sin(23 * px + k) * math.sin(17 * py)
-                c0 = c0 * (1 - 0.42 * chev) + np.array([0.20, 0.36, 0.15]) * 0.42 * chev
+                c0 = c0 * (1 - 0.34 * chev) + np.array([0.20, 0.36, 0.15]) * 0.34 * chev
                 C.append(c0)
         for i in range(R_):
             for j in range(n):
@@ -208,13 +208,13 @@ if what == "man":
     P = ranger("Roy")
     rangerhat(P)
     P.mocap("77_02", 1, 6, start=4.0, face=166, at=(0, 0))
-    for x, y, z, e, s, c in ((1.3, 3.6, 3.4, 900, 0.5, (0.80, 0.84, 1.0)), (-1.7, 2.6, 2.4, 260, 0.5, (0.70, 0.76, 1.0)), (0.2, -4.0, 3.0, 14, 2.5, (0.5, 0.6, 0.9))):
+    for x, y, z, e, s, c in ((1.3, 3.6, 3.4, 900, 0.5, (0.80, 0.84, 1.0)), (-2.6, 2.2, 2.6, 70, 0.8, (0.70, 0.76, 1.0)), (0.2, -4.0, 3.0, 14, 2.5, (0.5, 0.6, 0.9))):
         light("AREA", (x, y, z), e, s, c, (0, 0, 1.3))
     camera((0.0, -4.6, 1.25), (0.0, 0, 1.30), 46)
 elif what == "fall":
     from q_vesna import vesna
     setup(True)
-    world((0.42, 0.56, 0.80), (0.86, 0.90, 0.96), 0.9)
+    world((0.42, 0.56, 0.80), (0.86, 0.90, 0.96), 0.55)
     P = vesna(None)
     P.mocap("77_02", 1, 6, start=4.0, face=0, at=(0, 0), ik={
         "R": lambda f: ((-0.72, -0.18, 1.66), 1.0, (-0.8, -0.1, 0.5), (0.1, -0.9, 0.2)),
@@ -233,32 +233,48 @@ elif what == "fall":
     ev = [o.evaluated_get(dg) for o in hairs]                              # middle and size of her hairdo
     pts0 = np.array([tuple(e_.matrix_world @ Vector(v)) for e_ in ev for v in e_.bound_box])
     c0 = (pts0.min(0) + pts0.max(0)) / 2
-    hm = M("HairR", (0.62, 0.47, 0.27), 0.45, 0.5)
+    hm = M("HairR", (0.52, 0.39, 0.22), 0.42, 0.6)
+    for mt in bpy.data.materials:                                           # dark blue uniform cloth
+        if mt.name.startswith("Vesna") and mt.use_nodes and not any(w_ in mt.name.lower() for w_ in ("hair", "skin", "eye", "shoe", "sole", "stock", "collar", "lash", "brow", "body", "_st", "_col")):
+            print("MAT", mt.name)
+            for nd in mt.node_tree.nodes:
+                if nd.type == "BSDF_PRINCIPLED":
+                    for lk_ in list(nd.inputs["Base Color"].links):
+                        mt.node_tree.links.remove(lk_)
+                    nd.inputs["Base Color"].default_value = (0.006, 0.013, 0.045, 1)
+                    nd.inputs["Roughness"].default_value = 0.75
     body = np.array(tuple(q.matrix_world.to_3x3() @ Vector((0, 0, 1))))      # feet -> head
     back = np.array(tuple(q.matrix_world.to_3x3() @ Vector((0, 1, 0))))
     print("AXES", c0, pts0.max(0) - pts0.min(0), body, back)
     cu = bpy.data.curves.new('Hair', 'CURVE')
-    cu.dimensions, cu.bevel_depth, cu.bevel_resolution = '3D', 0.00115, 1
+    cu.dimensions, cu.bevel_depth, cu.bevel_resolution = '3D', 0.00055, 1
     cu.materials.append(hm)
     locks = [np.array([rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1)]) for _ in range(46)]
-    for k in range(5200):                                                    # her hair flies upwards in the wind
+    for k in range(17000):                                                    # her hair flies upwards in the wind
         d = np.array([rnd.gauss(0, 1) for _ in range(3)])
         d /= np.linalg.norm(d)
         if d @ back < -0.25:
             continue
         p0 = c0 + d * 0.088
         lk = min(range(len(locks)), key=lambda q_: -float(locks[q_] @ d) / np.linalg.norm(locks[q_]))
-        L, w_ = rnd.uniform(0.13, 0.30) * (0.8 + 0.4 * math.sin(lk * 1.7) ** 2), lk * 2.4 + rnd.gauss(0, 0.28)
-        up = np.array([0.0, 0, 1.0]) * 0.75 - body * 0.15 + np.array([0.30 * math.sin(w_), 0.30 * math.cos(w_), 0]) + d * 0.35
-        up /= np.linalg.norm(up)
-        P_ = [tuple(p0 + d * 0.03 * math.sin(math.pi * t) + up * L * t + np.array([0.020 * math.sin(6 * t + w_), 0.020 * math.cos(5 * t + 2 * w_), 0]) * t) for t in np.linspace(0, 1, 9)]
+        L, w_ = rnd.uniform(0.20, 0.40) * (0.8 + 0.4 * math.sin(lk * 1.7) ** 2), lk * 2.4 + rnd.gauss(0, 0.16)
+        flow = np.array([0.0, 0, 1.0]) * 0.70 - body * 0.55 + np.array([0.22 * math.sin(lk * 3.1), 0.22 * math.cos(lk * 2.3), 0])
+        flow /= np.linalg.norm(flow)
+        P_, x_ = [], p0.copy()
+        for i_ in range(12):                                                # close to the skull first, then with the wind
+            t = i_ / 11
+            P_.append(tuple(x_))
+            tang = flow - d * float(flow @ d) * 0.85
+            v_ = (1 - t) ** 2 * (tang + 0.35 * d) + (1 - (1 - t) ** 2) * flow
+            v_ = v_ + 0.30 * t * np.array([math.sin(5.5 * t + w_), math.cos(4.7 * t + 1.7 * w_), 0.4 * math.sin(6 * t + 2 * w_)])
+            x_ = x_ + v_ / np.linalg.norm(v_) * L / 11
         sp = cu.splines.new("POLY")
         sp.points.add(len(P_) - 1)
         for i_, v in enumerate(P_):
-            sp.points[i_].co, sp.points[i_].radius = (*v, 1), 1 - 0.6 * i_ / 8
+            sp.points[i_].co, sp.points[i_].radius = (*v, 1), 1 - 0.6 * i_ / 11
     ho = bpy.data.objects.new("HairFly", cu)
     bpy.context.collection.objects.link(ho)
-    sun((38, 0, -46), 4.2, (1.0, 0.95, 0.86)) if "sun" in globals() else light("AREA", (-4, -3, 7), 2600, 1.0, (1.0, 0.95, 0.86), (0, 0, 1))
+    sun((38, 0, -46), 3.6, (1.0, 0.95, 0.86)) if "sun" in globals() else light("AREA", (-4, -3, 7), 2600, 1.0, (1.0, 0.95, 0.86), (0, 0, 1))
     camera((0.3, -2.7, 5.4), (0.0, 0, 0.95), 36)
 elif what == "clover":
     sc = setup(False)

@@ -167,8 +167,8 @@ def _():
     m1 = mn("miner1", 620, 960, 580, "strike", False, 0.0)
     m2 = mn("miner2", 1330, 975, 590, "nopay", True, 0.16)
     glad = lambda t: ease((t - ts - 0.25) / 0.3, "back")  # noqa: E731
-    D = walk("dexter", lambda t: 2080 - 160 * ease((t - th - 1.2) / 1.0) - 0 * t, 1000, 600, flip=True, armL=lambda t: -8 - 128 * glad(t), armR=lambda t: 5 + 110 * glad(t), lift=lambda t: 26 * abs(math.sin(8 * t)) * glad(t))
-    cam = Cam(x=seq([(0, 960), (tn, 960), (th, 1000), (99, 960)]), y=seq([(0, 590), (tn + 0.6, 570), (th + 0.5, 560), (ts, 545), (99, 540)]), zoom=seq([(0, 1.20), (tn, 1.18), (th + 0.4, 1.06), (ts - 0.2, 1.03), (99, 1.05)]))
+    D = walk("dexter", lambda t: 2140 - 430 * ease((t - ts + 1.35) / 1.25), 1000, 600, flip=True, armL=lambda t: -8 - 128 * glad(t), armR=lambda t: 5 + 110 * glad(t), lift=lambda t: 26 * abs(math.sin(8 * t)) * glad(t))
+    cam = Cam(x=seq([(0, 960), (tn, 960), (th, 1000), (ts, 1018), (99, 1018)]), y=seq([(0, 590), (tn + 0.6, 570), (th + 0.5, 560), (ts, 545), (99, 540)]), zoom=seq([(0, 1.20), (tn, 1.18), (th + 0.4, 1.06), (ts - 0.2, 1.03), (99, 1.05)]))
     smoke = lambda im, t: im * 0.86 + np.array([0.52, 0.52, 0.54], np.float32) * 0.10  # noqa: E731
     v = vig(0.36, (0.90, 0.93, 0.98), 0.62)
     return scene("dx_coal", L[:4] + [shp] + L[4:] + [heap2, sg] + heap + [m1, m2, D], cam, lambda im, t: v(smoke(im, t), t), over_=[Title("Newcastle", "england", w("the"), th - 0.1, y=150, size=130)])
