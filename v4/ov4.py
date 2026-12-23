@@ -198,12 +198,14 @@ def _(c):
 
 @ov("jo_80k")
 def _(c):
-    c.text("4", 672, 735, 104, INK, "B", c.w("four") - 0.05, shadow=0.0)
+    q = c.p("four")
+    if q:
+        c.text("4", q[0], q[1] - 62, 118, INK, "B", c.w("four") - 0.05, shadow=0.0)
     p = c.p("heap")
     t = c.w("eighty") - 0.05
     if p:
         c.text("~80,000 tickets", min(1420, max(700, p[0])), max(110, p[1] - 120), 120, MGRN, "B", t, shadow=0.0)
-    c.foot("estimate: The Philadelphia Inquirer", c.w("newspaper"), a=0.9)
+    c.cap("estimate: The Philadelphia Inquirer", c.w("newspaper"), size=44, y=1010)
 
 
 # ------------------------------------------------------------------ Maggie, Violet

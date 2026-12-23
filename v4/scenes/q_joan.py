@@ -142,6 +142,7 @@ def jo_80k(N):
         anim(o, "location", lambda f, a=a, x=x, y=y, ph=ph: (x + 0.25 * math.sin(f * 0.13 + ph), y, max(0.02, 6.5 - 0.10 * (f - a))) if f > a else (x, y, -5), 1, None)
         anim(o, "rotation_euler", lambda f, ph=ph: (0.9 * math.sin(f * 0.17 + ph), 0.8 * math.sin(f * 0.11 + ph), f * 0.05 + ph), 1, None)
     track("heap", (2.7, 0.8, 3.75))
+    track("four", (-0.045, -0.95, 0.52))
     cam([(1, (-0.9, -4.6, 1.5), (-0.55, 0, 0.95)), (f0, (-0.5, -4.9, 1.6), (-0.3, 0, 1.0)), (f1 + 4, (1.6, -9.6, 2.8), (1.35, 0, 1.9)), (N, (2.0, -9.9, 2.9), (1.5, 0, 1.95))], 32, "s")
 
 
