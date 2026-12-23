@@ -389,7 +389,7 @@ def _(c):
     t, t2 = c.w("ten") - 0.05, c.w("world") - 0.05
     if p:
         x, y = max(860, p[0] + 610), max(170, p[1] - 150)
-        c.text("10,160 m", x, y, 150, INK, "B", t, shadow=0.0)
+        c.text("10,160 m", x, y, 150, INK, "B", max(t, 43 / 24), shadow=0.0)          # once the mountain has sunk below it
         c.text("the highest fall ever survived", x + 30, y + 108, 52, R_, "B", t2, shadow=0.0)
     if e and 60 < e[0] < 1860:
         c.text("Everest 8,849 m", min(1560, e[0] + 370), max(470, e[1] + 20), 64, INK, "B", c.w("sixty") - 0.05, shadow=0.0)
