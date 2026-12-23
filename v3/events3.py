@@ -18,6 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from sfx3 import SR, lib, ns  # noqa: E402
+if VID == "4":
+    import sfx4  # noqa: E402,F401
 
 TL = json.load(open(f"{R}/{PROJ}/timeline.json"))
 BY = {s["id"]: s for s in TL}
@@ -198,6 +200,8 @@ MAN = {
     "loot3": "18 foley-fabric-touch; 50 whoosh-slow-soft; 60 wind +2 dur=4; 100 shimmer-long-soft -2",
 }
 OFF_AUTO = {"zeros": ("text",)}                                          # the score plays these
+if VID == "4":
+    from ev4 import MAN, OFF_AUTO  # noqa: E402
 
 
 def at(s, tok):

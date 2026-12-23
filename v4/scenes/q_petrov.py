@@ -302,6 +302,8 @@ def pt_sun(N):
     stars(700, 700, 4, 0.9)
     R_ = 60.0
     e = earth((0, 0, -R_ - 6.0), R_, (0, 0, 0))
+    haze = sphere(R_ * 1.013, (0, 0, -R_ - 6.0), _atmo("Haze", 0.42), None, 96)          # blue of the air
+    haze.visible_shadow = False
     e.rotation_mode = "XYZ"
     anim(e, "rotation_euler", lambda f: (math.radians(52), math.radians(2), math.radians(95) + 0.0009 * f), 1, None)
     atm = sphere(R_ * 1.022, (0, 0, -R_ - 6.0), _atmo(), None, 96)
@@ -316,7 +318,7 @@ def pt_sun(N):
     gx, gy = 5.2, 21.0
     g = sphere(1.0, (gx, gy, -R_ - 6.0 + math.sqrt((R_ * 1.016) ** 2 - gx ** 2 - gy ** 2)), EM("Glint", (1.0, 0.90, 0.66), 22), None, 24)
     g.rotation_euler = (-math.asin(gy / R_), math.asin(gx / R_), 0)
-    anim(g, "scale", lambda f: tuple(max(0.001, S2(f, f1 - 8, f1 + 14)) * q * (1 + 0.05 * math.sin(f * 0.5)) for q in (1.7, 0.9, 0.05)), 1, None)
+    anim(g, "scale", lambda f: tuple(max(0.001, S2(f, f1 - 8, f1 + 14)) * q * (1 + 0.05 * math.sin(f * 0.5)) for q in (2.4, 1.1, 0.06)), 1, None)
     L_ = light("POINT", (gx * 1.03, gy * 1.03 - 1.0, g.location.z + 1.6), 0, 0.5, (1.0, 0.84, 0.55))
     anim(L_.data, "energy", lambda f: 2600 * S2(f, f1 - 8, f1 + 14), 1, None)
     track("glint", g)
@@ -325,9 +327,9 @@ def pt_sun(N):
     cam([(1, (3.4, -9.0, 2.6), (0.4, 2.0, 0.6)), (N, (1.0, -7.2, 2.2), (1.2, 2.0, 0.35))], 30, "s", drift=0.003)
 
 
-def _atmo():
-    """thin blue rim"""
-    m = bpy.data.materials.new("Atmo")
+def _atmo(name="Atmo", flat=None):
+    """thin blue rim; flat = even veil of blue air"""
+    m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
     nt.nodes.clear()
@@ -338,14 +340,18 @@ def _atmo():
     lw = nt.nodes.new("ShaderNodeLayerWeight")
     cr = nt.nodes.new("ShaderNodeValToRGB")
     lw.inputs["Blend"].default_value = 0.5
-    cr.color_ramp.elements[0].position, cr.color_ramp.elements[0].color = 0.45, (0, 0, 0, 1)
-    cr.color_ramp.elements[1].position, cr.color_ramp.elements[1].color = 0.93, (0.75, 0.75, 0.75, 1)
+    cr.color_ramp.elements[0].position, cr.color_ramp.elements[0].color = 0.86, (0, 0, 0, 1)
+    cr.color_ramp.elements[1].position, cr.color_ramp.elements[1].color = 0.975, (0.62, 0.62, 0.62, 1)
     q = cr.color_ramp.elements.new(1.0)
     q.color = (0, 0, 0, 1)
     em.inputs["Color"].default_value = (0.30, 0.60, 1.0, 1)
     em.inputs["Strength"].default_value = 1.3
     nt.links.new(lw.outputs["Facing"], cr.inputs["Fac"])
-    nt.links.new(cr.outputs["Color"], mx.inputs["Fac"])
+    if flat:
+        mx.inputs["Fac"].default_value = flat
+        em.inputs["Color"].default_value, em.inputs["Strength"].default_value = (0.035, 0.13, 0.36, 1), 1.0
+    else:
+        nt.links.new(cr.outputs["Color"], mx.inputs["Fac"])
     nt.links.new(tr.outputs[0], mx.inputs[1])
     nt.links.new(em.outputs[0], mx.inputs[2])
     nt.links.new(mx.outputs[0], o.inputs["Surface"])

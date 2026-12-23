@@ -14,19 +14,17 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import importlib  # noqa: E402
 import kit2  # noqa: E402
 import ov3  # noqa: E402
 
 ov3.load()
 import d2  # noqa: E402,F401
-import d2_a  # noqa: E402
-import d2_b  # noqa: E402
-import d2_c  # noqa: E402
-import d2_d  # noqa: E402
-import ov_shots  # noqa: E402
 
+sys.path.insert(0, f"{R}/v4")
+MODS = [importlib.import_module(m) for m in (("e_a", "ov4") if VID == "4" else ("d2_a", "d2_b", "d2_c", "d2_d", "ov_shots"))]
+OWN = ("e_a", "ov4") if VID == "4" else ("d2_", "ov_")
 LOG, DEPTH = [], [0]
-MODS = [d2_a, d2_b, d2_c, d2_d, ov_shots]
 METH = "text marker circle cross strike arrow price count lab cap note timer spell tag pin hop dash".split()
 FUNS = "fly slam bubble cnt dim face reign".split()
 
@@ -76,7 +74,7 @@ _k = ov3.Cv.k
 
 def k_(self, t0, d=0.35, kind="out"):
     fr = sys._getframe(1)
-    if DEPTH[0] == 0 and os.path.basename(fr.f_code.co_filename)[:3] in ("d2_", "ov_"):
+    if DEPTH[0] == 0 and os.path.basename(fr.f_code.co_filename)[:3] in OWN:
         LOG.append(["k", round(float(t0), 3), round(float(d), 3), str(kind), None, None, None, fr.f_lineno])
     return _k(self, t0, d, kind)
 

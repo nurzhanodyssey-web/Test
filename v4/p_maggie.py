@@ -10,7 +10,10 @@ def town(name, blur=0, horizon=0.638):
     """sky, hills, far houses, a strip of ground that closes the gap when the camera moves up or down, near houses + ground"""
     out = []
     for l, z, w in (("sky0", 0.10, 2060), ("sky", 0.24, 1990), ("far", 0.55, 1950), ("near", 1.0, 1920)):
-        im = load(os.path.join(BD, f"{name}_{l}.png"))
+        f = os.path.join(BD, f"{'moor' if name == 'road' and l != 'near' else name}_{l}.png")
+        if name == "court" and l == "sky":
+            continue
+        im = load(f)
         if l == "near":
             h = im.shape[0]
             y = (np.arange(h) / h * 1620 - 540)[:, None, None]

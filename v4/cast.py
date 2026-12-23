@@ -100,8 +100,65 @@ class Doll(Person):
         face(d, **(look or {}))
         old, human.base = human.base, lambda: d
         self.sex = sex
+        h = kw.get("hair", "brown")
+        self.beard_col = h if isinstance(h, tuple) else dict(black=(0.05, 0.045, 0.045), brown=(0.17, 0.095, 0.05), grey=(0.45, 0.44, 0.42)).get(h, (0.17, 0.10, 0.06))
         super().__init__(name, **kw)
         human.base = old
+
+    def _beard(self, kind):
+        """painted figures get a modelled beard: overlapping curls along the jaw"""
+        if kind not in ("full", "short"):
+            return super()._beard(kind)
+        rng = np.random.default_rng(self.seed + 9)
+        h = self.beard_col
+        m = noise_mat(self.name + "_bd", tuple(x * 0.55 for x in h), tuple(min(1, x * 1.35) for x in h), 60, 0.45, 0.45, bump=0.9, bscale=140, dist=0.004)
+        c, eL = self.hc()
+        mz = self.lip[1]
+        V = self.V
+        ang = np.degrees(np.arctan2(V[:, 0], -(V[:, 1] - c[1])))
+        rad = np.hypot(V[:, 0], V[:, 1] - c[1])
+
+        def surf(a, z):
+            k = (np.abs(ang - a) < 6) & (np.abs(V[:, 2] - z) < 0.008) & (rad < 0.16)
+            return rad[k].max() if k.any() else 0
+        ref = surf(0, mz)
+        thick = 1.0 if kind == "full" else 0.75
+        it = []
+        rows = np.arange(0, 0.135, 0.0125)
+        A = np.arange(-75, 76, 10.0)
+        chin = {}
+        for j, dz in enumerate(rows):
+            z = c[2] + 0.004 - dz
+            for a in A + (5 if j % 2 else 0):
+                if abs(a) > 78 or a > 60 or (a > 34 and z > mz + 0.004) or (a > 44 and z > mz - 0.012) or (kind == 'short' and a > 50):         # the far cheek is out of sight
+                    continue
+                top = mz + 0.010 + (c[2] - mz - 0.004) * (abs(a) / 80) ** 2.4
+                if z > top + 0.004:
+                    continue
+                r = surf(a, z)
+                if abs(a) > 54:                                           # the ear does not count
+                    r = min(r, surf(math.copysign(50, a), z) * math.sin(math.radians(50)) * 1.03 / math.sin(math.radians(abs(a))))
+                if r < 0.72 * ref * (1 - 0.0022 * abs(a)):
+                    continue
+                x = r * math.sin(math.radians(a))
+                if abs(x) < 0.030 and mz - 0.013 < z < mz + 0.022:
+                    continue
+                q = 1 + rng.normal(0, 0.08)
+                it.append((V3(x, c[1] - r * math.cos(math.radians(a)), z), (0.0132 * q, 0.0088 * thick, 0.0160 * q), a))
+                if abs(a) <= 52 and (round(a) not in chin or z < chin[round(a)][2]):
+                    chin[round(a)] = it[-1][0]
+        if kind == "full":
+            for a, p in chin.items():                                     # hangs over the edge of the chin
+                w = 1 - abs(a) / 75
+                for k in range(3 if w > 0.5 else 2):
+                    it.append((p + V3(0, 0.004 - 0.001 * k, -0.011 * (k + 1)), (0.0130 - 0.0014 * k, 0.0115 - 0.001 * k, 0.0140), a))
+        for s_ in (-1, 1):                                                  # moustache
+            for k in range(5):
+                x = 0.004 + 0.0072 * k
+                a = math.degrees(math.atan2(x, 0.1))
+                r = surf(s_ * a, mz + 0.012)
+                it.append((V3(s_ * x, c[1] - r * math.cos(math.radians(a)) - 0.001, mz + 0.0165 - 0.0002 * k ** 3), (0.0085, 0.0062, 0.0070 - 0.0006 * k), s_ * a))
+        self.blobs(it, "head", m, "beard", 12)
 
     def spin(self, prof, bone, mats, c, n=64, sx=1.0, sy=1.0, wav=None, name="spin", cap=False, sub=1, rest=True, solid=0.0):
         """lathe with waves: prof = [(radius, z)]; wav(angle, t) -> radius factor"""
@@ -225,8 +282,16 @@ class Doll(Person):
         h0, h1, eL, eR = self._head()
         return V3(0, h0[1] + 0.006, eL[2]), eL
 
+    def brow(self, z):
+        """y of the forehead at height z over the eyes (it differs from face to face)"""
+        c, eL = self.hc()
+        V = self.V
+        k = (np.abs(V[:, 0]) < 0.025) & (np.abs(V[:, 2] - c[2] - z) < 0.010)
+        return float(V[k][:, 1].min()) - c[1] if k.any() else -0.12
+
     def mobcap(self, col=(0.95, 0.93, 0.87), ribbon=(0.25, 0.36, 0.55)):
         c, eL = self.hc()
+        c = c + V3(0, min(0, self.brow(0.075) + 0.092), 0.012)        # the brim lies on the hairline
         m = cloth_mat(self.name + "_cap", col, folds=0.5)
         tilt = lambda V: V
         prof = [(0.118, 0.012), (0.126, 0.022), (0.112, 0.040), (0.103, 0.048), (0.114, 0.066), (0.128, 0.095), (0.122, 0.130), (0.095, 0.158), (0.05, 0.172), (0.004, 0.176)]
@@ -235,7 +300,7 @@ class Doll(Person):
         for v in me.vertices:                                       # sits lower at the back
             v.co.z -= max(0, v.co.y - c[1]) * 0.55
         if ribbon:
-            r = self.spin([(0.1055, 0.040), (0.1085, 0.043), (0.1085, 0.055), (0.1055, 0.058)], "head", [flat_mat(self.name + "_rb", ribbon, 0.7)], c + V3(0, 0.020, 0.020), 64, 1.0, 1.10, name="ribbon")
+            r = self.spin([(0.1070, 0.034), (0.1140, 0.037), (0.1140, 0.051), (0.1070, 0.054)], "head", [flat_mat(self.name + "_rb", ribbon, 0.7)], c + V3(0, 0.020, 0.020), 64, 1.0, 1.10, name="ribbon")
             for v in r.data.vertices:
                 v.co.z -= max(0, v.co.y - c[1]) * 0.55
 
@@ -244,10 +309,11 @@ class Doll(Person):
         c, eL = self.hc()
         m = noise_mat(self.name + "_lk", tuple(x * 0.65 for x in col), tuple(min(1, x * 1.45) for x in col), 34, 0.45, 0.4, bump=0.8, bscale=90, dist=0.004)
         it = []
+        fy = min(-0.122, self.brow(0.062))
         for s in (-1, 1):
             for k in range(9):                                        # over the forehead to the temple
                 a = math.radians(4 + 9.5 * k)
-                it.append((c + V3(s * 0.096 * math.sin(a), -0.122 * math.cos(a) - 0.002, 0.050 - 0.0010 * k * k), (0.021, 0.016, 0.022), s * math.degrees(a)))
+                it.append((c + V3(s * 0.099 * math.sin(a), (fy + 0.004) * math.cos(a), 0.050 - 0.0010 * k * k), (0.021, 0.016, 0.018), s * math.degrees(a)))
             for k in range(11):                                       # down to the shoulder
                 it.append((c + V3(s * (0.090 + 0.008 * math.sin(k * 1.1)), -0.012 + 0.008 * math.sin(k * 0.8 + s), 0.040 - 0.022 * k), (0.020, 0.030, 0.021), 0))
                 it.append((c + V3(s * (0.066 + 0.006 * math.sin(k * 0.9)), 0.052, 0.030 - 0.023 * k), (0.032, 0.036, 0.024), 0))
@@ -287,6 +353,39 @@ class Doll(Person):
                 t = i / 15
                 it.append((c + V3(0.105 + 0.02 * t, 0.02 + 0.13 * t, 0.075 + 0.075 * math.sin(math.pi * t * 0.75)), (0.012, 0.024 * (1 - 0.4 * t), 0.020 + 0.016 * math.sin(math.pi * t)), 20))
             self.blobs(it, "head", fm, "feather")
+
+    def beak(self):
+        """plague doctor: leather mask with a long beak and round glasses"""
+        c, eL = self.hc()
+        m = noise_mat(self.name + "_lea", (0.40, 0.27, 0.16), (0.62, 0.45, 0.28), 26, 0.55, 0.4, bump=0.4, bscale=60, dist=0.003)
+        self.spin([(0.106, -0.15), (0.112, -0.08), (0.108, 0.0), (0.104, 0.06), (0.10, 0.10)], "head", [m], c + V3(0, 0.0, 0.0), 48, 0.92, 1.16, name="mask")
+        V, F, n, k = [], [], 24, 14
+        for i in range(k + 1):
+            t = i / k
+            r = 0.058 * (1 - t) ** 0.62 + 0.006
+            cc = c + V3(0, -0.105 - 0.27 * t, -0.040 - 0.115 * t ** 1.7)
+            for j in range(n):
+                a = 2 * math.pi * j / n
+                V.append((cc[0] + r * 0.86 * math.cos(a), cc[1], cc[2] + r * math.sin(a)))
+        for i in range(k):
+            for j in range(n):
+                F.append((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j))
+        self._mesh("beak", np.array(V), F, bone="head", mats=[m], sub=1, attrs={"rest": np.array(V)})
+        for s_ in (-1, 1):
+            q = c + V3(s_ * 0.050, -0.112, 0.014)
+            self.blobs([(q, (0.034, 0.016, 0.034), 0)], "head", flat_mat(self.name + "_br", (0.70, 0.52, 0.26), 0.35, 0.5, metal=0.8), "ring%d" % s_)
+            self.blobs([(q + V3(s_ * 0.002, -0.008, 0), (0.026, 0.013, 0.026), 0)], "head", flat_mat(self.name + "_gl", (0.10, 0.06, 0.05), 0.08, 0.7), "lens%d" % s_)
+
+    def fur(self, name, col, z0, z1, w0, w1, bone, seed=0, sy=0.80):
+        """ragged piece of fur"""
+        m = noise_mat(self.name + "_fur", tuple(x * 0.6 for x in col), tuple(min(1, x * 1.35) for x in col), 30, 0.95, 0.1, bump=1.0, bscale=110, dist=0.010)
+        prof = [(w0 + (w1 - w0) * t ** 0.8, z0 - (z0 - z1) * t) for t in np.linspace(0, 1, 14)]
+        o = self.spin(prof, bone, [m], V3(0, 0.005, 0), 110, 1.0, sy, lambda a, t: 1 + 0.03 * math.sin(a * 23 + seed) + 0.03 * math.sin(a * 9 + 2 * seed), name, sub=0)
+        rr = np.random.default_rng(seed)
+        jag = rr.uniform(-0.05, 0.05, 110)
+        for v in o.data.vertices[-110:]:
+            v.co.z += jag[v.index % 110]
+        o.modifiers.new("So", "SOLIDIFY").thickness = 0.016
 
     def roundhat(self, col=(0.06, 0.055, 0.06), h=0.13):
         c, eL = self.hc()
@@ -349,13 +448,13 @@ class Doll(Person):
 SKINS = dict(light=(0.86, 0.66, 0.55), pale=(0.90, 0.74, 0.65), ruddy=(0.84, 0.58, 0.47), tan=(0.74, 0.54, 0.41))
 
 
-def gent(name, coat, vest, br, wig=True, hat="tricorn", trim=(196, 158, 84), feather=None, plain=False, skin="light", hair=(0.86, 0.84, 0.80), belly=0.0, beard=None, seed=1, morph=1.0, hs=None, glasses=False, wigcol=(0.86, 0.84, 0.79), look=None):
+def gent(name, coat, vest, br, wig=True, hat="tricorn", trim=(196, 158, 84), feather=None, plain=False, skin="light", hair=(0.86, 0.84, 0.80), belly=0.0, beard=None, seed=1, morph=1.0, hs=None, glasses=False, wigcol=(0.86, 0.84, 0.79), look=None, stock=(0.90, 0.87, 0.80)):
     t = frock(name, coat, vest, trim, plain=plain)
     p = Doll(name, "m", morph, look, hat="tri" if hat else None, outfit="suit", skin=SKINS[skin], hair=hair, hair_style=hs or ("receding" if wig else "short"), beard=beard, belly=belly, seed=seed, top=("jacket", t), hem=0.655,
              pants=br, shoes=((0.05, 0.04, 0.035), (0.04, 0.03, 0.025)), glasses=glasses, fingers=0.45, sub=1)
     for o in [o for o in p.parts if o.name.endswith("_collar")]:
         o.data.materials[0] = flat_mat(name + "_cr", (0.93, 0.90, 0.84), 0.8)
-    p.stockings()
+    p.stockings(stock)
     p.breeches(br)
     p.buckles()
     if wig:
@@ -364,6 +463,12 @@ def gent(name, coat, vest, br, wig=True, hat="tricorn", trim=(196, 158, 84), fea
         p.tricorn(feather=feather, trim=None if plain else tuple(x / 255 for x in trim))
     elif hat == "round":
         p.roundhat()
+    elif hat == "straw":
+        p.roundhat((0.86, 0.70, 0.40), 0.10)
+    elif hat == "low":
+        p.roundhat((0.30, 0.22, 0.15), 0.075)
+    elif hat == "captain":
+        p.tricorn((0.08, 0.10, 0.18), (0.86, 0.70, 0.32))
     return p
 
 
@@ -389,7 +494,51 @@ def judge(name):
     return p
 
 
+def doctor(name):
+    p = Doll(name, "m", 1.0, None, hat="tri", outfit="suit", skin=SKINS["pale"], hair="black", hair_style="receding", seed=11, top=("jacket", frock(name, (30, 28, 30), (30, 28, 30), plain=True)), hem=0.80, pants=(0.05, 0.05, 0.05), fingers=0.4, sub=1)
+    p.skirt((0.075, 0.07, 0.08), None, 1.03, 0.165, 0.33, 13)
+    p.cape((0.085, 0.08, 0.09), 1.49, 1.10, 0.285, 4, "mantle")
+    p.beak()
+    p.roundhat((0.05, 0.045, 0.05), 0.12)
+    return p
+
+
+def cave(name, sex="m", col=(0.46, 0.30, 0.16), seed=12):
+    m = sex == "m"
+    p = Doll(name, sex, 1.0 if m else -0.45, dict(brow=1.4, nosew=1.3, jaw=1.0, nose=0.6) if m else dict(nosew=0.4, cheeks=0.5, lips=0.8), outfit="suit" if m else "guard", skin=SKINS["tan"], hair=(0.16, 0.09, 0.05), hair_style="fluffy", beard="full" if m else None, seed=seed,
+             top=("long", (0.62, 0.46, 0.35)), pants=(0.62, 0.46, 0.35), shoes=((0.30, 0.20, 0.12), (0.22, 0.15, 0.09)), fingers=0.45, sub=1, **({} if m else dict(chest=0.5)))
+    p.fur("furT", col, 1.47 if m else 1.42, 1.02 if m else 0.96, 0.150 if m else 0.185, 0.225, "spine03", seed, 0.80 if m else 0.92)
+    p.fur("furS", tuple(x * 0.85 for x in col), 1.08, 0.50 if m else 0.36, 0.192 if m else 0.168, 0.285, "root", seed + 3)
+    p.cape(tuple(min(1, x * 1.25) for x in col), 1.50, 1.20, 0.27, 10, "furC")
+    for o in p.parts:
+        if o.name.endswith("furC"):
+            o.data.materials[0] = bpy.data.materials[name + "_fur"]
+    if not m:
+        p.locks((0.18, 0.10, 0.06))
+    return p
+
+
+def hoodie(name):
+    """our own hero, painted"""
+    sys.path.insert(0, HERE)
+    import pr4
+    p = pr4.hero()
+    p.sex, p.name0 = "m", p.name
+    return p
+
+
 CAST = dict(
+    wife=lambda: dame("wife", (0.42, 0.24, 0.42), (0.50, 0.30, 0.48), hair=(0.38, 0.24, 0.12), seed=21, ribbon=(0.55, 0.20, 0.30), look=dict(nose=0.2, cheeks=0.5, lips=0.5, chin=0.4, jaw=0.2)),
+    captain=lambda: gent("captain", (26, 34, 62), (150, 36, 32), (0.82, 0.78, 0.68), wig=False, hat="captain", trim=(214, 176, 84), skin="tan", beard="full", hair=(0.55, 0.52, 0.48), belly=0.35, seed=22, look=dict(nose=0.8, brow=1.0)),
+    miner1=lambda: gent("miner1", (74, 60, 50), (96, 82, 66), (0.22, 0.19, 0.17), wig=False, hat="low", plain=True, skin="tan", beard="moustache", hair=(0.12, 0.08, 0.05), belly=0.2, seed=23, stock=(0.30, 0.27, 0.25), look=dict(jaw=1.0, nose=0.9, brow=1.2)),
+    miner2=lambda: gent("miner2", (92, 74, 48), (70, 62, 58), (0.24, 0.21, 0.19), wig=False, hat="low", plain=True, skin="tan", beard="full", hair=(0.34, 0.18, 0.08), belly=0.5, seed=24, stock=(0.38, 0.33, 0.28), look=dict(cheeks=0.8, nosew=1.4, nose=0.5)),
+    merchant=lambda: gent("merchant", (222, 208, 172), (170, 70, 48), (0.80, 0.72, 0.56), wig=False, hat="straw", plain=True, skin="tan", beard="moustache", hair=(0.10, 0.07, 0.05), belly=0.7, seed=25, look=dict(nose=0.8, cheeks=1.0, chin=0.4)),
+    doctor=lambda: doctor("doctor"),
+    peasant=lambda: gent("peasant", (128, 92, 52), (150, 116, 70), (0.34, 0.27, 0.19), wig=False, hat="low", plain=True, skin="light", hair=(0.42, 0.26, 0.12), beard="short", seed=26, stock=(0.62, 0.54, 0.42), look=dict(nose=1.0, chin=0.3, cheeks=0.2)),
+    girl=lambda: dame("girl", (0.72, 0.42, 0.18), (0.26, 0.40, 0.30), hair=(0.56, 0.32, 0.12), seed=27, ribbon=(0.70, 0.22, 0.16)),
+    caveman=lambda: cave("caveman"),
+    cavewoman=lambda: cave("cavewoman", "f", (0.55, 0.40, 0.24), 14),
+    hero=lambda: hoodie("hero"),
     maggie=lambda: dame("maggie", (0.24, 0.36, 0.40), (0.52, 0.22, 0.17), hair=(0.42, 0.17, 0.07)),
     judge=lambda: judge("judge"),
     mourner1=lambda: gent("mourner1", (44, 42, 46), (58, 54, 56), (0.13, 0.12, 0.13), plain=True, hat="tricorn", skin="ruddy", belly=0.6, seed=4, look=dict(cheeks=1.2, jaw=0.7, nose=0.5, nosew=1.0)),

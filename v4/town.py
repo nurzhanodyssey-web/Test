@@ -530,7 +530,9 @@ def port(layer, night=False):
                     for j in range(m):
                         G.append((i * (m + 1) + j, (i + 1) * (m + 1) + j, (i + 1) * (m + 1) + j + 1, i * (m + 1) + j + 1))
                 A.poly("sail", Q, G)
-    if layer == "far":
+    if layer == "ship":
+        ship(0, 0, 1.0, 38)
+    elif layer == "far":
         ship(-3.2, 27, 0.95, 58)
         ship(7.5, 34, 0.9, -50)
         house(-14.5, 16.5, 7, 6, 2, 20, "w4", 3, True)
@@ -570,6 +572,276 @@ def port(layer, night=False):
         mesh("Water", np.array([(-200, 10, -0.8), (200, 10, -0.8), (200, 135, -0.8), (-200, 135, -0.8)]), [(0, 1, 2, 3)], w)
 
 
+# ------------------------------------------------------------------ countryside, islands, winter
+def ground(cols, name="Gr4", y1=60, scale=1.4, path=None, z=0.0, bump=0.8):
+    """grass, sand or snow; path = colours of a road that comes towards us"""
+    m, nt, b = new_mat(name, 0.95, 0.1)
+    L, N = nt.links.new, nt.nodes.new
+    geo = N("ShaderNodeNewGeometry")
+
+    def nz(sc, det, lo, hi, c0, c1):
+        n = N("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value, n.inputs["Detail"].default_value = sc, det
+        L(geo.outputs["Position"], n.inputs["Vector"])
+        r = N("ShaderNodeValToRGB")
+        r.color_ramp.elements[0].position, r.color_ramp.elements[1].position = lo, hi
+        r.color_ramp.elements[0].color, r.color_ramp.elements[1].color = (*srgb(c0), 1), (*srgb(c1), 1)
+        L(n.outputs[0], r.inputs[0])
+        return r.outputs[0], n.outputs[0]
+    cur, h = nz(scale, 9, 0.34, 0.66, *cols)
+    if path:
+        pc, _ = nz(2.2, 8, 0.3, 0.7, *path)
+        sp = N("ShaderNodeSeparateXYZ")
+        w = N("ShaderNodeTexNoise")
+        w.inputs["Scale"].default_value = 0.5
+        L(geo.outputs["Position"], w.inputs["Vector"])
+        wv = N("ShaderNodeVectorMath")
+        wv.operation = "MULTIPLY_ADD"
+        L(w.outputs["Color"], wv.inputs[0])
+        wv.inputs[1].default_value = (0, 2.6, 0)
+        L(geo.outputs["Position"], wv.inputs[2])
+        L(wv.outputs[0], sp.inputs[0])
+        r = N("ShaderNodeValToRGB")                                        # a broad band across the stage
+        for i, (p, v) in enumerate(((0.300, 0), (0.335, 1), (0.545, 1), (0.60, 0))):
+            e = r.color_ramp.elements[i] if i < 2 else r.color_ramp.elements.new(p)
+            e.position, e.color = p, (v, v, v, 1)
+        mr = N("ShaderNodeMapRange")
+        mr.inputs[1].default_value, mr.inputs[2].default_value = -20, 20
+        L(sp.outputs[1], mr.inputs[0])
+        L(mr.outputs[0], r.inputs[0])
+        mx = N("ShaderNodeMix")
+        mx.data_type = "RGBA"
+        L(r.outputs[0], mx.inputs[0])
+        L(cur, mx.inputs[6])
+        L(pc, mx.inputs[7])
+        cur = mx.outputs[2]
+    L(cur, b.inputs["Base Color"])
+    bp = N("ShaderNodeBump")
+    bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = bump, 0.10
+    L(h, bp.inputs["Height"])
+    L(bp.outputs[0], b.inputs["Normal"])
+    mesh("Ground", np.array([(-60, -20, z), (60, -20, z), (60, y1, z), (-60, y1, z)]), [(0, 1, 2, 3)], m)
+
+
+def blob_tree(x, y, s, m, wd, seed=0, h=2.2):
+    r = random.Random(seed)
+    tube([(x, y, 0), (x + 0.1 * s, y, h * 0.6 * s), (x, y, h * s)], 0.17 * s, wd, None, 10)
+    for k in range(13):
+        a, d = r.uniform(0, 6.28), r.uniform(0, 1.15) * s
+        sphere(r.uniform(0.6, 1.0) * s, (x + math.cos(a) * d, y + math.sin(a) * d * 0.7, (h + 0.8 + r.uniform(-0.6, 1.0)) * s), m, sz=0.9, seg=14)
+
+
+def palm4(x, y, s, wd, gm, lean=0.8, seed=0):
+    r = random.Random(seed)
+    H_ = r.uniform(5.2, 6.8) * s
+    P = [(x + lean * s * (t ** 1.7), y, H_ * t) for t in np.linspace(0, 1, 9)]
+    tube(P, 1, wd, None, 12, rs=[0.24 * s * (1 - 0.45 * t) for t in np.linspace(0, 1, 9)])
+    cx, cz = P[-1][0], P[-1][2]
+    V, F = [], []
+    for k in range(13):
+        a = 2 * math.pi * k / 13 + r.uniform(-0.2, 0.2)
+        L_ = r.uniform(2.2, 2.9) * s
+        b = len(V)
+        n = 11
+        for i in range(n):
+            t = i / (n - 1)
+            rr, z = L_ * t, 0.95 * s * math.sin(t * 2.4 + 0.1) - 1.15 * s * t * t
+            w = 0.36 * s * math.sin(math.pi * min(1, 0.08 + 0.92 * t)) ** 0.6
+            for sg in (-1, 0, 1):
+                V.append((cx + rr * math.cos(a) - sg * w * math.sin(a), y + rr * math.sin(a) + sg * w * math.cos(a), cz + z - 0.20 * s * abs(sg) - 0.05 * s * (i % 2) * abs(sg)))
+        for i in range(n - 1):
+            for j in range(2):
+                F.append((b + i * 3 + j, b + i * 3 + j + 1, b + i * 3 + j + 4, b + i * 3 + j + 3))
+    mesh("PalmL", V, F, gm, smooth=False)
+    for k in range(4):
+        sphere(0.17 * s, (cx + 0.22 * s * math.cos(k * 1.6), y - 0.2 * s, cz - 0.16 * s), noise_mat("Coco", (0.30, 0.19, 0.10), (0.42, 0.28, 0.15), 8), seg=12)
+
+
+def water(col=(0.30, 0.46, 0.50), y0=10, y1=135, z=-0.8):
+    w, nt, b = new_mat("Water" + str(col[0]), 0.12, 0.5)
+    b.inputs["Base Color"].default_value = (*srgb(col), 1)
+    n = nt.nodes.new("ShaderNodeTexNoise")
+    n.inputs["Scale"].default_value = 0.9
+    n.inputs["Detail"].default_value = 5
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (0.35, 1.2, 1)
+    nt.links.new(geo.outputs["Position"], mp.inputs[0])
+    nt.links.new(mp.outputs[0], n.inputs["Vector"])
+    bp = nt.nodes.new("ShaderNodeBump")
+    bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = 0.5, 0.6
+    nt.links.new(n.outputs[0], bp.inputs["Height"])
+    nt.links.new(bp.outputs[0], b.inputs["Normal"])
+    mesh("Water", np.array([(-200, y0, z), (200, y0, z), (200, y1, z), (-200, y1, z)]), [(0, 1, 2, 3)], w)
+
+
+def isle(layer, night=False):
+    """a warm island: turquoise bay, palms, a little trading house"""
+    wd = noise_mat("PWood", (0.40, 0.28, 0.18), (0.58, 0.43, 0.29), 3, bump=0.8, bscale=9)
+    gm = noise_mat("PLeaf", (0.16, 0.36, 0.12), (0.36, 0.54, 0.20), 2.0)
+    tm = noise_mat("Bush", (0.16, 0.34, 0.14), (0.34, 0.50, 0.22), 2.5, bump=1.0, bscale=3)
+    if layer == "sky":
+        hill([-120, -70, -45, -20, 10, 40, 80, 120], [3, 9, 21, 9, 4, 11, 5, 3], 130, noise_mat("IsF", (0.30, 0.50, 0.42), (0.44, 0.62, 0.50), 0.12, detail=6), seed=3)
+        water((0.12, 0.60, 0.62), 10, 135)
+    elif layer == "far":
+        ground(((0.86, 0.74, 0.52), (0.95, 0.85, 0.65)), "Sand", 21, 0.8)
+        for k, (x, y, s) in enumerate(((-15, 17, 1.15), (-11.5, 19, 0.95), (12.5, 18.5, 1.1), (16.5, 16, 1.25), (9.0, 20.3, 0.8))):
+            palm4(x, y, s, wd, gm, 1.1 if x < 0 else -1.0, k)
+        r = random.Random(2)
+        for k in range(34):
+            x = r.choice((-1, 1)) * r.uniform(10, 24)
+            sphere(r.uniform(0.5, 1.2), (x, r.uniform(15, 20), 0.3), tm, sz=0.8, seg=14)
+    elif layer == "near":
+        ground(((0.84, 0.71, 0.48), (0.96, 0.86, 0.66)), "Sand", 16, 0.8)
+        mats = dict(wall=board_mat("HutW", (0.72, 0.52, 0.32), 0.22, True), thatch=noise_mat("Thatch", (0.52, 0.40, 0.22), (0.78, 0.64, 0.38), 6, bump=1.0, bscale=14), post=wd,
+                    trim=noise_mat("Trim", (0.84, 0.81, 0.72), (0.93, 0.90, 0.82), 5), glass=flat_mat("Glass", (0.14, 0.12, 0.10), 0.6), wood=wd, wood2=board_mat("Wood2", (0.50, 0.37, 0.24), 0.16),
+                    cloth1=noise_mat("Cl1", (0.88, 0.80, 0.62), (0.97, 0.90, 0.74), 3), red=flat_mat("Red", (0.82, 0.30, 0.16), 0.5), ochre=flat_mat("Och", (0.93, 0.70, 0.18), 0.5), greeng=flat_mat("Grn", (0.44, 0.58, 0.18), 0.5), bread=flat_mat("Brd", (0.80, 0.52, 0.22), 0.7))
+        A = Acc()
+        for x, y, rot in ((-11.8, 4.5, 66), (12.2, 5.5, -66)):
+            T = tf(x, y, 0, rot)
+            A.box("wall", T, -3.2, 3.2, 0, 4.5, 0.3, 3.0)
+            A.box("glass", T, -0.6, 0.6, -0.03, 0.05, 0.3, 2.3)
+            for q in (-2.0, 2.0):
+                A.box("glass", T, q - 0.5, q + 0.5, -0.03, 0.05, 1.2, 2.2)
+            for q in (-3.2, -1.1, 1.1, 3.2):
+                A.box("post", T, q - 0.09, q + 0.09, -1.5, -1.3, 0, 2.7)
+            a = [(-3.9, -1.9, 2.4), (3.9, -1.9, 2.4), (3.9, 5.2, 2.4), (-3.9, 5.2, 2.4), (-1.8, 1.8, 5.4), (1.8, 1.8, 5.4)]
+            A.poly("thatch", [T(p) for p in a], [(0, 1, 5, 4), (1, 2, 5), (2, 3, 4, 5), (3, 0, 4)])
+        stall(A, 9.3, 1.4, -74, "cloth1", 4)
+        A.flush(mats)
+        palm4(-8.9, 9.5, 1.0, wd, gm, 1.2, 8)
+        palm4(9.4, 11.5, 0.95, wd, gm, -1.1, 9)
+        props([("barrel", -8.6, 1.2, 1.05), ("barrel", -8.2, 2.0, 0.95), ("crate", 8.4, 3.6, 1.1), ("sack", -8.9, 0.2, 1), ("barrel", 8.9, -0.6, 1)])
+
+
+def moor(layer, night=False, inn=True):
+    """green hills, a road, dry stone walls, an inn"""
+    wd = noise_mat("TWood", (0.26, 0.19, 0.13), (0.40, 0.30, 0.20), 3)
+    tm = noise_mat("Tree", (0.20, 0.28, 0.12), (0.40, 0.46, 0.20), 2.5, bump=1.0, bscale=3)
+    if layer == "sky":
+        hill([-120, -70, -30, 0, 30, 70, 120], [8, 20, 10, 16, 9, 22, 10], 130, noise_mat("Far", (0.44, 0.54, 0.60), (0.56, 0.64, 0.66), 0.12, detail=6), seed=1)
+        hill([-80, -44, -20, 6, 26, 50, 80], [6, 12, 5, 8, 4, 11, 6], 80, noise_mat("Green2", (0.40, 0.48, 0.30), (0.54, 0.60, 0.36), 0.22, detail=8), seed=2)
+    elif layer == "far":
+        g = noise_mat("Green3", (0.34, 0.46, 0.18), (0.54, 0.62, 0.28), 0.6, detail=9, bump=0.6, bscale=2)
+        hill([-60, -26, -12, 0, 12, 26, 60], [3.2, 3.4, 1.8, 1.0, 1.6, 3.0, 3.6], 34, g, 16, seed=5)
+        r = random.Random(4)
+        for k in range(17):
+            x = r.choice((-1, 1)) * r.uniform(5, 30)
+            blob_tree(x, r.uniform(27, 31), r.uniform(0.8, 1.35), tm, wd, k)
+        sh, dk = noise_mat("Wool", (0.84, 0.80, 0.72), (0.96, 0.93, 0.86), 9, bump=1.0, bscale=16), flat_mat("ShF", (0.16, 0.13, 0.12), 0.8)
+        for k, (x, y) in enumerate(((-7.5, 25), (-5.8, 26), (4.5, 25.4), (6.4, 26.4), (8.4, 25))):
+            sphere(0.42, (x, y, 0.85), sh, sx=1.4, seg=16)
+            sphere(0.17, (x + (0.62 if k % 2 else -0.62), y - 0.1, 0.98), dk, sx=1.2, seg=12)
+            for q in (-0.3, 0.3):
+                cyl(0.05, 0.6, (x + q, y, 0.3), dk, n=8)
+    elif layer == "near":
+        ground(((0.36, 0.46, 0.17), (0.60, 0.66, 0.30)), "Grass", 26, 1.1, ((0.58, 0.47, 0.33), (0.74, 0.62, 0.45)))
+        st = noise_mat("DryS", (0.42, 0.40, 0.36), (0.68, 0.64, 0.56), 1.6, bump=0.8, bscale=5)
+        r = random.Random(7)
+        for x0, x1 in ((-26, -4.5), (4.5, 26)):
+            n = int((x1 - x0) / 0.42)
+            for k in range(n):
+                for q in range(3):
+                    sphere(r.uniform(0.22, 0.32), (x0 + 0.42 * k + 0.2 * (q % 2), 17 + r.uniform(-0.1, 0.1), 0.16 + 0.32 * q), st, sx=1.15, sz=0.75, seg=8)
+        if inn:
+            mats = dict(w1=stone_mat("W1", (0.80, 0.76, 0.66), (0.72, 0.67, 0.57), bump=0.3), trim=noise_mat("Trim", (0.52, 0.46, 0.38), (0.66, 0.59, 0.49), 5), slate=stone_mat("Slate", (0.36, 0.30, 0.25), (0.46, 0.39, 0.31), (0.30, 0.16)),
+                        glass=flat_mat("Glass", (0.13, 0.13, 0.15), 0.12, 0.6), litglass=emit("Lit", (1.0, 0.72, 0.32), 1.2), bar=flat_mat("Bar", (0.80, 0.76, 0.66), 0.6), pot=flat_mat("Pot", (0.62, 0.36, 0.22), 0.8),
+                        door=board_mat("Door", (0.24, 0.34, 0.26), 0.2, True), door2=board_mat("Door2", (0.46, 0.18, 0.12), 0.2, True), wood=wd)
+            A = Acc()
+            tenement(A, 9.6, 8.5, 10.5, 6.0, 2, -24, "w1", 5, gable="eave", lit=0.55, fh=2.6)
+            T = tf(9.6, 8.5, 0, -24)
+            A.box("wood", T, -5.9, -5.76, -1.9, -1.76, 0, 4.3)
+            A.box("wood", T, -5.9, -5.76, -1.9, -0.9, 4.1, 4.22)
+            A.flush(mats)
+            from pr import root
+            sg = root((9.6, 8.5, 0), -24)
+            b = box((1.3, 0.07, 0.95), (-5.83, -1.86, 3.35), board_mat("SignW", (0.30, 0.20, 0.12), 0.2), 0.02, parent=sg)
+            text("INN", (-5.83, -1.91, 3.10), 0.62, flat_mat("SignT", (0.94, 0.80, 0.40), 0.5), parent=sg, ext=0.01)
+            props([("barrel", 5.2, 6.6, 1.0), ("barrel", 5.9, 6.0, 0.9), ("crate", 6.8, 5.2, 1.0)])
+        blob_tree(-11.5, 11.0, 1.7, tm, wd, 41)
+        blob_tree(-15.5, 7.5, 1.9, tm, wd, 42)
+
+
+def snow(layer, night=False):
+    """deep winter: white hills, firs, mountains of ice"""
+    wh = noise_mat("SnowH", (0.78, 0.84, 0.92), (0.96, 0.97, 1.0), 0.3, detail=7)
+    if layer == "sky":
+        hill([-120, -85, -60, -40, -12, 10, 34, 60, 90, 120], [16, 34, 18, 40, 20, 30, 17, 38, 20, 30], 130, noise_mat("IceM", (0.50, 0.62, 0.78), (0.84, 0.90, 0.97), 0.10, detail=10, bump=1.0, bscale=0.3), 10, seed=1)
+        hill([-80, -44, -20, 6, 26, 50, 80], [6, 11, 5, 8, 4, 11, 6], 80, noise_mat("SnF", (0.68, 0.77, 0.88), (0.88, 0.92, 0.97), 0.22, detail=8), seed=2)
+    else:
+        gm = noise_mat("Fir", (0.12, 0.24, 0.18), (0.24, 0.36, 0.25), 4, bump=0.6)
+        wd = noise_mat("TWood", (0.26, 0.19, 0.13), (0.40, 0.30, 0.20), 3)
+        r = random.Random(3 if layer == "far" else 8)
+
+        def fir(x, y, s):
+            cyl(0.14 * s, 1.0 * s, (x, y, 0.5 * s), wd, n=10)
+            for k in range(5):
+                q, z = (1.35 - 0.24 * k) * s, (0.8 + 0.78 * k) * s
+                lathe([(q, 0), (q * 0.96, 0.05 * s), (q * 0.32, 0.95 * s)], (x, y, z), gm, n=11)
+                lathe([(q * 0.90, 0.10 * s), (q * 0.86, 0.17 * s), (q * 0.30, 1.0 * s)], (x + 0.03, y - 0.02, z + 0.02), wh, n=9)
+        if layer == "far":
+            hill([-60, -26, -12, 0, 12, 26, 60], [3.0, 3.0, 1.6, 0.9, 1.4, 2.8, 3.4], 34, wh, 16, seed=5)
+            for k in range(26):
+                fir(r.choice((-1, 1)) * r.uniform(4, 32), r.uniform(26, 31), r.uniform(0.9, 1.5))
+        else:
+            ground(((0.78, 0.84, 0.93), (0.97, 0.98, 1.0)), "SnowG", 26, 0.5)
+            for x, y, s in ((-10.5, 9, 1.7), (-13.8, 5.0, 2.1), (-8.6, 14, 1.3), (11.2, 8, 1.8), (14.5, 4.5, 2.2), (9.2, 13.5, 1.35)):
+                fir(x, y, s)
+            for k in range(14):
+                sphere(r.uniform(0.6, 1.5), (r.choice((-1, 1)) * r.uniform(7, 15), r.uniform(0, 13), 0), wh, sz=0.45, sx=1.5, seg=18)
+
+
+def court(layer, night=False):
+    """old court room: tall windows, panelling, benches at the sides"""
+    if layer == "sky":
+        return
+    mats = dict(wall=noise_mat("CW", (0.62, 0.55, 0.42), (0.74, 0.67, 0.53), 1.2, detail=7), pan=board_mat("Pan", (0.36, 0.21, 0.12), 0.9, True), dark=noise_mat("Dk", (0.20, 0.12, 0.07), (0.32, 0.19, 0.11), 5),
+                gold=noise_mat("Gd", (0.70, 0.52, 0.22), (0.88, 0.70, 0.34), 9), red=noise_mat("CRed", (0.40, 0.05, 0.06), (0.60, 0.10, 0.10), 1.4), trim=noise_mat("Trim", (0.78, 0.72, 0.60), (0.90, 0.85, 0.74), 5),
+                glass=emit("Pane", (0.80, 0.90, 1.0), 0.95), bar=flat_mat("Bar", (0.26, 0.17, 0.10), 0.6), stone=stone_mat("St", (0.66, 0.60, 0.50), (0.58, 0.52, 0.43), (0.9, 0.42)))
+    A = Acc()
+    if layer == "far":
+        T = tf(0, 13, 0, 0)
+        A.box("wall", T, -22, 22, 0.3, 0.6, 0, 22)
+        A.box("pan", T, -22, 22, 0.0, 0.3, 0, 3.0)
+        A.box("dark", T, -22, 22, -0.10, 0.3, 3.0, 3.2)
+        A.box("dark", T, -22, 22, -0.10, 0.3, 0, 0.35)
+        for k in range(-12, 13):
+            A.box("dark", T, k * 1.6 - 0.06, k * 1.6 + 0.06, -0.05, 0.3, 0.35, 3.0)
+        for x in (-10.5, -5.6, 5.6, 10.5):
+            window(A, T, x, 4.0, 2.0, 4.6, y=0.3, sur="trim", bars=(5, 9))
+            for i in range(10):
+                a0, a1 = math.pi * i / 10, math.pi * (i + 1) / 10
+                A.poly("glass", [T((x, 0.27, 8.6)), T((x + math.cos(a0), 0.27, 8.6 + math.sin(a0))), T((x + math.cos(a1), 0.27, 8.6 + math.sin(a1)))], [(0, 1, 2)])
+        A.box("red", T, -2.6, 2.6, 0.12, 0.30, 3.2, 9.2)
+        A.box("gold", T, -2.8, 2.8, 0.05, 0.30, 9.2, 9.5)
+        for x in (-7.9, 7.9, -13, 13, -3.2, 3.2):
+            A.box("stone", T, x - 0.38, x + 0.38, -0.15, 0.3, 3.2, 22)
+            A.box("trim", T, x - 0.52, x + 0.52, -0.25, 0.3, 10.3, 10.7)
+        A.box("dark", T, -22, 22, -0.2, 0.3, 10.7, 11.2)
+        A.flush(mats)
+        from kit3 import cyl as _c
+        for r_, m_ in ((1.15, "gold"), (0.95, "dark"), (0.80, "gold")):
+            o = _c(r_, 0.05, (0, 13.06 - (1.2 - r_) * 0.12, 6.5), mats[m_], n=48)
+            o.rotation_euler = (math.radians(90), 0, 0)
+        for a in (-1, 1):                                                     # scales
+            tube([(0, 12.9, 7.05), (a * 0.5, 12.9, 6.9)], 0.035, mats["dark"], None, 8)
+            sphere(0.17, (a * 0.5, 12.9, 6.3), mats["dark"], sz=0.45, seg=16)
+            for q in (-0.15, 0.15):
+                tube([(a * 0.5, 12.9, 6.9), (a * 0.5 + q, 12.9, 6.33)], 0.014, mats["dark"], None, 6)
+        tube([(0, 12.9, 7.15), (0, 12.9, 6.05)], 0.05, mats["dark"], None, 8)
+    else:
+        for x, rot in ((-10.6, 74), (10.6, -74)):
+            for q in range(3):
+                T = tf(x + (1 if x > 0 else -1) * q * 1.4, 3.5, 0, rot)
+                A.box("pan", T, -6, 6, 0, 0.12, 0, 0.95 + 0.45 * q)
+                A.box("dark", T, -6, 6, -0.08, 0.2, 0.95 + 0.45 * q, 1.06 + 0.45 * q)
+        for x in (-9.4, 9.4):
+            A.box("stone", tf(x, 9.6, 0, 0), -0.6, 0.6, 0, 1.2, 0, 26)
+            A.box("trim", tf(x, 9.6, 0, 0), -0.75, 0.75, -0.15, 1.35, 0, 0.5)
+        A.flush(mats)
+        mesh("Ground", np.array([(-40, -20, 0), (40, -20, 0), (40, 14, 0), (-40, 14, 0)]), [(0, 1, 2, 3)], board_mat("Floor", (0.52, 0.36, 0.22), 0.55, True))
+
+
 def main():
     kind, layer, out = sys.argv[1:4]
     sc_ = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0
@@ -578,7 +850,7 @@ def main():
     sc.cycles.max_bounces = 5
     world(sky=(0.35, 0.58, 0.82), horizon=(0.90, 0.90, 0.84), amb=0.80, ambcol=(0.80, 0.88, 1.0))
     light("SUN", (0, 0, 20), 4.2, 1.2, (1.0, 0.87, 0.66)).rotation_euler = (math.radians(50), 0, math.radians(-52))
-    {"edin": edin, "port": port}[kind.split("_")[0]](layer, night)
+    {"edin": edin, "port": port, "isle": isle, "moor": moor, "road": lambda l, n=False: moor(l, n, False), "snow": snow, "court": court}[kind.split("_")[0]](layer, night)
     sc.render.film_transparent = True
     c = bpy.data.cameras.new("C")
     o = link(bpy.data.objects.new("C", c)) or bpy.data.objects["C"]

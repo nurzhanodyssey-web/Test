@@ -13,7 +13,9 @@ k = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
 os.makedirs(D, exist_ok=True)
 out = os.path.join(D, f"{town}_{l}.png")
 if l == "sky0":
-    wr(out, sky(int(2560 * k), int(2160 * k), seed=3 if town == "edin" else 12, cover=0.50 if town == "edin" else 0.53, hz=0.75))
+    q = dict(edin=dict(seed=3, cover=0.50), port=dict(seed=12, cover=0.53), isle=dict(seed=21, cover=0.56, top=(0.20, 0.56, 0.86), low=(0.86, 0.94, 0.90)), moor=dict(seed=5, cover=0.47), court=dict(seed=7, cover=0.6),
+             snow=dict(seed=9, cover=0.45, top=(0.50, 0.62, 0.78), low=(0.90, 0.92, 0.95)))[town]
+    wr(out, sky(int(2560 * k), int(2160 * k), hz=0.75, **q))
 else:
     raw = out[:-4] + "_raw.png"
     subprocess.run([sys.executable, os.path.join(HERE, "town.py"), town, l, raw, str(k)], check=True, stdout=subprocess.DEVNULL)

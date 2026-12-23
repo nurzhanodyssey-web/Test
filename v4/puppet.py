@@ -205,7 +205,7 @@ class Layer:
         h0, w0 = self.img.lv[0].shape[:2]
         k = cam(self.z, t)
         M = compose(k, T(self.x(t) + self.dx(t), self.y(t) + self.dy(t)), Sc(self.w / w0), T(-w0 / 2, -h0 / 2))
-        im = self.img.draw(M, (out.shape[1], out.shape[0]))
+        im = self.img.draw(M, (out.shape[1], out.shape[0]), cv2.BORDER_REFLECT)   # goes on (mirrored) outside the picture
         b = self.blur(t)
         if b > 0.3:
             im = cv2.GaussianBlur(im, (0, 0), b)

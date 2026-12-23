@@ -104,7 +104,7 @@ class Title:
         d = ImageDraw.Draw(im)
         if big:
             d.text((700, 150), big, font=ImageFont.truetype(FONT, size), fill=255, anchor="mm")
-        d.text((700, 290 if big else 200), small, font=ImageFont.truetype(REGU, int(size * 0.56)), fill=255, anchor="mm")
+        d.text((700, 150 + int(size * 0.76) if big else 200), small, font=ImageFont.truetype(REGU, int(size * 0.56)), fill=255, anchor="mm")
         a = np.asarray(im, np.float32) / 255
         self.a, self.x, self.y, self.col = a, x, y, col
 

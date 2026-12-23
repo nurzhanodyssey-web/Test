@@ -30,13 +30,13 @@ def jhouse(loc, rz=0, w=4.0, d=3.6, h=2.6, seed=1, parent=None):
     return e
 
 
-def jhills(y0=120, h=30, seed=3, col=((0.24, 0.40, 0.28), (0.42, 0.56, 0.42)), name="HillJ", depth=110):
+def jhills(y0=120, h=30, seed=3, col=((0.24, 0.40, 0.28), (0.42, 0.56, 0.42)), name="HillJ", depth=110, z0=-1.0):
     """soft green ridges in the distance; they rise from the ground, no gap in front"""
     nx, ny = 150, 60
     X_, Y_ = np.meshgrid(np.linspace(-260, 260, nx), np.linspace(0, 1, ny))
     r = _n2(X_ * 0.012 + 5, Y_ * 0.8, seed) * 0.75 + _n2(X_ * 0.035, Y_ * 2.5 + 3, seed + 4) * 0.25
     t = np.clip(Y_ * 1.5, 0, 1)
-    Z_ = h * (t * t * (3 - 2 * t)) * (0.35 + 1.0 * r) + 1.6 * t * (_n2(X_ * 0.14, Y_ * 12, seed + 7) - 0.5) - 1.0
+    Z_ = h * (t * t * (3 - 2 * t)) * (0.35 + 1.0 * r) + 1.6 * t * (_n2(X_ * 0.14, Y_ * 12, seed + 7) - 0.5) + z0
     m = _mat(name, lambda: noise_mat(name, col[0], col[1], 0.25, 0.95, 0.05, 0.5, 6, dist=0.4))
     mesh(name, np.stack([X_.ravel(), y0 + Y_.ravel() * depth, Z_.ravel()], 1), [(i * nx + j, i * nx + j + 1, (i + 1) * nx + j + 1, (i + 1) * nx + j) for i in range(ny - 1) for j in range(nx - 1)], m)
 
@@ -170,7 +170,7 @@ def ym_train(N):
     g.rotation_euler.z = math.radians(90)
     f1 = fr("home")
     e = empty((0, 0, 0), "Tr")
-    t = train((0, 2.2, 0.18), 90, 1.0, e, 3, 0.62, N, 0)  # noqa: F841
+    t = train((0, 2.2, 0.18), 90, 1.0, e, 3, 0.40, N, 0)  # noqa: F841
     X = lambda f: -4.4 + 0.115 * (f - 1)  # noqa: E731
     anim(e, "location", lambda f: (X(f), 0, 0.006 * math.sin(f * 1.3)), 1, None)
     for w in [o for o in bpy.data.objects if o.name.startswith("W") and o.type == "EMPTY" and o.parent]:
@@ -188,14 +188,14 @@ def ym_train(N):
     for me in ms:
         b = bmesh.new()
         b.from_mesh(me)
-        bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=(0, 0, 1.17), plane_no=(0, 0, 1), clear_inner=True)
+        bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=(0, 0, 1.22), plane_no=(0, 0, 1), clear_inner=True)
         b.to_mesh(me)
         b.free()
         o = bpy.data.objects.new("pas", me)
         link(o)
         o.parent = q
     q.scale = (0.98, 0.10, 0.98)
-    anim(q, "location", lambda f: (X(f) + wx, 2.2 - 1.045 - 0.03, 2.28 - 1.17 * 0.98 + 0.18 - 0.36 + 0.004 * math.sin(f * 1.3)), 1, None)
+    anim(q, "location", lambda f: (X(f) + wx - 0.05, 2.2 - 1.045 - 0.03, 2.285 - 1.22 * 0.98 + 0.004 * math.sin(f * 1.3)), 1, None)
     cam([(1, (X(1) + 1.5, -9.5, 2.0), (X(1) + 0.4, 2, 2.0))] + [(f, (X(f) + 1.5 + (wx + 0.2 - 1.5) * S2(f, 10, N - 6), -9.5 + 7.2 * S2(f, 10, N - 6), 2.0 + 0.55 * S2(f, 10, N - 6)), (X(f) + 0.4 + (wx - 0.4) * S2(f, 10, N - 6), 2, 2.0 + 0.58 * S2(f, 10, N - 6))) for f in range(4, N, 4)] + [(N, (X(N) + wx + 0.2, -2.3, 2.55), (X(N) + wx, 2, 2.58))], 32, "l", drift=0.003)
 
 
@@ -214,10 +214,10 @@ def ym_boss(N):
         box((0.07, 0.14, 1.95), (x, 1.98, 1.85), wd, 0.01)
     for z in (0.92, 1.86, 2.80):
         box((3.1, 0.16, 0.06), (0, 1.97, z), wd, 0.01)
-    jhills(150, 26, 9)
+    jhills(150, 28, 9, z0=-4.0)
     box((300, 200, 0.1), (0, 104, -3.4), M("RoofsG", (0.46, 0.44, 0.36), 0.95), 0)
     for k in range(32):
-        jhouse((-17 + 4.9 * (k % 8), 14 + 6.5 * (k // 8) + 1.2 * (k % 3), -3.4), 8 * (k % 3) - 6, 4.2, 3.6, 2.6, k)
+        jhouse((-17 + 4.9 * (k % 8), 14 + 6.5 * (k // 8) + 1.2 * (k % 3), -2.7), 8 * (k % 3) - 6, 4.2, 3.6, 2.6, k)
     f1, f2, f3 = fr("one"), fr("whole"), fr("room") + 10
     desk((0.75, 0.15, 0), 180, 1.7, 0.8)
     rnd = random.Random(3)

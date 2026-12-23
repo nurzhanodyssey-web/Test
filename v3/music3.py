@@ -1030,16 +1030,19 @@ def ir(rt, seed, pre=0.014, bright=5200):
     return np.concatenate([np.zeros((2, int(pre * SR))), z], 1).astype(np.float32)
 
 
-def main():
+def main(parts=None):
     os.makedirs(OUT, exist_ok=True)
-    for f in (hook, beach, polka, notbad, toilet, zeros, london, brazil, antwerp, boston, hackers, iraq, bybit, suits, raga, empire, finale):
+    for f in parts or (hook, beach, polka, notbad, toilet, zeros, london, brazil, antwerp, boston, hackers, iraq, bybit, suits, raga, empire, finale):
         f()
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(3) as ex:
         rhy, har, mel = ex.map(lambda a: synth(*a), ((RHY, "rhy"), (HAR, "har"), (MEL, "mel")))
     smp = samples()
     for a, b in CUTS:
-        i, j, k = int(a * SR), int(b * SR), int(0.05 * SR)
+        i, j = int(a * SR), int(b * SR)
+        k = min(int(0.05 * SR), max(0, j - i))
+        if k == 0:
+            continue
         g = np.ones(j - i, np.float32) * 0.0
         g[:k] = np.linspace(1, 0, k)
         for x in (rhy, har, mel, smp):

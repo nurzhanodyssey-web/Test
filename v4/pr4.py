@@ -169,7 +169,7 @@ def lady(name="Lady", top=(0.10, 0.16, 0.34), skirt=(0.10, 0.16, 0.34), hair=(0.
         for o in [o for o in p.parts if o.name.startswith(name + "_pants")]:
             o.hide_render = True
         F, c = p._tights()
-        F = F[(c[:, 2] < 0.95) & (c[:, 2] > 0.05) & (np.abs(c[:, 0]) < 0.33)]
+        F = F[(c[:, 2] < z1 + 0.07) & (c[:, 2] > 0.05) & (np.abs(c[:, 0]) < 0.33)]   # nothing above the hem: a knee cannot come through the cloth
         p._garment("stock", F, 0.0030, cloth_mat(name + "_st", stock, folds=0.05), it=3)
         kskirt(p, skirt, z1)
     for o in p.parts:                                                       # the short strands under the bob
