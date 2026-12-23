@@ -57,3 +57,12 @@ ceau/*.mp4
 ceau/*.jpg
 __pycache__/
 *.wav
+haiti/tex/
+haiti/sfx/
+haiti/frames/
+haiti/parts/
+haiti/log_*
+haiti/*.mp3
+haiti/*.mp4
+haiti/*.wav
+haiti/*.jpg
