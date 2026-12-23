@@ -157,6 +157,13 @@ def audio():
     vo = vo * dbg(-16 - integrated(vo))
     duck = S.speech_env(vo)
     m = m * dbg(-23.5 - integrated(m)) * dbg(-6.0 * duck)
+    if os.path.exists(f"{R}/{PROJ}/ride.json"):                              # the music a little up or down in some shots (dB)
+        G, fr_ = json.load(open(f"{R}/{PROJ}/ride.json")), np.zeros(n // 2000 + 1)
+        for q in TL:
+            fr_[q["f0"]:q["f1"]] = G.get(q["id"], 0)
+        k_ = np.hanning(15)
+        fr_ = np.convolve(np.pad(fr_, 7, "edge"), k_ / k_.sum(), "valid")
+        m = m * dbg(np.interp(np.arange(n), np.arange(len(fr_)) * 2000, fr_)).astype(np.float32)
     s = s * 2.0 * dbg(-2.5) * dbg(-1.5 * duck)                               # sfx.wav is stored at half level
     # an effect must never cover a word: where it comes closer than 6 dB to the voice it is turned down (at most 10 dB)
     from scipy.ndimage import minimum_filter1d, uniform_filter1d as uf
