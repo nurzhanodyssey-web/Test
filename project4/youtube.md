@@ -26,7 +26,7 @@ Chapters
 1:57 Timothy Dexter: every bad idea worked
 2:51 Maggie Dickson: the hanged woman who sat up
 3:36 Violet Jessop: Olympic, Titanic, Britannic
-4:35 Roy Sullivan: seven lightning strikes
+4:32 Roy Sullivan: seven lightning strikes
 5:17 Vesna Vulović: the highest fall
 6:05 Tsutomu Yamaguchi: Hiroshima and Nagasaki
 6:53 Stanislav Petrov: the man who waited
