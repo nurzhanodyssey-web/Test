@@ -1,5 +1,8 @@
 """2D shots of video 3:  python3 v3/d2.py [id ...] [--still F ...] [--force] [--sheet out.jpg]
 Shot functions stand in v3/d2_*.py (kit2.SHOTS); output renders3/d/<id>.mp4 (1080p, 24 fps)."""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import glob
 import importlib
 import json
@@ -17,11 +20,11 @@ import numpy as np  # noqa: E402
 import kit2  # noqa: E402
 
 cv2.setNumThreads(2)
-TL = {s["id"]: s for s in json.load(open(f"{R}/project3/timeline.json"))}
+TL = {s["id"]: s for s in json.load(open(f"{R}/{PROJ}/timeline.json"))}
 
 
 def load():
-    for f in sorted(glob.glob(f"{V3}/d2_*.py")):
+    for f in sorted(glob.glob(f"{V3}/d2_*.py") if VID == "3" else glob.glob(f"{V}/e_*.py")):
         importlib.import_module(os.path.basename(f)[:-3])
     return kit2.SHOTS
 
@@ -33,7 +36,7 @@ def frame(sid, f):
 
 
 def render(sid):
-    out = f"{R}/renders3/d/{sid}.mp4"
+    out = f"{R}/{REN}/d/{sid}.mp4"
     t = time.time()
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1920x1080", "-r", "24", "-i", "-",
                           "-c:v", "libx264", "-crf", "15", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-threads", "2", out + ".tmp.mp4"], stdin=subprocess.PIPE)
@@ -59,7 +62,7 @@ if __name__ == "__main__":
                 t = time.time()
                 fr = min(int(q), TL[x]["n"]) if int(q) > 0 else TL[x]["n"]
                 im = frame(x, fr)
-                cv2.imwrite(f"{R}/renders3/test/{x}_{fr:04d}.jpg", im[..., ::-1], [1, 92])
+                cv2.imwrite(f"{R}/{REN}/test/{x}_{fr:04d}.jpg", im[..., ::-1], [1, 92])
                 print(x, fr, f"{time.time() - t:.2f}s", flush=True)
     elif "--stills" in a:                                            # id:f1,f2 ... -> one contact sheet
         i = a.index("--stills")
@@ -78,5 +81,5 @@ if __name__ == "__main__":
     else:
         ids = [x for x in a if not x.startswith("--")] or [x for x in TL if x in S]
         for x in ids:
-            if "--force" in a or not os.path.exists(f"{R}/renders3/d/{x}.mp4"):
+            if "--force" in a or not os.path.exists(f"{R}/{REN}/d/{x}.mp4"):
                 render(x)

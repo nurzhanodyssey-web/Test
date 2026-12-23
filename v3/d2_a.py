@@ -1,4 +1,7 @@
 """2D shots, part 1: hook, the beach, the golden toilet, Hatton Garden, Fortaleza."""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import functools
 import math
 import os
@@ -420,7 +423,7 @@ def _news():
     d.text((w / 2, 780), "Gang of pensioners emptied 73 safe deposit boxes over Easter", font=font("NI", 62), fill=ink, anchor="mm")
     pic = None
     for sid, f in (("hg_pens", 60), ("hg_76", 30), ("hg_sneak", 40)):
-        p = f"{kit2.R}/renders3/b/{sid}.mp4"
+        p = f"{kit2.R}/{REN}/b/{sid}.mp4"
         if os.path.exists(p):
             v = cv2.VideoCapture(p)
             v.set(cv2.CAP_PROP_POS_FRAMES, f)

@@ -1,6 +1,9 @@
 """Second opinion for the rebuilt frames of a finished clip:  python3 v3/mend3.py <shot_id> [out.mp4]
 Frames 2, 4, 6, ... were rebuilt from motion vectors and can carry stray outlines or broken edges. Both rendered neighbours are laid over
 the rebuilt frame with optical flow and the middle value of the three pictures is taken where the rebuilt one stands out."""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import os
 import subprocess
 import sys
@@ -9,7 +12,7 @@ import cv2
 import numpy as np
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-B = os.path.join(R, "renders3", "b")
+B = os.path.join(R, REN, "b")
 W, H = 1920, 1080
 _G = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
 _D = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)

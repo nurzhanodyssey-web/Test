@@ -1,6 +1,9 @@
 """Second pass of a shot: python3 v3/weave3.py <shot_id> [--parts]
 renders3/b/<id>.mp4 has true frames at 1, 3, 5, ... and rebuilt ones between them; <id>__e.mp4 is the same shot one frame later, so its
 frames 1, 3, 5, ... are the true frames 2, 4, 6, ... Woven together every frame of the clip is a rendered one."""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import json
 import os
 import subprocess
@@ -9,7 +12,7 @@ import sys
 import numpy as np
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-B = os.path.join(R, "renders3", "b")
+B = os.path.join(R, REN, "b")
 W, H = 1920, 1080
 SZ = W * H * 3 // 2
 
@@ -29,9 +32,9 @@ def lum(b):
 
 
 def parts(sid):
-    """only the stretches of project3/parts.json: clip <id>__p<k>.mp4 starts at the even frame `a`, its frames 1, 3, 5, ... are rendered ones"""
+    """only the stretches of parts.json: clip <id>__p<k>.mp4 starts at the even frame `a`, its frames 1, 3, 5, ... are rendered ones"""
     old = f"{B}/{sid}.mp4"
-    P = json.load(open(os.path.join(R, "project3", "parts.json")))[sid]
+    P = json.load(open(os.path.join(R, PROJ, "parts.json")))[sid]
     new, d = {}, []
     for q, (a, b) in enumerate(P):
         for k, x in enumerate(frames(f"{B}/{sid}__p{q}.mp4")):

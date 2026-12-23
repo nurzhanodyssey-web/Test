@@ -1,6 +1,9 @@
 """Satellite zooms for video 3 (space -> city).
 Sources: NASA Blue Marble (public domain) and the ESA WorldCover 2021 Sentinel-2 composite (CC BY 4.0, read from AWS open data).
 python3 v3/sat.py fetch <place> ...   builds project3/photos/sat/<place>_L*.npz ; Zoom(place).frame(...) draws a frame."""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import concurrent.futures as cf
 import math
 import os
@@ -11,7 +14,7 @@ import numpy as np
 
 V3 = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(V3)
-D = f"{R}/project3/photos/sat"
+D = f"{R}/{PROJ}/photos/sat"
 RE = 6371.0
 W, H = 1920, 1080
 # lat, lon, extra centre shift

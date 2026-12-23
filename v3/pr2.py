@@ -1,4 +1,7 @@
 """Props for video 3, part 2: big set pieces (crane, bridge, palace, vault corridor, forest, prison, casino, maps in relief)."""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import json
 
 from pr import *  # noqa: F401,F403
@@ -121,14 +124,14 @@ def sprite(img, w, h, loc=(0, 0, 0), col=(1, 1, 1), alpha=1.0, parent=None, name
 
 
 def seq_card(name, w, h, loc, first=1, col=(1, 1, 1), alpha=1.0, n=150, parent=None):
-    """camera-facing card that plays renders3/seq/<name>/####.png from frame `first` on"""
+    """camera-facing card that plays seq/<name>/####.png of the render folder from frame `first` on"""
     key = f"Seq_{name}_{first}"
 
     def f():
         o = sprite("puff0.png", 0.01, 0.01, (0, 0, -90))
         m = o.data.materials[0].copy()
         t = next(q for q in m.node_tree.nodes if q.type == "TEX_IMAGE")
-        d = os.path.join(R, "renders3", "seq", name)
+        d = os.path.join(R, REN, "seq", name)
         if not os.path.exists(d + "/0000.png"):                              # in the frame where the card appears Blender still asks for picture 0
             shutil.copy(d + "/0001.png", d + "/0000.png")
         t.image = bpy.data.images.load(d + "/0001.png")

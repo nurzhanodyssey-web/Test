@@ -22,6 +22,9 @@ MANUAL = {  # pronunciations for names missing from CMUdict
     "fandation": "F AE N D EY SH AH N", "patnaik": "P AH T N AY K", "notarbartolo": "N OW T AA R B AA R T OW L OW",
     "noor": "N UH R", "wheezers": "W IY Z ER Z", "utsa": "UH T S AA", "seascape": "S IY S K EY P",
     "fortaleza": "F AO R T AH L EY Z AH", "bybit": "B AY B IH T", "prabhat": "P R AA B AA T",
+    # video 4
+    "vulovi": "V UW L AH V IH CH", "warmers": "W AO R M ER Z", "unluckiest": "AH N L AH K IY AH S T", "britannic": "B R IH T AE N IH K",
+    "septillion": "S EH P T IH L Y AH N", "petrov": "P EH T R AO F", "vesna": "V EH Z N AH", "tsutomu": "T S UW T OW M UW", "yamaguchi": "Y AA M AH G UW CH IY",
 }
 
 def spoken(tok):

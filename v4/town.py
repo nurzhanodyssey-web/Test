@@ -586,7 +586,9 @@ def main():
     bpy.data.objects["C"].location = (0, -15.0, 2.6)
     aim(bpy.data.objects["C"], (0, 10, 4.3))
     c.lens = 28
-    sc.render.resolution_x, sc.render.resolution_y = int(2560 * sc_), int(1440 * sc_)
+    sc.render.resolution_x, sc.render.resolution_y = int(2560 * sc_), int(2160 * sc_)      # the lower two thirds = the normal frame, above it more sky for camera moves
+    c.sensor_fit = "HORIZONTAL"
+    c.shift_y = 360 / 2560
     sc.render.image_settings.file_format = "PNG"
     sc.render.image_settings.color_mode = "RGBA"
     sc.render.filepath = os.path.abspath(out)

@@ -1,5 +1,8 @@
 """2D kit of video 3: photos with slow camera, flat vector maps, cut-outs, documents, satellite zooms.
 Everything is placed with sub-pixel accuracy, so slow moves stay smooth."""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import functools
 import json
 import math
@@ -12,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFilter
 import ov3
 from ov3 import BLK, BLU, GRN, H, R, RED, W, WHT, YEL, Cv, ease, font, pin_icon, text_layer  # noqa: F401
 
-PH = f"{R}/project3/photos"
+PH = f"{R}/{PROJ}/photos"
 SEA, LAND = (187, 229, 254), (255, 255, 255)
 MG, MB, MR, MO = (0, 204, 0), (0, 160, 255), (245, 10, 16), (255, 190, 0)        # map colours: green, blue, red, gold
 

@@ -1,5 +1,8 @@
 """Look over the finished video:  python3 v3/check3.py <file.mp4> [facts|black|loud|sheet <out_dir> <part 0-3>]
 facts: size, length, streams   black: black or frozen stretches   loud: loudness   sheet: one picture of the middle of every shot"""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import json
 import os
 import re
@@ -7,7 +10,7 @@ import subprocess
 import sys
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TL = json.load(open(f"{R}/project3/timeline.json"))
+TL = json.load(open(f"{R}/{PROJ}/timeline.json"))
 v, what = sys.argv[1], sys.argv[2]
 
 

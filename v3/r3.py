@@ -2,6 +2,9 @@
 Every 2nd frame is path traced (EXR with motion vectors); v3/post3.py rebuilds the frames in between.
 <shot_id>__e renders the other half of the frames too and weaves them into the finished clip (for shots with fast motion).
 <shot_id>__p does this only for the stretches listed for the shot in project3/parts.json ({id: [[first, last], ...]}, even frames)."""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import glob
 import importlib
 import json
@@ -12,13 +15,14 @@ import time
 
 V3 = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(V3)
-sys.path.insert(0, V3)
 sys.path.insert(0, os.path.join(V3, "scenes"))
-OUT = os.path.join(R, "renders3")
+if VID != "3":
+    sys.path.insert(0, os.path.join(V, "scenes"))
+OUT = os.path.join(R, REN)
 
 
 def find(sid):
-    for f in sorted(glob.glob(os.path.join(V3, "scenes", "s_*.py"))):
+    for f in sorted(glob.glob(os.path.join(V, "scenes", "?_*.py"))):
         if f"\"{sid}\"" not in open(f).read():
             continue
         mod = importlib.import_module(os.path.basename(f)[:-3])
@@ -28,7 +32,7 @@ def find(sid):
 
 
 def shot(sid):
-    tl = {s["id"]: s for s in json.load(open(os.path.join(R, "project3", "timeline.json")))}
+    tl = {s["id"]: s for s in json.load(open(os.path.join(R, PROJ, "timeline.json")))}
     return tl[sid]
 
 
@@ -105,7 +109,7 @@ def main():
             print(f"still {sid} {f} {time.time() - t:.1f}s", flush=True)
         return
     if part:
-        for q, (a, b) in enumerate(json.load(open(os.path.join(R, "project3", "parts.json")))[base]):
+        for q, (a, b) in enumerate(json.load(open(os.path.join(R, PROJ, "parts.json")))[base]):
             d = f"{OUT}/x/{sid}{q}"
             os.makedirs(d, exist_ok=True)
             json.dump(look, open(f"{d}/look.json", "w"))

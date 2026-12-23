@@ -1,4 +1,7 @@
 """Pre-simulated sprite sequences (RGBA png frames) -> renders3/seq/<name>/0001.png ...   python3 v3/seq.py"""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import os
 import sys
 
@@ -6,7 +9,7 @@ import cv2
 import numpy as np
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-O = R + "/renders3/seq/"
+O = R + f"/{REN}/seq/"
 
 
 def fount(name="fount", n=150, v=5.2, w=3.6, h=2.1, px=210, rate=560, seed=1):

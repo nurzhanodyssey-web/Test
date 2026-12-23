@@ -358,8 +358,9 @@ def ov(*ids):
 
 def load():
     """fill OV (imported late: ov_shots needs kit2, and kit2 needs this file)"""
-    import ov_shots
-    return ov_shots
+    import importlib
+    from vid import VID
+    return importlib.import_module("ov_shots" if VID == "3" else f"ov{VID}")
 
 
 def draw(sid, im, f, sh, trk):

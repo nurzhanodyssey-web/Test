@@ -85,6 +85,7 @@ def cloth_mat(name, color, tex=None, rough=0.85, denim=False, folds=0.5, blotch=
         uv.uv_map = "UV"
         im = nt.nodes.new("ShaderNodeTexImage")
         im.image = bpy.data.images.load(tex, check_existing=True)
+        im.extension = "EXTEND"
         nt.links.new(uv.outputs[0], im.inputs[0])
         nt.links.new(im.outputs[0], b.inputs["Base Color"])
     else:
@@ -550,7 +551,7 @@ class Person:
         H = smooth(H, FF, 2, 0.4)
         m = self._hairmat()
         hat = self.O.get("hat")
-        zlim = ez + {"police": 0.050, "helmet": 0.052, "cap": 0.046, "flatcap": 0.044}.get(hat, 9)
+        zlim = ez + {"police": 0.050, "helmet": 0.052, "cap": 0.046, "flatcap": 0.044, "tri": 0.052, "mob": 0.050}.get(hat, 9)
         capF = FF[H[FF][:, :, 2].max(1) < zlim] if hat else FF
         self._mesh("haircap", H, capF, bone="head", mats=[m], sub=1)
         # strands: curved ribbons combed forward/sideways on top, down on the sides

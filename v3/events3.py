@@ -3,6 +3,9 @@
 MAN  = sounds of the action in the picture, written by hand. Time = frame of the shot, or @word[:k][+-frames]
        (start of that word); then the sound, then optional dB, pan=-1..1, dur=s, p=pitch, seed=n
 auto = sounds for everything that is drawn (times from project3/cues.json)"""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import json
 import os
 import re
@@ -16,7 +19,7 @@ R = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from sfx3 import SR, lib, ns  # noqa: E402
 
-TL = json.load(open(f"{R}/project3/timeline.json"))
+TL = json.load(open(f"{R}/{PROJ}/timeline.json"))
 BY = {s["id"]: s for s in TL}
 FPS = 24
 
@@ -341,7 +344,7 @@ def pitch(x, p):
 
 def events():
     r = np.random.default_rng(5)
-    C = json.load(open(f"{R}/project3/cues.json"))
+    C = json.load(open(f"{R}/{PROJ}/cues.json"))
     E = cuts(r)
     for s in TL:
         for e in manual(s) + auto(s, C, r):
@@ -377,6 +380,6 @@ if __name__ == "__main__":
     total = TL[-1]["f1"] / FPS
     b = mix(E, total)
     pk = float(np.abs(b).max())
-    os.makedirs(f"{R}/renders3/audio", exist_ok=True)
-    sf.write(f"{R}/renders3/audio/sfx.wav", np.clip(b.T * 0.5, -1, 1), SR, subtype="PCM_24")        # 6 dB below the real level: loud hits stay whole
+    os.makedirs(f"{R}/{REN}/audio", exist_ok=True)
+    sf.write(f"{R}/{REN}/audio/sfx.wav", np.clip(b.T * 0.5, -1, 1), SR, subtype="PCM_24")        # 6 dB below the real level: loud hits stay whole
     print(f"{len(E)} sounds ({sum(e['src'] == 'man' for e in E)} by hand), {total:.2f}s, peak {pk:.2f}")

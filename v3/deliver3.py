@@ -3,8 +3,11 @@
   python3 v3/deliver3.py pass2        renders3/out/video3_1080p.mp4, at most MIB mebibytes
   python3 v3/deliver3.py 720          renders3/out/video3_720p.mp4
 Each part can run in the background; progress is in renders3/out/<part>.log"""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import json, os, subprocess, sys
-R = "/home/user/Test/renders3/"
+R = f"/home/user/Test/{REN}/"
 SRC, OUT = R + "final.mp4", R + "out/"
 MIB = 385
 os.makedirs(OUT, exist_ok=True)

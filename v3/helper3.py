@@ -1,6 +1,9 @@
 """Fills the gaps of the render queue: python3 v3/helper3.py
 While a job of queue3.py only rebuilds frames (one core), there is room for one more render. This script takes jobs from the end of
 project3/queue.txt (the line is taken out first, so that queue3.py does not start the same shot), one at a time."""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import os
 import subprocess
 import sys
@@ -8,7 +11,7 @@ import time
 
 V3 = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(V3)
-Q, OUT = os.path.join(R, "project3", "queue.txt"), os.path.join(R, "renders3")
+Q, OUT = os.path.join(R, PROJ, "queue.txt"), os.path.join(R, REN)
 log = open(f"{OUT}/queue.log", "a")
 
 

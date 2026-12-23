@@ -1,5 +1,8 @@
 """3D busts of the rulers in the Koh-i-Noor story (used when no free painting of a person is at hand), transparent background:
 python3 v3/royal3.py <name|all> [height in px] [samples]  ->  assets/royal3/<name>.png"""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import math
 import os
 import sys
@@ -524,7 +527,7 @@ def shoot(name, H, spp):
     sc.render.image_settings.file_format = "PNG"
     sc.render.image_settings.color_mode = "RGBA"
     os.makedirs(f"{R}/assets/royal3", exist_ok=True)
-    p = f"{R}/assets/royal3/{name}.png" if H >= 700 else f"{R}/renders3/test/royal_{name}.png"
+    p = f"{R}/assets/royal3/{name}.png" if H >= 700 else f"{R}/{REN}/test/royal_{name}.png"
     sc.render.filepath = p
     bpy.ops.render.render(write_still=True)
     print("done", p, flush=True)

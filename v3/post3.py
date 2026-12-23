@@ -3,6 +3,9 @@ In-between frames are rebuilt from both neighbours with the renderer's exact mot
 then a light temporal clean-up, grade (tone curve, bloom, vignette, grain) and upscale.
 
 python3 v3/post3.py <shot_id> <N>"""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import json
 import os
 import subprocess
@@ -17,7 +20,7 @@ import mend3
 
 V3 = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(V3)
-OUT = os.path.join(R, "renders3")
+OUT = os.path.join(R, REN)
 W, H = 1920, 1080
 FAR = 25.0                                                               # metres; behind this there are only clouds, sky and towers
 cv2.setNumThreads(2)

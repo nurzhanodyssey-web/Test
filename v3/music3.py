@@ -3,6 +3,9 @@
   python3 v3/music3.py            -> renders3/audio/music.wav
 Every story has its own style; the bars of each section are stretched a little so that it starts and
 ends exactly on the shot it belongs to."""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import json
 import os
 import re
@@ -16,9 +19,9 @@ from scipy import signal
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 48000
-OUT = f"{R}/renders3/audio"
+OUT = f"{R}/{REN}/audio"
 FONT = "/usr/share/sounds/sf3/MuseScore_General_Full.sf3"
-TL = json.load(open(f"{R}/project3/timeline.json"))
+TL = json.load(open(f"{R}/{PROJ}/timeline.json"))
 SH = {s["id"]: s for s in TL}
 T0 = {s["id"]: s["f0"] / 24 for s in TL}
 TOTAL = TL[-1]["f1"] / 24

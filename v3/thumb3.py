@@ -1,4 +1,7 @@
 """Thumbnail of video 3 in the style of video 1: three real looking panels, big amounts on top -> renders3/thumbnail.png"""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import os
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 import numpy as np
@@ -40,7 +43,7 @@ def glint(im, x, y, s):
     return Image.fromarray((np.clip(o, 0, 1) * 255 + 0.5).astype(np.uint8))
 
 
-def main(out=f"{R}/renders3/thumbnail.png"):
+def main(out=f"{R}/{REN}/thumbnail.png"):
     cv = Image.new("RGB", (W, H), "white")
     for k, (f, cx, cy, zo, txt, col, con, bri, gl) in enumerate(PANELS):
         im = crop(f"{C}/{f}.png", cx, cy, zo)

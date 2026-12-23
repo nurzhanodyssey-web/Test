@@ -1,6 +1,9 @@
 """Finds out when every drawn element of a shot appears: runs the shot's drawing function on a few frames with all
 drawing methods wrapped, and writes project3/cues.json: {shot: [[what, t0, d, text, x, y, size, line], ...]}
   python3 v3/cues3.py [ids]        (no ids = all shots; results are merged into the file)"""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import inspect
 import json
 import os
@@ -96,15 +99,15 @@ ov3.Cv.p = p_
 
 
 def main():
-    TL = {s["id"]: s for s in json.load(open(f"{R}/project3/timeline.json"))}
+    TL = {s["id"]: s for s in json.load(open(f"{R}/{PROJ}/timeline.json"))}
     ids = sys.argv[1:] or list(TL)
-    P = f"{R}/project3/cues.json"
+    P = f"{R}/{PROJ}/cues.json"
     out = {}
     base = np.zeros((1080, 1920, 3), np.uint8)
     for i in ids:
         sh = TL[i]
         LOG.clear()
-        J = f"{R}/renders3/b/{i}.json"
+        J = f"{R}/{REN}/b/{i}.json"
         trk = json.load(open(J)) if os.path.exists(J) else {}
         for q in (0.12, 0.3, 0.48, 0.66, 0.84, 1.0):
             f = max(1, round(q * sh["n"]))

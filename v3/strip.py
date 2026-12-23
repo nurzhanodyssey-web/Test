@@ -1,4 +1,7 @@
 """python3 v3/strip.py out.jpg id id ...  -> one row of 8 frames per finished clip (3D clips with their overlays)"""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import json
 import os
 import sys
@@ -11,14 +14,14 @@ R = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import ov3  # noqa: E402
 
-SH = {s["id"]: s for s in json.load(open(f"{R}/project3/timeline.json"))}
+SH = {s["id"]: s for s in json.load(open(f"{R}/{PROJ}/timeline.json"))}
 K, TW, TH = 8, 300, 169
 rows = []
 for sid in sys.argv[2:]:
-    p = f"{R}/renders3/b/{sid}.mp4"
+    p = f"{R}/{REN}/b/{sid}.mp4"
     d3 = os.path.exists(p)
     if not d3:
-        p = f"{R}/renders3/d/{sid}.mp4"
+        p = f"{R}/{REN}/d/{sid}.mp4"
     if not os.path.exists(p):
         continue
     trk = json.load(open(p[:-3] + "json")) if d3 and os.path.exists(p[:-3] + "json") else {}

@@ -1,5 +1,8 @@
 """Contact sheet of finished 3D clips with their overlays.
 python3 v3/ovs.py out.jpg id:f1,f2 id2:f1 …   (frame numbers count from 1)"""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import json
 import os
 import sys
@@ -11,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ov3  # noqa: E402
 
 R = "/home/user/Test/"
-TL = {s["id"]: s for s in json.load(open(R + "project3/timeline.json"))}
+TL = {s["id"]: s for s in json.load(open(R + f"{PROJ}/timeline.json"))}
 
 
 def main():
@@ -19,7 +22,7 @@ def main():
     C = []
     for it in items:
         sid, fr = it.split(":")
-        mp4 = f"{R}renders3/b/{sid}.mp4"
+        mp4 = f"{R}{REN}/b/{sid}.mp4"
         if not os.path.exists(mp4):
             print("no clip", sid)
             continue

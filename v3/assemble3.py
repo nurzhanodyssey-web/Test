@@ -5,6 +5,9 @@
   --preview  everything that exists (missing shots = dark cards) -> renders3/preview.mp4
   --final    all shots -> renders3/final.mp4 (-14 LUFS)
 One clip per shot in renders3/c, frame-exact to the timeline; 3D clips get their overlays (v3/ov_shots.py) here."""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import glob
 import json
 import os
@@ -20,16 +23,16 @@ R = os.path.dirname(V3)
 sys.path.insert(0, V3)
 sys.path.insert(0, f"{R}/tools")
 sys.path.insert(0, f"{R}/.claude/skills/cartoon-3d-short/templates/audio")
-TL = json.load(open(f"{R}/project3/timeline.json"))
+TL = json.load(open(f"{R}/{PROJ}/timeline.json"))
 FPS, W, H = 24, 1920, 1080
-OUT = f"{R}/renders3"
+OUT = f"{R}/{REN}"
 CL, AUD = f"{OUT}/c", f"{OUT}/audio"
 TOTAL = TL[-1]["f1"] / FPS
 
 
 def src_of(s):
     b = f"{OUT}/b/{s['id']}.mp4"
-    return b if s["kind"] == "B" or s["id"] == "hotels" else f"{OUT}/d/{s['id']}.mp4"
+    return b if s["kind"] == "B" or s["id"] == "hotels" else f"{OUT}/p/{s['id']}.mp4" if s["kind"] == "P" else f"{OUT}/d/{s['id']}.mp4"
 
 
 _FN = {}
@@ -38,7 +41,7 @@ _FN = {}
 def fn_text(sid):
     """source text of the overlay function, so a clip is rebuilt only when its own overlay changed"""
     if not _FN:
-        t = open(f"{V3}/ov_shots.py").read()
+        t = open(f"{V3}/ov_shots.py" if VID == "3" else f"{V}/ov{VID}.py").read()
         for m in re.finditer(r'(?ms)^@ov\((.*?)\)\n(def .*?)(?=^@ov|^def |^[A-Z_]+ = |\Z)', t):
             for i in re.findall(r'"(\w+)"', m[1]):
                 _FN[i] = m[2]
@@ -143,7 +146,7 @@ def audio():
     from scipy import signal
     os.makedirs(AUD, exist_ok=True)
     vo_path = f"{AUD}/vo.wav"
-    P = [x for k in (1, 2, 3) for x in ("-i", f"{R}/project3/vo_part{k}.mp3")]
+    P = [x for k in (1, 2, 3) for x in ("-i", f"{R}/{PROJ}/vo_part{k}.mp3")]
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *P, "-filter_complex", f"[0][1][2]concat=n=3:v=0:a=1,highpass=f=65,apad=whole_dur={TOTAL}",
                     "-ar", "48000", "-ac", "2", "-t", str(TOTAL), vo_path], check=True)
     vo, _ = read_wav(vo_path)

@@ -1,11 +1,14 @@
 """Subtitles for video 3 -> renders3/final.srt (max. two lines of 42 characters, times taken from the spoken words)"""
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from vid import PROJ, REN, V, VID  # noqa: E402,F401
 import json
 import os
 import re
 
 V3 = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(V3)
-TL = json.load(open(f"{R}/project3/timeline.json"))
+TL = json.load(open(f"{R}/{PROJ}/timeline.json"))
 
 
 def ts(x):
@@ -34,7 +37,7 @@ def lines(t):
     return " ".join(ws[:k]) + "\n" + " ".join(ws[k:])
 
 
-out = f"{R}/renders3/final.srt"
+out = f"{R}/{REN}/final.srt"
 with open(out, "w") as f:
     for i, c in enumerate(C, 1):
         a, b = c[0][1], c[-1][2] + 0.25
