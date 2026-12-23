@@ -38,7 +38,10 @@ def quote(c, lines, name=None, size=78, y=None, hi=(), k0=0, t1=None):
     W_ = c.words[k0:k0 + n]
     if not W_ or c.t < W_[0][1] - 0.25:
         return
-    c.base(0.72 * c.k(W_[0][1] - 0.25, 0.4), 520)
+    off = 1.0 if t1 is None else 1 - c.k(t1, 0.6)                           # t1 = when the words fade away again
+    if off <= 0:
+        return
+    c.base(0.72 * c.k(W_[0][1] - 0.25, 0.4) * off, 520)
     F_ = font("NB", size)
     y = y or 1010 - size * 1.18 * (len(lines) - 1) - (62 if name else 0)
     k = 0
@@ -48,7 +51,7 @@ def quote(c, lines, name=None, size=78, y=None, hi=(), k0=0, t1=None):
         gap = size * 0.27
         x = W / 2 - (sum(ls) + gap * (len(ws) - 1)) / 2
         for w, l in zip(ws, ls):
-            q = c.k(W_[k][1] - 0.06, 0.18)
+            q = c.k(W_[k][1] - 0.06, 0.18) * off
             if q > 0:
                 c.put(_word(w, size, (255, 212, 120) if w.strip("“”.,").lower() in hi else (244, 240, 232)), x + l / 2, y + (1 - q) * 10, q)
             x += l + gap
@@ -271,7 +274,7 @@ def _(c):
         z = min(1.2, p[3] / 190)
         c.text(n, p[0], p[1] - 250 * z, 84 * z, INK, "B", 0.12 + 0.30 * k, shadow=0.0)
         c.text(y, p[0], p[1] - 175 * z, 58 * z, GREY, "R", 0.20 + 0.30 * k, pop=False, shadow=0.0)
-        c.cross(p[0], p[1] - 10 * z, 100 * z, t - 0.55 + 0.30 * k, 0.12, R_, 24 * z, 0.06)
+        c.cross(p[0], p[1] + 72 * z, 100 * z, t - 0.55 + 0.30 * k, 0.12, R_, 24 * z, 0.06)
 
 
 @ov("jp_train")
@@ -502,4 +505,4 @@ def _(c):
 def _(c):
     k = next((i for i, w in enumerate(c.words) if w[0].lower().strip("\"'“").startswith("i'll")), None)
     if k is not None:
-        quote(c, ["I'll see you later."], None, 120, 500, (), k)
+        quote(c, ["I'll see you later."], None, 120, 250, (), k, t1=c.words[-1][1] + 2.2)
