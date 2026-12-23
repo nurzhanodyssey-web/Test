@@ -71,3 +71,4 @@ tp_watch
 en_clov
 pt_sun
 bl_card !
+rs_hair !
