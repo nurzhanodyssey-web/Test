@@ -419,6 +419,9 @@ def rain(area, z, n=160, seed=1, parent=None, L_=0.55, speed=0.9):
 def snowfall(area, z, n=260, seed=1, speed=0.045, r=0.022, parent=None):
     """slowly falling flakes"""
     m = EM("Flake", (0.96, 0.98, 1.0), 1.1)
+    g_ = (1 + 5 ** 0.5) / 2                                                 # icosahedron: still round when it falls past the lens
+    IV = [Vector(v).normalized() for v in ((-1, g_, 0), (1, g_, 0), (-1, -g_, 0), (1, -g_, 0), (0, -1, g_), (0, 1, g_), (0, -1, -g_), (0, 1, -g_), (g_, 0, -1), (g_, 0, 1), (-g_, 0, -1), (-g_, 0, 1))]
+    IF = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
     for q in range(3):
         rnd = random.Random(seed * 10 + q)
         V, F = [], []
@@ -426,8 +429,8 @@ def snowfall(area, z, n=260, seed=1, speed=0.045, r=0.022, parent=None):
             c = Vector((rnd.uniform(area[0], area[1]), rnd.uniform(area[2], area[3]), rnd.uniform(0, z)))
             i = len(V)
             s = r * rnd.uniform(0.6, 1.4)
-            V += [tuple(c + Vector(d) * s) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
-            F += [(i, i + 2, i + 4), (i + 2, i + 1, i + 4), (i + 1, i + 3, i + 4), (i + 3, i, i + 4), (i + 2, i, i + 5), (i + 1, i + 2, i + 5), (i + 3, i + 1, i + 5), (i, i + 3, i + 5)]
+            V += [tuple(c + d * s * 0.85) for d in IV]
+            F += [tuple(i + a for a in t) for t in IF]
         sp = speed * (0.8 + 0.25 * q)
         for d in (0, z):
             o = mesh("Snowf", V, F, m, smooth=False, parent=parent)

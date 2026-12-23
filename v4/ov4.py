@@ -380,11 +380,11 @@ def _(c):
     p, e = c.p("top"), c.p("eve")
     t, t2 = c.w("ten") - 0.05, c.w("world") - 0.05
     if p:
-        x, y = max(420, p[0] + 470), max(120, p[1] + 60)
+        x, y = max(860, p[0] + 610), max(170, p[1] - 150)
         c.text("10,160 m", x, y, 150, INK, "B", t, shadow=0.0)
-        c.text("the highest fall ever survived", x + 60, y + 112, 52, R_, "B", t2, shadow=0.0)
+        c.text("the highest fall ever survived", x + 30, y + 108, 52, R_, "B", t2, shadow=0.0)
     if e and 60 < e[0] < 1860:
-        c.text("Everest 8,849 m", min(1560, e[0] + 40), max(430, e[1] - 60), 64, INK, "B", c.w("sixty") - 0.05, shadow=0.0)
+        c.text("Everest 8,849 m", min(1560, e[0] + 370), max(470, e[1] + 20), 64, INK, "B", c.w("sixty") - 0.05, shadow=0.0)
 
 
 @ov("vs_quote")
@@ -439,7 +439,7 @@ def _(c):
 def _(c):
     p = c.p("five")
     if p:
-        c.text("only 5?", p[0], p[1] - 70, 120, R_, "B", c.w("only") - 0.05, shadow=0.0)
+        c.text("only 5?", max(1110, p[0]), 985, 130, R_, "B", c.w("only") - 0.05, shadow=0.0)
 
 
 @ov("pt_false")
