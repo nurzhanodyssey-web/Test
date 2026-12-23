@@ -90,7 +90,7 @@ MAN = {
     "rs_cloud": "0 rev -3 dur=1.6; 16 truck +1 dur=5.6 p=1.35; 0 rain -4 dur=6.8; 26 zapp -6 pan=.3; 8 thunder -8 dur=2; @he:2-34 zapp -5 pan=-.2 seed=4; @he:2+10 drill -11 dur=.6 p=1.5; @the:1+4 pop-medium-out -4; @followed whistle -4; 150 thunder -11 dur=1.6 p=1.3",
     "rs_boss": "0 crickets -4 dur=6.3; @lightning+1 thunder +1 dur=3.5; @lightning+15 thunder -4 seed=2 dur=3; @boss:1+4 swish-soft -5; @see+4 whoosh-fast-soft -4 pan=-.4;" + grass(4, 44, 13, -8) + ";" + feet(130, 152, 6, -6, -.5, "crunch", 1.2),
     "rs_fish": "0 birds -3 dur=2.4; 2 bubbles_ -7; 8 props-drip -6; @hit zapp +1 seed=5; @hit+4 props-splash -4; @hit+10 fire -7 dur=1; 44 props-drip -5",
-    "rs_bear": "0 crickets -5 dur=5; @bear-8 growl +2; @met cinematic-drum-big -9; @hit-4 swish-hard -2; @hit+4 knock1 +3 p=.8; @hit+5 pop-large-out -5; @hit+9 growl -5 p=1.5; @stick+2 steps -3 dur=.9 p=1.3 pan=.4; @stick+9 rubble -9 dur=.6 pan=.5;" + grass(4, 40, 12, -9) + grass(26, 62, 9, -3),
+    "rs_bear": "0 crickets -5 dur=5; @bear-8 growl +2; @met cinematic-drum-big -9; @hit-4 swish-hard -2; @hit+4 knock1 +3 p=.8; @hit+5 pop-large-out -5; @hit+9 growl -5 p=1.5; @stick+2 steps -3 dur=.9 p=1.3 pan=.4; @stick+9 rubble -9 dur=.6 pan=.5;" + grass(4, 40, 12, -9) + ";" + grass(26, 62, 9, -3),
     "rs_guin": "0 foley-card-slide -4; 26 mechanical-latch-light -5; " + "40 celebration-applause-small -7; @honestly+6 foley-wood-touch -6; @honestly+24 foley-wood-touch -6 p=1.1; @luck:0 tone-ding-high -4; @bad tone-ding-low -3; 146 thunder -10 dur=1.4 p=1.2",
     # ------------------------------------------------ Vesna: quiet
     "vs_back": "0 plane dur=4.9; @falling whoosh-slow-soft -5; 60 wind -4 dur=2.4",
