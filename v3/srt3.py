@@ -42,7 +42,7 @@ def split(S_):
                 continue
             c = best[a][0] + 1.0 + ((max(0, 40 - len(t)) / 20) ** 2 if n > e or a else 0)
             if e < n:
-                c += 0 if re.search(r"[,:;]$", S_[e - 1][0]) else 0.9 - min(0.6, 2 * max(0, S_[e][1] - S_[e - 1][2]))
+                c += 0 if re.search(r"[,:;]$", S_[e - 1][0]) else 0.9 - min(0.6, 2 * max(0, S_[e][1] - S_[e - 1][2])) + 0.08 * seam(S_[e - 1][0], S_[e][0])
             if c < best[e][0]:
                 best[e] = (c, a)
     o, e = [], n
@@ -52,11 +52,32 @@ def split(S_):
     return o[::-1]
 
 
+WEAK = set("a an the of to in on at by for from with and or but is are was were be his her their its our my your this that than as if so not no into over about one two four she he they it i you we every single third".split())
+START = set("and but or who that which when where while because with without from for in on at by to of as than if into about over until after before is was were".split())
+
+
+def seam(a, b):
+    """how bad is a line or caption end between the words a and b (0 = natural)"""
+    if re.search(r"[.!?]$", a):
+        return -9
+    if re.search(r"[,:;]$", a):
+        return -6
+    c = 0
+    if a.lower().strip("\"“”'") in WEAK:
+        c += 11
+    if b.lower().strip("\"“”'.,") in START:
+        c -= 4
+    if a[:1].isupper() and b[:1].isupper() and a not in ("And", "But", "So", "Then"):
+        c += 12                                                            # not inside a name
+    return c
+
+
 def lines(t):
     if len(t) <= 42:
         return t
     ws = t.split()
-    k = min(range(1, len(ws)), key=lambda q: abs(len(" ".join(ws[:q])) - len(" ".join(ws[q:]))))
+    L = lambda q: (len(" ".join(ws[:q])), len(" ".join(ws[q:])))  # noqa: E731
+    k = min(range(1, len(ws)), key=lambda q: abs(L(q)[0] - L(q)[1]) * 0.45 + 100 * (max(L(q)) > 42) + seam(ws[q - 1], ws[q]))
     return " ".join(ws[:k]) + "\n" + " ".join(ws[k:])
 
 
