@@ -28,14 +28,14 @@ def busy():
 
 
 def take(ids):
-    L = [x for x in open(Q).read().split() if x != ids]
+    L = [x.strip() for x in open(Q) if x.strip() and x.split()[0] != ids or "!" in x]
     open(Q + ".tmp2", "w").write("\n".join(L) + "\n")
     os.replace(Q + ".tmp2", Q)
 
 
 while not os.path.exists(f"{OUT}/STOPH"):
     on, n = busy()
-    todo = [i for i in open(Q).read().split() if i not in on and not os.path.exists(f"{OUT}/b/{i}.mp4")]
+    todo = [i for i in (x.strip() for x in open(Q) if x.strip() and "!" not in x) if i not in on and not os.path.exists(f"{OUT}/b/{i}.mp4")]
     todo = [i for i in todo if not i.endswith("__p") or os.path.exists(f"{OUT}/b/{i[:-3]}.mp4")]
     parts = [i for i in todo if i.endswith("__p")]
     if n < 2 and len(on) < 4 and (parts or len(todo) > 3):
