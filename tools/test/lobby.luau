@@ -255,7 +255,7 @@ for _, bad in { { "Workshop", "Nope" }, { "Goal", "" }, { "BuyTrail", "Royal" },
 	Mock.Wait(0.2)
 end
 
--- 7. a purchase of gears (ids are 0 in the repository, so use the receipt handler directly)
+-- 7. a purchase of gears that does not exist (the real ones: store.luau)
 g = finn.profile.gears
 local result
 Mock.As(Mock.server, function()

@@ -4,6 +4,7 @@
 --   lune run tools/test/world 3          three players
 --   lune run tools/test/world 1 lose     let the Hunter win
 --   lune run tools/test/world 2 hard     the second difficulty, then vote to play again
+--   lune run tools/test/world 1 win buy  the items for Robux that work inside a world
 local process = require("@lune/process")
 local Mock = require("./mock")
 local roblox = require("@lune/roblox")
@@ -108,6 +109,24 @@ local function patches(zone)
 	return out
 end
 
+-- "buy": every item once at its moment, and one at a moment when it cannot be used
+local buying = table.find(process.args, "buy") ~= nil
+local Products = Mock.RequireShared("Products")
+local bought, foamAt, foamTime = {}, nil, nil
+local function purchase(key: string, name: string)
+	if not buying or bought[name] then
+		return
+	end
+	bought[name] = "waiting"
+	local d = Mock.data["CleanRobot_v1"] and Mock.data["CleanRobot_v1"].u_9001
+	bought[name .. "Gears"] = d and d.gears or 0
+	Mock.As(Mock.server, function()
+		local r = Mock.receiptHandler({ PlayerId = 9001, ProductId = Products.Item(key).id, PurchaseId = name, CurrencySpent = 1, PlaceIdWherePurchased = 1 })
+		bought[name] = r.Name
+		bought[name .. "Gave"] = Mock.data["CleanRobot_v1"].u_9001.gears - bought[name .. "Gears"]
+	end)
+end
+
 local marks = {}
 local lastPhase = ""
 local lastBuy = 0
@@ -122,6 +141,7 @@ local function step()
 		end
 	end
 	if phase == "Chase" then
+		purchase("CleanZone", "early")
 		for i, b in bots do
 			Mock.WalkTo(b.player, V3.new(i * 3 - 6, 0, 80))
 		end
@@ -129,6 +149,16 @@ local function step()
 		local zone = Mock.Attr("Zone")
 		local state = Mock.Attr("ZoneState")
 		local lift = GiantDef.Zones[zone].lift
+		if buying and zone == 1 and state == "dirty" then
+			foamAt = foamAt or Mock.now
+			purchase("CleanZone", "foam")
+			return -- nobody scrubs: only the foam cleans this zone
+		elseif buying and foamAt and not foamTime then
+			foamTime = Mock.now - foamAt
+		end
+		if zone == 2 then
+			purchase("CoinBoost", "boost")
+		end
 		if state == "dirty" then
 			if Mock.now - lastBuy > 1 then
 				lastBuy = Mock.now
@@ -190,6 +220,7 @@ local function step()
 			end
 		end
 	elseif phase == "Boss" and not lose then
+		purchase("RepairGiant", "repair")
 		local spots = {}
 		for _, d in world.Hunter:GetDescendants() do
 			if d:IsA("BasePart") and d:GetAttribute("WeakSpot") then
@@ -236,6 +267,17 @@ check(Mock.Attr("Phase") == (if lose then "Defeat" else "Victory"), "phase is " 
 check(#world.Dirt:GetChildren() == 0, "no dirt left: " .. #world.Dirt:GetChildren())
 for _, name in { "Cinematic", "Cleaned", "ZoneStart", "Repaired", "ZoneDone", "GateBreak", "Laser", "BossHit", "Beam", "Shock", "SwipeWarn", "Swipe" } do
 	check(seen[name], "effect " .. name .. " was sent")
+end
+if buying then
+	for _, name in { "early", "foam", "boost", "repair" } do
+		check(bought[name] == "PurchaseGranted", name .. " is granted, got " .. tostring(bought[name]))
+		-- gears of the same price only for the early one (a few more can come from a new level)
+		local gave, price = bought[name .. "Gave"] or -1, 25
+		check(if name == "early" then gave >= Products.Item("CleanZone").price else gave >= 0 and gave < price, string.format("%s: %d gears instead of the item", name, gave))
+	end
+	check(foamTime and foamTime < 8, "the foam cleans the whole zone, seconds: " .. tostring(foamTime))
+	check((Mock.Attr("BoostEnd") or 0) > 0, "the coin boost runs")
+	check(seen.FoamBomb and seen.GiantHeal, "the foam and the repair are shown")
 end
 for _, b in bots do
 	local e = b.ending

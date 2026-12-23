@@ -90,6 +90,8 @@ lune run tools/test/client world friend      # то же вдвоём (ещё: f
 lune run tools/test/client world stuck       # моторы подъёмников не работают, а игра всё равно проходится
 lune run tools/test/client lobby
 lune run tools/test/teleport                 # команда попадает на один сервер, даже если Roblox ошибся
+lune run tools/test/store                    # покупки за робуксы: каждый товар, повторный чек, возвращение в игру
+lune run tools/test/world 1 win buy          # товары, которые действуют внутри мира
 lune run tools/test/save                     # прогресс записан, даже если сервер сразу закрылся
 lune run tools/test/trailer                  # режим съёмки
 lune run tools/test/path                     # до каждого пятна грязи можно дотянуться
