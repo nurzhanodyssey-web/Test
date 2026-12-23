@@ -77,7 +77,7 @@ def _bump(nt, b, scale, strength, dist, aniso=None, detail=3):
     return n
 
 
-def cloth_mat(name, color, tex=None, rough=0.85, denim=False, folds=0.5):
+def cloth_mat(name, color, tex=None, rough=0.85, denim=False, folds=0.5, blotch=1.0):
     """cloth: rest-pose noise folds (UV-free, uses the rest position attribute) + optional front/back texture"""
     m, nt, b = new_mat(name, rough, 0.2, sheen=0.25 if (tex or max(color) > 0.15) else 0.04)
     if tex:
@@ -97,8 +97,8 @@ def cloth_mat(name, color, tex=None, rough=0.85, denim=False, folds=0.5):
         c = np.array(color)
         rp.color_ramp.elements[0].position = 0.35
         rp.color_ramp.elements[1].position = 0.65
-        rp.color_ramp.elements[0].color = (*srgb(c * (0.88 if denim else 0.92)), 1)
-        rp.color_ramp.elements[1].color = (*srgb(np.clip(c * (1.07 if denim else 1.04), 0, 1)), 1)
+        rp.color_ramp.elements[0].color = (*srgb(c * (0.88 if denim else 1 - 0.08 * blotch)), 1)
+        rp.color_ramp.elements[1].color = (*srgb(np.clip(c * (1.07 if denim else 1 + 0.04 * blotch), 0, 1)), 1)
         nt.links.new(at.outputs["Vector"], n.inputs["Vector"])
         nt.links.new(n.outputs[0], rp.inputs[0])
         nt.links.new(rp.outputs[0], b.inputs["Base Color"])
@@ -208,6 +208,7 @@ OUTFITS = {
     "guard": dict(top=("long", "guard"), pants=(0.12, 0.13, 0.17), shoes=((0.03, 0.03, 0.03), (0.03, 0.03, 0.03))),
     "worker": dict(top=("long", "worker"), pants=(0.16, 0.20, 0.33), shoes=((0.45, 0.30, 0.16), (0.2, 0.15, 0.1)), hat="helmet"),
     "hoodie": dict(top=("long", (0.10, 0.10, 0.12)), pants=(0.16, 0.18, 0.24), shoes=((0.2, 0.2, 0.2), (0.9, 0.9, 0.9)), hood=(0.10, 0.10, 0.12)),
+    "hero": dict(top=("hoodie", (0.96, 0.64, 0.10)), pants=(0.15, 0.18, 0.27), shoes=((0.94, 0.94, 0.94), (0.98, 0.98, 0.98))),
     "gardener": dict(top=("short", (0.18, 0.48, 0.20)), pants=(0.32, 0.27, 0.20), shoes=((0.3, 0.2, 0.12), (0.2, 0.15, 0.1)), hat="cap"),
     "cardigan": dict(top=("jacket", (0.42, 0.36, 0.27)), pants=(0.27, 0.27, 0.29), shoes=((0.25, 0.15, 0.08), (0.12, 0.08, 0.05))),
     "tourist": dict(top=("short", (0.20, 0.42, 0.75)), pants=(0.55, 0.48, 0.36), shoes=((0.9, 0.9, 0.9), (0.95, 0.95, 0.95))),
@@ -217,9 +218,14 @@ HAIR = {"brown": (0.13, 0.075, 0.045), "black": (0.035, 0.03, 0.03), "grey": (0.
 TEX = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "tex3")
 
 
+def wd_(a, b):
+    c = np.cross(a, b)
+    return c / (np.linalg.norm(c, axis=1, keepdims=True) + 1e-9)
+
+
 class Person:
     def __init__(self, name="Man", outfit="tshirt", skin="light", hair="brown", hair_style="short", beard=None,
-                 belly=0.0, glasses=False, scale=1.0, sub=1, fingers=0.35, seed=1, **over):
+                 belly=0.0, glasses=False, scale=1.0, sub=1, fingers=0.35, seed=1, chest=1.0, **over):
         self.name = name
         self.d = base()
         self.O = dict(OUTFITS[outfit], **over)
@@ -230,6 +236,7 @@ class Person:
         self.skin = SKIN.get(skin, skin)
         self.haircol = HAIR.get(hair, hair)
         self.parts = []
+        self._chest(chest)
         if belly:
             self._belly(belly)
         self._rig()
@@ -252,7 +259,7 @@ class Person:
         if self.O.get("hat"):
             self._hat(self.O["hat"])
         if glasses:
-            self._glasses()
+            self._glasses(thick=0.0030 if glasses == "round" else 0.0016)
         self.curl(fingers)
         self.lids(-9)
 
@@ -270,6 +277,22 @@ class Person:
                 self.lids(a, f + df)
 
     # -------------------------------------------------------------- shape
+    def _chest(self, k):
+        """the base mesh has the chest of a bodybuilder: bring its front back to a calm, almost straight line (k = 1 full, 0 off)"""
+        if not k:
+            return
+        V = self.V
+        arm = np.zeros(len(V))
+        for b, ws in self.d["weights"].items():
+            if b.startswith(self.ARM):
+                for i, w in ws:
+                    arm[i] += w
+        z = V[:, 2]
+        f = np.interp(z, [0.94, 1.02, 1.10, 1.18, 1.24, 1.30, 1.35, 1.40, 1.44, 1.48], [1.0, 0.92, 0.86, 0.80, 0.75, 0.70, 0.72, 0.80, 0.92, 1.0])
+        f = 1 - (1 - f) * k * np.clip(1 - arm * 1.2, 0, 1) * (np.abs(V[:, 0]) < 0.26)
+        y0 = -0.018
+        V[:, 1] = np.where(V[:, 1] < y0, y0 + (V[:, 1] - y0) * f, V[:, 1])
+
     def _belly(self, k):
         V = self.V
         c = np.array([0, -0.02, 1.08])
@@ -514,6 +537,8 @@ class Person:
         thick = 0.004 + 0.013 * top
         if style == "receding":
             thick = 0.003 + 0.007 * top
+        if style == "fluffy":
+            thick = 0.006 + 0.024 * top + 0.007 * top * noise3(P, 28, 5)
         mp = -np.ones(len(V), int)
         mp[idx] = np.arange(len(idx))
         FF = mp[F]
@@ -532,7 +557,7 @@ class Person:
         rng = np.random.default_rng(self.seed)
         A = np.linalg.norm(np.cross(P[FF[:, 2]] - P[FF[:, 0]], P[FF[:, 3]] - P[FF[:, 1]]), axis=1)
         w = A / A.sum()
-        n = 5200 if style != "receding" else 3200
+        n = {"receding": 3200, "fluffy": 7500}.get(style, 5200)
         f = rng.choice(len(FF), n, p=w)
         u, v = rng.random((2, n))
         q = FF[f]
@@ -550,7 +575,11 @@ class Person:
         comb = comb_top * tp[:, None] + comb_side * (1 - tp)[:, None] + rng.normal(0, 0.22, (n, 3))
         comb -= nn * (comb * nn).sum(1, keepdims=True)
         comb /= np.linalg.norm(comb, axis=1, keepdims=True) + 1e-9
-        ln = (0.012 + 0.034 * tp) * rng.uniform(0.6, 1.15, n) * (0.7 if style == "receding" else 1)
+        if style == "fluffy":
+            comb = comb + 0.75 * noise3(p0, 30, 11)[:, None] * wd_(nn, comb) + rng.normal(0, 0.18, (n, 3))
+            comb -= nn * (comb * nn).sum(1, keepdims=True)
+            comb /= np.linalg.norm(comb, axis=1, keepdims=True) + 1e-9
+        ln = (0.012 + 0.034 * tp) * rng.uniform(0.6, 1.15, n) * {"receding": 0.7, "fluffy": 1.25}.get(style, 1)
         lift = (0.10 + 0.30 * tp) * ln
         wd = np.cross(nn, comb)
         w0 = rng.uniform(0.0007, 0.0013, n)
@@ -724,14 +753,14 @@ class Person:
         ax = np.abs(c[:, 0])
         neck = self.d["bones"]["neck01"]["head"]
         arm = self._region(F, self.ARM) > 0.5
-        hem = self.O.get("hem", {"short": 0.895, "long": 0.905, "jacket": 0.79}[kind])
+        hem = self.O.get("hem", {"short": 0.895, "long": 0.905, "jacket": 0.79, "hoodie": 0.880}[kind])
         waist_z = 0.985
         body = (c[:, 2] > waist_z) & ~arm
         nz = c[:, 2] - (neck[2] + 0.026) - (c[:, 1] - neck[1]) * 0.75   # tilted neckline
         body &= (nz < 0) | (ax > 0.095)
-        lim = tu < 0.60 if kind == "short" else tl < (0.97 if kind == "long" else 0.93)
+        lim = tu < 0.60 if kind == "short" else tl < (0.93 if kind == "jacket" else 0.97)
         F = F[body | (arm & lim)]
-        loose = {"short": 0.006, "long": 0.006, "jacket": 0.012}[kind]
+        loose = {"short": 0.006, "long": 0.006, "jacket": 0.012, "hoodie": 0.015}[kind]
         V = self.V
         N = vert_normals(V, np.array(self.d["groups"]["helper-tights"]))
         idx = np.unique(F)
@@ -747,15 +776,18 @@ class Person:
             o += sstep(tu_, 0.25, 0.6) * inarm * 0.012
         elif kind == "long":
             o += inarm * 0.004 * sstep(tl_, 0.0, 0.5)
+        elif kind == "hoodie":
+            o += inarm * (0.004 + 0.012 * np.exp(-((tl_ - 0.72) / 0.22) ** 2)) - inarm * 0.016 * sstep(tl_, 0.84, 0.92)
+            o += (1 - inarm) * 0.010 * np.exp(-((P[:, 2] - 1.02) / 0.07) ** 2)
         else:
             o += inarm * 0.006
         k = np.zeros(len(P))
         bd = boundary(FF)
         k[bd] = 0.6
-        Q = smooth(P, FF, 8 if kind != "jacket" else 12, 0.5, k)
+        Q = smooth(P, FF, {"jacket": 12, "hoodie": 22}.get(kind, 14), 0.5, k)
         d = ((Q - P) * Nn).sum(1)
         Q = smooth(Q + Nn * (np.maximum(0, -d) + o)[:, None], FF, 2, 0.4, k)
-        Q = Q + Nn * (noise3(P * np.array([1, 1, 2.2]), 34, self.seed) * 0.0028)[:, None]
+        Q = Q + Nn * (noise3(P * np.array([1, 1, 2.2]), 34, self.seed) * (0.0055 if kind == "hoodie" else 0.0028))[:, None]
         # waist loop -> rings down to the hem, shaped like the skirt helper, weighted like it too
         loop = np.array([i for i in bd if P[i, 2] < waist_z + 0.06 and inarm[i] < 0.5])
         cy = P[loop, 1].mean()
@@ -793,12 +825,14 @@ class Person:
             return np.array(out)
         s0 = skr(a0, z0)
         prev = loop
-        flare = {"short": 0.004, "long": 0.0, "jacket": 0.012}[kind]
+        flare = {"short": 0.004, "long": 0.0, "jacket": 0.012, "hoodie": 0.004}[kind]
         for g in range(1, rings + 1):
             t = g / rings
             z = z0 + (hem + 0.012 * np.cos(a0) * (kind == "jacket") - z0) * t
             r = r0 + (skr(a0, z) - s0) * 0.92 + flare * t
             r = np.maximum(r, tir(a0, z) + 0.017)
+            if kind == "hoodie" and g >= rings - 1:                    # ribbed band: pulled in
+                r = np.maximum(r - 0.013, tir(a0, z) + 0.013)
             fold = 0.0035 * np.sin(a0 * 9 + 1.3 * self.seed) * t
             p = np.stack([np.sin(a0) * (r + fold), cy - np.cos(a0) * (r + fold), z], 1)
             near = np.array([sk[np.argmin(((S - q) ** 2).sum(1))] for q in p])
@@ -813,7 +847,7 @@ class Person:
         Q, srcs, rest = np.concatenate(QQ), np.concatenate(src), np.concatenate(rest)
         FF = np.concatenate([FF, np.array(newF)])
         tex = os.path.join(TEX, f"top_{col}.png") if isinstance(col, str) else None
-        m = cloth_mat(f"{self.name}_top", col if tex is None else (0.5, 0.5, 0.5), tex=tex, folds=0.45 if kind != "jacket" else 0.25)
+        m = cloth_mat(f"{self.name}_top", col if tex is None else (0.5, 0.5, 0.5), tex=tex, folds=0.45 if kind != "jacket" else 0.25, blotch=0.25 if kind == "hoodie" else 1.0)
         attrs = {"rest": rest}
         if tex:
             fn = np.cross(rest[FF[:, 2]] - rest[FF[:, 0]], rest[FF[:, 3]] - rest[FF[:, 1]])
@@ -823,11 +857,20 @@ class Person:
             uv[..., 0] = np.where(back[:, None], 0.5 + (1 - u) * 0.5, u * 0.5)
             uv[..., 1] = (rest[FF][:, :, 2] - 0.75) / 0.85
             attrs["UVF"] = uv.reshape(-1, 2)
-        self.top = self._mesh("top", Q, FF, srcs, [m], attrs=attrs)
+        mats, mi = [m], None
+        if kind == "hoodie":
+            mats.append(self._ribmat(col))
+            c_ = rest[FF].mean(1)
+            _, tlc = self._arm_t(c_)
+            inA = np.array([sum(w for b, w in self.W.get(int(i), ()) if b.startswith(self.ARM)) for i in srcs])[FF].mean(1)
+            mi = ((inA > 0.5) & (tlc > 0.885)) | (np.arange(len(FF)) >= len(FF) - 2 * n)
+        self.top = self._mesh("top", Q, FF, srcs, mats, attrs=attrs, mat_idx=mi)
         so = self.top.modifiers.new("Solid", "SOLIDIFY")
         so.thickness, so.offset = 0.004, -1
         self.top.modifiers.move(self.top.modifiers.find("Solid"), 1)
-        if kind == "short":
+        if kind == "hoodie":
+            self._hoodie(Q, FF, srcs, m, col)
+        elif kind == "short":
             self._collar(m)
         elif kind == "long":
             if tex:
@@ -836,6 +879,100 @@ class Person:
                 self._collar(m)
         else:
             self._shirt_collar((0.93, 0.93, 0.95))
+
+    def _ribmat(self, col):
+        c = np.array(col) * 0.90
+        m, nt, b = new_mat(self.name + "_rib", 0.9, 0.15, sheen=0.2)
+        b.inputs["Base Color"].default_value = (*srgb(c), 1)
+        at = nt.nodes.new("ShaderNodeAttribute")
+        at.attribute_name = "rest"
+        w = nt.nodes.new("ShaderNodeTexWave")
+        w.bands_direction = "DIAGONAL"
+        w.inputs["Scale"].default_value = 42
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (1, 1, 0)
+        bp = nt.nodes.new("ShaderNodeBump")
+        bp.inputs["Strength"].default_value = 0.6
+        bp.inputs["Distance"].default_value = 0.004
+        nt.links.new(at.outputs["Vector"], mp.inputs[0])
+        nt.links.new(mp.outputs[0], w.inputs["Vector"])
+        nt.links.new(w.outputs["Fac"], bp.inputs["Height"])
+        nt.links.new(bp.outputs[0], b.inputs["Normal"])
+        return m
+
+    def _hoodie(self, Q, FF, srcs, m, col):
+        """what makes a sweater a hoodie: hood lying on the back, cords, kangaroo pocket"""
+        from mathutils.bvhtree import BVHTree
+        bv = BVHTree.FromPolygons([Vector(v) for v in Q], [tuple(int(i) for i in f) for f in FF])
+
+        def front(x, z, off):
+            h = bv.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))
+            y = h[0].y if h[0] else -0.12
+            return np.array([x, y - off, z])
+
+        def near(P):
+            return np.array([srcs[np.argmin(((Q - p) ** 2).sum(1))] for p in P])
+        # hood: a soft roll round the neck that grows into a hanging bag at the back
+        n, k = 48, 20
+        ring = self._neck_ring(0.0, 0.0, n)
+        neck = self.d["bones"]["neck01"]["head"]
+        V, F = [], []
+        for j in range(n):
+            a = 2 * math.pi * j / n
+            back = (1 - math.cos(a)) / 2
+            d = np.array([math.sin(a), -math.cos(a), 0.0])
+            c = ring[j] + d * (0.020 + 0.022 * back ** 2) + np.array([0, 0, 0.004 - 0.030 * (1 - back) ** 6 + 0.008 * back])
+            for i in range(k):
+                ph = 2 * math.pi * i / k
+                cs, sn = math.cos(ph), math.sin(ph)
+                rr = 0.013 + 0.018 * back ** 1.5
+                up = 0.024 + 0.012 * math.sin(math.pi * back)
+                dn = 0.026 + 0.120 * back ** 3
+                z = up * sn * (1 - 0.55 * math.exp(-((ph - math.pi / 2) / 0.42) ** 2)) if sn > 0 else dn * sn
+                q = c + d * (rr * cs * (1 + 0.35 * back * max(0, -sn))) + np.array([0, 0, z])
+                if sn < 0:
+                    q = q + d * (0.018 * back ** 2 * -sn)
+                q = q + d * 0.004 * math.sin(3 * a + 2.2 * ph) * back
+                V.append(q)
+        for j in range(n):
+            for i in range(k):
+                F.append((j * k + i, ((j + 1) % n) * k + i, ((j + 1) % n) * k + (i + 1) % k, j * k + (i + 1) % k))
+        V = np.array(V)
+        self._mesh("hoodback", V, F, bone="spine01", mats=[m], sub=1, attrs={"rest": V})
+        # pocket
+        nu, nv = 14, 8
+        P = []
+        for b in range(nv + 1):
+            t = b / nv
+            z = 0.952 + 0.150 * t
+            w = 0.118 - 0.040 * sstep(np.array(t), 0.30, 1.0)
+            for a in range(nu + 1):
+                u = 2 * a / nu - 1
+                e = 0.0035 if (b in (0, nv) or a in (0, nu)) else 0.0085
+                P.append(front(float(w) * u, z, e))
+        P = np.array(P)
+        F = [(b * (nu + 1) + a, b * (nu + 1) + a + 1, (b + 1) * (nu + 1) + a + 1, (b + 1) * (nu + 1) + a) for b in range(nv) for a in range(nu)]
+        pk = self._mesh("pocket", P, F, near(P), [m], attrs={"rest": P})
+        so = pk.modifiers.new("Solid", "SOLIDIFY")
+        so.thickness, so.offset = 0.010, -1
+        # cords
+        V, F, src, tips = [], [], [], []
+        r, ms = 0.0034, 8
+        for s, l in ((-1, 0.150), (1, 0.128)):
+            pts = [front(s * (0.026 + 0.010 * t), 1.452 - l * t, 0.007 if t > 0.2 else 0.012) for t in np.linspace(0, 1, 12)]
+            b0 = len(V)
+            for i, p in enumerate(pts):
+                rad = r * (1.35 if i >= 10 else 1.0)
+                for q in range(ms):
+                    an = 2 * math.pi * q / ms
+                    V.append(p + np.array([rad * math.cos(an), rad * math.sin(an), 0]))
+            for i in range(len(pts) - 1):
+                for q in range(ms):
+                    F.append((b0 + i * ms + q, b0 + i * ms + (q + 1) % ms, b0 + (i + 1) * ms + (q + 1) % ms, b0 + (i + 1) * ms + q))
+            F.append(tuple(b0 + (len(pts) - 1) * ms + q for q in range(4)))
+            F.append((b0 + (len(pts) - 1) * ms, b0 + (len(pts) - 1) * ms + 3, b0 + (len(pts) - 1) * ms + 5, b0 + (len(pts) - 1) * ms + 7))
+        V = np.array(V)
+        self._mesh("cords", V, F, near(V), [flat_mat(self.name + "_cord", (0.95, 0.94, 0.90), 0.8)], sub=0)
 
     def _hemfix(self):
         """keep the hem of the top outside the moving trousers"""
@@ -1056,10 +1193,12 @@ class Person:
             so = o.modifiers.new("S", "SOLIDIFY")
             so.thickness = 0.004
 
-    def _glasses(self):
+    def _glasses(self, thick=0.0016):
+        big = thick > 0.002
+        rx, rz = (0.0265, 0.0240) if big else (0.024, 0.019)
         h0, h1, eL, eR = self._head()
         fr = flat_mat(self.name + "_glass", (0.05, 0.04, 0.04), 0.3, 0.5)
-        y = min(self.V[np.unique(np.array(self.d["groups"]["helper-l-eye"]))][:, 1]) - 0.016
+        y = min(self.V[np.unique(np.array(self.d["groups"]["helper-l-eye"]))][:, 1]) - (0.019 if big else 0.016)
         V, F = [], []
 
         def tube(pts, r, closed=False, m=6):
@@ -1081,10 +1220,30 @@ class Person:
                     F.append((base_ + i * m + k, base_ + i * m + (k + 1) % m, base_ + ((i + 1) % n) * m + (k + 1) % m, base_ + ((i + 1) % n) * m + k))
         for s in (-1, 1):
             cx = eL[0] * s
-            tube([(cx + 0.024 * math.cos(a), y, eL[2] - 0.002 + 0.019 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 24, endpoint=False)], 0.0016, True)
-            tube([(s * (eL[0] + 0.024), y, eL[2] + 0.004), (s * 0.074, y + 0.02, eL[2] + 0.004), (s * 0.080, h0[1] + 0.0, eL[2] + 0.002)], 0.0016)
-        tube([(-(eL[0] - 0.024), y, eL[2] + 0.002), (0, y - 0.002, eL[2] + 0.005), (eL[0] - 0.024, y, eL[2] + 0.002)], 0.0016)
+            tube([(cx + rx * math.cos(a), y, eL[2] - 0.002 + rz * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)], thick, True, 10)
+            tube([(s * (eL[0] + rx), y, eL[2] + 0.004), (s * 0.074, y + 0.02, eL[2] + 0.004), (s * 0.080, h0[1] + 0.0, eL[2] + 0.002)], thick * (0.8 if big else 1))
+        g = max(0.004, eL[0] - rx)
+        tube([(-g, y, eL[2] + 0.004), (0, y - 0.002, eL[2] + 0.008), (g, y, eL[2] + 0.004)], thick)
         self._mesh("glasses", np.array(V), F, bone="head", mats=[fr], sub=0)
+        if big:                                                          # lenses: clear, with a faint reflection
+            m = bpy.data.materials.new(self.name + "_lens")
+            m.use_nodes = True
+            nt = m.node_tree
+            nt.nodes.clear()
+            o, mx, tr, gl = (nt.nodes.new("ShaderNode" + k) for k in ("OutputMaterial", "MixShader", "BsdfTransparent", "BsdfGlossy"))
+            gl.inputs["Roughness"].default_value = 0.05
+            mx.inputs[0].default_value = 0.07
+            nt.links.new(tr.outputs[0], mx.inputs[1])
+            nt.links.new(gl.outputs[0], mx.inputs[2])
+            nt.links.new(mx.outputs[0], o.inputs[0])
+            V, F = [], []
+            for s in (-1, 1):
+                b0 = len(V)
+                V.append(np.array([eL[0] * s, y - 0.002, eL[2] - 0.002]))
+                for a in np.linspace(0, 2 * math.pi, 32, endpoint=False):
+                    V.append(np.array([eL[0] * s + rx * math.cos(a), y, eL[2] - 0.002 + rz * math.sin(a)]))
+                F += [(b0, b0 + 1 + q, b0 + 1 + (q + 1) % 32) for q in range(32)]
+            self._mesh("lens", np.array(V), F, bone="head", mats=[m], sub=0)
 
     # -------------------------------------------------------------- pose helpers
     def curl(self, k, side="LR", thumb=None, frame=None):
