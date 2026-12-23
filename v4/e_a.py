@@ -268,9 +268,9 @@ def _(c):
     lx = X - 540 * s
     c.circle(lx + 350 * s, ly + 6, 330 * s, 74 * s, c.w("Vesna") + 0.05, 0.45, R_, 10)
     c.lay(photo_card(), 1500, 560 + (1 - c.k(0.35, 0.5, "back")) * 700, 1.0, 4 + 0.8 * math.sin(1.8 * c.t), 1, (0.5, 0.5), (14, 24, 22, 0.5))
-    c.text("not on the list", 1530, 150, 84, WHT, "B", tn - 0.05, shadow=0.8, t1=tm - 0.1)
+    c.text("not on the list", 1606, 150, 68, WHT, "B", tn - 0.05, shadow=0.8, t1=tm - 0.1)
     if c.t > tm - 0.1:
-        c.text("Vesna = Vesna ?", 1545, 150, 84, WHT, "B", tm - 0.1, shadow=0.8)
+        c.text("Vesna = Vesna ?", 1612, 150, 66, WHT, "B", tm - 0.1, shadow=0.8)
     if c.t > ta - 0.2:
         c.marker([(lx + 360 * s, ly + 22), (lx + 470 * s, ly - 16)], ta - 0.2, 0.15, R_, 13)
         c.note("Vulovic", lx + 560 * s, ly - 74 * s, ta - 0.05, 104 * s, 4)
@@ -337,7 +337,7 @@ def _(c):
             Z = Image.new("RGBA", (W * 2, H * 2), (0, 0, 0, 0))
             ImageDraw.Draw(Z).polygon([(a_ * 2, b_ * 2) for a_, b_ in P], fill=(*col, 255))
             c.im.alpha_composite(Z.resize((W, H), Image.BOX))
-    c.text("january 26, 1972", 960, 96, 88, INK, "B", 0.2, shadow=0.0, t1=tk - 0.1)
+    c.text("january 26, 1972", 1300, 100, 88, INK, "B", 0.2, shadow=0.0, t1=tk - 0.1)
     if c.t > tk - 0.15:                                                       # 28 people on board
         q = c.k(tk - 0.15, 0.4, "back")
         c.rect(230, 700 + 420 * (1 - q), 1690, 1010 + 420 * (1 - q), (18, 20, 28), 0.94, 26, 0.35)

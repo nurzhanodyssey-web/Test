@@ -180,7 +180,7 @@ def _(c):
 # ------------------------------------------------------------------ Joan Ginther
 @ov("jo_lad")
 def _(c):
-    who(c, "Joan Ginther", "texas", c.w("Joan") - 0.05, 420, 250)
+    who(c, "Joan Ginther", "texas", c.w("Joan") - 0.05, 345, 250)
 
 
 @ov("jo_zero")
