@@ -70,3 +70,4 @@ ym_boss
 tp_watch
 en_clov
 pt_sun
+bl_card !
