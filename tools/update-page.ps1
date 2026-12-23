@@ -111,15 +111,19 @@ Set-PlaceAsset "icon" $icon
 $list = @(foreach ($p in $pictures) { @{ asset = Send-Picture $p.File "Clean The Giant Robot $([IO.Path]::GetFileNameWithoutExtension($p.File))"; altText = $p.Text } })
 Set-PlaceAsset "previews" $list
 
-# read everything again
-$real = Invoke-Roblox "GET" $place $null "universe.place:read"
-$art = Invoke-Roblox "GET" "$Api/assets/v1/assets/${PlaceId}?readMask=icon,previews" $null "asset:read"
-$checks = [ordered]@{
-	"name" = $real.displayName -ceq $name
-	"description" = "$($real.description)".Replace("`r", "") -ceq $description
-	"server size" = $real.serverSize -eq $ServerSize
-	"icon" = $art.icon -eq $icon
-	"pictures" = (@($art.previews | ForEach-Object { $_.asset }) -join " ") -eq (@($list | ForEach-Object { $_.asset }) -join " ")
+# read everything again; Roblox may show a change only after some seconds
+foreach ($try in 1..8) {
+	$real = Invoke-Roblox "GET" $place $null "universe.place:read"
+	$art = Invoke-Roblox "GET" "$Api/assets/v1/assets/${PlaceId}?readMask=icon,previews" $null "asset:read"
+	$checks = [ordered]@{
+		"name" = $real.displayName -ceq $name
+		"description" = "$($real.description)".Replace("`r", "") -ceq $description
+		"server size" = $real.serverSize -eq $ServerSize
+		"icon" = $art.icon -eq $icon
+		"pictures" = (@($art.previews | ForEach-Object { $_.asset }) -join " ") -eq (@($list | ForEach-Object { $_.asset }) -join " ")
+	}
+	if ($checks.Values -notcontains $false) { break }
+	Start-Sleep -Seconds 3
 }
 foreach ($k in $checks.Keys) { Write-Host ("checked:     {0,-12} {1}" -f $k, $(if ($checks[$k]) { "ok" } else { "NOT as wanted" })) }
 if ($checks.Values -contains $false) { exit 1 }
