@@ -87,6 +87,11 @@ def _(c):
 
 @ov("hk_down")
 def _(c):
+    f = c.t * 24                                                           # out of the cloud: the last haze thins out, no hard jump
+    if f > 30.5:
+        w = 0.94 * math.exp(-(max(0, f - 32) / 4.2) ** 1.2)
+        if w > 0.01:
+            c.im = Image.blend(c.im.convert("RGB"), Image.new("RGB", c.im.size, (243, 243, 241)), w).convert(c.im.mode)
     u = min(1.0, c.t / (c.T - 0.05))
     v = 3400 * (1 - u) ** 1.15
     c.timer(f"{int(v):04d} m", W / 2, 150, 150, 0.0, (255, 72, 58))
@@ -406,9 +411,20 @@ def _(c):
 
 @ov("ym_flash")
 def _(c):
+    if c.t > 46.5 / 24:                                                    # no blue sky behind the dust
+        A = np.asarray(c.im.convert("RGB"), np.float32).copy()
+        T = A[:220]
+        m = np.clip((22 - T[..., 0] + T[..., 2]) / 14, 0, 1)[..., None] * np.clip((220 - np.arange(220)) / 60, 0, 1)[:, None, None]
+        L = T.mean(-1, keepdims=True)
+        A[:220] = T * (1 - m) + m * np.minimum(L, 86 + 0.06 * (L - 86)) * np.array([1.17, 1.0, 0.83], np.float32)
+        c.im = Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)).convert(c.im.mode)
     if c.t > c.w("less") - 0.1:
         c.base(0.40 * c.k(c.w("less") - 0.1, 0.3))
     c.cap("3 kilometers from the explosion", c.w("less"), size=58)
+    f = c.t * 24                                                           # the flash fills the picture, then the dust comes through
+    w = min(1.0, max(0.0, (f - 40) / 4.5)) if f < 47 else math.exp(-(f - 47) / 5.5)
+    if w > 0.01:
+        c.im = Image.blend(c.im.convert("RGB"), Image.new("RGB", c.im.size, (255, 253, 246)), w).convert(c.im.mode)
 
 
 @ov("ym_train")
