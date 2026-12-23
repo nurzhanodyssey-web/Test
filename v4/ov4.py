@@ -333,11 +333,11 @@ def _(c):
 @ov("rs_guin")
 def _(c):
     t = c.w("record") - 0.05
-    c.text("7", 1600, 380, 330, INK, "B", t, shadow=0.0)
-    c.text("lightning strikes", 1600, 580, 74, INK, "B", t + 0.2, shadow=0.0)
-    c.text("world record", 1600, 668, 58, R_, "B", t + 0.35, shadow=0.0)
-    c.text("good luck?", 300, 420, 92, (0, 140, 56), "B", c.w("good") - 0.05, shadow=0.0)
-    c.text("bad luck?", 300, 560, 92, R_, "B", c.w("bad") - 0.05, shadow=0.0)
+    c.text("7", 1575, 380, 330, INK, "B", t, shadow=0.0)
+    c.text("lightning strikes", 1575, 580, 70, INK, "B", t + 0.2, shadow=0.0)
+    c.text("world record", 1575, 668, 58, R_, "B", t + 0.35, shadow=0.0)
+    c.text("good luck?", 262, 420, 78, (0, 140, 56), "B", c.w("good") - 0.05, shadow=0.0)
+    c.text("bad luck?", 262, 540, 78, R_, "B", c.w("bad") - 0.05, shadow=0.0)
 
 
 # ------------------------------------------------------------------ Vesna

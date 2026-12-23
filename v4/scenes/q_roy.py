@@ -255,10 +255,12 @@ def rs_bear(N):
     G_ = empty((1.45, 0.05, 0), "BG")
     b = bear((0, 0, 0), -78, 1.0, G_, "stand", 0.75)
     hit = f2 + 13
-    up = lambda f: ease((f - f1 + 10) / 22, "back") if f > f1 - 10 else 0.0  # noqa: E731
+    a0, a1 = max(1, f1 - 40), f1 + 8                                        # he waddles out of the wood on his hind legs
+    come = lambda f: S2(f, a0, a1)  # noqa: E731
     fall = lambda f: S2(f, hit + 3, hit + 20)  # noqa: E731
-    anim(b, "location", lambda f: (1.6 * (1 - min(1, up(f))) + 1.5 * fall(f), 0.2 * (1 - min(1, up(f))), -0.9 * (1 - min(1.0, up(f))) - 0.0), 1, None)
-    anim(b, "rotation_euler", lambda f: (math.radians(6 * math.sin(f / 9)) * (f > f1) - 0.16 * math.exp(-max(0, f - hit) / 7) * (f >= hit) - 0.10 * fall(f), 0, math.radians(-78 - 150 * fall(f))), 1, None)
+    mv = lambda f: S2(f, a0, a0 + 6) * (1 - S2(f, a1 - 6, a1 + 2)) + S2(f, hit + 6, hit + 12)  # noqa: E731
+    anim(b, "location", lambda f: (4.6 * (1 - come(f)) + 1.5 * fall(f), 0.9 * (1 - come(f)), 0.05 * abs(math.sin(f * 0.36)) * mv(f)), 1, None)
+    anim(b, "rotation_euler", lambda f: (math.radians(6 * math.sin(f / 9)) * S2(f, a1, a1 + 10) - 0.16 * math.exp(-max(0, f - hit) / 7) * (f >= hit) - 0.10 * fall(f), 0.10 * math.sin(f * 0.36) * mv(f), math.radians(-78 - 150 * fall(f))), 1, None)
     P = roy(False)
     sw = lambda f: S2(f, f2, f2 + 7) * (1 - S2(f, hit - 5, hit))  # noqa: E731
     dn = lambda f: S2(f, hit - 5, hit) * (1 - S2(f, hit + 8, hit + 24))  # noqa: E731
