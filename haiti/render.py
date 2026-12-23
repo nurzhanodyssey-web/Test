@@ -16,7 +16,7 @@ if __name__=='__main__':
             for k in ks.split(','):
                 k=float(k); t0=time.time(); u(k*n/FPS,k); s.render.filepath=out+f'{name}_{int(k*100):02d}.jpg'; bpy.ops.render.render(write_still=True); print('OK',name,k,round(time.time()-t0,2),flush=True)
     if mode=='run':
-        name=sys.argv[2]; W,H,SPP=int(os.environ.get('W',720)),int(os.environ.get('H',1280)),int(os.environ.get('SPP',3)); SPP=min(SPP,2) if name in HFR else SPP; f0,f1=frames(name); n=f1-f0; L=todo(name); a=int(sys.argv[3]) if len(sys.argv)>3 else 0; b=int(sys.argv[4]) if len(sys.argv)>4 else len(L); O=D+'/frames/'+name; os.makedirs(O,exist_ok=True)
+        name=sys.argv[2]; W,H,SPP=int(os.environ.get('W',720)),int(os.environ.get('H',1280)),int(os.environ.get('SPP',3)); SPP=min(SPP,2) if name!='roul' else SPP; f0,f1=frames(name); n=f1-f0; L=todo(name); a=int(sys.argv[3]) if len(sys.argv)>3 else 0; b=int(sys.argv[4]) if len(sys.argv)>4 else len(L); O=D+'/frames/'+name; os.makedirs(O,exist_ok=True)
         Q=[f for f in L[a:b] if not os.path.exists(O+'/%04d.jpg'%f)]
         if Q:
             s,u=setup(name,W,H,SPP); s.render.threads_mode='FIXED'; s.render.threads=TH; t0=time.time(); t1=t0
