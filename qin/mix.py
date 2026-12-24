@@ -139,7 +139,7 @@ put(s('my/paper'),23.74,.26,a=1.5,d=.4,fo=.15); put(boing(260,.2),23.80,.12)
 for i,a in enumerate((.30,.58,.86)): put(gulp(250-25*i),23.78+a,.60); put(st(np.sign(np.sin(2*np.pi*np.cumsum(np.linspace(620-120*i,330-70*i,int(.12*SR)))/SR))*.3),23.78+a+.05,.10)
 put(st(np.sin(2*np.pi*np.cumsum(430*np.exp(-tt(.5)*2.2)*(1+.10*np.sin(2*np.pi*9*tt(.5))))/SR)*np.minimum(1,(.5-tt(.5))*8)),24.76,.12); [put(bell(1568+180*i,.35,12),24.72+.10*i,.045,pan=(-.5,.5)[i%2]) for i in range(5)]
 # ================= правило
-put(whoosh(.36,150,1500,.85),25.30,.42); put(s('q/gong'),25.60,.62,fo=1.8); put(sub(1.0,90,30),25.62,.7); put(DG,25.62,.7); put(s('ivan/impact'),25.62,.22,d=.6,fo=.3)
+put(whoosh(.36,150,1500,.85),25.30,.42); put(s('q/gong'),25.60,.54,fo=1.8); put(sub(1.0,90,30),25.62,.7); put(DG,25.62,.7); put(s('ivan/impact'),25.62,.22,d=.6,fo=.3)
 put(bandn(.16,200,2600)*np.exp(-tt(.16)*26)[:,None],26.86,.45); put(breath(.4,500,2600),26.80,.14); put(s('pet/heart'),26.8,.50,d=2.3,fo=.3); [(put(DG,x,1.0),put(sub(.7),x,.6),put(s('ivan/impact'),x,g,d=.5,fo=.3)) for x,g in((26.92,.35),(27.70,.30),(27.93,.55))]
 # театр теней
 W('leak',.24); put(cur_:=bandn(.4,900,5000)*np.sin(np.linspace(0,np.pi,int(.4*SR)))[:,None],28.98,.18); put(whisp(1.35),29.12,.30,pan=-.25); put(pop(520),29.68,.24); qin(29.05,[3,None,4,None,2],.13,.34); put(s('my/creak'),29.95,.10,rate=1.5,d=.5,fo=.2)
@@ -193,11 +193,14 @@ EXTRA=dict(flies=((8.34,.18,2.2),(44.5,.17,4.4),(49.2,.10,1.6)),cart=((6.6,.40,1
 for n,L_ in EXTRA.items():
     if HAVE(n): [put(s('q/'+n),x,g,d=d_,fi=.03,fo=.2) for x,g,d_ in L_]
 v=load(D+'/voice_fast.mp3'); V=np.zeros((N,2),np.float32); V[:min(N,len(v))]=v[:N]
-env=np.abs(V).max(1); k=int(.03*SR); env=np.convolve(env,np.ones(k)/k,'same'); q=np.minimum(1,env/.08); al=math.exp(-1/(.16*SR)); 
+env=np.abs(V).max(1); k=int(.03*SR); env=np.convolve(env,np.ones(k)/k,'same'); q=np.minimum(1,env/.045); al=math.exp(-1/(.16*SR)); 
 b=np.maximum.reduceat(q,np.arange(0,N,441)); e=np.zeros(len(b)); c=0
-for i,x in enumerate(b): c=max(x,c*math.exp(-441/SR/.22)); e[i]=c
+for i,x in enumerate(b): c=max(x,c*math.exp(-441/SR/.32)); e[i]=c
 duck=np.interp(np.arange(N),np.arange(len(b))*441,e)[:,None]
-mix=V*1.0+fx*(1-.66*duck)*.80+bed*(1-.30*duck)
+def sband(x):   # речевая полоса 300–4000 Гц (под голосом глушится сильнее остального)
+    X=np.fft.rfft(x,axis=0); f=np.fft.rfftfreq(len(x),1/SR); g=1/(1+(300/np.maximum(f,1))**6)/(1+(f/4000)**6); return np.fft.irfft(X*g[:,None],len(x),axis=0).astype(np.float32)
+fs=sband(fx); FX=((fx-fs)*(1-.60*duck)+fs*(1-.82*duck))*.80
+mix=V*1.0+FX+bed*(1-.30*duck)
 e_=int(END*SR); mix[e_-int(.02*SR):]*=0
 import wave
 x=np.tanh(mix*1.05)*.93; w=wave.open(D+'/mix.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes()); w.close(); print('mix.wav',len(x)/SR,'пик',np.abs(x).max())
@@ -205,6 +208,6 @@ import sys
 if 'check' in sys.argv:   # запас голоса над эффектами в речевой полосе по словам, дБ
     import json
     def band(x): X=np.fft.rfft(x.mean(1)); f=np.fft.rfftfreq(len(x),1/SR); X[(f<300)|(f>4000)]=0; return np.fft.irfft(X,len(x))
-    vb=band(V); nb=band(fx*(1-.66*duck)*.80+bed*(1-.30*duck)); L=[]
+    vb=band(V); nb=band(FX+bed*(1-.30*duck)); L=[]
     for w,a,b in json.load(open(D+'/words.json')): i,j=int(a*SR),int(b*SR); r=lambda z: np.sqrt((z[i:j]**2).mean()+1e-12); j>i+400 and L.append((round(20*math.log10(r(vb)/r(nb)),1),w,round(a,2)))
     print('медиана',sorted(L)[len(L)//2][0]); print(sorted(L)[:22])

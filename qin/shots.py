@@ -137,9 +137,9 @@ def goblet(loc,parent=None):
 def s_merc():
     sky('#0a0508',.35); IK(box((3,1.2,.08),(0,0,-.04),mat(tex='lacb',rough=.3,spec=.6),.01,uv=1),.006); box((5,.1,3),(0,1.7,1),mat(tex='lacr',rough=.6),0,uv=.5); goblet((0,0,0)); M=mercury('mc',2); sf=disc(.110,(0,0,.21),M); sf.rotation_euler=(-pi/2,0,0); ld=empty((.0,.0,.62)); G=METAL('#7d8b84',.35); IK(loft(srings([(-.08,.045,.045),(-.05,.082,.082),(.02,.092,.092),(.08,.06,.06),(.11,.052,.052),(.13,.066,.066)],3),G,ld,seg=24),.005); torus(.058,.006,(0,0,.105),GOLD(),ld); n=16; st=tube([(0,0,0)]*n,.013,M,res=4); BL=[sph(.010+.007*((i*3)%4)/3,(0,0,-1),M,seg=14) for i in range(14)]; BS=[(-.62,.55,.0),(.70,.50,.0),(-.95,.35,0)]
     for i,(x,y,z) in enumerate(BS): IK(loft(srings([(0,.10,.10),(.12,.15,.15),(.24,.11,.11),(.30,.055,.055),(.34,.07,.07)],3),mat(('#3f6b5c','#6e2a22','#4a4a5e')[i],rough=.25,spec=.6),None,(x,y,z),seg=22),.006)
-    F=Fire([(-.35,1.2,.0,.5,.7),(.45,1.25,.0,.55,.8)],8); W=Steam(lambda:(0,0,.25),3,.20,.22,'#b8c8d8',(.02,-.02,.3),1.2); light('AREA',(-.8,-1.0,1.0),16,'#ffb070',.35,(0,0,.3)); light('AREA',(.9,-.5,1.0),14,'#9ec4ff',.4,(0,0,.3)); light('AREA',(0,.9,1.0),30,'#ff5a30',.5,(0,0,.35)); box((1.2,.02,.5),(-.4,-2.6,1.1),emat('#ffffff',1.2),0); c=Cam(50)
+    F=Fire([(-.35,1.2,-.34,.62,1.02),(.45,1.25,-.34,.68,1.12)],8); W=Steam(lambda:(0,0,.25),3,.20,.22,'#b8c8d8',(.02,-.02,.3),1.2); light('AREA',(-.8,-1.0,1.0),16,'#ffb070',.35,(0,0,.3)); light('AREA',(.9,-.5,1.0),14,'#9ec4ff',.4,(0,0,.3)); light('AREA',(0,.9,1.0),30,'#ff5a30',.5,(0,0,.35)); box((1.2,.02,.5),(-.4,-2.6,1.1),emat('#ffffff',1.2),0); c=Cam(50)
     def u(t,k):
-        F.u(t); flow(M,t,(.2,-.6,.7)); W.u(t); a=ss(t,.0,.30); ld.location=(.20,.0,.60+.03*math.sin(t*2)); ld.rotation_euler=(0,-1.95*a-.1,0); lip=ld.location+Matrix.Rotation(-1.95*a-.1,3,'Y')@V((-.05,0,.13)); e=cl((t-.22)/.20); lv=.150+.075*ss(t,.35,1.4); sf.location=(0,0,lv); sc=(.108+(.112-.108)*1)/.110; sf.scale=(sc,1,sc); P=[]
+        F.u(t); flow(M,t,(.2,-.6,.7)); W.u(t); a=ss(t,.0,.30); ld.location=(.20,.0,.60+.03*math.sin(t*2)); ld.rotation_euler=(0,-1.95*a-.1,0); lip=ld.location+Matrix.Rotation(-1.95*a-.1,3,'Y')@V((-.05,0,.13)); e=cl((t-.22)/.20); lv=.203+.026*ss(t,.40,1.4); sf.hide_render=t<.40; sf.location=(0,0,lv); sc=(.108+(.112-.108)*1)/.110; sf.scale=(sc,1,sc); P=[]
         for i in range(n): v=i/(n-1)*e; z=lip.z-(lip.z-lv)*v**1.6; P.append((mix(lip.x,.0,min(1,v*1.6)**.8)+.006*math.sin(v*14-t*30),.004*math.sin(v*17+t*26),z))
         setpts(st,P); st.hide_render=t<.2; st.data.bevel_depth=.014+.002*math.sin(t*17)
         for i,o in enumerate(BL):
@@ -253,7 +253,7 @@ def cside(yday=False):
 def armpose(g,p,tg_x,rot): g.location=p; g.rotation_euler=rot
 @shot
 def s_hand1():
-    C=cside(); g,RG=bighand('young','c_emps',(.30,.42),spread=1.05); g.scale=(.86,)*3; ty=tray(None,(0,-.78,1.10)); bw=bowl(ty,(0,.0,.012),s=1.05); S=mat('#c99a78',tex='skin_q1',rough=.6); H=[]
+    C=cside(); g,RG=bighand('young','c_emps',(.30,.42),spread=1.05); g.scale=(.86,)*3; RG.location=V(RG.location)+V((-.002,.010,-.034)); ty=tray(None,(0,-.78,1.10)); bw=bowl(ty,(0,.0,.012),s=1.05); S=mat('#c99a78',tex='skin_q1',rough=.6); H=[]
     for s in(-1,1): h=hand(S,s,'hold',lambda o,k=1: ink(o,.004*k),1.2); h.parent=ty; h.location=(s*.23,.02,.03); h.rotation_euler=(-.35,s*.25,0); IK(loft([(0,.05,.05),(-.05,.075,.09),(-.7,.10,.12)],mat(tex='c_servs',rough=.9),ty,(s*.255,-.02,-.03),(.55,s*-.25,0),seg=20,cap=False),.005)
     st=Steam(lambda:(0,-.78,1.24),3,.15,.30); light('AREA',(-1.0,-1.9,2.0),24,'#ffbf80',.35,(0,-.3,1.25)); light('AREA',(1.2,-1.3,2.1),16,'#86a6ff',.4,(0,-.3,1.3)); c=Cam(42); tm=A('hand1',38.40)
     def u(t,k):
@@ -261,7 +261,7 @@ def s_hand1():
     return u
 @shot
 def s_take():
-    C=cside(); g,RG=bighand('young','c_emps',(.50,.62),spread=1.05); g.scale=(.86,)*3; ty=tray(None,(0,-.78,1.10)); bw=bowl(None,(0,0,0),s=1.05); S=mat('#c99a78',tex='skin_q1',rough=.6)
+    C=cside(); g,RG=bighand('young','c_emps',(.50,.62),spread=1.05); g.scale=(.86,)*3; RG.location=V(RG.location)+V((-.002,.020,-.034)); ty=tray(None,(0,-.78,1.10)); bw=bowl(None,(0,0,0),s=1.05); S=mat('#c99a78',tex='skin_q1',rough=.6)
     for s in(-1,1): h=hand(S,s,'hold',lambda o,k=1: ink(o,.004*k),1.2); h.parent=ty; h.location=(s*.23,.02,.03); h.rotation_euler=(-.35,s*.25,0); IK(loft([(0,.05,.05),(-.05,.075,.09),(-.7,.10,.12)],mat(tex='c_servs',rough=.9),ty,(s*.255,-.02,-.03),(.55,s*-.25,0),seg=20,cap=False),.005)
     light('AREA',(-1.0,-1.9,2.0),24,'#ffbf80',.35,(0,-.3,1.25)); light('AREA',(1.2,-1.3,2.1),16,'#86a6ff',.4,(0,-.3,1.3)); c=Cam(46)
     def u(t,k):
