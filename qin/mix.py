@@ -6,7 +6,7 @@ def load(p):
     r=subprocess.run(['ffmpeg','-v','error','-i',p,'-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True).stdout; return np.frombuffer(r,np.float32).reshape(-1,2).copy()
 C={}
 P=dict(ivan='../ivan/sfx/',cal='../caligula/sfx/',st='../stalin37/sfx/',mao='../mao/sfx/',pet='../peter/sfx/',rob='../robes/sfx/',ky='../kylian/sfx/',my='../ceau/sfx/',ner='../nero/sfx/',q='sfx/')
-OFF={'my/key':.05}
+OFF={'my/key':.05,'q/shovel':.24}
 def s(n):
     if n not in C:
         a,b=n.split('/'); x=load(f'{D}/{P[a]}{b}.mp3'); C[n]=x[int(OFF.get(n,0)*SR):]/max(1e-4,np.abs(x).max())
@@ -189,9 +189,9 @@ put(drum(900,520,.16,26,.6),78.70,.62); put(bell(330,.5,9),78.70,.16); put(sub(.
 [put(bandn(.26,700,4200)*np.sin(np.linspace(0,np.pi,int(.26*SR)))[:,None],78.96+x,.24,pan=p) for x,p in((.16,.2),(.45,-.3),(.72,-.2),(1.00,.3),(1.25,.2),(1.48,-.3))]; put(crumbs(1.7,60),79.15,.18); put(sting(1.9,(73.4,77.8,110,155.6)),79.95,.07,fi=.5); put(s('pet/heart'),80.4,.26,d=2.4,rate=.9,fo=.3)
 put(tone(1.6,2500),81.2,.008,fi=.5,fo=.3); put(sub(1.6,60,26),81.86,.85); put(DG,81.86,.85); put(s('q/gong'),81.86,.30,rate=.62,d=2.4,fo=1.4,lp=1100)
 put(crumbs(.7,34),82.62,.55); put(grind(.42),82.60,.34,fi=.2,fo=.05); put(s('ivan/impact'),82.98,.60,d=.8,fo=.5); put(sting(1.55,(92,98,138,196)),82.98,.30); put(sub(1.2),82.98,.8); put(bandn(1.0,400,3000)*(np.linspace(0,1,int(1.0*SR))**1.6)[:,None],83.45,.34,fo=.02); put(s('pet/heart'),83.3,.6,d=1.24,rate=1.25,fo=.02); put(riser(1.1),83.44,.40,fo=.01); put(s('my/boom'),84.54-.55,.6,d=.9,fo=.3)
-EXTRA=dict(flies=((8.34,.18,2.2),(44.5,.17,4.4),(49.2,.10,1.6)),cart=((6.6,.40,1.8),(45.88,.50,1.4)),bow=((68.80,.60,1.6),(69.64,.55,.8)),curtain=((37.78,.5,.6),(39.74,.5,.5)))
+EXTRA=dict(flies=((8.32,.34,1.15,2.15),(44.5,.30,2.6,1.0),(49.2,.16,1.3,2.2)),cart=((6.6,.40,1.8),(45.88,.50,1.4)),bow=((68.80,.60,1.6),(69.64,.55,.8)),curtain=((37.78,.5,.6),(39.74,.5,.5)))
 for n,L_ in EXTRA.items():
-    if HAVE(n): [put(s('q/'+n),x,g,d=d_,fi=.03,fo=.2) for x,g,d_ in L_]
+    if HAVE(n): [put(s('q/'+n),x[0],x[1],a=(x[3] if len(x)>3 else 0),d=x[2],fi=.03,fo=.2) for x in L_]
 v=load(D+'/voice_fast.mp3'); V=np.zeros((N,2),np.float32); V[:min(N,len(v))]=v[:N]
 env=np.abs(V).max(1); k=int(.03*SR); env=np.convolve(env,np.ones(k)/k,'same'); q=np.minimum(1,env/.045); al=math.exp(-1/(.16*SR)); 
 b=np.maximum.reduceat(q,np.arange(0,N,441)); e=np.zeros(len(b)); c=0
