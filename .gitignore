@@ -77,3 +77,5 @@ renders4/
 assets/backdrops/*.png
 project4/queue.txt
 covers/photos/
+shorts/photos/
+renders_shorts/
