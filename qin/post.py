@@ -17,7 +17,7 @@ def bk(x,a,b,k=2.0): x=cl((x-a)/(b-a))-1; return 1+(k+1)*x**3+k*x*x
 # ---------- субтитры ----------
 RED=set('правителей сбежал тухлую рыбу умрёшь двести семьдесят дворцов никто боится смерти ртуть вечно проболтался признался казнили всех рука старая молодая мёртв шаги рыбой умный последний гробницу ртути глиняных лицо своё ворота беги быстрее поздно внутри копают лицо твоё смотрит'.split())
 CAP=[]; PREP={'в','с','на','из','к','и','у','не','за','от','о','ни','со'}
-CAPY=dict()
+CAPY=dict(map=1500,elix=1580,take=1600,hand1=1600,oldh=1560,newh=1560,deny=1580,exec=1580,leak=1580,merc=1480,put=1580,face=1580,yours=1580,faces=1560,dead=1500,trust=1500,fishy=1580,supper=1500)
 def norm(w): return w.lower().strip('.,!?:—…')
 i=0
 while i<len(WD):
@@ -137,7 +137,7 @@ def compose(f,frdir=None):
         a=np.asarray(im,np.float32); L=(120,88,60,38,22,12,5)[k]; c=np.cumsum(np.concatenate([np.repeat(a[:,:1],L,1),a,np.repeat(a[:,-1:],L,1)],1),1); a=(c[:,2*L:]-c[:,:-2*L])/(2*L); im=Image.fromarray(a[:,:W].clip(0,255).astype(np.uint8))
     a=np.asarray(im,np.float32)/255
     # цвет: подъём теней, спад насыщенности, тёплый свет / холодная тень
-    a=a+G.get('lift',.0); lum=(a@np.array([.3,.59,.11],np.float32))[...,None]; sat=G.get('sat',.90); a=lum+(a-lum)*sat; a=np.clip(a,0,1)**.84; a=.012+a*.99; a=a+(np.array([-.012,.0,.020],np.float32))*(1-lum)**3+(np.array([.012,.004,-.010],np.float32))*lum
+    a=a+G.get('lift',.0); lum=(a@np.array([.3,.59,.11],np.float32))[...,None]; sat=G.get('sat',.98); a=lum+(a-lum)*sat; a=np.clip(a,0,1)**.84; a=.012+a*.99; a=a+(np.array([-.012,.0,.020],np.float32))*(1-lum)**3+(np.array([.012,.004,-.010],np.float32))*lum
     a=a*(1+.030*PEN[...,None]*(.35+.65*(1-lum)))          # карандашная фактура
     if name in FOG: s=fog(t,len(name))[...,None]*FOG[name]; a=a+(np.array([.42,.50,.66])-a)*s
     if name in EMB: s=np.asarray(dots('emb',name,t,EMB[name],len(name)*7),np.float32)[...,None]/255; a=a+np.array([1.0,.52,.14])*s*1.1

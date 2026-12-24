@@ -57,7 +57,7 @@ r0=random.Random(7); PAL=[]
 for j in range(9):
     for i in range(6): PAL.append((62+i*119+(j%2)*18-9+r0.uniform(-16,16),300+j*112+r0.uniform(-14,14)))
 ORDR=sorted(range(len(PAL)),key=lambda i:(PAL[i][0]-360)**2+(PAL[i][1]-560)**2+r0.uniform(0,60000))
-HOP=[ORDR[i] for i in(3,20,9,31)]
+HOP=[ORDR[i] for i in(3,20,9)]+[min(range(len(PAL)),key=lambda i:(PAL[i][0]-330)**2+(PAL[i][1]-655)**2)]
 def f_map(t,boil):
     im=bg('m',(238,220,178)); IM[0]=im; p=Pen(im,boil); p.line([(-10,196),(90,160),(180,206),(290,150),(400,200),(520,140),(620,190),(740,150)],20,(150,140,130)); 
     for i in range(16): x=-10+i*50; y=178+24*math.sin(i*1.9); p.line([(x,y-12),(x,y-34)],12,(150,140,130))

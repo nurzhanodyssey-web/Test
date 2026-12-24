@@ -121,7 +121,7 @@ def s_throne():
         [b(t) for b in B]; p.sw(t,.05); p.L=V((-.42,-.30,.93)); p.R=V((.42,-.30,.93)); p.eh=[V((-.9,.2,-.2)),V((.9,.2,-.2))]; e=ss(t,.35,.55)-2*ss(t,1.02,1.20); p.live(t,(.85*e,0),.12,yaw=.22*(ss(t,.45,.75)-2*ss(t,1.12,1.45)),k=.4,anger=.35,dz=p.sitz,blink=False); p.face(smile=-.8); q=ss(k)*.45+.55*glide(k); c.look((-.5+.5*q,-8.6+6.6*q,.75+.95*q),(0,1.8,1.75+.20*q),.02-.02*q)
     return u
 def candle(loc,h=.3,power=16):
-    g=empty(loc); IK(cyl(.030,h,(0,0,h/2),mat('#d8c8a8',rough=.6,emit=.12,ecol='#ffb060'),g,bev=.008),.004); f=IK(loft([(0,.004,.004),(.022,.017,.017),(.055,.011,.011),(.085,.002,.002)],emat('#ffd890',22),g,(0,0,h+.008)),.0); L=light('POINT',(0,-.03,h+.08),power,'#ff9c40',.04,parent=g); sm=Puff(lambda:V(loc)+V((0,0,h+.03)),1.0,0,.14,(.03,0,.30),.30); return f,L,sm,power
+    g=empty(loc); IK(cyl(.030,h,(0,0,h/2),mat('#d8c8a8',rough=.6,emit=.12,ecol='#ffb060'),g,bev=.008),.004); f=IK(loft([(0,.004,.004),(.022,.017,.017),(.055,.011,.011),(.085,.002,.002)],emat('#ffd890',22),g,(0,0,h+.008)),.0); L=light('POINT',(0,-.03,h+.08),power,'#ff9c40',.04,parent=g); sm=Puff(lambda:V(loc)+V((0,0,h+.03)),1.0,0,.17,(.03,0,.30),.15); return f,L,sm,power
 @shot
 def s_death():
     sky('#05060c',.25); box((6,.2,4),(0,2.0,1.6),mat(tex='lacb',rough=.5),0,uv=.4); p=EMP(loc=(0,.0,0)); CA=[candle((x,.95+.10*(i%2),z),.24,11) for i,(x,z) in enumerate(((-.52,1.44),(-.36,1.30),(.0,1.75),(.36,1.30),(.52,1.44)))]; [IK(cyl(.05,.03,(x,.95+.10*(i%2),z-.01),GOLD()),.004) for i,(x,z) in enumerate(((-.52,1.44),(-.36,1.30),(.0,1.75),(.36,1.30),(.52,1.44)))]; KW=light('AREA',(-.8,-1.4,1.9),16,'#ffb468',.35,(0,0,1.5)); KB=light('AREA',(.9,-1.2,1.75),3,'#86a6ff',.4,(0,0,1.5)); RB=light('AREA',(-1.0,.9,2.0),20,'#86a6ff',.5,(0,0,1.6)); c=Cam(52)
@@ -249,7 +249,7 @@ def s_tocar():
     return u
 def cside(yday=False):
     # стенка кареты крупно: проём с шторкой, поднос снизу, рука изнутри
-    night(.8); earth(20,20); RD=mat(tex='lacr',rough=.35,spec=.5); BL=mat(tex='lacb',rough=.3,spec=.6); [IK(box((.9,.12,2.4),(s*.98,.05,1.4),BL,.01,uv=.9),.008) for s in(-1,1)]; [IK(box((.10,.16,1.5),(s*.53,.0,1.45),RD,.015),.008) for s in(-1,1)]; [IK(box((1.16,.16,.10),(0,.0,z),RD,.015),.008) for z in(.76,2.18)]; [IK(sph(.022,(s*.53,-.09,.90+.28*i),GOLD(),None,(1,.5,1),10),.003) for s in(-1,1) for i in range(5)]; box((3,.1,3),(0,1.5,1.4),mat('#050304',rough=1),0); cm=mat(tex='curtq',rough=.9,bump=.15); return [curtain2(.52,1.36,(s*.50,.03,.81),cm,None,5,.026,-s,(0,0,0),12) for s in(-1,1)]
+    night(.8); earth(20,20); RD=mat(tex='lacr',rough=.35,spec=.5); BL=mat(tex='lacb',rough=.3,spec=.6); [IK(box((.9,.12,2.4),(s*.98,.05,1.4),BL,.01,uv=.9),.008) for s in(-1,1)]; [IK(box((.10,.16,1.5),(s*.53,.0,1.45),RD,.015),.008) for s in(-1,1)]; [IK(box((1.16,.16,.10),(0,.0,z),RD,.015),.008) for z in(.76,2.18)]; [IK(sph(.022,(s*.53,-.09,.90+.28*i),GOLD(),None,(1,.5,1),10),.003) for s in(-1,1) for i in range(5)]; box((3,.1,3),(0,1.5,1.4),mat('#050304',rough=1),0); box((4,.12,1.0),(0,.12,.12),mat('#0b0708',rough=1),0); cm=mat(tex='curtq',rough=.9,bump=.15); return [curtain2(.52,1.36,(s*.50,.03,.81),cm,None,5,.026,-s,(0,0,0),12) for s in(-1,1)]
 def armpose(g,p,tg_x,rot): g.location=p; g.rotation_euler=rot
 @shot
 def s_hand1():

@@ -180,7 +180,7 @@ def lantern(parent=None,loc=(0,0,0),power=30,col='#ffa646',s=1):
 def tray(parent=None,loc=(0,0,0)):
     g=empty(loc,parent); IK(box((.40,.27,.022),(0,0,0),mat(tex='lacb',rough=.3,spec=.6),.006,parent=g,fit=True),.005); [IK(box((.40,.018,.045),(0,s*.13,.014),mat(tex='lacr',rough=.3),.004,parent=g),.004) for s in(-1,1)]; [IK(box((.018,.27,.045),(s*.195,0,.014),mat(tex='lacr',rough=.3),.004,parent=g),.004) for s in(-1,1)]; return g
 class Steam:
-    def __init__(s,get,n=3,r=.13,a=.20,col='#e8e2d8',d=(.03,.02,.34),per=1.7): s.P=[Puff(get,per,i*per/n,r,d,a) for i in range(n)]
+    def __init__(s,get,n=3,r=.13,a=.20,col='#e8e2d8',d=(.03,.02,.34),per=1.7): s.P=[Puff(get,per,i*per/n,r*1.3,d,a*.5) for i in range(n)]
     def u(s,t): [p.u(t) for p in s.P]
 # ---------------------------------------------------------------- дворцы
 def frust(R,m,parent=None,loc=(0,0,0),uv=.5,lift=0,n=1,cap=True,rot=(0,0,0),vs0=None):
