@@ -1,0 +1,10 @@
+#!/bin/bash
+# сборка: пост 12 кусками (4 процесса) + звук -> murad.mp4 (1080x1920, 60 к/с)
+cd "$(dirname "$0")"; mkdir -p parts; export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+T=$(python3 -c "from meta import *;print(round(END*FPS))"); N=${N:-24}
+python3 -c "
+T,N=$T,$N
+for i in range(N): print(T*i//N,T*(i+1)//N,'parts/p%02d.mp4'%i)" | while read a b p; do [ -f "$p.ok" ] || echo "$a $b $p"; done | xargs -r -P4 -L1 sh -c 'python3 post.py $0 $1 $2 && touch $2.ok' || exit 1
+for i in $(seq 0 $((N-1))); do printf "file 'p%02d.mp4'\n" $i; done > parts/list.txt
+python3 mix.py
+ffmpeg -y -v error -f concat -safe 0 -i parts/list.txt -i mix.wav -af "volume=3.8dB,alimiter=limit=0.89:level=false,apad" -t 82.9 -c:v libx264 -preset medium -crf 22 -maxrate 9000k -bufsize 18M -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart murad.mp4 && ls -la murad.mp4

@@ -75,3 +75,12 @@ qin/*.mp3
 qin/*.mp4
 qin/*.wav
 qin/*.jpg
+murad/tex/
+murad/sfx/
+murad/frames/
+murad/parts/
+murad/log_*
+murad/*.mp3
+murad/*.mp4
+murad/*.wav
+murad/*.jpg
