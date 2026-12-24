@@ -237,9 +237,9 @@ def TR(p,t=0,food=True,gold=False):   # поднос с миской в рука
 def carrytray(p,g,z=1.03,y=-.46,b=0,x=0): g.location=(x,y,z+b); p.L=V((x-.215,y+.03,z-.005+b)); p.R=V((x+.215,y+.03,z-.005+b)); p.eh=[V((-.7,.5,-.7)),V((.7,.5,-.7))]
 @shot
 def s_supper():
-    camp(); [tent((x,y,0),r_,1.1) for x,y,r_ in((-4.2,7,.3),(4.4,8.5,-.3),(-3.4,13,.2),(3.6,15,-.2))]; p=ME(hands=('hold','hold')); g,bw=TR(p); G=[SOL(i%3) for i in range(3)]; G=[group(q.root) for q in G]; [ginst(G[i%3],(s*1.35,-7+2.6*i,0),(0,0,-s*(pi/2-.35))) for i in range(6) for s in(-1,1)]; B=[brazier((s*1.95,-5.6+3.9*i,0),95,1.1) for i in range(3) for s in(-1,1)]; LK=light('AREA',(-.9,-1.6,1.5),16,'#ffb870',.4); LR=light('AREA',(1.0,1.2,2.0),50,'#86a6ff',.4); st=Steam(lambda:V((0,p.root.location.y-.46,1.22)),3,.17,.30); c=Cam(38)
+    camp(); [tent((x,y,0),r_,1.1) for x,y,r_ in((-4.2,7,.3),(4.4,8.5,-.3),(-3.4,13,.2),(3.6,15,-.2))]; p=ME(hands=('hold','hold')); g,bw=TR(p); G=[SOL(i%3) for i in range(3)]; G=[group(q.root) for q in G]; [ginst(G[i%3],(s*1.35,-7+2.6*i,0),(0,0,-s*(pi/2-.35))) for i in range(6) for s in(-1,1)]; B=[brazier((s*1.95,-5.6+3.9*i,0),95,1.1) for i in range(3) for s in(-1,1)]; LK=light('AREA',(-.9,-1.6,1.5),16,'#ffb870',.4); LR=light('AREA',(1.0,1.2,2.0),50,'#86a6ff',.4); st=Steam(lambda:V((0,p.root.location.y-.46,1.22)),3,.17,.18); c=Cam(38)
     def u(t,k):
-        y=.6-1.25*t; p.root.location=(0,y,0); b=p.walk(t*1.55,.20,arms=False); carrytray(p,g,b=b*.6); p.live(t,(-.5+1.0*ss(t,.75,1.05),-.1+.0),.05,brow=.5,yaw=-.28+.56*ss(t,.75,1.15),k=.35,dz=b,lean=.02); p.face(smile=-.5); [f(t+i) for i,f in enumerate(B)]; LK.location=(-.9,y-1.6,1.5); aimL(LK,(0,y,1.3)); LR.location=(1.0,y+1.2,2.0); aimL(LR,(0,y,1.4)); st.u(t); q=glide(k); c.look((.45-.40*q,y-2.75+.30*q,1.18+.14*q),(0,y,1.26),.03-.03*q)
+        y=.6-1.25*t; p.root.location=(0,y,0); b=p.walk(t*1.55,.20,arms=False); carrytray(p,g,b=b*.6); p.live(t,(-.5+1.0*ss(t,.75,1.05),-.1+.0),.05,brow=.5,yaw=-.28+.56*ss(t,.75,1.15),k=.35,dz=b,lean=.02); tuck(p); p.face(smile=-.5); [f(t+i) for i,f in enumerate(B)]; LK.location=(-.9,y-1.6,1.5); aimL(LK,(0,y,1.3)); LR.location=(1.0,y+1.2,2.0); aimL(LR,(0,y,1.4)); st.u(t); q=glide(k); c.look((.45-.40*q,y-2.75+.30*q,1.18+.14*q),(0,y,1.26),.03-.03*q)
     return u
 @shot
 def s_tocar():
@@ -433,9 +433,13 @@ def s_gate():
         for i,o in enumerate(GR): q=s-.03*i; o.location=(-.8+1.7*((i*5)%11)/11,18.1,2.6-2.2*q*q-.2*q) if q>0 and 2.6-2.2*q*q>0 else (0,0,-1)
         q=ss(k)*.5+.5*k; c.look((-.46+.16*q+j*math.sin(t*80),-1.95-.10*q,1.62+j*math.cos(t*67)),(.10,3,1.46),.03-.03*q)
     return u
-def runner(): m=ME(hands=('open','hold'),leg='#a9501f'); ln,LP,LL=lantern(None,(0,0,0),46,s=.8); return m,ln,LL
+def tuck(p,w=.082):   # колени прячем в халат: бедро скрыто, голень тянется от подола к стопе (иначе колено пробивает ткань)
+    Mb=Matrix.LocRotScale(p.body.location,p.body.rotation_euler,None)
+    for (A,B,ft),s in zip(p.legs,(-1,1)):
+        an=V(ft.location)+V((0,.03,.07)); top=Mb@V((s*w,max(-.055,min(.055,an.y*.30)),.452)); A.hide_render=True; [setattr(c,'hide_render',True) for c in A.children]; aim(B,top,an); B.scale=(1,1,max(.35,(an-top).length/.335))
+def runner(): m=ME(hands=('open','hold')); ln,LP,LL=lantern(None,(0,0,0),46,s=.8); return m,ln,LL
 def rl(m,ln,LL,t,y,ph,x=0,**k):
-    m.root.location=(x,y,0); runlive(m,t,ph,.26,k.pop('look',(0,.0)),brow=1.5,blink=False,pose=None,**k); m.R=V((.34,-.42+.10*math.sin(ph*2*pi),1.12+.05*math.sin(ph*4*pi))); m.eh[1]=V((.8,.4,-.4)); m.solve(); ln.location=(x+.36,y-.46+.10*math.sin(ph*2*pi),.86+.05*math.sin(ph*4*pi)); ln.rotation_euler=(.35*math.sin(ph*4*pi+1),.2*math.sin(ph*2*pi),0); LL.data.energy=46*(1+.12*nz(t*9))
+    m.root.location=(x,y,0); runlive(m,t,ph,.26,k.pop('look',(0,.0)),brow=1.5,blink=False,pose=None,**k); m.R=V((.34,-.42+.10*math.sin(ph*2*pi),1.12+.05*math.sin(ph*4*pi))); m.eh[1]=V((.8,.4,-.4)); m.solve(); tuck(m); ln.location=(x+.36,y-.46+.10*math.sin(ph*2*pi),.86+.05*math.sin(ph*4*pi)); ln.rotation_euler=(.35*math.sin(ph*4*pi+1),.2*math.sin(ph*2*pi),0); LL.data.energy=46*(1+.12*nz(t*9))
 @shot
 def s_run1():
     G=claygroups(5); M=corridor(G,-9,11,1.15); m,ln,LL=runner(); LK=light('AREA',(-.8,-2,1.9),22,'#ffc890',.4); LR=light('AREA',(.9,1.4,2.3),70,'#6fb4ff',.6); [light('AREA',(s*2.4,-6+5*i,4.0),40,('#ffb060','#6fb4ff')[(i+(s>0))%2],.8,(s*1.7,-6+5*i,.6)) for i in range(4) for s in(-1,1)]; c=Cam(32)
@@ -451,10 +455,10 @@ def s_run2():
     return u
 @shot
 def s_run3():
-    G=claygroups(5); M=corridor(G,-10,8,1.15,(1.42,2.25)); m,ln,LL=runner(); LK=light('AREA',(-1.6,-1,2.2),30,'#ffc890',.5); LR=light('AREA',(1.2,.8,2.4),50,'#6fb4ff',.6); [light('AREA',(2.6,-7+4*i,4.0),40,('#ffb060','#6fb4ff')[i%2],.8,(1.7,-7+4*i,.6)) for i in range(4)]; BO=[bolt() for _ in range(5)]; c=Cam(30)
+    G=claygroups(5); M=corridor(G,-10,8,1.15,(1.42,2.25),skip=lambda i,j:i==0); m,ln,LL=runner(); LK=light('AREA',(-1.6,-1,2.2),30,'#ffc890',.5); LR=light('AREA',(1.2,.8,2.4),50,'#6fb4ff',.6); [light('AREA',(2.6,-7+4*i,4.0),40,('#ffb060','#6fb4ff')[i%2],.8,(1.7,-7+4*i,.6)) for i in range(4)]; BO=[bolt() for _ in range(5)]; c=Cam(30)
     def u(t,k):
         flow(M,t); y=1.4-4.6*t; rl(m,ln,LL,t,y,t*2.35+.2,look=(-.5*ss(t,.3,.42),0)); m.face(smile=-.7,open=.5,w=.9); LK.location=(-1.3,y-1.2,2.2); aimL(LK,(0,y,1.2)); LR.location=(1.2,y+.8,2.4); aimL(LR,(0,y,1.3))
-        for i,o in enumerate(BO): q=(t-.04-.14*i)/.22; yy=y-.55-.35*(i%3)+ (4.6*0); o.location=(3.6-7.4*q,1.4-4.6*(.15+.14*i)-.62-.30*(i%2),1.50-.17*(i%3)) if -.2<q<1.2 else (0,0,-3); o.rotation_euler=(0,-.03,pi)
+        for i,o in enumerate(BO): q=(t-.04-.14*i)/.22; yy=y-.55-.35*(i%3)+ (4.6*0); o.location=(3.6-7.4*q,1.4-4.6*(.15+.14*i)-1.02-.25*(i%2),1.46-.17*(i%3)) if -.2<q<1.2 else (0,0,-3); o.rotation_euler=(0,-.03,pi)
         q=glide(k); c.look((-1.12,y-.75-.5*q,1.12+.08*q),(.9,y+.10-.25*q,1.10),.05-.07*q,lens=24)
     return u
 @shot
@@ -470,7 +474,7 @@ def s_run4():
 def s_late():
     G=claygroups(5); M=corridor(G,1.8,12,1.15); zz,LO,sl=gateway(0,1.7,2.6,.12,True,-1,500); m,ln,LL=runner(); m.root.location=(0,1.35,0); light('AREA',(0,5,3.4),40,'#6fb4ff',.8,(0,1,.6)); RB=light('AREA',(-1.6,1.2,2.0),10,'#6fb4ff',.4,(0,1.2,.6)); D=dustcloud(16,(0,.5,.15),1.5,5,'#c8b498',.55); th=A('late',71.16); KN=light('AREA',(1.2,3.2,1.6),22,'#ffb878',.4,(0,1,.6)); ln.location=(.72,1.7,.19); ln.rotation_euler=(1.45,0,.6); c=Cam(30); GR=[sph(.014+.02*((i*7)%5)/5,(0,0,-1),mat('#4c4034',rough=1),seg=6) for i in range(30)]
     def u(t,k):
-        s=t-th; zz(.12*(1-ei(cl(t/th)))) if t<th else zz(0); LO.data.energy=500*(1-ss(t,th-.02,th+.05)); D(s); a=ss(t,.18,.75); m.root.rotation_euler=(mix(1.33,.0,a),0,0); m.root.location=(0,mix(1.62,.82,a),mix(.17,.0,a)-.0); z=ss(t,.45,.85); m.sit(.28) if 0 else None; m.stand(ly=.10,ry=.18); hit=abs(math.sin(max(0,t-.8)*9)); m.L=mix(V((-.16,-.30,1.95)),V((-.20,-.40+.10*hit,1.46)),a); m.R=mix(V((.20,-.26,1.92)),V((.20,-.30-.10*hit,1.50)),a); m.live(t,(0,0),.0,k=.3,pitch=-.8*(1-a)-.12*a,lean=.10*a,dz=0,blink=False); LL.data.energy=36*(1+.25*nz(t*11))
+        s=t-th; zz(.12*(1-ei(cl(t/th)))) if t<th else zz(0); LO.data.energy=500*(1-ss(t,th-.02,th+.05)); D(s); a=ss(t,.18,.75); m.root.rotation_euler=(mix(1.33,.0,a),0,0); m.root.location=(0,mix(1.62,.82,a),mix(.17,.0,a)-.0); z=ss(t,.45,.85); m.sit(.28) if 0 else None; m.stand(ly=.10,ry=.18); hit=abs(math.sin(max(0,t-.8)*9)); m.L=mix(V((-.16,-.30,1.95)),V((-.20,-.40+.10*hit,1.46)),a); m.R=mix(V((.20,-.26,1.92)),V((.20,-.30-.10*hit,1.50)),a); m.live(t,(0,0),.0,k=.3,pitch=-.8*(1-a)-.12*a,lean=.10*a,dz=0,blink=False); tuck(m); LL.data.energy=36*(1+.25*nz(t*11))
         for i,o in enumerate(GR): q=s-.012*i; z=2.4-3.0*q*q; o.location=(-1.4+2.8*((i*5)%13)/13,.62+.3*((i*3)%5)/5,z) if q>0 and z>0 else (0,0,-1)
         j=.05*math.exp(-max(0,s)*4.5)*(s>0); q=glide(k); c.look((.42-.42*q+j*math.sin(t*85),4.4+.35*q,.95+.45*q+j*math.cos(t*73)),(0,.6,1.02),.04-.04*q)
     return u
