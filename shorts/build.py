@@ -52,7 +52,7 @@ class Short:
                 c0, c1 = (int(z) for z in cut.split(":")) if cut else (0, b - a)
                 p = f"{OUT}/cards/{sidx}.mp4" if kind == "card" else f"{R}/renders/clips/{int(sidx):03d}.mp4" if s.v == 1 else next(
                     z for z in (f"{R}/renders{s.v}/{e}/{sidx}.mp4" for e in "bpd") if os.path.exists(z))
-                d = dict(kind=kind, path=p, n=c1 - c0, off=c0, a=a + c0, id=sidx)
+                d = dict(kind=kind, path=p, n=c1 - c0 + opt.get("tail", 0), off=c0, a=a + c0, id=sidx)
             d.update(o=o, win=win, labs=labs, yc=opt.get("yc", 880), capy=opt.get("capy", CAPY), sg=opt.get("sg", 7))
             if prev != d["a"]:
                 s.runs.append([d["a"], d["a"], o])                       # source frame in, out; output frame
@@ -72,7 +72,7 @@ class Short:
             d["L"] = [s.label(d, x) for x in d["labs"]]
         s.caps = chunks(subst(s.words, P.get("sub", {})))
         t1 = min([x["t0"] + d["o"] / FPS for d in s.shots for x in d["L"] if x["y"] < 700] or [9])
-        s.hook = min(3.4, t1 - 0.25)
+        s.hook = min(P.get("hook_end", 3.4), t1 - 0.25)
 
     def time(s, d, x):
         if x is None:
@@ -378,7 +378,8 @@ def audio(S, out):
     sr, ch = w.samplerate, w.channels
     N = round(S.n / FPS * sr)
     o = np.zeros((N + sr, ch), np.float32)
-    F = int(0.10 * sr)                                                    # 0.1 s overlap where two pieces meet
+    F = int((0.02 if S.v == 1 else 0.10) * sr)                             # overlap where two pieces meet; video 1 has almost no pauses
+    gap = S.n / FPS - S.words[-1][2]                                      # never fade over the last word
     for i, (a, b, f) in enumerate(S.runs):
         a0, b0, f0 = round(a / FPS * sr), round(b / FPS * sr), round(f / FPS * sr)
         pre = F if i else 0
@@ -386,7 +387,7 @@ def audio(S, out):
         w.seek(a0 - pre)
         x = w.read(b0 - a0 + pre + post, dtype="float32", always_2d=True)
         g = np.ones(len(x), np.float32)
-        fi, fo = (2 * F if pre else int(0.012 * sr)), (2 * F if post else int(0.30 * sr))
+        fi, fo = (2 * F if pre else int(0.012 * sr)), (2 * F if post else int(clamp(gap - 0.02, 0.06, 0.30) * sr))
         g[:fi] = np.sin(np.linspace(0, math.pi / 2, fi)) if pre else np.linspace(0, 1, fi)
         g[-fo:] *= np.cos(np.linspace(0, math.pi / 2, fo))
         o[f0 - pre:f0 - pre + len(x)] += x * g[:, None]
@@ -399,13 +400,19 @@ def loud(p):
     return json.loads(r[r.rindex("{"):])
 
 
+def sound(S, wav):
+    """build the sound, return the filter that brings it to -14 LUFS"""
+    audio(S, wav)
+    m = loud(wav)
+    ln = f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,alimiter=limit=0.8:level=false"
+    return ln
+
+
 def render(sid):
     cv2.setNumThreads(1)
     S = open_(sid)
     wav, tmp = f"{OUT}/{sid}.wav", f"{OUT}/{sid}.t.mp4"
-    audio(S, wav)
-    m = loud(wav)
-    ln = f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
+    ln = sound(S, wav)
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "24", "-i", "-", "-i", wav, "-map", "0:v", "-map", "1:a",
                           "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "14M", "-bufsize", "20M", "-threads", "1",
                           "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-af", ln, "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", tmp], stdin=subprocess.PIPE)
@@ -418,6 +425,17 @@ def render(sid):
     if p.wait() == 0:
         os.replace(tmp, f"{OUT}/{sid}.mp4")
     return sid, S.n / FPS
+
+
+def pack(sid):
+    """file for the upload: smaller video, final sound"""
+    S = Short(sid)
+    wav, out = f"{OUT}/{sid}.wav", f"{R}/shorts/out/{sid}.mp4"
+    ln = sound(S, wav)
+    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{OUT}/{sid}.mp4", "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-maxrate", "6M", "-bufsize", "12M",
+                        "-threads", "2", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-af", ln, "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
+                        "-map_metadata", "-1", "-movflags", "+faststart", out])
+    return sid, r.returncode
 
 
 def sheet(a):
@@ -446,6 +464,10 @@ if __name__ == "__main__":
         while len(L) % 9:
             L.append(np.zeros_like(L[0]))
         cv2.imwrite(a[1], np.vstack([np.hstack(L[i:i + 9]) for i in range(0, len(L), 9)])[..., ::-1], [1, 88])
+    elif a and a[0] == "--pack":
+        with ProcessPoolExecutor(3) as ex:
+            for r in ex.map(pack, a[1:] or list(SHORTS)):
+                print(*r, flush=True)
     else:
         with ProcessPoolExecutor(4) as ex:
             for r in ex.map(render, a or list(SHORTS)):

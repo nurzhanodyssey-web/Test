@@ -49,7 +49,7 @@ SHORTS = {
         ],
         sub={"ten thousand meters": "10,000 meters", "twenty two year old": "22-year-old", "ten thousand one hundred and sixty meters": "10,160 meters", "ten months": "10 months"}),
     "03_won_it_twice": dict(
-        v=4, hook=["DEAD FOR 14 MINUTES.", "THEN HE WON. TWICE."], full="The Luckiest People Who Ever Lived",
+        v=4, hook=["DEAD FOR 14 MINUTES.", "THEN HE WON. TWICE."], hook_end=3.0, full="The Luckiest People Who Ever Lived",
         shots=[
             ("in_car", k((0, 0.55, 0.38), (0.45, 0.47, 0.38), (0.68, 0.64, 0.68), (1, 0.63, 0.70)), []),
             ("card:bl_ecg", None, []),
@@ -88,7 +88,7 @@ SHORTS = {
             ("fort_vault", k((0, 0.48), (0.73, 0.49), (1, 0.53)), [("pin", "Central Bank of Brazil", "brazil-0.08", None, C, 330, 72, "w", 0)]),
             ("fort_cash", k(0.47), [("txt", "3+ TONS", "three-0.06", None, C, 330, 190, "w", 0)]),
             ("fort_70", k((0, 0.735), (1, 0.715)), [("count", (0, 70e6, "$", 0.85), "seventy-0.06", None, C, 330, 180, "g", 0)], dict(capy=1470)),
-            ("card:fort_pol", None, []),
+            ("card:fort_pol", None, [], dict(tail=3)),
         ],
         sub={"eighty meter": "80-meter", "three tons": "3 tons", "seventy million dollars": "$70 million"}),
     "06_ten_layers_one_sandwich": dict(
