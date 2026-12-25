@@ -280,7 +280,7 @@ class Cv:
         q = self.k(t0, 0.3)
         if t1 is not None:
             q *= 1 - self.k(t1, 0.2)
-        if VID == "4" and not getattr(self, "_based", False):              # a soft dark ground, so that it reads on snow and clouds
+        if VID in ("4", "5") and not getattr(self, "_based", False):              # a soft dark ground, so that it reads on snow and clouds
             self.base(0.42 * q, 300)
         L = text_layer(s, "R", size, WHT, 0.85, blur=7)
         yy = y + (1 - q) * 18

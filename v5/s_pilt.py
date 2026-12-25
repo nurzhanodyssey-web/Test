@@ -174,16 +174,16 @@ def k11(c):
         c.photo("pilt_paint", 0.5, 0.4, 1.0, z1=1.05, t0=w - 0.4, dim=0.25)
         c.vig(0.4)
         i = int((c.t - w + 0.4) / 0.24)                                    # a red ring jumps from face to face
-        x, y = ((330, 420), (640, 330), (900, 420), (1120, 330), (1400, 360), (1610, 420))[(i * 5 + 1) % 6]
+        x, y = ((334, 313), (601, 380), (785, 647), (1152, 300), (1353, 280), (1152, 714), (1670, 647), (307, 547))[(i * 5 + 2) % 8]
         c.line([(x + 120 * math.cos(a / 6), y + 140 * math.sin(a / 6)) for a in range(38)], RED, 13, 1, 0.5, closed=True)
         for k in range(12):
             c.sfx("tick", w - 0.4 + k * 0.24, -8) if w - 0.4 + k * 0.24 < d - 0.2 else None
     else:
-        c.photo("dawson", 0.5, 0.42, 1.2, z1=1.5, t0=d - 0.15, sat=0.3)
+        c.photo("dawson", 0.47, 0.45, 1.25, z1=1.32, t0=d - 0.15, sat=0.35)
+        c.circle(955, 485, 300, 350, d - 0.1, 0.3, RED, 16)
         c.vig(0.5)
-        c.stamp("IT WAS HIM", 960, 860, d, 190, -5)
-        c.shake(d + 0.12, 16)
-        c.old(0.6, 0.3)
+        c.stamp("IT WAS HIM", 960, 905, d + 0.15, 170, -5)
+        c.shake(d + 0.27, 16)
 
 
 @shot("k12")

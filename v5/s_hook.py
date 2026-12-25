@@ -125,7 +125,17 @@ def h8(c):
     a = c.w("Adolf", d=1.2)
     c.sheet(card(), 610, 560, 1.2, -5, t0=0.02, frm=(-300, 200))
     if c.t > a - 0.1:
-        c.print("hitler", 1430, 540, 560, 5, a - 0.1, cap="Berlin", ar=0.86, fy=0.35, gray=True)
+        q = c.k(a - 0.1, 0.22, "out")
+        P = lambda x0, y0, x1, y1: [(1430 + (x - 1430) * (1.5 - 0.5 * q) + (540 - y) * 0.07, 545 + (y - 545) * (1.5 - 0.5 * q) + (x - 1430) * 0.07) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]  # noqa: E731
+        c.line(P(1150, 180, 1710, 910), WHT, 4, 1, 0.6, closed=True, fill=(250, 250, 248))
+        c.line(P(1184, 214, 1676, 800), INK, 3, closed=True, fill=(150, 56, 46))
+        g = FUHRER.draw(c, 1412, 882, 620, face="wow" if c.t > a + 0.3 else "flat", eyes="wide", tilt=4, look=(-1, 0.3))
+        m = g["mouth"]
+        c.line([(m[0] - 15, m[1] - 44), (m[0] + 15, m[1] - 44), (m[0] + 12, m[1] - 25), (m[0] - 12, m[1] - 25)], (40, 30, 28), 4, closed=True, fill=(40, 30, 28))
+        c.line(P(1150, 802, 1710, 910), None, 0, 1, closed=True, fill=(250, 250, 248))
+        c.line(P(1184, 798, 1676, 800), INK, 3)
+        c.text("Berlin", 1408, 856, 78, (50, 50, 70), "C", a - 0.1, rot=4, shadow=0)
+        c.sfx("print", a - 0.1, -3)
         c.marker([(1000, 470), (1070, 430), (1150, 450), (1200, 480)], a + 0.18, 0.2, RED, 13)
         c.arrow(1206, 486, 0.9, a + 0.34, -62)
 

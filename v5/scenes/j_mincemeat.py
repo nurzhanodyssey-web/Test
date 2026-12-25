@@ -393,7 +393,6 @@ def lcraft(loc, rz, s, ms, seed=1):
 @sc("c14")
 def c14(N):
     """July: the sea is full of boats, all of them head for Sicily"""
-    f1 = fr("hundred") - 3
     day(N, (50, 0, 40), 2.8, (0.30, 0.56, 0.90), (0.90, 0.95, 0.98), 0.60)
     sea((0.06, 0.34, 0.46), (0.03, 0.18, 0.30), 1200, 0.30, 0.8, 0.14)
     coast(120, 7, 0, 1.15, 1.25)
@@ -413,9 +412,6 @@ def c14(N):
             anim(e, "rotation_euler", lambda f, n=n: (0.03 * math.sin(f * 0.10 + n), 0.02 * math.sin(f * 0.08 + 2 * n), math.pi), 1, None)
             wake(e, 7.6, 2.7, 8, n, 0.5) if j < 3 else None
             n += 1
-    w = M("NumW", (0.98, 0.96, 0.90), 0.4, coat=0.3)
-    t = text("160,000", (0, 42, 7.0), 9.0, w, (90, 0, 0), ext=0.6)
-    pop(t, f1, 10)
     cam([(1, (-1.0, -9.5, 4.2), (0, 20, 3.2)), (N, (1.2, -13.5, 9.5), (0, 28, 5.0))], 27, "s")
 
 

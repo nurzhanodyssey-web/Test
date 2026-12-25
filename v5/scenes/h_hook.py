@@ -154,8 +154,8 @@ def h12(N):
         if getattr(o, "data", None) and hasattr(o.data, "materials"):
             for i in range(len(o.data.materials)):
                 o.data.materials[i] = bk
-    e = empty((0, 0.1, 0.92), "Qm")
-    text("?", (0, 0, 0), 0.72, EM("QmE", (0.98, 0.96, 0.92), 1.6), (90, 0, 0), parent=e, ext=0.03)
+    e = empty((0, 0.1, 1.24), "Qm")
+    text("?", (0, 0, 0), 0.60, EM("QmE", (0.98, 0.96, 0.92), 1.6), (90, 0, 0), parent=e, ext=0.03)
     pop(e, f1, 9)
     k = N - f1
     cam([(1, (0.8, -5.4, 1.3), (0, 1.0, 1.35)), (f1, (0.3, -4.2, 1.35), (0, 1.0, 1.30)), (N, (0, -2.7, 1.40), (0, 1.0, 1.30))], 32, "s")

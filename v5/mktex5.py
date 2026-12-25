@@ -273,6 +273,7 @@ if __name__ == "__main__":
         w, h = im.size
         k = h / 560
         b = im.crop((int(14 * k), int(84 * k), int(252 * k), int(438 * k)))
+        b = b.point(lambda v: int(255 * (v / 255) ** 2.6))                 # darker letters: the screen glows
         b.save(T + "ph_body.png")
         f = im.crop((int(14 * k), int(441 * k), int(252 * k), int(536 * k)))
         f.save(T + "ph_foot1.png")

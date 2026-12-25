@@ -32,6 +32,8 @@ TOTAL = TL[-1]["f1"] / FPS
 
 def src_of(s):
     b = f"{OUT}/b/{s['id']}.mp4"
+    if s["kind"] == "F":                                                     # flat pictures of video 5
+        return f"{OUT}/f/{s['id']}.mp4"
     return b if s["kind"] == "B" or s["id"] == "hotels" else f"{OUT}/p/{s['id']}.mp4" if s["kind"] == "P" else f"{OUT}/d/{s['id']}.mp4"
 
 
@@ -40,6 +42,11 @@ _FN = {}
 
 def fn_text(sid):
     """source text of the overlay function, so a clip is rebuilt only when its own overlay changed"""
+    if VID == "5" and sid not in ("",):                                       # captions of video 5 stand in a table
+        import ov5
+        import inspect
+        f = ov5.OV.get(sid)
+        return (repr(ov5.CAPS.get(sid)) + inspect.getsource(f)) if f else ""
     if not _FN:
         t = open(f"{V3}/ov_shots.py" if VID == "3" else f"{V}/ov{VID}.py").read()
         for m in re.finditer(r'(?ms)^@ov\((.*?)\)\n(def .*?)(?=^@ov|^def |^[A-Z_]+ = |\Z)', t):

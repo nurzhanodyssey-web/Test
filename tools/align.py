@@ -24,6 +24,10 @@ MANUAL = {  # pronunciations for names missing from CMUdict
     "fortaleza": "F AO R T AH L EY Z AH", "bybit": "B AY B IH T", "prabhat": "P R AA B AA T",
     # video 4
     "vulovi": "V UW L AH V IH CH", "warmers": "W AO R M ER Z", "unluckiest": "AH N L AH K IY AH S T", "britannic": "B R IH T AE N IH K",
+    # video 5
+    "lustig": "L AH S T IH G", "demara": "D AH M EH R AH", "cayuga": "K EY UW G AH", "macgregor": "M AH G R EH G ER", "poyais": "P OY EY Z", "ponzi": "P AA N Z IY",
+    "piltdown": "P IH L T D AW N", "mincemeat": "M IH N S M IY T", "glyndwr": "G L IH N D UH R", "constantine": "K AA N S T AH N T IY N", "valla": "V AE L AH", "lorenzo": "L AO R EH N Z OW",
+    "cyr": "S IH R", "rascality": "R AE S K AE L AH T IY", "wolfgang": "W UH L F G AE NG", "kempelen": "K EH M P AH L AH N", "sauerkraut": "S AW ER K R AW T",
     "septillion": "S EH P T IH L Y AH N", "petrov": "P EH T R AO F", "vesna": "V EH Z N AH", "tsutomu": "T S UW T OW M UW", "yamaguchi": "Y AA M AH G UW CH IY",
 }
 
@@ -35,6 +39,9 @@ def spoken(tok):
     m = re.fullmatch(r"\$?([\d,]+(?:\.\d+)?)(st|nd|rd|th|s)?(%)?", t)
     if m:
         n = m.group(1).replace(",", "")
+        if re.fullmatch(r"1[1-9]\d\d|20[1-9]\d", t):                      # a year: nineteen twenty-five
+            a, b = int(t[:2]), int(t[2:])
+            return re.sub("-", " ", P.number_to_words(a) + " " + ("hundred" if b == 0 else ("oh " if b < 10 else "") + P.number_to_words(b))).split()
         words = P.number_to_words(n, andword="") if "." not in n else P.number_to_words(n, andword="", decimal="point")
         if m.group(2) in ("st", "nd", "rd", "th"):
             words = P.ordinal(words)
@@ -54,7 +61,7 @@ def main():
     for i, tok in enumerate(toks):
         for w in spoken(tok):
             seq.append(w); owner.append(i)
-    wav = "/tmp/claude-0/s/058532008501/scratchpad/vo16k.raw"
+    wav = os.environ.get("ALTMP", "/tmp") + "/vo16k.raw"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error"] + sum([["-i", a] for a in sys.argv[2:]], []) +
                    ["-filter_complex", "".join(f"[{i}:a]" for i in range(len(sys.argv)-2)) + f"concat=n={len(sys.argv)-2}:v=0:a=1",
                     "-ar", "16000", "-ac", "1", "-f", "s16le", wav], check=True)
@@ -63,7 +70,7 @@ def main():
     for w in [w for w in set(seq) if w not in DICT and w not in MANUAL]:
         print("OOV:", w, file=sys.stderr)
     # bigram ARPA LM built from the script itself
-    lm = "/tmp/claude-0/s/058532008501/scratchpad/script.lm"
+    lm = os.environ.get("ALTMP", "/tmp") + "/script.lm"
     words = ["<s>"] + seq + ["</s>"]
     uni = Counter(words); bi = Counter(zip(words, words[1:]))
     vocab = sorted(set(words))
@@ -76,7 +83,7 @@ def main():
         for (a, b), c in bi.items():
             f.write(f"{math.log10(c/uni[a]):.4f} {a} {b}\n")
         f.write("\n\\end\\\n")
-    dic = "/tmp/claude-0/s/058532008501/scratchpad/script.dict"
+    dic = os.environ.get("ALTMP", "/tmp") + "/script.dict"
     with open(dic, "w") as f:
         for w in vocab:
             if w in ("<s>", "</s>"):

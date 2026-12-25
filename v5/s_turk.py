@@ -143,7 +143,7 @@ def t8(c):
     n = c.w("Napoleon", d=0.8)
     ch = c.w("cheated", d=2.6)
     if c.t < ch - 0.55:
-        c.photo("napoleon", 0.5, 0.3, 1.0, z1=1.16)
+        c.photo("napoleon", 0.52, 0.185, 1.25, z1=1.45)
         c.vig(0.4)
         c.cap("Napoleon Bonaparte", n)
     else:
@@ -224,9 +224,11 @@ def t12(c):
         c.text("HOW?", 420, 330, 200, WHT, "A", c.w("how", d=0.4), rot=-8)
         c.vig(0.6)
     else:
-        c.photo("turk5", 0.5, 0.45, 1.0, z1=1.18, t0=m)
+        z = c.lin(1.0, 1.22, m)
+        q = c.lin(0.0, 1.0, m)
+        c.photo("turk3", 0.5, 0.62, 1.0, fx1=0.56, fy1=0.66, z1=1.22, t0=m)
         c.vig(0.4)
-        c.arrow(960, 560, 1.6, m + 0.35)
+        c.arrow(960 + (0.615 - 0.5 - 0.06 * q) * 1920 * z, 540 + (0.55 - 0.62 - 0.04 * q) * 1749 * z, 1.5, m + 0.35)
         c.cap("drawing from 1789", m + 0.1)
         c.old(0.4)
 

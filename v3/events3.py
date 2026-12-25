@@ -20,6 +20,8 @@ sys.path.insert(0, HERE)
 from sfx3 import SR, lib, ns  # noqa: E402
 if VID == "4":
     import sfx4  # noqa: E402,F401
+if VID == "5":
+    import ev5  # noqa: E402
 
 TL = json.load(open(f"{R}/{PROJ}/timeline.json"))
 BY = {s["id"]: s for s in TL}
@@ -202,12 +204,14 @@ MAN = {
 OFF_AUTO = {"zeros": ("text",)}                                          # the score plays these
 if VID == "4":
     from ev4 import MAN, OFF_AUTO  # noqa: E402
+if VID == "5":
+    MAN, OFF_AUTO = ev5.MAN, ev5.OFF_AUTO
 
 
 def at(s, tok):
     """time token -> seconds from the start of the shot"""
     if tok[0] != "@":
-        return float(tok) / FPS
+        return sum(float(x) for x in tok.split("+")) / FPS
     m = re.match(r"@([^:+\-]+)(?::(\d+))?([+-][\d.]+)?$", tok)
     q = [w for w in s["words"] if w[0].lower().lstrip('"“‘\'(').startswith(m[1].lower())]
     if not q:
@@ -239,6 +243,10 @@ def auto(s, C, r):
     def add(t, n, db=0.0, pan=0.0, dur=None, p=1.0, pr=1.0):
         if -0.02 <= t < T:
             o.append(dict(t=max(0, t), n=n, db=db, pan=pan, dur=dur, p=p * r.uniform(0.95, 1.05), seed=1, src="auto", pr=pr))
+    if VID == "5":
+        if s["kind"] == "F":
+            ev5.flat(s, C.get(s["id"], []), add)
+        return o
     seen = set()
     for w, t0, d, tx, x, y, sz, _ in C.get(s["id"], []):
         if w in ("k", "ERR") or w in OFF_AUTO.get(s["id"], ()):
@@ -308,7 +316,7 @@ def cuts(r):
     o, last = [], None
     for q, s in enumerate(TL):
         t = s["f0"] / FPS
-        if q and s["kind"] != TL[q - 1]["kind"] and not any(e.split()[0] in ("0", "1", "2") and "whoosh" in e for e in MAN.get(s["id"], "").split(";") if e.split()):
+        if q and (s["kind"] != TL[q - 1]["kind"] or VID == "5") and not any(e.split()[0] in ("0", "1", "2") and "whoosh" in e for e in MAN.get(s["id"], "").split(";") if e.split()):
             if last is None or t - last > 1.2:
                 n = ("whoosh-medium-soft", "whoosh-fast-soft", "swish-soft")[q % 3]
                 o.append(dict(t=t, n=n, db=-3, pan=0.0, dur=None, p=r.uniform(.92, 1.08), seed=1, src="cut", pr=0.4))

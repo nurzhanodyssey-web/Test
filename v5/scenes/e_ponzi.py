@@ -80,9 +80,6 @@ def p2(N):
                 bundle((-0.09 + 0.18 * k, -0.04 + 0.08 * j, 0.0142 * i), 0, 1.1, x)
     anim(x, "location", lambda f: (-0.45, 0.40, 0.785 + 0.045 + 0.7 * (1 - ease(min(1, max(0, (f - f2 - 8) / 8)), "s"))), 1, None)
     show(x, f2 + 8)
-    t = text("+50%", (0, 0, 0), 0.30, M("GrnT", (0.05, 0.42, 0.16), 0.5), ext=0.02)
-    t.location = (0.02, 0.42, 0.80)
-    pop(t, f2 + 12, 8)
     c = empty((0.62, 0.72, 1.10), "Cal")                                    # desk calendar: 45 leaves fly off
     c.rotation_euler = (math.radians(-12), 0, math.radians(-14))
     box((0.46, 0.05, 0.54), (0, 0.04, -0.02), M("CalB", (0.30, 0.18, 0.10), 0.6), 0.01, parent=c)

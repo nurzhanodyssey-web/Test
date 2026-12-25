@@ -140,7 +140,7 @@ def cues(ids=None):
         for k in sorted({0, n // 4, n // 2, 3 * n // 4, n - 1}):
             SH[i](F(BY[i], k / FPS, log))
         json.dump([[*k, v] for k, v in sorted(log.items(), key=lambda q: q[0][1])], open(f"{tmp}/{i}.json", "w"), ensure_ascii=False)
-    todo = [i for i in (ids or IDS) if i in SH]
+    todo = [i for i in (ids or IDS) if i in SH and BY[i]["kind"] == "F"]
     bad = par(todo, 4, one)
     for i in todo:
         if i not in bad:
@@ -156,7 +156,7 @@ if __name__ == "__main__":
     elif a[0] == "clip":
         print("bad:", par(a[1:], 4, clip))
     elif a[0] == "all":
-        todo = [i for i in IDS if i in SH and not fresh(i)]
+        todo = [i for i in IDS if BY[i]["kind"] == "F" and i in SH and not fresh(i)]
         print(len(todo), "to render", flush=True)
         print("bad:", par(todo, int(a[1]) if len(a) > 1 else 4, clip))
         print("missing:", [i for i in IDS if BY[i]["kind"] == "F" and i not in SH])

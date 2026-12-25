@@ -113,10 +113,11 @@ def d6(c):
 def d7(c):
     f = c.w("dropped", d=2.4)
     if c.t < f:
-        c.photo("demara2", 0.5, 0.4, 1.02, z1=1.16, t1=f, sat=0)
-        c.vig(0.45)
-        c.cap("Ferdinand Demara", c.w("Ferdinand", d=0.6))
-        c.old(0.8, 0.35)
+        n = c.w("Ferdinand", d=0.6)
+        c.ground("red")
+        c.cam(960, 540, c.lin(1.0, 1.10, 0, f))
+        c.cut("demara", 620, 1140, 1010, rot=c.wob(0.5, 0.8, step=2), gray=True)
+        c.text("FERDINAND\nDEMARA", 1380, 480, 190, WHT, "A", n, rot=-3)
     else:
         c.ground("green")
         c.cam(960, 560, c.lin(1.0, 1.06, f))
@@ -223,11 +224,11 @@ def d14(c):
     n = c.w("newspapers", d=3)
     s = c.w("story", d=2)
     if c.t < s - 0.1:
-        c.photo("demara", 0.5, 0.35, 1.0, z1=1.12, sat=0)
-        c.vig(0.45)
-        c.old(0.8, 0.3)
-        put(c, "coin", 1230, 760, 190, t0=0.7, arg="1")
-        c.cap("the navy is very proud", 0.3)
+        c.ground("blue")
+        c.cam(960, 540, c.lin(1.0, 1.08, 0, s))
+        c.cut("demara", 960, 1140, 1000, rot=c.wob(0.6, 0.9, step=2), gray=True)
+        put(c, "coin", 1200, 850, 190, t0=0.55, arg="1")
+        c.cap("the navy is very proud", 0.25)
     else:
         c.ground("desk")
         for i, (x, y, r) in enumerate(((560, 560, -9), (1360, 560, 8), (960, 560, -1))):
@@ -276,8 +277,8 @@ def d17(c):
     put(c, "prison", 960, 560, 1300)
     Doll(coat="suit", coatc=(70, 74, 86), hat="fedora", hatc=(60, 60, 66), hairc=(60, 40, 28), fat=1.2, tie=(120, 30, 30)).draw(c, 1420, 1130, 780, face="side", eyes="lazy", b=(12, 6), a=(60, 60))
     put(c, "key", 1090, 860, 260, rot=c.wob(9, 1.8) + 80)
-    c.text("PRISON BOSS", 640, 160, 130, WHT, "A", p - 0.2)
-    c.note("they say he was good at it", 640, 980, p, 62, col=YEL, cps=50)
+    c.text("PRISON BOSS", 620, 190, 130, WHT, "A", p - 0.2)
+    c.note("he was good at it, too", 560, 985, p - 0.1, 66, col=YEL, cps=70)
 
 
 @shot("d18")
