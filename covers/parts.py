@@ -115,3 +115,67 @@ if __name__ == '__main__':
     sky = np.zeros((H, W, 3), np.float32) + [.05, .2, .5]
     r = lambda q: cv2.resize(q.astype(np.float32), (1280, 720), interpolation=cv2.INTER_AREA)
     pil(np.vstack([np.hstack([r(f), r(g)]), np.hstack([r(over(sky, p, al)), cv2.resize(np.pad(t, ((0, 0), (560, 560), (0, 0))), (1280, 720), interpolation=cv2.INTER_AREA)])])).save('/tmp/claude-0/s/058532008501/scratchpad/cov/t2.jpg')
+
+# ---- video 5
+def terms(w=620, h=1000, big=True):
+    """the page on the phone: a wall of small print, one ticked box and the button"""
+    im = Image.new('RGB', (w * 2, h * 2), (250, 251, 253)); d = ImageDraw.Draw(im); g = np.random.default_rng(4); W2, H2 = w * 2, h * 2
+    d.text((W2 / 2, 95), 'TERMS & CONDITIONS', font=font(118), fill=(24, 28, 38), anchor='mm'); y = 215
+    while y < H2 * .47:
+        x = 80; end = W2 - 80 - (g.uniform(100, 500) if g.random() < .22 else 0)
+        while x < end:
+            n = min(g.uniform(50, 190), end - x); d.rounded_rectangle([x, y, x + n, y + 17], 8, fill=(150, 156, 168)); x += n + 20
+        y += 43
+    c = int(H2 * .60); d.rounded_rectangle([70, c - 125, 320, c + 125], 40, fill=(22, 170, 76)); d.line([(125, c + 5), (178, c + 62), (268, c - 58)], fill=(255, 255, 255), width=44, joint='curve')
+    for q in ((125, c + 5), (268, c - 58)): d.ellipse([q[0] - 22, q[1] - 22, q[0] + 22, q[1] + 22], fill=(255, 255, 255))
+    d.text((365, c - 66), 'I HAVE READ', font=font(150), fill=(18, 20, 28), anchor='lm'); d.text((365, c + 84), 'AND AGREE', font=font(150), fill=(18, 20, 28), anchor='lm')
+    b = int(H2 * .83); d.rounded_rectangle([70, b - 150, W2 - 70, b + 150], 60, fill=(28, 108, 240)); d.text((W2 / 2, b), 'I AGREE', font=font(220), fill=(255, 255, 255), anchor='mm')
+    return arr(im.resize((w, h), Image.LANCZOS))
+def screen(a, quad, keep, k=4):
+    """puts the page on the screen of a photographed phone; keep = mask of the fingers in front of it"""
+    h, w = a.shape[:2]; A = cv2.resize(a, (w * k, h * k), interpolation=cv2.INTER_CUBIC); p = terms(); ph, pw = p.shape[:2]; q = np.float32(quad) * k
+    M = cv2.getPerspectiveTransform(np.float32([[0, 0], [pw, 0], [pw, ph], [0, ph]]), q)
+    if np.linalg.norm(q[1] - q[0]) < pw: p = blur(p, .6)
+    s = cv2.warpPerspective(p, M, (w * k, h * k), flags=cv2.INTER_AREA); m = blur(poly(A.shape, q), 2.0) * (1 - cv2.resize(keep, (w * k, h * k), interpolation=cv2.INTER_CUBIC).clip(0, 1))
+    y, x = yx(h * k, w * k); s = s * np.array([.985, .985, 1.0], np.float32) * (.90 + .10 * (1 - y))[..., None]
+    A = over(np.clip(A, 0, 1), s, m); return np.clip(A, 0, 1)
+def phone_a():
+    a = denoise(load('phone'), 4); l = lum(a); near = poly(a.shape, [(535, 500), (585, 500), (600, 560), (535, 560)])
+    return screen(a, [(437, 132), (654, 138), (560, 533), (342, 505)], blur(((l < .55) & (near > .5)).astype(np.float32), .8))
+def phone_b():
+    a = denoise(load('phone2'), 4); skin = ((a[..., 0] - a[..., 2] > .20) & (poly(a.shape, [(600, 350), (720, 350), (720, 520), (600, 520)]) > .5)).astype(np.uint8)
+    skin = cv2.morphologyEx(cv2.morphologyEx(skin, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8)); skin = cv2.dilate(skin, np.ones((3, 3), np.uint8))
+    return screen(a, [(385, 152.5), (672.5, 191), (613.5, 652.5), (314, 610)], blur(skin.astype(np.float32), .8))
+def skull5(size, w, cx, cy):
+    """the museum photo of the Piltdown skull: cut from its white page, warm bone colour, one lamp from the left"""
+    a = load('skull5'); a = cv2.resize(a, None, fx=.75, fy=.75, interpolation=cv2.INTER_AREA); l = lum(a); bg = (blur(l, 1.2) > .93).astype(np.uint8); n, L, st, _ = cv2.connectedComponentsWithStats(bg)
+    e = set(np.unique(np.r_[L[0], L[-1], L[:, 0], L[:, -1]])) - {0}; m = 1 - np.isin(L, [i for i in e if st[i, 4] > 4000]).astype(np.float32)
+    m = blur(cv2.erode(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8)), np.ones((5, 5), np.uint8)), 1.2)
+    c = ramp(np.clip(l, 0, 1) ** 1.12, [(0, (14, 8, 5)), (.25, (74, 44, 24)), (.55, (170, 120, 72)), (.8, (226, 190, 138)), (1, (252, 236, 206))])
+    tw, th = size; s = w / a.shape[1]; M = np.float32([[s, 0, cx - a.shape[1] * s / 2], [0, s, cy - a.shape[0] * s / 2]]); C = cv2.warpAffine(c, M, size, flags=cv2.INTER_CUBIC); A = cv2.warpAffine(m, M, size, flags=cv2.INTER_LINEAR)
+    y, x = yx(th, tw); g = np.exp(-(((x - .45) / .62) ** 2 + ((y - .42) / .42) ** 2)); B = np.array([.055, .05, .06], np.float32) + g[..., None] * np.array([.30, .20, .12], np.float32)
+    sh = blur(np.roll(A, (40, 30), (0, 1)), 45); B = B * (1 - .75 * sh[..., None]); lit = 1.12 - .55 * np.clip((x - .35) / .75, 0, 1); return np.clip(over(B, C * lit[..., None], A), 0, 1)
+def tag(im, hole, w, ang, top, s='SOLD', seed=3):
+    """paper price tag on a string (drawn like real card: grain, soft shade, shadow)"""
+    g = np.random.default_rng(seed); h = int(w * .56); n = cv2.resize(g.normal(0, 1, (h // 3, w // 3)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); f = blur(g.normal(0, 1, (h, w)).astype(np.float32), 22); f /= abs(f).max()
+    y, x = yx(h, w); C = np.array([.955, .905, .80], np.float32) * (1 + n * .012 + f * .035 - .10 * x)[..., None]; k = int(h * .30); P = [(k, 0), (w, 0), (w, h), (k, h), (0, h - k), (0, k)]
+    t = pil(np.clip(C, 0, 1)); d = ImageDraw.Draw(t); hx, hy = int(k * .72), h // 2; d.ellipse([hx - 62, hy - 62, hx + 62, hy + 62], fill=(178, 40, 34)); d.rounded_rectangle([k + 40, 46, w - 46, h - 46], 26, outline=(196, 24, 24), width=16)
+    d.text(((k + 40 + w - 46) / 2, h / 2 + 6), s, font=font(int(h * .72)), fill=(206, 18, 20), anchor='mm'); m = Image.new('L', (w, h), 0); dm = ImageDraw.Draw(m); dm.polygon(P, fill=255); dm.ellipse([hx - 27, hy - 27, hx + 27, hy + 27], fill=0)
+    S = 2 * int(np.hypot(w, h)) + 20; T, A = Image.new('RGB', (S, S)), Image.new('L', (S, S), 0); T.paste(t, (S // 2 - hx, S // 2 - hy)); A.paste(m, (S // 2 - hx, S // 2 - hy)); T, A = T.rotate(ang, Image.BICUBIC), A.rotate(ang, Image.BICUBIC); o = (hole[0] - S // 2, hole[1] - S // 2)
+    sh = Image.new('L', im.size, 0); sh.paste(A, (o[0] + 26, o[1] + 44), A); im.paste((0, 0, 0), (0, 0), sh.filter(ImageFilter.GaussianBlur(26)).point(lambda v: int(v * .62))); im.paste(T, o, A)
+    q = np.linspace(0, 1, 90); a, b = np.array(top, float), np.array(hole, float)
+    for off, bend in ((-11, -26), (11, 20)):                                       # two threads of the string
+        c = a + (b - a) * q[:, None] + np.c_[off * (1 - q) + np.sin(q * np.pi) * bend, 0 * q]; L = Image.new('L', im.size, 0); ImageDraw.Draw(L).line([tuple(p) for p in c], fill=255, width=11, joint='curve')
+        s2 = Image.new('L', im.size, 0); s2.paste(L, (9, 14)); im.paste((0, 0, 0), (0, 0), s2.filter(ImageFilter.GaussianBlur(7)).point(lambda v: int(v * .6))); im.paste((226, 206, 168), (0, 0), L)
+        tw = np.zeros((im.height, im.width), np.float32); [cv2.line(tw, (int(c[i][0]) - 5, int(c[i][1]) + 4), (int(c[i][0]) + 5, int(c[i][1]) - 4), 1, 2, cv2.LINE_AA) for i in range(0, 90, 2)]; im.paste((140, 112, 72), (0, 0), pil(np.repeat((tw * np.asarray(L, np.float32) / 255)[..., None], 3, 2)).convert('L'))
+def moresky(a, boxes, size, s, seed=7, n=90):
+    """more of the same sky: patches of the photo's own clear sky (boxes in source px), flipped and laid over each other with cloudy soft edges"""
+    g = np.random.default_rng(seed); w, h = size; mean = np.mean([a[y0:y1, x0:x1].mean((0, 1)) for x0, y0, x1, y1 in boxes], 0).astype(np.float32); N = np.full((h, w), .05, np.float32); S = np.ones((h, w, 3), np.float32) * mean * .05
+    gx, gy = np.meshgrid(np.linspace(-120, w - 200, 11), np.linspace(-120, h - 160, 9)); P = np.c_[gx.ravel(), gy.ravel()]; g.shuffle(P)
+    for i, (px, py) in enumerate(P[:n]):
+        x0, y0, x1, y1 = boxes[i % len(boxes)]; p = a[y0:y1, x0:x1]; p = p[:, ::-1] if g.random() < .5 else p; k = s * g.uniform(1.0, 1.5); p = cv2.resize(p, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC); p = p + (mean - blur(p, 160)) * .8
+        ph, pw = p.shape[:2]; y, x = yx(ph, pw); f = np.clip(np.minimum(np.minimum(x, 1 - x), np.minimum(y, 1 - y)) / .32, 0, 1); f = f * f * (3 - 2 * f); r = blur(g.normal(0, 1, (ph, pw)).astype(np.float32), 34); r /= r.std() + 1e-6; m = f * np.exp(1.1 * np.clip(r, -2, 2))
+        X, Y = int(px + g.uniform(-60, 60)), int(py + g.uniform(-60, 60)); u0, v0, u1, v1 = max(0, X), max(0, Y), min(w, X + pw), min(h, Y + ph)
+        if u1 <= u0 or v1 <= v0: continue
+        q = (slice(v0 - Y, v1 - Y), slice(u0 - X, u1 - X)); S[v0:v1, u0:u1] += p[q] * (m[q] ** 2)[..., None]; N[v0:v1, u0:u1] += m[q] ** 2
+    return np.clip(S / N[..., None], 0, 1)

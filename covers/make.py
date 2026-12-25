@@ -67,6 +67,19 @@ def v4_strike():
     o = crop(denoise(load(R + 'assets/cover4/lightning.jpg'), 6), 0, 34, 1080, (W, H)); l = lum(o)[..., None]; glow = blur(np.clip(o - .55, 0, 1), 70) * np.array([1.3, 1.6, 3.2], np.float32)
     o = grade(o, .25, .45, 1.1, -.10) * np.array([.72, .86, 1.12], np.float32); o = add(np.clip(o + l ** 2 * .35, 0, 1), np.clip(glow, 0, 1)); o = sharp(o, 3, .6); o = fade(vign(o, .7, .4, .95, .45), 'l', .45, .5); im = pil(o)
     text(im, (90, 300), 'HE GOT HIT', 250, WHITE, ew=18); text(im, (90, 670), '7 TIMES', 440, YEL, ew=24); text(im, (90, 1060), 'AND SURVIVED', 250, WHITE, ew=18); save(im, 'v4_c_strike')
+def v5_three():
+    y = 1140; ph = phone_a()
+    three([pk(panel('tower', 58, 4, 436, ev=.12, con=.35, sat=1.2)), pk(sharp(skull5((PW, PH), 1010, 470, 560), 2.5, .7)), pk(vign(sharp(crop(ph, 1160, 260, 1500, (PW, PH)), 2.5, .5), r=.95, k=.35), .7)], 'v5_a_three', labels=[('SOLD', y, WHITE), ('FAKE', y, WHITE), ('YOU?', y, YEL)])
+def v5_tower():
+    """the real tower with a price tag on a string"""
+    a = denoise(load('tower'), 3); hh, ww = a.shape[:2]; s = 1.86; tw, th = int(ww * s), int(hh * s); T = sharp(clarity(grade(cv2.resize(a, (tw, th), interpolation=cv2.INTER_LANCZOS4).clip(0, 1), .15, .35, 1.2), 55, .3), 3, .7)[18:18 + H]
+    x0 = W - tw + 40; sky = moresky(a, [(352, 30, 529, 255), (0, 75, 150, 225), (345, 20, 529, 240)], (W, H), s * 1.25); sky = clarity(grade(sky, .05, .45, 1.25), 55, .3); P = np.zeros((H, W, 3), np.float32); P[:T.shape[0], x0:] = T[:, :W - x0]
+    y, x = yx(H, W); m = np.clip((x * W - x0 - 10) / 260, 0, 1); m = m * m * (3 - 2 * m); o = over(sky, P, m); o = fade(fade(vign(o, .75, .45, .95, .45), 'l', .45, .6), 'b', .55, .3); im = pil(o)
+    tag(im, (1905, 700), 700, -13, (2030, 268)); text(im, (90, 300), "HE DIDN'T", 270, WHITE, ew=18); text(im, (90, 640), 'OWN IT.', 270, WHITE, ew=18); text(im, (90, 1050), 'HE SOLD IT', 400, YEL, ew=24, maxw=1480); save(im, 'v5_b_tower')
+def v5_phone():
+    """the biggest lie of all is on every phone"""
+    o = crop(phone_b(), -270 * 4, 96 * 4, 1024 * 4, (W, H)); o = sharp(clarity(grade(o, .1, .3, 1.15), 55, .25), 3, .6); o = fade(vign(o, .72, .5, .95, .45), 'l', .9, .62); im = pil(o)
+    text(im, (90, 270), 'THE BIGGEST', 270, WHITE, ew=18); text(im, (90, 640), 'LIE EVER', 400, YEL, ew=24); text(im, (90, 1050), 'YOU TOLD IT', 270, WHITE, ew=18); save(im, 'v5_c_phone')
 if __name__ == '__main__':
     L = sys.argv[1:] or [k for k in globals() if k[0] == 'v' and k[1].isdigit()]
     for k in L: globals()[k]()

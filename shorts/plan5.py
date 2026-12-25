@@ -12,7 +12,7 @@ def k(*a):
 
 S5 = {
     "s5_01_sold_the_eiffel_tower": dict(
-        v=5, hook=["HE SOLD THE EIFFEL TOWER.", "TWICE."], hook_end=3.2, full=F5,
+        v=5, hook=["HE SOLD THE EIFFEL TOWER.", "IT WASN'T HIS."], hook_end=3.2, full=F5,
         shots=[
             ("h1", k((0, 0.53, 0.40), (1, 0.60, 0.42)), []),
             ("h2", k(0.50, 0.40), []),

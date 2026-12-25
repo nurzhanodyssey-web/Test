@@ -42,3 +42,12 @@ CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/):
 • "cristinalyn's four leaf clover." by angeladellatorre, flickr.com/photos/57593460@N05/5774349822
 Lightning: NASA/KSC. Mountains: NASA/GSFC/Jefferson Beck. NASA does not endorse this video.
 ```
+
+## Video 5: `v5_a_three`, `v5_b_tower`, `v5_c_phone`
+```
+Thumbnail photos (cropped, recolored and combined; the phone screen and the price tag are drawn)
+• Eiffel Tower by gnuckx, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+• "HTC One" by Jeff Blackler, CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/), flickr.com/photos/uprating/11635469925
+• "Doodle Jumper" by David Goehring, CC BY 2.0, flickr.com/photos/carbonnyc/4581311847
+• Piltdown skull: Wellcome Collection, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+```
