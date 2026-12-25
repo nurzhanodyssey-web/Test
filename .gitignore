@@ -84,3 +84,12 @@ murad/*.mp3
 murad/*.mp4
 murad/*.wav
 murad/*.jpg
+timur/tex/
+timur/sfx/
+timur/frames/
+timur/parts/
+timur/log_*
+timur/*.mp3
+timur/*.mp4
+timur/*.wav
+timur/*.jpg
