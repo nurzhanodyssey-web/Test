@@ -450,9 +450,10 @@ class Person:
         k = np.clip(1.25 - r, 0, 1) * 0.16 * front
         col[:] = col * (1 - k[:, None]) + np.array([0.30, 0.25, 0.24]) * k[:, None]
         # lips
-        lx = 0.0265
+        sm = getattr(self, "smile", 0.0)
+        lx = 0.0265 + 0.0055 * sm
         up = np.clip(1 - np.abs(P[:, 0]) / lx, 0, 1) ** 0.5
-        dz = P[:, 2] - mz
+        dz = P[:, 2] - mz - (0.0105 * np.clip(np.abs(P[:, 0]) / lx, 0, 1.2) ** 2 - 0.0015) * sm
         e = np.where(dz > 0, dz / (0.0080 * up + 1e-4), -dz / (0.0105 * up + 1e-4))
         k = np.clip(1.35 - e, 0, 1) * (np.abs(P[:, 0]) < lx) * front
         lc = np.clip(np.array(self.skin) * np.array([0.90, 0.62, 0.60]), 0, 1)
@@ -664,7 +665,7 @@ class Person:
             t = rng.random(n)
             x = 0.0125 + 0.040 * t
             wd = 0.0021 * (1 - 0.65 * t) * np.clip(t * 9 + 0.35, 0, 1)
-            z = ez + 0.0150 + 0.0050 * np.sin(np.pi * np.clip(t * 0.8 + 0.08, 0, 1)) - 0.005 * t ** 3 + rng.normal(0, 1, n).clip(-1.6, 1.6) * wd
+            z = ez + 0.0150 + 0.0050 * np.sin(np.pi * np.clip(t * 0.8 + 0.08, 0, 1)) - 0.005 * t ** 3 + getattr(self, "btilt", 0.0) * 0.008 * (t - 0.45) + max(0.0, getattr(self, "smile", 0.0)) * 0.0025 + rng.normal(0, 1, n).clip(-1.6, 1.6) * wd
             xz += [(s * a, b) for a, b in zip(x, z)]
             D += [(s * 1.0, 0, 0.75 - 1.05 * a + r) for a, r in zip(t, rng.normal(0, 0.18, n))]
         P, N, ok = self._face_project(xz)

@@ -128,19 +128,25 @@ def sheet(out, items, procs=4, cols=4, w=640):
     cv2.imwrite(out, np.vstack([np.hstack(ims[k:k + cols]) for k in range(0, len(ims), cols)]), [1, 88])
 
 
-def cues():
-    d = {}
-    for i in IDS:
-        if i not in SH:
-            continue
-        log = {}
-        n = BY[i]["n"]
+def cues(ids=None):
+    """what is drawn when, for the sound effects; four shots at a time, only `ids` if given"""
+    out = f"{R}/project5/cues.json"
+    d = json.load(open(out)) if ids and os.path.exists(out) else {}
+    tmp = f"{R}/renders5/cues"
+    os.makedirs(tmp, exist_ok=True)
+
+    def one(i):
+        log, n = {}, BY[i]["n"]
         for k in sorted({0, n // 4, n // 2, 3 * n // 4, n - 1}):
-            c = F(BY[i], k / FPS, log)
-            SH[i](c)
-        d[i] = [[*k, v] for k, v in sorted(log.items(), key=lambda q: q[0][1])]
-    json.dump(d, open(f"{R}/project5/cues.json", "w"), indent=0, ensure_ascii=False)
-    print("cues of", len(d), "shots")
+            SH[i](F(BY[i], k / FPS, log))
+        json.dump([[*k, v] for k, v in sorted(log.items(), key=lambda q: q[0][1])], open(f"{tmp}/{i}.json", "w"), ensure_ascii=False)
+    todo = [i for i in (ids or IDS) if i in SH]
+    bad = par(todo, 4, one)
+    for i in todo:
+        if i not in bad:
+            d[i] = json.load(open(f"{tmp}/{i}.json"))
+    json.dump({i: d[i] for i in IDS if i in d}, open(out, "w"), indent=0, ensure_ascii=False)
+    print("cues of", len(d), "shots; bad:", bad)
 
 
 if __name__ == "__main__":
@@ -155,4 +161,4 @@ if __name__ == "__main__":
         print("bad:", par(todo, int(a[1]) if len(a) > 1 else 4, clip))
         print("missing:", [i for i in IDS if BY[i]["kind"] == "F" and i not in SH])
     elif a[0] == "cues":
-        cues()
+        cues(a[1:])

@@ -61,7 +61,7 @@ def V3(*a):
     return np.array(a, float)
 
 
-def face(d, nose=0.0, nosew=0.0, jaw=0.0, cheeks=0.0, chin=0.0, brow=0.0, lips=0.0, long=0.0):
+def face(d, nose=0.0, nosew=0.0, jaw=0.0, cheeks=0.0, chin=0.0, brow=0.0, lips=0.0, long=0.0, smile=0.0, btilt=0.0):
     """caricature: moves the features of the base head; values around -1 .. 1.5"""
     V = d["V"]
     e = d["bones"]["eye.L"]["head"]
@@ -88,6 +88,15 @@ def face(d, nose=0.0, nosew=0.0, jaw=0.0, cheeks=0.0, chin=0.0, brow=0.0, lips=0
     dy += -0.006 * brow * g(0.02, tip + 0.02, 0.026, 0.03, 0.03, 0.012)
     dy += -0.005 * lips * g(0, tip + 0.012, -0.073, 0.020, 0.02, 0.010)
     dz += -0.10 * long * np.clip(-z - 0.02, 0, 0.12) * head
+    if smile:                                                              # corners of the mouth up and out, fuller cheeks
+        ax = np.abs(x)
+        mo = np.exp(-((z + 0.073) / 0.016) ** 2) * human.sstep(-ax, -0.050, -0.026) * front * head
+        t = np.clip(ax / 0.0265, 0, 1.25)
+        dz += (0.0105 * t ** 2 - 0.0015) * smile * mo
+        dx += np.sign(x) * 0.0055 * smile * t * mo
+        ck = g(0.040, -0.105, -0.048, 0.017, 0.04, 0.016) * front
+        dy += -0.0060 * smile * ck
+        dz += 0.0045 * smile * ck
     V[:, 0] += dx
     V[:, 1] += dy
     V[:, 2] += dz
@@ -100,6 +109,7 @@ class Doll(Person):
         face(d, **(look or {}))
         old, human.base = human.base, lambda: d
         self.sex = sex
+        self.smile, self.btilt = (look or {}).get("smile", 0.0), (look or {}).get("btilt", 0.0)
         h = kw.get("hair", "brown")
         self.beard_col = h if isinstance(h, tuple) else dict(black=(0.05, 0.045, 0.045), brown=(0.17, 0.095, 0.05), grey=(0.45, 0.44, 0.42)).get(h, (0.17, 0.10, 0.06))
         super().__init__(name, **kw)
