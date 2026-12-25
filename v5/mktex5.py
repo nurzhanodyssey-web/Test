@@ -99,6 +99,20 @@ def face(sz):
     return im
 
 
+def moonman(sz):
+    im = Image.new("RGB", sz, (206, 200, 184))
+    d = ImageDraw.Draw(im)
+    w, h = sz
+    c = w / 2
+    d.arc((c - 330, h - 120, c + 330, h + 420), 180, 360, fill=INK, width=6)
+    for s in (-1, 1):
+        d.polygon([(c, 190), (c + s * 90, 90), (c + s * 210, 120), (c + s * 240, 230), (c + s * 180, 200), (c + s * 140, 250), (c + s * 90, 210), (c + s * 40, 270)], fill=INK)
+        d.line([(c + s * 14, 300), (c + s * 22, 380)], fill=INK, width=14)
+    d.ellipse((c - 28, 110, c + 28, 172), fill=INK)
+    d.rounded_rectangle((c - 26, 168, c + 26, 310), 16, fill=INK)
+    return im
+
+
 def doc(name, title="", body=22, col=(240, 234, 214), stamp=None, sz=(900, 1240), seal=False, hand=False, seed=1):
     im = pap(*sz, col, seed)
     d = ImageDraw.Draw(im)
@@ -240,6 +254,7 @@ if __name__ == "__main__":
         news("news_cyr.png", "EXTRA!", "DR. CYR IS\nA HERO", face, 170)
         news("news_boston.png", "EXTRA!", "WHERE IS\nTHE MONEY?", None, 230)
         news("news_back.png", "", "", None, 100)
+        news("news_sun.png", "THE SUN", "LIFE ON\nTHE MOON!", moonman, 230)
         doc("contract.png", "BILL OF SALE\none tower", 12, seal=True)
         doc("secret.png", "PERSONAL AND\nMOST SECRET", 14, stamp="TOP SECRET")
         doc("letter.png", "My darling Bill", 16, hand=True, seed=4)
@@ -251,3 +266,5 @@ if __name__ == "__main__":
         coupon("coupon.png")
         calendar("cal_aug.png")
         calendar("cal_apr1.png", "APRIL", "1")
+    if "tv" in a:
+        flat("tv_host.png", "s1", 2.9, (300, 0, 1620, 921), (860, 600))

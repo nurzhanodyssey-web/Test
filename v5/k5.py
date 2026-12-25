@@ -6,7 +6,7 @@ _R = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _sys.path[:0] = [p for p in (_os.path.join(_R, "v5"), _os.path.join(_R, "v4", "scenes"), _os.path.join(_R, "v4"), _os.path.join(_R, "v3")) if p not in _sys.path]
 from lad5 import *  # noqa: E402,F401,F403
 from lad5 import _mat  # noqa: E402,F401
-from pr5 import sea, cruiser, rowboat, hullshape, bed, lantern, blackboard, wake, confetti, pic  # noqa: E402,F401
+from pr5 import sea, cruiser, rowboat, hullshape, rock, funnel_smoke, earth, bed, lantern, blackboard, wake, confetti, pic  # noqa: E402,F401
 from q_petrov import sit, redphone  # noqa: E402,F401
 import cast as CA  # noqa: E402
 import town  # noqa: E402
@@ -73,9 +73,9 @@ def hat(p, kind, col=(0.10, 0.10, 0.11), band=(0.05, 0.05, 0.055), pinch=0.10):
     return p
 
 
-def crown(p, col=None, pts=8, h=0.075):
+def crown(p, col=None, pts=8, h=0.075, lift=0.030):
     c, eL = p.hc()
-    o = c + V3(0, 0.010, 0.066)
+    o = c + V3(0, 0.010, 0.066 + lift)
     n = pts * 8
     V, F = [], []
     for j in range(n):
@@ -122,6 +122,28 @@ def mitre(p, col=(0.95, 0.93, 0.87)):
             V.append(o + V3(x, -1.1 * r, z * 0.97))
     F = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(m)]
     p._mesh("ms", np.array(V), F, bone="head", mats=[G()])
+    return p
+
+
+def bicorne(p, col=(0.05, 0.05, 0.06), cockade=((0.12, 0.22, 0.62), (0.95, 0.95, 0.93), (0.78, 0.08, 0.10))):
+    """two-pointed hat worn across"""
+    c, eL = p.hc()
+    o = c + V3(0, 0.010, 0.055)
+    n, m = 30, 20
+    V, F = [], []
+    for i in range(n + 1):
+        u = -1 + 2 * i / n
+        x = 0.215 * u
+        h = 0.022 + 0.135 * max(0.0, 1 - abs(u) ** 1.7) ** 0.9
+        w = 0.012 + 0.108 * max(0.0, 1 - abs(u) ** 1.9) ** 0.8
+        lo = -0.018 * (1 - abs(u)) + 0.012 * abs(u) ** 2
+        for j in range(m):
+            a = 2 * math.pi * j / m
+            V.append(o + V3(x, w * math.cos(a), lo + h * (0.5 + 0.5 * math.sin(a))))
+    F = [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(n) for j in range(m)]
+    p._mesh("bic", np.array(V), F, bone="head", mats=[M(f"Felt{col}", col, 0.92)])
+    for k, q in enumerate(cockade):
+        p.blobs([(o + V3(0.075, -0.108 - 0.004 * k, 0.062), (0.024 - 0.007 * k,) * 2 + (0.024 - 0.007 * k,), 0)], "head", M(f"Ck{k}", q, 0.7), f"ck{k}", 14)
     return p
 
 
@@ -569,3 +591,154 @@ def crowd5(ms, spots, seed=1, s=1.0, parent=None, jig=0.0, N=None):
             anim(e, "location", lambda f, x=x, y=y, ph=ph, w=w: (x, y, jig * abs(math.sin(f * w + ph))), 1, None)
         out.append(e)
     return out
+
+
+def book5(loc=(0, 0, 0), rz=0, s=1.0, parent=None, img="medbook.png", tilt=0, flips=(), w=0.62, h=0.42):
+    """a big open book lying on its back; flips = frames at which a page turns"""
+    e = root(loc, rz, s, parent, "Book")
+    e.rotation_euler.x = math.radians(tilt)
+    c = M("BkC", (0.12, 0.26, 0.42), 0.6, coat=0.2)
+    box((w + 0.03, h + 0.03, 0.014), (0, 0, 0.007), c, 0.004, parent=e)
+    for sx in (-1, 1):
+        box((w / 2 - 0.004, h, 0.034), (sx * w / 4, 0, 0.030), M("PgW", (0.94, 0.91, 0.83), 0.9), 0.008, parent=e)
+    card(w, h, tex(img, 0.9), (0, 0, 0.0485), (0, 0, 0), e, "Pg")
+    for t in flips:
+        q = empty((0, 0, 0.050), "Fl", e)
+        o = card(w / 2, h, M("PgW", (0.94, 0.91, 0.83), 0.9), (w / 4, 0, 0), (0, 0, 0), q)
+        anim(q, "rotation_euler", lambda f, t=t: (0, -math.pi * S2(f, t, t + 7), 0), 1, None)
+        show(q, t, t + 9)
+    return e
+
+
+def crownprop(s=1.0, parent=None):
+    """crown as a loose thing, foot at the origin, the size of a head"""
+    e = root((0, 0, 0), 0, s, parent, "CrownP")
+    pts, h, n = 8, 0.075, 64
+    V = []
+    for j in range(n):
+        a = 2 * math.pi * j / n
+        k = abs((j % 8) - 4) / 4
+        for z, r in ((0, 0.092), (h * (0.45 + 0.55 * k), 0.092 + 0.018 * k)):
+            V.append((r * math.sin(a), -1.1 * r * math.cos(a), z))
+    mesh("Cr", V, [(2 * j, 2 * ((j + 1) % n), 2 * ((j + 1) % n) + 1, 2 * j + 1) for j in range(n)], G(), parent=e, solid=0.005)
+    for k in range(pts):
+        a = 2 * math.pi * k / pts
+        sphere(0.009, (0.110 * math.sin(a), -0.121 * math.cos(a), h), G(), e, 10)
+        sphere(0.009, (0.096 * math.sin(a), -0.1056 * math.cos(a), 0.018), M("Ruby", (0.75, 0.02, 0.05), 0.08, coat=1), e, 10)
+    return e
+
+
+def sailship(loc=(0, 0, 0), rz=0, s=1.0, parent=None, flag=None):
+    """three-master of 1820, 30 long, bow towards -y"""
+    e = root(loc, rz, s, parent, "Ship5")
+    hm = _mat("Hull5", lambda: board_mat("Hull5", (0.26, 0.16, 0.10), 0.35))
+    wd = wood("MastW", (0.36, 0.23, 0.13), (0.52, 0.36, 0.22), 0.7, 0)
+    sm = _mat("Sail5", lambda: noise_mat("Sail5", (0.90, 0.86, 0.76), (0.97, 0.94, 0.86), 1.4))
+    P = hullshape(28.0, 7.0, 4.2, 0.9, 26, 0.24, 0.16)
+    loft([[(-w, y, t), (-w * 1.04, y, t * 0.6), (-w * 0.9, y, 0.4), (-w * 0.4, y, -1.4), (w * 0.4, y, -1.4), (w * 0.9, y, 0.4), (w * 1.04, y, t * 0.6), (w, y, t)] for y, w, t in P], hm, parent=e, name="Hull")
+    for sx in (-1, 1):
+        tube([(sx * w * 1.05, y, t * 0.72) for y, w, t in P], 0.16, M("StrO", (0.86, 0.64, 0.24), 0.5), e, 8)
+        tube([(sx * w, y, t + 0.05) for y, w, t in P], 0.14, wd, e, 8)
+        for y in np.linspace(-7, 8, 8):
+            box((0.16, 0.62, 0.56), (sx * 3.52, y, 1.75), M("Dark", (0.06, 0.06, 0.07), 0.6), 0.02, parent=e)
+    mesh("Dk", [(q * w * 0.97, y, t - 0.5) for y, w, t in P for q in (-1, 1)], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(P) - 1)], wd, parent=e)
+    tube([(0, -13, 4.6), (0, -20, 7.6)], 0.22, wd, e, 10, rs=[0.24, 0.12])
+    for y, h in ((-7.5, 21), (0.5, 24), (8.0, 18)):
+        tube([(0, y, 2), (0, y + 0.4, 3 + h)], 0.3, wd, e, 10, rs=[0.34, 0.12])
+        z = 6.0
+        for k, (w, hh) in enumerate(((9.5, 5.6), (8.0, 4.8), (6.0, 3.6))):
+            hh *= h / 23
+            w *= h / 23
+            n, m = 10, 8
+            V = [(w * (i / n - 0.5) * (1 - 0.14 * j / m), y - 0.5 - 1.5 * math.sin(math.pi * min(1, 0.12 + 0.88 * (1 - j / m))) * math.cos((i / n - 0.5) * 2.4), z + hh * j / m) for j in range(m + 1) for i in range(n + 1)]
+            mesh("Sail", V, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(m) for i in range(n)], sm, parent=e, solid=0.05)
+            tube([(-w * 0.5, y - 0.3, z + hh + 0.05), (w * 0.5, y - 0.3, z + hh + 0.05)], 0.12, wd, e, 8)
+            z += hh + 0.5
+    for sx in (-1, 1):
+        for y in (-7.5, 0.5, 8.0):
+            for d in (-1.2, 0, 1.2):
+                tube([(sx * 3.3, y + d + 1, 4.2), (0, y + 0.3, 16.5)], 0.035, M("Rope", (0.30, 0.22, 0.14), 0.9), e, 5)
+    if flag:
+        f = flagpole((0, 13.4, 4.0), 5.5, 4.0, None, flag[0], cross=flag[1], parent=e, amp=0.45)
+        f.scale = (1, 1, 1)
+    return e
+
+
+def temple(kind, parent=None, loc=(0, 0, 0), s=1.0, mat=None):
+    """model buildings about 1 high: cathedral, palace, opera"""
+    e = root(loc, 0, s, parent, kind)
+    w = mat or stone("Mdl", (0.88, 0.84, 0.74), (0.96, 0.93, 0.85))
+    rf = mat or M("MdlR", (0.24, 0.44, 0.52), 0.5)
+    g = mat or G()
+    dk = mat or M("MdlD", (0.22, 0.20, 0.24), 0.6)
+    if kind == "cathedral":
+        box((0.42, 0.95, 0.46), (0, 0.30, 0.23), w, 0.01, parent=e)
+        mesh("Rf", [(-0.24, -0.18, 0.46), (0.24, -0.18, 0.46), (0, -0.18, 0.72), (-0.24, 0.80, 0.46), (0.24, 0.80, 0.46), (0, 0.80, 0.72)], [(0, 1, 2), (3, 5, 4), (0, 2, 5, 3), (1, 4, 5, 2)], rf, parent=e)
+        for sx in (-1, 1):
+            box((0.20, 0.20, 0.82), (sx * 0.25, -0.16, 0.41), w, 0.008, parent=e)
+            lathe([(0.14, 0.82), (0.0, 1.26)], (sx * 0.25, -0.16, 0), rf, (0, 0, 0), e, 4)
+            for z in (0.36, 0.62):
+                box((0.06, 0.02, 0.13), (sx * 0.25, -0.262, z), dk, 0.004, parent=e)
+        cyl(0.085, 0.02, (0, -0.185, 0.50), dk, (90, 0, 0), e, 28)
+        box((0.12, 0.02, 0.22), (0, -0.185, 0.11), dk, 0.004, parent=e)
+        box((0.012, 0.012, 0.14), (0, -0.17, 0.79), g, 0, parent=e)
+        box((0.07, 0.012, 0.012), (0, -0.17, 0.81), g, 0, parent=e)
+    elif kind == "palace":
+        box((1.10, 0.42, 0.42), (0, 0.1, 0.21), w, 0.01, parent=e)
+        box((0.40, 0.52, 0.50), (0, 0.08, 0.25), w, 0.01, parent=e)
+        box((1.14, 0.46, 0.03), (0, 0.1, 0.43), rf, 0.004, parent=e)
+        for k in range(10):
+            x = -0.49 + 0.98 * k / 9
+            if abs(x) > 0.21:
+                for z in (0.13, 0.31):
+                    box((0.05, 0.02, 0.10), (x, -0.112, z), dk, 0.003, parent=e)
+        for k in range(4):
+            cyl(0.020, 0.36, (-0.15 + 0.10 * k, -0.20, 0.20), w, parent=e, n=14)
+        box((0.42, 0.08, 0.04), (0, -0.20, 0.40), w, 0.004, parent=e)
+        lathe([(0.17, 0.50), (0.17, 0.56), (0.165, 0.62), (0.12, 0.72), (0.05, 0.78), (0.0, 0.79)], (0, 0.08, 0), rf, (0, 0, 0), e, 28)
+        cyl(0.010, 0.20, (0, 0.08, 0.86), g, parent=e, n=8)
+        box((0.12, 0.006, 0.07), (0.065, 0.08, 0.92), mat or M("FlR", (0.80, 0.10, 0.12), 0.7), 0, parent=e)
+    else:
+        box((0.70, 0.70, 0.44), (0, 0.18, 0.22), w, 0.01, parent=e)
+        for k in range(6):
+            cyl(0.030, 0.36, (-0.30 + 0.12 * k, -0.24, 0.20), w, parent=e, n=16)
+        box((0.76, 0.16, 0.05), (0, -0.22, 0.40), w, 0.004, parent=e)
+        mesh("Pd", [(-0.40, -0.31, 0.425), (0.40, -0.31, 0.425), (0, -0.31, 0.62), (-0.40, 0.54, 0.425), (0.40, 0.54, 0.425), (0, 0.54, 0.62)], [(0, 1, 2), (3, 5, 4), (0, 2, 5, 3), (1, 4, 5, 2)], rf, parent=e)
+        box((0.76, 0.16, 0.03), (0, -0.22, 0.015), w, 0.004, parent=e)
+        lathe([(0.04, 0.0), (0.05, 0.05), (0.02, 0.10), (0.03, 0.16), (0.0, 0.18)], (0, -0.28, 0.60), g, (0, 0, 0), e, 16)
+    return e
+
+
+def jungle(xs=(-16, 16), y=(8, 22), n=60, seed=3, z=0.0, big=1.0):
+    """green wall: palms, bushes, big leaves"""
+    r = random.Random(seed)
+    wd = _mat("PWood5", lambda: noise_mat("PWood5", (0.34, 0.24, 0.15), (0.52, 0.38, 0.25), 3, bump=0.8, bscale=9))
+    gm = _mat("PLeaf5", lambda: noise_mat("PLeaf5", (0.13, 0.32, 0.10), (0.30, 0.50, 0.17), 2.0))
+    tm = _mat("Bush5", lambda: noise_mat("Bush5", (0.10, 0.28, 0.10), (0.26, 0.45, 0.17), 2.5, bump=1.0, bscale=3))
+    for k in range(int(n * 0.36)):
+        palm4(r.uniform(*xs), r.uniform(y[0] + 1, y[1]), r.uniform(0.85, 1.5) * big, wd, gm, r.uniform(-1.2, 1.2), seed * 50 + k)
+    for k in range(n):
+        q = r.uniform(0.8, 2.0) * big
+        sphere(q, (r.uniform(*xs), r.uniform(y[0], y[1]), z + q * 0.35), tm, None, 14, 1.2, 1.0, 0.85)
+
+
+def seated(P, N, at, face, dz=0.0, start=3.0, look=None, hands=None, parent=None):
+    """sit() at any height: dz moves the seat (0 = chair of 0.46), hands in world places"""
+    sit(P, N, at, face, 0.46, start, (lambda f: (lambda q: ((q[0][0], q[0][1], q[0][2] - dz), q[1]))(look(f))) if look else None, None if not hands else tuple((h[0], h[1], h[2] - dz) for h in hands))
+    P.ob.location.z += dz
+    if parent is not None:
+        P.ob.parent = parent
+    return P
+
+
+def crv(pts, n=5):
+    """smooth curve (Catmull-Rom) through the points"""
+    P = [np.array(p, float) for p in pts]
+    P = [2 * P[0] - P[1]] + P + [2 * P[-1] - P[-2]]
+    out = []
+    for i in range(1, len(P) - 2):
+        for k in range(n):
+            t = k / n
+            a, b, c, d = P[i - 1:i + 3]
+            out.append(tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
+    return out + [tuple(P[-2])]

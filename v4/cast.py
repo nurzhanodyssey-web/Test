@@ -53,7 +53,9 @@ def frock(name, coat, vest, trim=(196, 158, 84), shirt=(236, 230, 216), vb=(210,
             tx.poly(d, [(s * 0.105, 0.955), (s * 0.185, 0.965), (s * 0.182, 0.905), (s * 0.145, 0.895), (s * 0.108, 0.905)], tuple(int(c * 0.86) for c in coat))
             tx.line(d, [(s * 0.105, 0.955), (s * 0.108, 0.905), (s * 0.145, 0.895), (s * 0.182, 0.905), (s * 0.185, 0.965)], trim, 7)
     im = tx.fabric(im, 4, 3)
-    im.save(os.path.join(tx.OUT, f"top_{name}.png"))
+    q = os.path.join(tx.OUT, f".{name}_{os.getpid()}.png")                   # several renders run side by side: never leave a half-written file
+    im.save(q)
+    os.replace(q, os.path.join(tx.OUT, f"top_{name}.png"))
     return name
 
 
