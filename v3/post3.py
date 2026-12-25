@@ -26,6 +26,50 @@ FAR = 25.0                                                               # metre
 cv2.setNumThreads(2)
 
 
+SEA = [None]                                                                # look["sea"]: distance from which the sea is cleaned
+
+
+def calm(c, z, near):
+    """far sea: at a flat angle single pixels lose their mirror samples and stay dark; they get the median of the sea around them.
+    The sea is found by its depth: 1 / z of a plane is linear in the picture, so ships and people in front of it are left alone"""
+    h, w = z.shape
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    iz = np.where(z < 5e3, 1 / z, 0)
+    q = np.zeros((h, w), bool)
+    q[h // 4:] = True
+    q &= (iz > 0) & (iz < 1 / near)
+    best, rng = None, np.random.default_rng(1)
+    Y, X, V = y[q], x[q], iz[q]
+    if len(V) < 500:
+        return c
+    A = np.stack([X, Y, np.ones_like(X)], 1)
+    for _ in range(60):                                                     # the plane most pixels agree on
+        t = rng.integers(0, len(V), 3)
+        try:
+            p = np.linalg.solve(A[t].astype(np.float64), V[t].astype(np.float64))
+        except np.linalg.LinAlgError:
+            continue
+        n = np.count_nonzero(np.abs(A[::7] @ p - V[::7]) < 0.02 * V[::7])
+        if best is None or n > best[0]:
+            best = n, p
+    if best is None or best[0] < 0.25 * len(V[::7]):
+        return c
+    p = best[1]
+    pl = p[0] * x + p[1] * y + p[2]
+    m = q & (np.abs(pl - iz) < 0.03 * np.maximum(iz, 1e-4) + 2e-4)
+    f = m.astype(np.float32)
+    k = (15, 5)
+    bg = cv2.blur(c * f[..., None], k) / np.maximum(cv2.blur(f, k), 1e-3)[..., None]
+    s = np.where(m[..., None], c, bg).astype(np.float32)                    # sea everywhere, so that no ship gets into the median
+    md = np.dstack([cv2.medianBlur(s[..., i].copy(), 5) for i in range(3)])
+    L = np.array([0.3, 0.6, 0.1], np.float32)
+    a, b = c @ L, md @ L
+    k = m & (a < 0.95 * b)
+    c = c.copy()
+    c[k] = md[k]
+    return c
+
+
 def read(path):
     F = OpenEXR.File(path, separate_channels=True)
     g = {}
@@ -36,6 +80,8 @@ def read(path):
     col = np.dstack([g["Combined.R"], g["Combined.G"], g["Combined.B"]])
     vec = np.dstack([g["Vector.X"], g["Vector.Y"], g["Vector.Z"], g["Vector.W"]])
     z = np.clip(g["Depth.Z"], 1e-3, 1e6)
+    if SEA[0]:
+        col = calm(np.nan_to_num(col), z, SEA[0])
     return np.nan_to_num(col), snap(z, np.ascontiguousarray(np.nan_to_num(vec))), z
 
 
@@ -428,6 +474,7 @@ def main():
     sid, N = sys.argv[1], int(sys.argv[2])
     d = f"{OUT}/x/{sid}"
     look = json.load(open(f"{d}/look.json")) if os.path.exists(f"{d}/look.json") else {}
+    SEA[0] = look.get("sea")
     os.makedirs(f"{OUT}/b", exist_ok=True)
     mp4 = f"{OUT}/b/{sid}.mp4"
     e = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "24",

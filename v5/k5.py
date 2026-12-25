@@ -12,6 +12,37 @@ import cast as CA  # noqa: E402
 import town  # noqa: E402
 from town import tenement, Acc, tf, stall, blob_tree, palm4, cobble_mat, board_mat, stone_mat  # noqa: E402,F401
 
+_sea4 = sea
+
+
+def sea(*a, near=10.0, far=70.0, keep=0.05, **k):  # noqa: F811
+    """the sea of video 4 with calmer waves far away: steep far waves mirror the ground below the horizon and give black dots"""
+    o = _sea4(*a, **k)
+    S["look_sea"] = 18.0                                                    # and post3 cleans what is left beyond this distance
+    nt = o.active_material.node_tree
+    bp = next(n for n in nt.nodes if n.type == "BUMP")
+    if not bp.inputs["Strength"].is_linked:
+        cd, mr = nt.nodes.new("ShaderNodeCameraData"), nt.nodes.new("ShaderNodeMapRange")
+        mr.interpolation_type = "SMOOTHERSTEP"
+        b = bp.inputs["Strength"].default_value
+        for i, v in enumerate((near, far, b, b * keep), 1):
+            mr.inputs[i].default_value = v
+        nt.links.new(cd.outputs["View Distance"], mr.inputs[0])
+        nt.links.new(mr.outputs[0], bp.inputs["Strength"])
+        bs = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+        rp = next(n for n in nt.nodes if n.type == "VALTORGB")
+        mx, m2 = nt.nodes.new("ShaderNodeMix"), nt.nodes.new("ShaderNodeMapRange")          # ... and one colour far away (the pattern is finer than a pixel there)
+        mx.data_type = "RGBA"
+        for i, v in enumerate((near, far, 0.0, 1.0), 1):
+            m2.inputs[i].default_value = v
+        nt.links.new(cd.outputs["View Distance"], m2.inputs[0])
+        nt.links.new(m2.outputs[0], mx.inputs[0])
+        nt.links.new(rp.outputs[0], mx.inputs[6])
+        mx.inputs[7].default_value = [sum(e.color[i] for e in rp.color_ramp.elements) / len(rp.color_ramp.elements) for i in range(4)]
+        nt.links.new(mx.outputs[2], bs.inputs["Base Color"])
+    return o
+
+
 T5 = _os.path.join(_R, "assets", "tex5")
 SC = {}
 

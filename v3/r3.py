@@ -88,6 +88,7 @@ def main():
         import cv2
         import post3
         os.makedirs(f"{OUT}/test", exist_ok=True)
+        post3.SEA[0] = look.get("sea")
         for a in sys.argv[sys.argv.index("--still") + 1:]:
             if not a.isdigit():
                 break
