@@ -60,12 +60,12 @@ def h3(c):
     n = c.w("own", d=0.6)
     c.ground("sky")
     c.cam(960, 560, c.lin(1.14, 1.04, kind="out"))
-    put(c, "eiffel", 1290, 1100, 580, ay=1.0)
-    h = LUSTIG.draw(c, 640, 1060, 720, a=(12, 8), b=(84, 96) if c.t < n else (60, 150), face="grin", eyes="open", look=(1, -0.3), tilt=4)
-    c.text("the owner", 300, 250, 92, INK, "M", 0.06, shadow=0)
-    c.arrow(480, 400, 0.9, 0.1, -48, col=(40, 40, 46))
-    c.cross(300, 250, 130, n, 0.10)
-    c.bubble("Shhh.", 900, 200, n + 0.45, 70, to=(h["mouth"][0] + 40, h["mouth"][1]))
+    put(c, "eiffel", 1350, 1100, 580, ay=1.0)
+    h = LUSTIG.draw(c, 735, 1060, 720, a=(12, 8), b=(84, 96) if c.t < n else (60, 150), face="grin", eyes="open", look=(1, -0.3), tilt=4)
+    c.text("the owner", 372, 235, 80, INK, "M", 0.06, shadow=0)
+    c.arrow(560, 385, 0.9, 0.1, -48, col=(40, 40, 46))
+    c.cross(372, 235, 125, n, 0.10)
+    c.bubble("Shhh.", 1000, 190, n + 0.45, 70, to=(h["mouth"][0] + 40, h["mouth"][1]))
 
 
 @shot("h4")
