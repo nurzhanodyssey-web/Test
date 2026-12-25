@@ -1,6 +1,7 @@
 """Background render queue: python3 v3/queue3.py [workers]
 Reads shot ids from project3/queue.txt (one per line, may grow while it runs), renders each one that has no clip yet
-or whose line was marked for a re-render ("id !"). Stops when renders3/STOP exists and nothing is running."""
+or whose line was marked for a re-render ("id !"). Stops when renders3/STOP exists and nothing is running;
+with --end also when every shot of the list has its clip."""
 import os as _os, sys as _sys  # noqa: E401
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from vid import PROJ, REN, V, VID  # noqa: E402,F401
@@ -38,5 +39,8 @@ while True:
         say(i, "start")
     if stop and not run:
         say("stopped")
+        break
+    if "--end" in sys.argv and not run and not todo:                         # everything in the list is rendered
+        say("all done" if not failed else f"done, failed: {' '.join(failed)}")
         break
     time.sleep(3)
