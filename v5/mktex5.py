@@ -268,3 +268,20 @@ if __name__ == "__main__":
         calendar("cal_apr1.png", "APRIL", "1")
     if "tv" in a:
         flat("tv_host.png", "s1", 2.9, (300, 0, 1620, 921), (860, 600))
+    if "phone" in a:                                                       # parts of the phone screen: running text and the foot with and without the tick
+        im = Image.open(T + "terms.png").convert("RGB")
+        w, h = im.size
+        k = h / 560
+        b = im.crop((int(14 * k), int(84 * k), int(252 * k), int(438 * k)))
+        b.save(T + "ph_body.png")
+        f = im.crop((int(14 * k), int(441 * k), int(252 * k), int(536 * k)))
+        f.save(T + "ph_foot1.png")
+        d = ImageDraw.Draw(f)
+        d.rounded_rectangle((3 * k, 10 * k, 30 * k, 37 * k), 4 * k, fill=(252, 252, 253), outline=(120, 124, 132), width=int(1.6 * k))
+        d.rectangle((6 * k, 47 * k, 233 * k, 92 * k), fill=(172, 176, 184))
+        from PIL import ImageFont
+        import glob
+        g = glob.glob(R + "/assets/fonts/*Inter*Bold*") + glob.glob(R + "/assets/fonts/*old*.ttf") + glob.glob("/usr/share/fonts/**/*Bold.ttf", recursive=True)
+        fo = ImageFont.truetype(g[0], int(23 * k))
+        d.text((119 * k, 70 * k), "AGREE", (250, 250, 250), fo, "mm")
+        f.save(T + "ph_foot0.png")

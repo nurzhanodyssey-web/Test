@@ -742,3 +742,25 @@ def crv(pts, n=5):
             a, b, c, d = P[i - 1:i + 3]
             out.append(tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
     return out + [tuple(P[-2])]
+
+
+def sib(f):
+    """another scene file of this video as a module (its helpers); its shots do not get into the registry of the caller"""
+    import importlib.util as iu
+    p = _os.path.join(_R, "v5", "scenes", f + ".py")
+    sp = iu.spec_from_file_location("sib_" + f, p)
+    m = iu.module_from_spec(sp)
+    keep = dict(SC)
+    sp.loader.exec_module(m)
+    SC.clear()
+    SC.update(keep)
+    return m
+
+
+def tickmark(loc=(0, 0, 0), r=0.2, parent=None, col=(0.12, 0.72, 0.30), em=0.0):
+    """white tick on a round green plate, front towards -y"""
+    e = empty(loc, "Tick", parent)
+    cyl(r, r * 0.22, (0, 0, 0), EM(f"TkGe{col}", col, em) if em else M(f"TkG{col}", col, 0.35, coat=0.5), (90, 0, 0), e, 40, bevel=r * 0.04)
+    P = [(-0.52, 0.02), (-0.36, 0.18), (-0.12, -0.08), (0.38, 0.44), (0.54, 0.28), (-0.12, -0.40)]
+    extrude([(x * r, y * r) for x, y in P][::-1], r * 0.08, (0, -r * 0.11, 0), EM("TkWe", (1.0, 1.0, 0.98), 1.3 * em) if em else M("TkW", (0.98, 0.98, 0.97), 0.4), (90, 0, 0), e, r * 0.01)
+    return e

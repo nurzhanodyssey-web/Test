@@ -168,7 +168,7 @@ def d9(N):
         box((0.31, 0.44, 0.02), (sx * 0.155, 0, 0), c, 0.004, (0, sx * 10, 0), e)
         box((0.29, 0.41, 0.03), (sx * 0.150, 0, 0.024), M("PgW", (0.94, 0.91, 0.83), 0.9), 0.006, (0, sx * 10, 0), e)
     q = empty((-0.155, 0.02, -0.012), "Tt", e)
-    q.rotation_euler = (math.radians(180), math.radians(10), math.radians(180))
+    q.rotation_euler = (math.radians(172), math.radians(10), math.radians(180))
     text("HOW TO", (0, 0.02, 0.014), 0.066, G(), (0, 0, 0), parent=q, ext=0.002)
     text("OPERATE", (0, -0.07, 0.030), 0.066, G(), (0, 0, 0), parent=q, ext=0.002)
     for k in range(6):
