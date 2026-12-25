@@ -4,6 +4,11 @@ T0={a:b for a,b,c in ML}; A=lambda n,x: x-T0[n]
 def grp(o): return [o]+[q for c in o.children for q in grp(c)]
 def hide(root,v):
     for q in grp(root): q.hide_render=v
+def nolight(l,root):   # свет l не падает на root и его детей
+    co=bpy.data.collections.new('nl'); l.light_linking.receiver_collection=co
+    for o in grp(root):
+        if o.type!='EMPTY': co.objects.link(o)
+    for q in co.collection_objects: q.light_linking.link_state='EXCLUDE'
 def aimL(l,tg): l.rotation_euler=(V(tg)-V(l.location)).to_track_quat('-Z','Y').to_euler()
 def shk(t,t0,a=.02,d=9): q=t-t0; return a*math.exp(-q*d)*math.sin(q*88) if q>0 else 0
 @shot
@@ -336,9 +341,9 @@ def s_run3():
     return u
 @shot
 def s_near():
-    C,O=necro(3,190,1.5,7,-12,1.75); m=ME(hands=('open','open')); h,fold=bighand3('c_u3s','#5d5a48',(.05,.15),1.25); h.scale=(1.0,)*3; KF=light('AREA',(-.8,-2,1.9),42,'#ffc890',.5); RF=light('SPOT',(0,18,4),2400,'#9fb8ff',.3,(0,2,1),40,.5); moon((-3,60,24),7); c=Cam(34)
+    C,O=necro(3,190,1.5,7,-12,1.75); m=ME(hands=('open','open')); h,fold=bighand3('c_u3s','#5d5a48',(.05,.15),1.25); h.scale=(1.0,)*3; p=TIM('old',line=.007); p.root.scale=(1.22,)*3; cn=cane(None,1.15); [hide(o,True) for o in p.arm[0]]; KF=light('AREA',(-.8,-2,1.9),42,'#ffc890',.5); RF=light('SPOT',(0,18,4),2400,'#9fb8ff',.3,(0,2,1),40,.5); moon((-3,60,24),7); c=Cam(34)
     def u(t,k):
-        y=1.6-4.3*t; ph=t*2.7+.1; m.root.location=(-.10,y,0); w=ss(t,.10,.30); runlive(m,t,ph,.26,(.75*w,.10),brow=1.6,blink=False,yaw=.45*w,roll=-.10*w); m.face(smile=-.9,open=.95,w=.95); a=ss(t,.0,.36); b=ss(t,.42,.54); h.location=(.22,y+mix(.95,.30,a)+.40*b,1.66-.10*a-.08*b); h.rotation_euler=(-pi/2+.30-.30*b,0,-.10); fold(mix(.02,1.05,b),mix(.05,1.2,b)); KF.location=(-.8,y-1.9,1.9); aimL(KF,(0,y,1.4)); e=.012*math.sin(ph*4*pi); q=k; c.look((.42-.20*q,y-1.95+.15*q,1.28+e),(.06,y+.3,1.46),-.08+.09*q)
+        y=1.6-4.3*t; ph=t*2.7+.1; m.root.location=(-.10,y,0); w=ss(t,.10,.30); runlive(m,t,ph,.26,(.75*w,.10),brow=1.6,blink=False,yaw=.45*w,roll=-.10*w); m.face(smile=-.9,open=.95,w=.95); a=ss(t,.0,.36); b=ss(t,.42,.54); h.location=(.22,y+mix(.95,.30,a)+.40*b,1.66-.10*a-.08*b); h.rotation_euler=(-pi/2+.02-.05*b,0,-.06); fold(mix(.02,1.05,b),mix(.05,1.2,b)); limprun(p,cn,t,h.location.y+1.22,.50,.56,.35); KF.location=(-.8,y-1.9,1.9); aimL(KF,(0,y,1.4)); e=.012*math.sin(ph*4*pi); q=k; c.look((.42-.20*q,y-1.95+.15*q,1.28+e),(.06,y+.3,1.46),-.08+.09*q)
     return u
 def bigdoor(loc=(0,0,0),yaw=0,w=1.5,h=2.6):   # резная дверь, петли слева; возвращает поворотную часть
     g=empty(loc,None,(0,0,yaw)); F=mat(tex='wood_dark',rough=.7); [IK(box((.14,.26,h+.12),(s*(w/2+.07),0,h/2),F,.015,parent=g),.009) for s in(-1,1)]; IK(box((w+.4,.26,.16),(0,0,h+.08),F,.015,parent=g),.009); p=empty((-w/2,0,0),g); IK(box((w,.08,h),(w/2,0,h/2+.02),mat(tex='wood_dark',rough=.7),.01,parent=p),.009); [plane(w-.10,h-.10,(w/2,s*.045,h/2+.02),mat(tex='dcarv',rough=.7,bump=.3),(0,0,0 if s<0 else pi),p) for s in(-1,1)]; [IK(torus(.09,.014,(w-.20,s*.075,1.15),BRASS(.3),p,(pi/2,0,0),20),.004) for s in(-1,1)]; return g,p
@@ -480,7 +485,7 @@ def s_face():
     return u
 @shot
 def s_last():
-    studio(.55); m=ME(loc=(0,-.05,0)); turn_((-.62,1.35,0)); p,h,S=bust(hat=True); S(1,1,1,1); h.location=(-.62,1.35,HZ); h.rotation_euler=(0,0,.30); light('SPOT',(-1.5,-.2,2.6),130,'#ffd9a0',.15,(-.62,1.35,1.4),22,.6); K=light('SPOT',(.9,-1.7,1.9),120,'#ffd0a0',.2,(0,0,1.4),36,.5); light('AREA',(1.1,1.0,1.9),32,'#7f9dff',.6,(0,-.05,1.4)); H,fold=bighand3('c_u3s','#5d5a48',(.04,.10),1.1); H.scale=(.92,)*3; TH=A('last',86.35); EY=None; SH=TIM('old',line=.0002); pupshadow('#040408')(SH.root); SH.root.location=(.42,.72,0); EY=[sph(.017,(q*.060,-.205,.245),emat('#ffb84a',5),SH.head,seg=10) for q in(-1,1)]; c=Cam(36)
+    studio(.55); m=ME(loc=(0,-.05,0)); turn_((-.62,1.35,0)); p,h,S=bust(hat=True); S(1,1,1,1); h.location=(-.62,1.35,HZ); h.rotation_euler=(0,0,.30); light('SPOT',(-1.5,-.2,2.6),130,'#ffd9a0',.15,(-.62,1.35,1.4),22,.6); K=light('SPOT',(.9,-1.7,1.9),120,'#ffd0a0',.2,(0,0,1.4),36,.5); BL=light('AREA',(1.1,1.0,1.9),32,'#7f9dff',.6,(0,-.05,1.4)); H,fold=bighand3('c_u3s','#5d5a48',(.04,.10),1.1); H.scale=(.92,)*3; nolight(BL,H); TH=A('last',86.35); EY=None; SH=TIM('old',line=.0002); pupshadow('#040408')(SH.root); SH.root.location=(.42,.72,0); EY=[sph(.017,(q*.060,-.205,.245),emat('#ffb84a',5),SH.head,seg=10) for q in(-1,1)]; c=Cam(36)
     def u(t,k):
         a=ss(t,TH,TH+.30); w=ss(t,TH+.34,TH+.62); st=ss(t,.32,.40); m.live(t,(mix(mix(0,.45,st),.78,w),mix(0,.42,w)),-.05-.08*w,k=.30,blink=False,brow=.5+.9*w,yaw=.05*st,roll=0,pitch=0,dz=-.014*math.exp(-max(0,t-TH-.28)*8)*(t>TH+.28)); m.face(smile=-.7,open=.14+.10*w,w=.55); m.L=V((-.27,-.05,.74)); m.R=V((.27,-.05,.74)); m.solve(); hide(H,t<TH-.10); hide(SH.root,t<TH-.4); z_=ss(t,TH+.72,TH+.84)*(1-.9*(TH+1.02<t<TH+1.10)); [(hide(o,z_<.05),setattr(o,'scale',(1.25,.5,max(.05,.8*z_)))) for o in EY]; H.location=(mix(.56,.25,a),mix(.95,.36,a),mix(1.60,1.285,a)); H.rotation_euler=(-pi/2+mix(.35,.16,a),0,mix(-.5,-.16,a)); fold(mix(.02,.42,ss(t,TH+.18,TH+.42)),mix(.05,.75,ss(t,TH+.18,TH+.45))); SH.root.location=(.40,mix(1.9,.80,ss(t,.2,1.2)),.02); SH.live(t,(0,0),.2,k=.2,side=-.06*math.sin(t*3)); K.data.energy=120*(1-.45*max(0,nz(t*9))*(t>.3)); g=ss(k)*.35+.65*glide(k); c.look((-.16+.20*g,-2.45+.80*g,1.42),(.03+.03*g,0,1.36+.0*g),.03-.03*g)
     return u
