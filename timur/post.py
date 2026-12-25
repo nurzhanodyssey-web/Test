@@ -15,20 +15,20 @@ cl=lambda x,a=0,b=1:max(a,min(b,x))
 def ss(x,a=0,b=1): x=cl((x-a)/(b-a)); return x*x*(3-2*x)
 def bk(x,a,b,k=2.0): x=cl((x-a)/(b-a))-1; return 1+(k+1)*x**3+k*x*x
 # ---------- субтитры ----------
-RED=set('правителей сбежал кофе казнят виноватых кофейни болтают правило переодетый шестьдесят тайная шестой огромный молчит четыре три две новенького ночь шаги беги быстрее тупик хватает рот стража немой султана уголь чалма брови шрам'.split()); REDT={(48.5,48.8),(71.5,72.0),(76.5,76.9)}
+RED=set('правителей сбежал мёртв разбудишь вскрыть гробницу башни голов двадцать восемь хромал хромает двух пальцев правило третий молчит войну война скелет хромой гаснет шорох бежишь ближе никого два висит узнаёшь череп черепу старик смеёшься'.split()); REDT={(49.0,49.7),(56.4,57.2),(83.8,84.8)}
 isred=lambda w: norm(w[0]) in RED or any(a<=w[1]<b for a,b in REDT)
 CAP=[]; PREP={'в','с','на','из','к','и','у','не','за','от','о','ни','со'}
-CAPY=dict(sip=1540,crash=1580,smash=1590,sultan=1590,talk=1600,mace=1612,draw=1600,knock=1560,boots=1600,giant=1600,mumface=1540,nodrink=1580,itshim=1605,follow=1500,run3=1500,dead=1500,grab=1590,mouth=1590,guards=1500,mute=1600,palace=1500,knows=1580,coal=1540,eyes=1560,isahm=1610,lock=1500,knock3=1500,smile=1500,offer=1605,hatch=1600,disg=1600)
+CAPY=dict(open_=1590,oper=1600,sci=1620,towers=1640,field=1330,limp=1600,hand3=1640,chai=1570,book=1660,warn=1640,wars=1660,nod=1640,third=1660,laugh=1620,film3=1620,lift=1610,dark=1600,skel=1640,knee=1600,him=1610,guard=1610,step1=1650,step2=1560,limper=1640,run1=1620,run2=1640,run3=1640,near=1640,lock=1640,dawn=1560,nobody=1640,speaker=1640,war=1300,dev=1610,two=1640,piala=1640,sculpt=1640,cheek=1610,beard=1640,eyes=1640,know=1610,face=1640)
 def norm(w): return w.lower().strip('.,!?:—…')
 i=0
 while i<len(WD):
-    if 3.9<=WD[i][1]<6.6 or 21.9<=WD[i][1]<23.3: i+=1; continue      # имя показывает титр
+    if 3.9<=WD[i][1]<7.3 or 28.5<=WD[i][1]<30.4 or 11.3<=WD[i][1]<13.5: i+=1; continue      # имя показывает титр
     g=[WD[i]]; 
     while i+len(g)<len(WD) and WD[i+len(g)][1]-g[-1][2]<.16 and g[-1][0][-1] not in '.!?…:,' and len(' '.join(x[0] for x in g+[WD[i+len(g)]]))<=(16 if norm(g[0][0]) in PREP else 13) and len(g)<3: g.append(WD[i+len(g)])
     while len(g)>1 and norm(g[-1][0]) in PREP and i+len(g)<len(WD) and g[-1][0][-1] not in '.!?…:,': g.pop()   # предлог уходит к следующему слову
     CAP.append([g[0][1],g[-1][2],[(x[0].strip('.,—').upper(),isred(x)) for x in g]]); i+=len(g)
 for a,b in zip(CAP,CAP[1:]): a[1]=min(a[1]+.28,b[0]-.0) if b[0]-a[1]<.5 else a[1]+.22
-CAP[-1][1]=79.86
+CAP[-1][1]=85.05
 _c={}
 def capimg(ws):
     k=str(ws)
@@ -67,9 +67,9 @@ def pencil(seed):
     r=np.random.default_rng(seed); n=Image.fromarray(r.normal(0,1,(H//2+300,W//2+300)).astype(np.float32),mode='F').rotate(38,Image.BICUBIC); a=np.asarray(n)[150:150+H//2,150:150+W//2]; k=np.ones(9)/9
     a=np.apply_along_axis(lambda v:np.convolve(v,k,'same'),1,np.asarray(Image.fromarray(a).rotate(0))); return np.array(Image.fromarray(a.astype(np.float32),mode="F").resize((W,H),Image.BICUBIC))
 PEN=pencil(3); PEN/=PEN.std()
-GRADE=dict(roul=dict(sat=.92,con=1.08),talk=dict(sat=1.08),mace=dict(sat=1.08),palace=dict(sat=.55,lift=.015),knows=dict(sat=.60),draw=dict(sat=.92),rulebig=dict(sat=.94),last=dict(sat=.95))
-DUST={'cellar','cups5','cups4','three','two_','pair','nod','itshim','lock','knock3','smile','palace','knows','isahm','offer','last','giant'}
-EMB=dict(burn=90,city=80,sultan=30,palace=24,guards=30,smash=16); FOG=dict(nwalk=.20,nightst=.16,follow=.20,run1=.12,roofs=.08,run2=.10,jump=.06,run3=.08,guards=.10,stam=.10,palace=.16,burn=.06)
+GRADE=dict(roul=dict(sat=.92,con=1.08),towers=dict(sat=1.08),wars=dict(sat=1.08),film3=dict(sat=0,film=1),two=dict(sat=0,film=1),piala=dict(sat=0,film=1),war=dict(sat=.62),dev=dict(sat=1.0),face=dict(sat=.98),guard=dict(lift=.012),step1=dict(lift=.008),step2=dict(lift=.014),lift=dict(lift=.012),skel=dict(lift=.010),knee=dict(lift=.010),him=dict(lift=.012),last=dict(lift=.006),dark=dict(lift=.004))
+DUST={'tomb','open_','lift','skel','knee','him','guard','step1','step2','lock','sculpt','cheek','beard','eyes','know','face','last','dev','book','dark','sci'}
+EMB=dict(field=34,limp=22,hand3=40,rulebig=10); FOG=dict(field=.10,limper=.16,run1=.12,run2=.12,run3=.10,near=.10,lift=.10,guard=.08,step2=.10,dawn=.10,tomb=.08)
 RAIN={}
 def dots(kind,name,t,n,seed):
     o=Image.new('L',(W//2,H//2),0); d=ImageDraw.Draw(o); r=random.Random(seed)
@@ -80,8 +80,8 @@ def dots(kind,name,t,n,seed):
         else: yy_=((y-t*.02*(.4+z)+.02*math.sin(t*.8+p))%1)*H/2; xx_=((x+.025*math.sin(t*.6+p*2))%1)*W/2; q=.5+1.3*z**2; a=int((40+90*z)*(.6+.4*math.sin(t*1.5+p)))
         d.ellipse([xx_-q,yy_-q,xx_+q,yy_+q],fill=a)
     return o.filter(ImageFilter.GaussianBlur(1.1)).resize((W,H),Image.BILINEAR)
-FLASH=dict(rulebig=((0,0,0),.6),smash=((0,0,0),.35),cups4=((0,0,0),.5),itshim=((0,0,0),.6),nightst=((0,0,0),.7),grab=((0,0,0),.45),palace=((255,240,210),.60),mute=((0,0,0),.35),isahm=((255,236,200),.30),lock=((0,0,0),.6),knock3=((0,0,0),.5),smile=((0,0,0),.25),last=((0,0,0),.35),cellar=((255,190,96),.55),coal=((255,240,210),.35))   # немного и мягко
-WHIP={'city','run2','jump','guards','davul','hatch'}   # смазанный вход (хлыст)
+FLASH=dict(tomb=((0,0,0),.6),samar=((255,226,170),.6),rulebig=((0,0,0),.5),chai=((255,226,170),.5),lift=((0,0,0),.4),skel=((0,0,0),.5),guard=((0,0,0),.65),step2=((0,0,0),.35),run1=((150,180,255),.25),dawn=((255,220,160),.65),war=((0,0,0),.3),dev=((60,0,0),.5),two=((255,255,255),.55),sculpt=((0,0,0),.5),know=((0,0,0),.3),last=((0,0,0),.55),him=((255,240,210),.35),film3=((255,255,255),.45))   # немного и мягко
+WHIP={'oper','field','laugh','run2','near','speaker'}   # смазанный вход (хлыст)
 # туман: мягкий шум, ползёт
 _fg=np.random.default_rng(9).normal(0,1,(24,40)).astype(np.float32); _fg=cv2.resize(np.concatenate([_fg,_fg[:,:8]],1),(W*3,H//2),interpolation=cv2.INTER_CUBIC); _fg=np.clip((_fg-_fg.min())/(_fg.max()-_fg.min())*1.5-.45,0,1); _fm=np.clip((np.arange(H//2)/(H//2)-.30)/.45,0,1)[:,None]**1.3
 def fog(t,seed):
@@ -96,9 +96,9 @@ def rain(t,k,seed):
     for i in range(int(34*k)):
         c=r.random()*.4; T=t*3.2+r.random(); g=T%1; rr=np.random.default_rng(int(T)*97+i); x=rr.random()*W/2; y=(.66+.33*rr.random())*H/2; q=(2+9*g)*(.5+y/(H/2)); cv2.ellipse(o,(int(x),int(y)),(int(q),max(1,int(q*.32))),0,0,360,int(120*(1-g)),1,cv2.LINE_AA)
     return cv2.resize(o,(W,H),interpolation=cv2.INTER_LINEAR).astype(np.float32)[...,None]/255
-SHK=((8.56,14,6),(17.50,16,6),(22.80,14,5),(55.80,12,6),(57.73,14,6),(76.57,12,6))   # удары: время, сила, затухание
+SHK=((8.48,9,7),(8.96,12,6),(29.87,18,5),(36.50,11,6),(44.92+.61,8,7),(54.62,7,8),(56.08,7,8),(57.0,5,8),(63.00,14,6),(63.44,10,7),(83.83,10,6),(86.63,7,7))   # удары: время, сила, затухание
 STILL=len(sys.argv)>1 and sys.argv[1]=='still'
-HAZE=dict(burn=(3.0,420,1300),city=(2.4,420,1500))
+HAZE=dict(field=(2.4,420,1500),samar=(1.6,700,1300))
 def shot_at(f):
     for a,b,c in M:
         fa,fb=round(b*FPS),round(c*FPS)
@@ -116,12 +116,29 @@ def load(fr,name,k,n):
         fab,fba=S(DIS.calc(a1,b1,None)),S(DIS.calc(b1,a1,None)); wa=cv2.remap(A,_gx-fab[...,0]*u,_gy-fab[...,1]*u,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE).astype(np.float32); wb=cv2.remap(B,_gx-fba[...,0]*(1-u),_gy-fba[...,1]*(1-u),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
         a=np.clip(wa*(1-u)+wb*u,0,255).astype(np.uint8)
     return Image.fromarray(cv2.cvtColor(a,cv2.COLOR_BGR2RGB))
+FCUT=((1.02,1.16),(1.34,1.46),(1.62,1.80))
+def oldman(q):   # кадр с живым третьим стариком (из плана third, последние кадры)
+    P=[f'{D}/frames/third/{TODO["third"][-1-i]:04d}.jpg' for i in range(8)]; import glob
+    p=P[min(7,int(q*30))]
+    if not os.path.exists(p): p=sorted(glob.glob('/tmp/claude-0/s/085225082230/scratchpad/bl/tm/h_third_9*.jpg'))[-1]
+    im=Image.open(p).convert('RGB').resize((W,H),Image.LANCZOS); a=np.asarray(im,np.float32)/255; return np.clip(a,0,1)**.84*VIG
+_sc=[None]
+def filmlook(a,t,k,name):   # чёрно-белая плёнка: сепия-серый, царапины, пыль, дрожь, рамка
+    f=int(t*18); r=random.Random(f*7+3); L=a.mean(2); L=np.clip((L-.42)*1.22+.46,0,1)*(1+.05*math.sin(t*41)+.05*(r.random()-.5)); dy=int(5*math.sin(f*2.1)+4*(r.random()-.5)); L=np.roll(L,dy,0)
+    m=Image.new('L',(W,H),0); d=ImageDraw.Draw(m)
+    for i in range(3): x=(int(W*((i*.37+.11*math.floor(t*.9+i))%1)))+r.randint(-3,3); r.random()<.75 and d.line([(x,0),(x+r.randint(-4,4),H)],fill=r.randint(60,150),width=r.choice((1,2,2)))
+    for i in range(9): x,y,q=r.random()*W,r.random()*H,r.uniform(1.5,6); d.ellipse([x-q,y-q*r.uniform(.6,1.6),x+q,y+q],fill=r.randint(120,220))
+    s=np.asarray(m,np.float32)/255; L=L*(1-s*.0)+s*.55*(1-L); m2=Image.new('L',(W,H),0); d=ImageDraw.Draw(m2)
+    for i in range(4): x,y=r.random()*W,r.random()*H; d.line([(x,y),(x+r.randint(-40,40),y+r.randint(-30,30)),(x+r.randint(-70,70),y+r.randint(-50,50))],fill=200,width=2)
+    L=L*(1-np.asarray(m2,np.float32)/255*.7)
+    if _sc[0] is None: q=Image.new('L',(W,H),0); ImageDraw.Draw(q).rounded_rectangle([34,34,W-34,H-34],70,fill=255); _sc[0]=np.asarray(q.filter(ImageFilter.GaussianBlur(9)),np.float32)/255
+    L=L*_sc[0]; return L[...,None]*np.array([1.03,1.0,.93],np.float32)
 def compose(f,frdir=None):
     t=f/FPS; name,k,n=shot_at(f); lt=k/FPS; fr=frdir or os.environ.get('FR',D+'/frames'); p=f'{fr}/{name}/{k:04d}.jpg'
     im=None
     if not STILL: im=load(fr,name,k,n)
     elif not os.path.exists(p):
-        import glob; L=sorted(glob.glob(f'{fr}/{name}/0*.jpg'),key=lambda q:abs(int(q[-8:-4])-k)) or sorted(glob.glob(f'/tmp/claude-0/s/085225082230/scratchpad/bl/h_{name}_[0-9][0-9].jpg'),key=lambda q:abs(int(q[-6:-4])/100-k/n)); p=L[0]
+        import glob; L=sorted(glob.glob(f'{fr}/{name}/0*.jpg'),key=lambda q:abs(int(q[-8:-4])-k)) or sorted(glob.glob(f'/tmp/claude-0/s/085225082230/scratchpad/bl/tm/h_{name}_[0-9][0-9].jpg'),key=lambda q:abs(int(q[-6:-4])/100-k/n)); p=L[0]
     if im is None: im=Image.open(p).convert('RGB')
     G=GRADE.get(name,{}); z=1.035; dx=dy=0
     if 'shake' in G: s=G['shake']; dx=s*(math.sin(t*61)+.6*math.sin(t*97+1)); dy=s*(math.cos(t*53)+.6*math.sin(t*83)); z=1.05
@@ -149,17 +166,20 @@ def compose(f,frdir=None):
     if name in FLASH:
         c,s=FLASH[name]; q=s*max(0,1-k/(18 if c!=(0,0,0) else 14))**1.6
         if q>0: a=a*(1-q)+np.array(c,np.float32)/255*q
-    for tv in(42.92,43.84):      # исчезновение: вспышка
-        if tv<=t<tv+.30: q=.55*(1-(t-tv)/.30)**1.7; a=a*(1-q)+q*np.array([1,.95,.84])
+    if G.get('film'): a=filmlook(a,t,k,name)
+    if name=='face' and lt>1.02:      # глина <-> живой третий старик: короткие вспышки-врезки
+        for q0,q1 in FCUT:
+            if q0<=lt<q1: a=oldman(lt-q0); break
     if name=='roul' and 4.13<=t<4.45: q=.9*(1-(t-4.13)/.32)**1.6; a=a*(1-q)+q
-    if t>=82.575: a=a*0
+    if t>=87.42: a=a*(1-ss(t,87.42,87.62))
     im=Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8)); 
     if name=='roul': roul(im,t)
-    if name=='stam' and lt>.10: q=ss(lt,.10,.5); e=1-ss(lt,n/FPS-.32,n/FPS-.08); put(im,title('СТАМБУЛ · 1633','Oswald',118,(255,246,228),(30,10,10),14),W/2,330+22*(1-q),1,q*e)
-    if name=='city': v=int(20000*ss(lt,.02,1.02)); q=ss(lt,0,.15); put(im,title(f'{v//1000} {v%1000:03d}' if v>999 else str(v),'RussoOne-Regular',190,(255,255,255),(200,30,0)),W/2,300,1+.10*math.exp(-max(0,lt-1.02)*8)*(lt>1.02),q); put(im,title('ДОМОВ','RussoOne-Regular',104,(255,70,40),(120,10,0),8),W/2,452,1,q)
+    if name=='samar' and lt>.10: q=ss(lt,.10,.5); e=1-ss(lt,n/FPS-.32,n/FPS-.08); put(im,title('САМАРКАНД','Oswald',150,(255,246,228),(30,10,10),16),W/2,300+22*(1-q),1,q*e); q=ss(lt,.95,1.25); put(im,title('ИЮНЬ 1941','Oswald',96,(255,206,96),(30,10,10),14),W/2,452+18*(1-q),1,q*e)
+    if name=='field': v=int(28*ss(lt,.75,1.75)); q=ss(lt,.55,.75); put(im,title(str(v),'RussoOne-Regular',250,(255,255,255),(200,30,0)),W/2,300,1+.12*math.exp(-max(0,lt-1.75)*8)*(lt>1.75),q); put(im,title('БАШЕН','RussoOne-Regular',112,(255,70,40),(120,10,0),8),W/2,478,1,q)
+    if name=='war' and lt>.12: q=bk(lt,.12,.30,1.4); put(im,title('22 ИЮНЯ 1941','Oswald',150,(255,60,46),(120,0,0),10),W/2,1560,1.25-.25*q,cl((lt-.12)/.08))
     # большая надпись правила
-    if 21.90<=t<23.58:
-        for i,(tx,t0,c,z_) in enumerate((('НЕ ПЕЙ',21.96,(255,255,255),176),('КОФЕ',22.80,(255,44,38),230))):
+    if 28.60<=t<30.98:
+        for i,(tx,t0,c,z_) in enumerate((('НЕ ОТКРЫВАЙ',28.64,(255,255,255),150),('МОГИЛУ',29.87,(255,44,38),226))):
             if t>=t0: q=bk(t,t0,t0+.18,1.6); put(im,title(tx,'RussoOne-Regular',z_,c,(200,10,10)),W/2,1400+i*196,(.7+.3*q if i==0 else 1.5-.5*q)+.03*(t-t0),cl((t-t0)/.06))
     else:
         for a0,b0,ws in CAP:
@@ -174,9 +194,10 @@ def roul(im,t):
         r=random.Random(int(t*20)); q=.8*ss(t,4.2,4.6)*(1-.35*ss(t,5.6,6.5))
         for i in range(64):
             a=r.random()*2*pi; rr=r.uniform(.70,.98); L=r.uniform(.12,.42); ca,sa=math.cos(a),math.sin(a); X=W/2+ca*W*.62*rr; Y=H*.47+sa*H*.60*rr; nx,ny=-sa,ca; w=r.uniform(3,10); d.polygon([(X,Y),(X+ca*L*1100+nx*w,Y+sa*L*1500+ny*w),(X+ca*L*1100-nx*w,Y+sa*L*1500-ny*w)],fill=(255,30+r.randint(0,40),26,int(170*q)))
-        q=bk(t,4.20,4.38); put(im,title('МУРАД','RussoOne-Regular',156,(255,255,255),(120,0,0)),W/2,1300,1.5-.5*q,cl((t-4.20)/.08))
-        if t>5.16: q=bk(t,5.16,5.34); put(im,title('ЧЕТВЁРТЫЙ','RussoOne-Regular',182,(255,40,34),(190,0,0)),W/2,1460,1.6-.6*q,cl((t-5.16)/.08))
-        if t>5.62: q=ss(t,5.62,5.95); put(im,title('НЕ ПЕЙ КОФЕ','Oswald',72,(255,240,225),(80,0,0),18,6),W/2,1612+20*(1-q),1,q)
+        q=bk(t,4.20,4.38); put(im,title('ТАМЕРЛАН','RussoOne-Regular',156,(255,255,255),(120,0,0)),W/2,1300,1.5-.5*q,cl((t-4.20)/.08))
+        if t>5.38: q=bk(t,5.38,5.56); put(im,title('ЖЕЛЕЗНЫЙ','RussoOne-Regular',128,(255,40,34),(190,0,0)),W/2,1444,1.6-.6*q,cl((t-5.38)/.08))
+        if t>6.44: q=bk(t,6.44,6.62); put(im,title('ХРОМЕЦ','RussoOne-Regular',176,(255,40,34),(190,0,0)),W/2+7*math.sin((t-6.44)*60)*math.exp(-(t-6.44)*7),1584,1.6-.6*q,cl((t-6.44)/.08))
+        if t>6.70: q=ss(t,6.70,6.95); put(im,title('НЕ ОТКРЫВАЙ МОГИЛУ','Oswald',66,(255,240,225),(80,0,0),14,6),W/2,1738+20*(1-q),1,q)
 pi=math.pi
 if __name__=='__main__':
     if sys.argv[1]=='still':

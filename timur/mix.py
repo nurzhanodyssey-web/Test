@@ -1,12 +1,12 @@
-# mix.py — сведение серии 17: голос + дарбука, давул, уд, зурна + ~300 звуков -> mix.wav
+# mix.py — сведение серии 18: голос + дойра, дутар, карнай, шаг-шорох, лебёдка, камера, репродуктор -> mix.wav
 import subprocess,os,math,numpy as np
 from meta import M,END
 SR=44100; N=int((END+.05)*SR); D=os.path.dirname(os.path.abspath(__file__)); T0={a:b for a,b,c in M}; T1={a:c for a,b,c in M}
 def load(p):
     r=subprocess.run(['ffmpeg','-v','error','-i',p,'-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True).stdout; return np.frombuffer(r,np.float32).reshape(-1,2).copy()
 C={}
-P=dict(ivan='../ivan/sfx/',cal='../caligula/sfx/',st='../stalin37/sfx/',mao='../mao/sfx/',pet='../peter/sfx/',rob='../robes/sfx/',ky='../kylian/sfx/',my='../ceau/sfx/',ner='../nero/sfx/',q='../qin/sfx/',m='sfx/')
-OFF={'my/key':.05,'q/shovel':.24,'m/cup':.15,'m/tiles':.19}
+P=dict(ivan='../ivan/sfx/',cal='../caligula/sfx/',st='../stalin37/sfx/',mao='../mao/sfx/',pet='../peter/sfx/',rob='../robes/sfx/',ky='../kylian/sfx/',mu='../murad/sfx/',my='../ceau/sfx/',ner='../nero/sfx/',q='../qin/sfx/',m='sfx/')
+OFF={'my/key':.05,'q/shovel':.24,'mu/cup':.15,'mu/tiles':.19}
 def s(n):
     if n not in C:
         a,b=n.split('/'); x=load(f'{D}/{P[a]}{b}.mp3'); C[n]=x[int(OFF.get(n,0)*SR):]/max(1e-4,np.abs(x).max())
@@ -144,106 +144,105 @@ def gull(d=.55,f=1500): t=tt(d); u=t/d; g=f*(1+.45*np.sin(np.minimum(1,u*1.15)*n
 def crowd(d,seed=4): return sum(whisp(d,seed+i)*(.6+.1*i) for i in range(4))/2.4
 def splat(): return bandn(.35,250,2200)*np.exp(-tt(.35)*18)[:,None]
 CR=lambda d=.8: bandn(d,900,5200)*np.sin(np.linspace(0,np.pi,int(d*SR)))[:,None]
-KN=[33.60,33.86,34.12]; KF=[74.62,74.96,75.30]
+# ================= Самарканд: дутар, дойра, карнай, хромой шаг
+def dutar(f,d=1.1): x=pluck(f,d,.18); y=pluck(f*1.5,d,.18); z=pluck(f*1.003,d,.22); return x*.55+y*.22+z*.40
+DS=[146.83*2**(k/12) for k in(-12,-7,-5,-2,0,2,3,5,7,9,10,12,14,15,17,19)]
+def du(t0,notes,g=.2,dt=.2,bus=None,strum=True):
+    for i,n in enumerate(notes):
+        if n is None: continue
+        x=dutar(DS[n]); b=fx if bus is None else bus; put(x,t0+i*dt,g*(1+.12*rg.normal()),pan=(-.2,.2)[i%2],bus=b,fo=.3); strum and put(x,t0+i*dt+.055,g*.35,pan=.1,bus=b,fo=.2)
+def karnay(d,f=73.4):   # длинная труба
+    t=tt(d); v=1+.006*np.sin(2*np.pi*5*t); ph=2*np.pi*np.cumsum(f*v*(1-.06*np.exp(-t*9)))/SR; x=sum(np.sin(ph*k)*w for k,w in((1,.7),(2,1),(3,.95),(4,.8),(5,.6),(6,.45),(7,.32),(8,.22),(9,.15))); return st(np.tanh(x*.55)*np.minimum(1,t*14)*np.minimum(1,(d-t)*7))
+def drag(d=.55,lp=1700): t=tt(d); u=t/d; e=np.sin(np.minimum(1,u*1.02)*np.pi)**.8*(.62+.38*np.abs(np.sin(2*np.pi*15*t+3*u))); return (bandn(d,180,lp)*.8+bandn(d,1500,5200)*.22)*e[:,None]
+def limpstep(t0,g=1,dr=.40,d=.55,cane=True,lp=700,pan=0):   # «шаг… и шорох»
+    put(step(lp,.20),t0,g*1.05,pan=pan); put(DG,t0,g*.42,pan=pan,lp=900); put(drum(150,70,.16,26,.4),t0,g*.6,pan=pan); cane and put(woodknock(1,240),t0+.03,g*.34,pan=pan+.1); put(drag(d),t0+dr,g*.62,pan=pan-.1)
+def camera(t0,d,g=.2,pan=0,bus=None):   # стрёкот кинокамеры
+    if HAVE('cam'): t=t0; [put(s('m/cam'),t0+i*2.6,g*1.5,d=min(2.75,d-i*2.6),fi=.03,fo=.08,pan=pan,bus=fx if bus is None else bus) for i in range(int(d//2.6)+1) if d-i*2.6>.1]; return
+    t=t0
+    while t<t0+d: put(tick(1500+300*(rg.random()),.018),t,g*(.7+.3*math.sin(t*12)),pan=pan,bus=fx if bus is None else bus); t+=1/22
+def ratchet(t0,d,r=11,g=.3): [put(clang(.10),t0+i/r,g*.5,lp=4200,pan=-.35) or put(woodknock(1,300),t0+i/r,g*.55,pan=-.35) for i in range(int(d*r))]
+def flick(t0,n=1,g=.2): [put(buzz(.045),t0+.07*i,g,fo=.02) for i in range(n)]
+def bones(t0,g=.3,n=4,f=900): [put(st(np.sin(2*np.pi*(f+260*rg.random())*tt(.07))*np.exp(-tt(.07)*70))+bandn(.07,900,5000)*np.exp(-tt(.07)*90)[:,None]*.6,t0+.07*i*rg.uniform(.7,1.3),g*(1-.12*i),pan=rg.uniform(-.3,.3)) for i in range(n)]
+def radio(d): t=tt(d); return st(np.tanh(3*np.sin(2*np.pi*100*t)+1.2*np.sin(2*np.pi*200*t))*.25)+bandn(d,900,3200)*(.35+.25*np.sin(2*np.pi*3.1*t))[:,None]
+def dove(d=.5,f=520): t=tt(d); return st(np.sin(2*np.pi*np.cumsum(f*(1+.10*np.sin(np.minimum(1,t/d)*np.pi)+.02*np.sign(np.sin(2*np.pi*24*t))))/SR)*np.sin(np.minimum(1,t/d)*np.pi)**.7)
 # ================= фон
-dr=s('my/drone'); L=len(dr); t=6.4
+dr=s('my/drone'); L=len(dr); t=6.6
 while t<END-1.0: put(dr,t,.18,fi=1.6,fo=1.6,bus=bed); t+=L/SR-1.6
 put(st(np.sin(2*np.pi*41*tt(END))*(.6+.4*np.sin(2*np.pi*.11*tt(END)))),0,.05,fi=1,bus=bed)
 def crick(d): t=tt(d); return st(np.sin(2*np.pi*4300*t)*(np.sin(2*np.pi*31*t)>0)*((t*1.7)%1<.55)*.5+np.sin(2*np.pi*3650*t+1)*(np.sin(2*np.pi*24*t)>.2)*((t*1.25+.3)%1<.4)*.4)
-for a,b,g in((23.6,25.7,.026),(30.44,31.7,.022),(49.18,52.2,.030),(58.3,63.5,.024),(66.7,71.6,.020)): put(crick(b-a),a,g,fi=.2,fo=.3,lp=6500,bus=bed)
-for a,b,g in((9.2,12.2,.16),(23.6,25.8,.20),(49.18,57.2,.26),(57.18,63.5,.20),(66.68,68.5,.14)): put(s('rob/wind'),a,g,d=b-a,fi=.3,fo=.4,bus=bed)
-for a,b,g in((31.7,33.0,.16),(37.9,42.7,.15),(42.74,49.18,.12),(71.6,82.5,.13),(6.6,9.2,.12)): put(s('st/fire'),a,g,d=min(b-a,3.9),fi=.2,fo=.4,lp=2600,bus=bed); b-a>3.9 and put(s('st/fire'),a+3.6,g,d=min(b-a-3.6,3.9),fi=.3,fo=.4,lp=2600,bus=bed)
+for a,b,g in((11.3,15.7,.016),(31.0,43.4,.018),(50.3,62.6,.032),(85.2,87.2,.020)): put(crick(b-a),a,g,fi=.2,fo=.3,lp=6500,bus=bed)
+for a,b,g in((7.46,11.2,.16),(20.52,23.3,.26),(44.92,50.2,.12),(50.24,62.66,.22),(62.66,64.6,.10),(65.72,66.8,.14),(85.16,87.3,.14)): put(s('rob/wind'),a,g,d=b-a,fi=.3,fo=.4,bus=bed)
+for a,b,g in((23.3,26.96,.18),(76.2,82.8,.06)): put(s('st/fire'),a,g,d=min(b-a,3.9),fi=.2,fo=.4,lp=2600,bus=bed)
 # ================= рулетка
-put(s('ivan/spin'),0,.46,d=3.7,fo=.5); darb(.0,3.42,118,.42,'D.TKD.T.D.TKTKTK',.5); beat(.0,3.42,118,.16,'L.......L...L...',.35,.5); put(s('ivan/impact'),3.42,.75,fo=.6); [put(buzz(.05),x,.28,fo=.02) for x in(3.52,3.60,3.68,3.76)]; put(riser(.6),3.58,.35); put(s('my/boom'),4.17-.55,.75); put(sub(1.2,120,32),4.17,.8); put(DG,4.20,.9); put(s('q/gong'),5.16,.45,d=2.0,fo=1.2); put(sub(.8),5.16,.7); put(DG,5.16,1.0); ud(5.62,[7,6,5,4,3],.26,.11); put(whoosh(.5,200,2000),6.38,.36)
-# ================= завязка: глоток, булава, осколки
-put(bubble(.6),6.66,.12); put(CR(.45),6.92,.16); put(gulp(250),7.22,.60); put(gulp(230),7.44,.45); put(breath(.4,300,1500),7.52,.16); ud(6.66,[3,None,4,5],.14,.16)
-put(whoosh(.42,250,3000,.85),8.14,.50); put(s('ivan/impact'),8.56,.60,d=.8,fo=.5); put(sub(1.0,110,30),8.56,.9); put(DG,8.56,1.0); put(shatter(1.0),8.555,.85); put(s('m/cup'),8.54,.75,d=1.6,fo=.5) if HAVE('cup') else None; put(splat(),8.58,.30); put(clang(.7),8.56,.10)
-# ================= Стамбул, пожар
-W('stam',.34,d=.8,lo=120,hi=1400); put(s('rob/splash'),9.3,.10,d=1.4,rate=.55,fo=.6,lp=1300); [put(gull(.5,f),x,g,pan=p) for x,f,g,p in((9.32,1450,.13,-.5),(10.05,1650,.10,.5),(10.62,1500,.09,-.1),(11.62,1700,.08,.6))]; ud(9.30,[3,4,5,7,None,8,7,5,4,None,3],.20,.17); darb(9.30,12.1,92,.22,'D...T...D.D.T...'); put(s('m/gulls'),9.2,.32,d=2.9,fi=.2,fo=.6) if HAVE('gulls') else None
-put(whoosh(.7,120,1800,.6),11.90,.40); put(s('st/fire'),12.16,.55,d=3.3,fi=.06,fo=.3); put(bandn(3.3,60,420),12.16,.30,fi=.1,fo=.3); H('burn',.6); [put(crunch(.22,150,1800),x,.30,pan=p) for x,p in((12.5,-.5),(12.95,.4),(13.35,-.2),(14.1,.5),(14.7,-.4))]; put(crowd(3.0),12.2,.22,fi=.1,fo=.4); put(s('my/fall'),13.10,.30,d=.6,fo=.3)
-W('city',.36); put(DG,13.70,.7); [put(tick(1700+25*i,.03),13.68+i*.050,.055,pan=(-.4,.4)[i%2]) for i in range(20)]; put(DG,14.68,.8); put(s('q/gong'),14.68,.16,d=.9,fo=.6,lp=1800)
-# ================= султан, погром
-H('sultan',.7); put(DG,15.44,.9); put(sting(1.7,(73.4,77.8,110,155.6)),15.5,.13,fi=.2); ud(15.6,[0,None,1,None,0],.20,.16); put(whoosh(.26,500,3500,.7),15.76,.30); put(drum(300,150,.2,22,.9),16.0,.55); put(clang(.6),16.02,.05); put(riser(.7),16.62,.24)
-put(whoosh(.34,250,3000,.9),17.16,.46); put(s('ivan/impact'),17.50,.70,d=.7,fo=.4); put(sub(.9),17.50,.8); put(DG,17.50,1.0); put(shatter(.7),17.50,.60); put(crunch(.30,150,2400),17.50,.55); [put(clink(2300+400*i,.25),17.58+.09*i,.12,pan=(-.5,.5)[i%2]) for i in range(5)]; put(s('m/cup'),17.5,.45,d=.6,fo=.3) if HAVE('cup') else None
-# рисунок: курильщики
-put(s('my/paper'),18.10,.30,a=1.5,d=.4,fo=.2); [put(pop(420+60*i),18.16+.05*i,.20,pan=(-.4,.4)[i%2]) for i in range(2)]; [put(breath(.16,400,1800),18.24+.17*i,.22,pan=(-.4,.4)[i%2]) for i in range(4)]; put(bubble(.7,8),18.24,.10); put(s('my/marker'),18.2,.20,d=.6,fo=.2)
-put(boing(300,.26),18.98,.22); put(pop(520),19.02,.24)
-def blab(t0,d,f,g,pan):   # «бла-бла» мультяшным голосом
-    t=t0; r=np.random.default_rng(int(f))
-    while t<t0+d: m=tt(.075); q=f*(1+.35*(r.random()-.4)); ph=2*np.pi*q*m; put(st(np.tanh(2*np.sin(ph))*np.sin(m/.075*np.pi)+.5*np.sin(ph*3.2)*np.sin(m/.075*np.pi)),t,g,pan=pan,lp=2600); t+=.085+.05*r.random()
-blab(19.1,.8,210,.055,-.5); blab(19.18,.8,150,.060,.5); [put(boing(240+90*(i%2),.18),19.86+.10*i,.08) for i in range(2)]
-# давул
-for x in(20.12+.02,20.52,20.94,21.36): put(DG,x,.95); put(drum(110,52,.8,5,.4),x,.6)
-[put(TEK,20.12+.42*i+j,.30) for i in range(4) for j in(.21,.315)]; [put(zurna(d,f),x,.060,lp=5200) for x,d,f in((20.12,.36,587),(20.50,.18,622),(20.68,.20,740),(20.90,.36,622),(21.28,.34,587))]; put(crowd(1.5,9),20.15,.12,fi=.1,fo=.3)
+put(s('ivan/spin'),0,.46,d=3.7,fo=.5); darb(.0,3.42,120,.42,'D.TKD.T.D.TKTKTK',.5); beat(.0,3.42,120,.16,'L.......L...L...',.35,.5); put(s('ivan/impact'),3.42,.75,fo=.6); [put(buzz(.05),x,.28,fo=.02) for x in(3.52,3.60,3.68,3.76)]; put(riser(.6),3.58,.35); put(s('my/boom'),4.17-.55,.75); put(sub(1.2,120,32),4.17,.8); put(DG,4.20,.9); put(karnay(1.2,73.4),4.22,.14,lp=2600)
+put(clang(.8),4.62,.16); put(whoosh(.34,900,7000,.5),4.52,.26); put(sub(.8),5.38,.7); put(DG,5.38,1.0); put(clang(.7),5.38,.20,lp=3500); put(sub(.9),6.46,.75); put(DG,6.46,1.0); put(s('q/gong'),6.46,.42,d=1.6,fo=1.0); put(drag(.40),6.80,.42); put(whoosh(.45,200,2000),7.10,.34)
+# ================= завязка: плита сдвигается
+put(s('q/gong'),7.48,.20,d=1.6,fo=1.2,rate=.7,lp=1500); put(breath(.8,120,600),7.6,.14); [(put(s('ivan/impact'),x,g*.7,d=.6,fo=.4,lp=1600),put(DG,x,g),put(sub(.6,80,34),x,g*.8),put(crumbs(.6,16),x+.03,.30)) for x,g in((8.48,.70),(8.96,.95))]; put(riser(.5),9.0,.20)
+put(s('m/stone'),9.42,.85,d=1.75,fo=.3) if HAVE('stone') else put(grind(.9),9.5,.5); put(grind(.75),9.56,.30); put(crumbs(.8,30),9.66,.34); put(sub(.7,70,32),10.30,.5); put(whoosh(.3,300,2600,.7),10.20,.16); put(breath(.32,700,3400),10.78,.18); put(sting(.6,(82,87,123,174)),10.62,.12)
+# ================= Самарканд 1941
+W('samar',.34,d=.7,lo=150,hi=1800); du(11.28,[4,None,7,8,None,10,8,7,None,8,11,None],.25,.19); darb(11.28,13.5,96,.26,'D..KT..KD.D.T..K'); [put(gull(.4,f),x,g,pan=p) for x,f,g,p in((11.7,1900,.05,-.5),(12.9,2100,.04,.5))]; put(s('mao/flock'),11.35,.16,d=1.4,fo=.5); [put(bell(1500+90*i,.4,10),12.1+.55*i,.04,pan=.4) for i in range(3)]
+W('oper',.30); camera(13.66,2.05,.24,.1); put(pop(500),14.92,.18); put(boing(300,.2),14.90,.08); du(13.75,[4,7,8,11],.13,.24); put(tick(1200,.06),14.75,.12)
+W('sci',.20); [put(step(1300,.11),x,.26,pan=(-.2,.2)[i%2]) for i,x in enumerate(np.arange(15.84,18.3,.17))]; put(s('my/creak'),16.1,.07,d=.8,rate=1.7,fo=.3); [put(clink(1900,.2),x,.05,pan=.3) for x in(16.3,16.95,17.6)]; put(sting(1.4,(110,116.5,155.6,233)),16.9,.09,fi=.2); put(DG,17.32,.5)
+# рисунок: башни из голов
+put(s('my/paper'),18.36,.30,a=1.5,d=.4,fo=.2); put(s('my/marker'),18.44,.18,d=.6,fo=.2)
+for i in range(9): x=18.38+.10+.115*i+.17; put(woodknock(1,190+24*i),x,.42,pan=.2); put(pop(260+34*i),x,.24,pan=.2); i%2 and put(splat(),x+.02,.12)
+for i in range(17): x=18.38+1.05+.030*i+.17; put(woodknock(1,330+18*i),x,.22,pan=.25*(-1)**i)
+put(whoosh(.7,200,2200,.7),19.42,.34); [put(scratch(.09,60+i),18.5+.37*i,.22,pan=-.3) for i in range(3)]; put(DG,20.12,.7)
+W('field',.36); put(karnay(1.5,65.4),20.62,.17,lp=2400); put(karnay(1.2,98),20.75,.09,lp=2400,pan=.3); put(DG,20.60,.9); [put(tick(1600+30*i,.03),21.27+i*.036,.05,pan=(-.4,.4)[i%2]) for i in range(28)]; put(DG,22.30,1.0); put(sub(.9),22.30,.7); [put(gull(.35,760),x,.10,pan=p,lp=2400) for x,p in((21.0,-.5),(21.35,.4),(22.6,.5))]; put(growl(.5,90),22.65,.05)
+H('limp',.4); limpstep(23.30+.36,1.0,.12,.48); limpstep(23.30+.36+1.02,.0) if 0 else None; put(sting(1.0,(73.4,77.8,110,155.6)),23.4,.12)
+put(whoosh(.45,150,1800,.6),24.44,.34); put(DG,24.62,.8); put(CR(.3),25.12,.16); put(CR(.2),25.55,.12); put(s('my/marker'),25.70,.34,d=.45,fo=.1); put(DG,25.74,.9); put(sub(.7),25.74,.6); put(sting(1.1,(92,98,138,196)),25.74,.20); put(s('pet/heart'),25.9,.26,d=.9,fo=.2)
 # ================= правило
-put(s('pet/heart'),21.74,.42,d=.95,fo=.2); put(DG,21.94,.8); put(sub(.7),21.94,.5); put(CR(.3),22.16,.12); put(whoosh(.30,250,2600,.9),22.52,.44); put(s('ivan/impact'),22.80,.75,d=.9,fo=.6); put(DG,22.80,1.0); put(sub(1.2,110,30),22.80,.95); put(woodknock(1,120),22.80,.8); put(clink(2100,.4),22.82,.22); put(s('q/gong'),22.80,.30,d=1.4,fo=1.0,rate=.8,lp=1800)
-# ================= ночной обход
-[put(step(700,.16),x,.44,pan=p) for x,p in zip(np.arange(23.72,25.7,.40),(-.12,.12)*4)]; [put(step(900,.12),x,.20,pan=.4) for x in np.arange(23.86,25.7,.37)]; put(sting(1.6,(82,87,123,174)),23.66,.12,fi=.1); ud(23.8,[3,None,4,None,3,None,1],.15,.24); put(s('my/creak'),24.6,.08,d=.8,rate=.8,fo=.3)
-put(CR(.55),25.80,.34); put(whoosh(.5,250,1800,.6),25.86,.26); put(bell(1174,.8,8),26.34,.10)
-# рисунок: булава 60 кило
-put(s('my/paper'),26.66,.30,a=1.5,d=.4,fo=.2); put(s('my/marker'),26.76,.22,d=.7,fo=.2); [put(s('my/creak'),x,.16,d=.4,rate=1.9,fo=.1) for x in(26.95,27.40,27.85)]; [put(breath(.22,250,1000),x,.24,pan=p) for x,p in((27.05,-.5),(27.30,.5),(27.6,-.5),(27.86,.5))]; [put(drip(1400,.14),x,.08) for x in(27.2,27.6,28.1)]
-put(DG,27.98,.9); put(pop(300),27.98,.30); put(clang(.5),27.98,.12); put(s('ivan/impact'),27.98,.28,d=.4,fo=.3); put(whoosh(.35,200,1600,.7),28.66,.34); put(boing(200,.3),28.72,.18)
-t=29.0; q=.30
-while t<30.40: put(whoosh(.16,300,2600,.5),t-.06,.32,pan=.6*math.sin(t*9)); t+=q; q=max(.055,q*.80)
-[put(boing(420-60*i,.22),29.44+.12*i,.12,pan=(-.6,.6)[i]) for i in(0,1)]; put(riser(.8),29.66,.20); put(pop(640),29.42,.24)
-# ================= подвал
-[put(s('my/creak'),x,.22,d=.22,rate=1.5,fo=.06) for x in(30.50,30.70,30.88)]; [put(breath(.16,250,1100),x,.26,pan=-.3) for x in(30.56,30.80)]; put(s('my/creak'),30.98,.09,d=.45,rate=.95,fo=.2); put(whoosh(.40,150,900,.5),30.86,.07); put(woodknock(1,95),31.40,.60); put(DG,31.40,.35); put(bell(784,1.2,4),31.44,.08); put(boing(300,.24),31.27,.05)
-W('cellar',.24); ud(31.74,[3,4,5,7,8,7,5,7],.15,.15); darb(31.74,32.92,104,.34); put(bubble(1.1,3),31.8,.08); [put(clink(f,.3),x,.05,pan=p) for x,f,p in((32.05,2900,-.4),(32.42,2500,.4),(32.75,3100,.1))]; put(crowd(1.1,14),31.8,.14,fi=.1,fo=.2); [put(gulp(240),x,.14) for x in(32.3,32.6)]
-for i,x in enumerate(KN): put(woodknock(1,150),x,1.0); put(sub(.35,90,45),x,.45); put(crumbs(.35,8),x+.02,.16)
-put(whoosh(.3,300,2600,.7),34.42,.24); put(clink(2650,.7),34.68,.40); [put(clink(2400+260*i,.5),34.685+.012*i,.22,pan=(-.4,.4)[i%2]) for i in range(4)]; put(splat(),34.72,.14); ud(34.72,[8,7],.22,.14); put(DUM,34.68,.6)
-[put(clink(2100+230*i,.4),35.20+.13*i,.16,pan=-.6+.3*i) for i in range(5)]; put(s('my/creak'),35.5,.05,d=.5,rate=1.6,fo=.2); ud(35.2,[3,5,7],.14,.2)
-# ================= шестой
-for i,x in enumerate((36.28,36.70,37.12,37.54)): put(DG,x,.85+.08*i); put(woodknock(1,80),x,.42); put(step(420,.24),x,.75); put(crumbs(.4,12),x+.03,.22)
-put(sting(1.7,(65.4,69.3,98,138.6)),36.2,.17,fi=.2); put(s('pet/heart'),36.2,.30,d=1.7,fo=.2)
-H('giant',.55); put(s('my/creak'),37.95,.28,d=.8,rate=.7,fo=.3); [put(clink(2500,.2),x,.05) for x in(38.1,38.3,38.5)]; put(breath(.9,150,700),37.95,.26); H('mumface',.35); put(breath(.6,150,800),38.95,.30); put(bandn(.10,500,3000)*np.exp(-tt(.10)*40)[:,None],39.10,.16); put(whoosh(.2,200,900),39.62-.1,.10)
-put(step(500,.12),39.72,.26); put(CR(.50)*.8,40.10,.30); put(clink(1900,.3),40.12,.16); put(clink(2300,.35),40.66,.14); put(sting(1.0),40.12,.10)
-# ================= чашки исчезают
-put(whoosh(.35,120,900,.7),40.94,.40); put(sub(.8,70,30),41.10,.6); put(s('mao/chirp'),41.55,.16,d=1.0,fo=.4,lp=6500); put(bell(1568,1.2,5),41.60,.10); put(clink(2500,.6),41.56,.20); put(DG,41.97,.7); ud(41.9,[1,0],.18,.2)
-for n,x in (('three',42.92),('two_',43.84)): put(whoosh(.24,400,5000,.9),x-.20,.40); put(s('ivan/impact'),x,.42,d=.5,fo=.4); put(sub(.7),x,.7); put(DG,x,.8); put(sting(.7,(92,98,138,196)),x,.18)
-put(step(400,.18),43.30,.40); put(clink(1700,.4),44.22,.28); put(tick(1300,.06),44.22,.3); put(tick(1250,.05),44.31,.16)
-W('pair',.16); put(s('my/creak'),44.8,.10,d=1.2,rate=.7,fo=.4); put(s('pet/heart'),44.8,.24,d=1.8,fo=.3); ud(44.9,[3,None,1,None,0],.14,.34); put(step(500,.10),45.75,.24); put(bandn(.3,600,3000)*np.sin(np.linspace(0,np.pi,int(.3*SR)))[:,None],45.5,.16)
-put(CR(.35),47.04,.18); put(whoosh(.25,300,2000),47.08,.18); [put(step(500,.08),x,.12) for x in(47.32,47.6)]; put(sting(1.0,(82,87,123,174)),47.4,.14); put(riser(.7),47.44,.26)
-put(whoosh(.5,120,1800,.8),48.02,.42); put(s('ivan/impact'),48.54,.55,d=.6,fo=.4); put(sub(1.0),48.54,.85); put(DG,48.54,1.0); put(sting(.9,(92,98,138,196)),48.54,.26)
-# ================= ночь, погоня
-put(s('q/gong'),49.20,.28,d=1.8,fo=1.2,rate=.8,lp=1800); [put(step(1000,.10),x,.24,pan=(-.1,.1)[i%2]) for i,x in enumerate(np.arange(49.26,50.9,.345))]; put(s('my/creak'),49.5,.05,d=1.0,rate=2.1,fo=.3)
-for i,x in enumerate((50.03,50.48,50.92)): put(DG,x,.50+.12*i,lp=700); put(step(380,.22),x,.42+.10*i,pan=.3)
-put(sting(1.0,(92,98,138,196)),50.12,.18); put(breath(.35),50.62,.22)
-for i,x in enumerate((51.12,51.505,51.89,52.27)): put(DG,x,.95); put(step(420,.24),x,.70); put(woodknock(1,75),x,.22)
-put(s('pet/heart'),51.05,.50,d=1.25,rate=1.15,fo=.1); put(riser(1.1),51.18,.36); [put(buzz(.05),x,.07,fo=.02) for x in(51.08,51.20,51.44)]
-darb(52.26,56.34,150,.62,'D.TKD.TKDKTKD.TK',.35); beat(52.26,56.34,150,.42,'L...L..LL...L.H.',.0); [put(zurna(.18,f),x,.050,lp=5200) for x,f in((52.98,587),(53.18,622),(53.38,740),(53.86,784),(54.06,740),(54.6,880),(55.54,740),(55.74,622),(55.94,587))]
-runsteps(52.28,52.96,5.0,.42,lp=1300); put(pant(4.0,5.2),52.3,.20,fi=.05,fo=.2)
-for a,b in((52.98,54.58),(55.54,56.40)): runsteps(a,b,4.9,.30,lp=1600); [put(tiles(.18,2,int(x*100)),x,.24,pan=(-.3,.3)[i%2]) for i,x in enumerate(np.arange(a+.02,b,.204))]
-[(put(DG,x,.45),put(step(380,.2),x,.35)) for x in np.arange(53.05,54.5,.263)]
-[W(n,.42) for n in('roofs','run2','jump','run3')]; put(whoosh(.85,200,2600,.45),54.62,.46); put(tiles(.9,9),54.64,.42); put(CR(.5),54.7,.16); put(breath(.4,600,3000),54.62,.24); put(s('mao/flock'),53.9,.14,d=1.2,fo=.4)
-put(s('ivan/impact'),55.78,.60,d=.7,fo=.4); put(sub(.9),55.78,.85); put(DG,55.78,1.0); put(tiles(.9,16,6),55.79,.62); put(s('m/tiles'),55.76,.55,d=1.6,fo=.4) if HAVE('tiles') else None
-put(bandn(.30,500,4000)*np.exp(-tt(.30)*9)[:,None],56.40,.40); put(sting(.9,(92,98,138,196)),56.44,.24); [put(tiles(.2,1,40+i),56.60+.09*i,.30) for i in range(4)]; [put(tiles(.16,1,50+i),57.02+.06*i,.10,lp=1500) for i in range(3)]; put(whoosh(.6,80,600,.4),56.5,.34); put(gulp(300),56.98,.18)
-put(riser(.5),57.20,.34); put(whoosh(.26,150,2000,.85),57.48,.46); put(s('ivan/impact'),57.73,.70,d=.7,fo=.4); put(sub(1.1,110,28),57.73,1.0); put(DG,57.73,1.0); put(CR(.25),57.74,.30); put(sting(.8,(92,98,138,196)),57.73,.28)
-put(splat(),58.42,.50); put(step(500,.15),58.42,.50); put(sub(.5),58.42,.4); put(breath(.5,900,3600),58.55,.20); put(s('pet/heart'),58.45,.55,d=1.4,rate=1.2,fo=.2); put(breath(.40,2600,7000),59.12,.12)
-# стража внизу
-for i,x in enumerate(np.arange(59.62,61.4,.30)): put(s('pet/boots'),x,.0) if 0 else None; put(step(800,.12),x,.34,pan=-.3); put(step(700,.12),x+.05,.28,pan=.3); put(step(900,.10),x+.11,.20)
-put(s('st/fire'),59.58,.30,d=1.9,fi=.05,fo=.3); [put(clang(.25),x,.035,pan=p) for x,p in((59.8,-.4),(60.35,.4),(60.95,-.2))]; put(crowd(1.6,21),59.7,.12,fi=.1,fo=.3,lp=1500); put(s('pet/heart'),59.6,.30,d=1.7,rate=1.1,fo=.3)
-# ================= немой
-put(sub(.8,60,30),61.44,.40); put(CR(.3),61.6,.12); ud(61.5,[3,None,None,5,None,4,None,3,None,None,1],.17,.18); [put(whoosh(.2,150,800),61.84+.24*i,.08) for i in range(3)]; put(breath(.45,350,1400),62.50,.22); put(bandn(.22,300,900)*np.exp(-tt(.22)*12)[:,None],62.58,.16)
-put(whoosh(.8,300,4000,.55),63.30,.30); put(bell(587,1.8,2.5),63.56,.12); put(bell(880,1.6,2.8),63.60,.07); [put(step(1400,.10),x,.20) for x in(63.75,64.13,64.51)]; ud(63.7,[7,8,10,8,7,5],.13,.2); put(clink(2300,.3),64.05,.05); put(clink(2500,.3),64.42,.04)
-put(sting(1.6,(73.4,77.8,110,155.6)),65.0,.16,fi=.3); put(DG,65.46,.5); put(sub(.9,64,28),65.98,.6); put(DG,65.98,.8); put(breath(.3,500,2600),66.06,.20); put(riser(.5),66.16,.14)
-# ================= уголь
-put(tick(800,.06),66.98,.26); put(crunch(.14,800,5000),67.0,.18); put(CR(.3),66.8,.12); put(scratch(.80,2),67.72,.40); put(crumbs(.5,14),68.0,.12)
-for a,d,i in((68.62,.30,3),(68.78,.24,4),(68.96,.16,5),(69.06,.26,6),(69.32,.20,7),(69.46,.20,8),(69.62,.18,9),(69.80,.14,10),(69.92,.10,11)): put(scratch(d,i),a,.46,pan=(-.25,.25)[i%2])
-[put(DG,x,g) for x,g in((68.64,.55),(69.34,.70),(70.02,.95))]; put(sub(.6),70.02,.6); put(scratch(.20,12),70.0,.80); [put(scratch(.07,20+i),70.19+.05*i,.55) for i in range(5)]; ud(68.6,[3],.18); ud(69.3,[4],.20); ud(70.0,[5],.24); put(s('pet/heart'),69.6,.40,d=1.2,rate=1.1,fo=.1); put(riser(.75),70.10,.36)
-put(sub(.9,70,28),70.86,.75); put(breath(.4,700,3600),70.90,.26); put(tone(.7,2700),70.92,.014,fo=.3); put(s('pet/heart'),70.95,.55,d=.75,rate=1.3,fo=.05); put(whoosh(.6,150,2600,.9),71.08,.34)
-put(s('ivan/impact'),71.66,.75,d=.9,fo=.6); put(sub(1.15,110,26),71.66,1.0); put(DG,71.66,1.0); put(s('q/gong'),71.66,.36,d=1.35,fo=.9,rate=.65,lp=1500); put(sting(1.5,(92,98,138,196)),71.66,.28); put(bandn(.35,1800,5200)*np.sin(np.linspace(0,np.pi,int(.35*SR)))[:,None],72.0,.06)
-# ================= запер
-put(whoosh(.30,150,1000,.9),72.96,.04); put(woodknock(1,85),73.26,1.0); put(DG,73.26,.8); put(crumbs(.6,20),73.28,.30); put(s('my/creak'),72.80,.07,d=.30,rate=1.2,fo=.08)
-put(scratch(.22,31)*.6+grind(.22),73.66,.34); put(clang(.7),73.88,.34,lp=3800); put(woodknock(1,130),73.88,.60); put(breath(.4,500,2600),74.02,.26)
-put(tone(.45,2600)*np.linspace(.2,1,int(.45*SR))[:,None],74.20,.010,fo=.05)
-for x in KF: put(woodknock(1,150),x,1.15); put(sub(.5,90,38),x,.70); put(crumbs(.5,16),x+.02,.26); [put(clink(2400,.15),x+.03+.05*i,.05) for i in range(3)]
-put(s('pet/heart'),75.45,.60,d=.95,rate=1.0,fo=.05); put(breath(.4,500,2600),75.95,.24); put(riser(.42),76.14,.22)
-put(s('ivan/impact'),76.57,.80,d=.9,fo=.5); put(sub(1.2,110,28),76.57,1.0); put(DG,76.57,1.0); put(crunch(.35,150,2600),76.57,.70); put(whoosh(.4,200,2000,.3),76.57,.42); put(clang(.5),76.92,.16,pan=.5); put(clang(.3),77.12,.08,pan=.6); put(s('rob/wind'),76.6,.26,d=1.3,fi=.05,fo=.5); put(sting(1.4,(82,87,123,174)),77.1,.12)
-# ================= кофе
-ud(77.86,[7,None,5,None,4,None,3,None,None,1],.11,.21); put(CR(.6),77.95,.18); put(bubble(1.0,17),78.3,.05); put(s('pet/heart'),77.9,.34,d=2.0,fo=.3); put(clink(2350,.8),79.62,.26); put(DUM,79.60,.5)
-# тень
-put(sting(2.6,(65.4,69.3,98,138.6)),79.95,.24,fi=.7,fo=.3); put(s('q/gong'),80.0,.16,rate=.55,d=2.3,fo=1.2,lp=900); [put(DG,x,.35+.12*i,lp=900) for i,x in enumerate((80.2,80.8,81.4,81.9))]; put(CR(1.0),80.86,.22); put(whoosh(1.1,80,900,.7),80.80,.36); put(s('my/creak'),81.2,.14,d=1.0,rate=.65,fo=.3); put(s('pet/heart'),80.2,.40,d=2.2,rate=1.1,fo=.05); put(riser(1.6),80.98,.42,fo=.01); [put(bandn(.09,1500,5200)*np.sin(np.linspace(0,np.pi,int(.09*SR)))[:,None],80.1+.16*i,.07) for i in range(5)]
-put(whoosh(.24,250,4500,.95),82.34,.70); put(s('ivan/impact'),82.575,.85,d=.32,fo=.12); put(sub(.32,120,40),82.575,1.0); put(DG,82.575,1.0,d=.32,fo=.1); put(shatter(.32),82.58,.85,fo=.1)
+put(s('pet/heart'),27.0,.42,d=1.7,fo=.2); [put(scratch(.24,70+i),27.35+.42*i,.18) for i in range(3)]; put(crumbs(.8,18),27.4,.12); put(DG,28.64,.8); put(sub(.7),28.64,.5); put(whoosh(.30,250,2600,.9),29.60,.44); put(s('ivan/impact'),29.87,.78,d=.9,fo=.6); put(DG,29.87,1.0); put(sub(1.2,110,30),29.87,.95); put(woodknock(1,120),29.87,.6); put(crumbs(.9,40),29.89,.40); put(s('q/gong'),29.87,.30,d=1.2,fo=.9,rate=.8,lp=1800)
+# ================= чайхана
+W('chai',.22); du(31.02,[8,None,7,5,None,7,4,None,5,3],.20,.19); darb(31.02,32.9,92,.20,'D...T..KD.D.T...'); put(bubble(1.4,3),31.1,.07); [put(dove(.4,f),x,.05,pan=-.5) for x,f in((31.3,560),(31.75,540),(32.5,570))]; put(clink(2500,.3),31.7,.10); put(gulp(250),32.02,.20)
+put(CR(.35),33.12,.26); put(s('my/paper'),33.20,.44,a=1.4,d=.7,fo=.3); put(s('my/creak'),33.20,.14,d=.5,rate=1.5,fo=.2); put(woodknock(1,140),33.76,.34); put(crumbs(.4,10),33.8,.14); put(CR(.42),34.15,.40); put(whoosh(.4,600,5000,.5),34.14,.14); du(33.0,[4,None,6,None,5,None,3],.16,.28); put(whisp(1.0,6),33.9,.05)
+put(sub(.8,70,30),35.02,.5); put(sting(1.2,(82,87,123,174)),35.05,.13); put(whisp(1.1,11),35.1,.06,pan=-.3); [put(pop(330),x,.10) for x in(35.2,35.6)]
+# рисунок: война из гроба
+put(s('my/paper'),36.28,.26,a=1.5,d=.3,fo=.1); put(woodknock(1,90),36.32,.4); put(s('ivan/impact'),36.50,.62,d=.6,fo=.4); put(DG,36.50,1.0); put(s('my/creak'),36.46,.24,d=.35,rate=1.7,fo=.1); put(karnay(.9,98),36.58,.17,lp=3000); put(growl(1.0,58),36.6,.16); [put(clang(.35),x,.10,pan=p) for x,p in((36.75,-.5),(36.95,.5),(37.2,-.3))]; put(s('ivan/hooves'),36.72,.30,d=.85,fo=.2,rate=1.2); beat(36.55,37.55,150,.42,'L..LL.L.L..LL.LL')
+[put(woodknock(1,200),x,.10) for x in(37.96,38.42)]; put(CR(.2),37.9,.12); put(CR(.2),38.36,.10); du(37.7,[5,None,3,None,4],.15,.21); put(gulp(230),38.55,.10); put(bubble(.8,9),37.7,.05)
+put(sting(1.9,(65.4,69.3,98,138.6)),38.82,.17,fi=.5); put(s('pet/heart'),39.0,.34,d=1.5,fo=.2); put(clink(2100,.7),39.86,.10); put(DG,39.98,.75); put(sub(.9,64,28),39.98,.6); put(flies(.8),39.0,.012)
+def laugh(t0,n,f,g):   # мультяшный смех
+    for i in range(n): m=tt(.10); q=f*(1.1-.04*i)*(1+.25*np.sin(m/.10*np.pi)); ph=2*np.pi*np.cumsum(q)/SR; put(st(np.tanh(2.2*np.sin(ph)+.8*np.sin(2*ph))*np.sin(m/.10*np.pi)),t0+.14*i,g*(1-.05*i),lp=2600)
+laugh(40.70,3,230,.07); laugh(41.66,2,210,.04); put(boing(260,.2),40.72,.08); du(40.7,[8,7,8,10],.15,.13)
+put(tick(900,.08),41.76,.4); camera(41.78,1.7,.34,0); put(tick(1500,.05),43.36,.3); put(gulp(240),42.95,.08); put(clink(2300,.4),42.75,.07)
+# ================= вскрытие
+W('lift',.24,lo=100,hi=1200); ratchet(43.52,1.36,9,.40); put(s('my/creak'),43.6,.26,d=1.2,rate=.6,fo=.3); put(s('m/stone'),43.55,.42,d=1.0,fo=.4,rate=.9) if HAVE('stone') else None; put(crumbs(1.0,30),43.7,.26); [put(breath(.25,250,1100),x,.22,pan=-.4) for x in(43.75,44.35)]; put(whoosh(1.0,60,500,.6),43.9,.30); put(whisp(.8,31),44.2,.06)
+flick(45.02,3,.16); flick(45.36,2,.14); put(tick(500,.1),45.53,.3); put(shatter(.4),45.53,.34); put(buzz(.18),45.35,.10,fo=.05); put(sub(1.0,60,26),45.55,.9); put(DG,45.55,.8); [put(pop(620+60*i),45.68+.07*i,.13,pan=-.5+.25*i) for i in range(5)]; put(breath(.3,600,3000),45.70,.18); [put(pop(900),x,.07) for x in(45.70,45.76)]; put(tick(1700,.05),46.0,.5); flick(46.02,2,.07)
+put(sting(1.2,(73.4,77.8,110,155.6)),46.5,.18); put(DG,47.06,.7); put(sub(.8),47.06,.6); bones(47.66,.34,3,620); put(CR(.15),47.70,.08); [put(tick(2600,.02),47.74+.045*i,.12,pan=.3) for i in range(5)]
+put(s('my/marker'),47.98,.40,d=.42,fo=.1); put(DG,48.04,.9); put(sub(.6),48.04,.5); put(drag(.3),48.38,.14); bones(48.2,.16,2,500)
+put(sting(1.2,(92,98,138,196)),48.86,.24); put(DG,49.0,1.0); put(s('ivan/impact'),49.0,.42,d=.6,fo=.4); [put(breath(.28,500,2800),x,.20,pan=p) for x,p in((48.92,-.4),(49.02,.4))]; camera(49.2,.95,.18,.3); bones(49.5,.12,3,700)
+# ================= сторож
+put(s('q/gong'),50.26,.22,d=1.8,fo=1.2,rate=.7,lp=1500); put(breath(.9,120,700),50.45,.26); put(breath(.7,120,600),51.25,.18); [put(pop(1200),x,.04,pan=-.3) for x in(50.9,51.5)]; limpstep(51.86,.30,.34,.4,False,360,.4); put(breath(.25,700,3000),51.98,.18)
+limpstep(52.79,.95,.71,.55,True,500,.35); put(s('pet/heart'),53.1,.44,d=1.15,rate=1.1,fo=.1); flick(52.82,4,.05); put(sting(1.0,(82,87,123,174)),53.4,.14); put(gulp(300),54.05,.16)
+limpstep(54.62,1.15,.68,.58,True,520,0); put(sub(.6,70,30),54.62,.6); limpstep(56.08,1.10,.0,.10,True,520,0); put(s('pet/heart'),54.9,.40,d=1.2,rate=1.15,fo=.1); put(karnay(1.2,49),54.5,.06,lp=600)
+put(whoosh(.8,60,700,.5),56.18,.30); limpstep(56.20+.28,1.0,.10,.40,True,500); limpstep(56.20+1.14,1.1,.05,.24,True,500); put(sting(1.4,(65.4,69.3,98,138.6)),56.4,.22,fi=.1); put(riser(.8),56.85,.34); put(bell(1760,.5,9),57.14,.08); put(DG,57.14,.8)
+# ================= погоня
+darb(57.68,61.95,154,.62,'D.TKD.TKDKTKD.TK',.30); beat(57.68,61.95,154,.44,'L...L..LL...L.H.',.0); [put(dutar(DS[n],.5),57.70+.195*i,.17,pan=(-.3,.3)[i%2]) for i,n in enumerate((4,4,7,4,8,4,7,6,4,4,7,4,10,8,7,6,4,8,11,8,7))]; put(karnay(.7,146.8),58.98,.08,lp=3200); put(karnay(.9,155.6),60.32,.09,lp=3200)
+runsteps(57.70,58.96,5.2,.42,lp=1400); put(pant(4.1,5.4),57.7,.20,fi=.05,fo=.2); runsteps(60.32,62.6,5.4,.40,lp=1400); runsteps(58.98,60.28,5.2,.12,lp=900)
+[limpstep(58.0+.52*i,.30,.10,.26,True,420,.3) for i in range(2)]; [(limpstep(58.96+.15+.66*i,.95,.08,.36,True,480),put(DG,58.96+.15+.66*i,.5)) for i in range(2)]
+[W(n,.42) for n in('run1','run2','run3')]
+for i,x in enumerate((60.32,60.80,61.28)): put(tick(700,.1),x,.5); put(buzz(.24),x,.10+.03*i,fo=.08); put(sting(.5,(92*1.06**i,98*1.06**i,138*1.06**i,196*1.06**i)),x,.18+.06*i); put(DG,x,.8+.1*i); put(woodknock(1,230),x+.05,.4,pan=.2)
+put(growl(.5,70),61.55,.10); put(whoosh(.34,200,3400,.8),61.96,.46); put(whoosh(.22,600,6000,.6),62.36,.52); put(CR(.2),62.40,.24); put(sting(.6,(98,104,147,208)),62.0,.24)
+# ================= дверь
+put(s('my/creak'),62.68,.22,d=.28,rate=1.8,fo=.05); put(whoosh(.26,150,1600,.9),62.74,.36); put(s('ivan/impact'),63.00,.62,d=.6,fo=.4); put(woodknock(1,85),63.00,1.1); put(DG,63.00,1.0); put(sub(.8),63.00,.7); put(crumbs(.6,22),63.03,.32); put(grind(.2),63.28,.24); put(woodknock(1,120),63.44,1.0); put(clang(.6),63.45,.24,lp=3600); put(pant(1.0,4.6),63.55,.24,fi=.05,fo=.3); limpstep(64.02,.55,.10,.24,True,420); put(s('pet/heart'),63.9,.46,d=.65,rate=1.25,fo=.1)
+# ================= утро
+W('dawn',.26,d=.8,lo=200,hi=2600); [put(bell(f,1.8,2.4),x,.10) for x,f in((64.68,587),(64.72,880),(65.0,1174))]; du(64.7,[4,8,11,None,10],.15,.17); [put(gull(.3,2300),x,.05,pan=p) for x,p in((64.9,-.5),(65.3,.4))]; put(s('mao/chirp'),64.8,.16,d=.9,fo=.4)
+put(s('my/creak'),65.72,.26,d=.4,rate=1.2,fo=.1); put(woodknock(1,130),66.04,.24); put(DG,66.12,.6); put(sting(.8,(82,87,123,174)),66.14,.18); put(drag(.3),66.4,.16)
+W('speaker',.30); put(s('mao/flock'),66.84,.34,d=1.2,fo=.5); put(radio(1.35),67.02,.20,fi=.02,fo=.1); put(tone(.35,1050),67.02,.05); put(tick(900,.08),67.0,.5); [put(sub(.2,140,90),67.02+.155*i,.24) for i in range(6)]
+put(s('q/gong'),68.36,.42,d=1.6,fo=1.0,rate=.6,lp=1500); put(DG,68.42,1.0); put(sub(1.4,90,26),68.42,1.0); put(sting(1.6,(73.4,77.8,110,146.8)),68.44,.24); put(radio(1.6),68.30,.07,fo=.4,lp=2200); t_=tt(1.55); put(st(np.sin(2*np.pi*np.cumsum(330+150*np.sin(np.pi*t_/1.5)**2)/SR)*.5+np.sin(4*np.pi*np.cumsum(330+150*np.sin(np.pi*t_/1.5)**2)/SR)*.25),68.46,.09,fi=.3,fo=.4,lp=1800)
+# ================= плёнка
+put(tick(700,.09),70.06,.4); [put(drip(f,.35),x,.16,pan=p) for x,f,p in((70.2,900,-.3),(70.65,1050,.3),(71.1,860,0),(71.4,980,.2))]; put(bandn(.5,400,2600)*np.sin(np.linspace(0,np.pi,int(.5*SR)))[:,None],70.1,.16); put(buzz(1.5),70.08,.018); put(breath(.3,600,3000),70.95,.18); put(sub(.6,70,30),70.98,.5)
+put(tick(900,.08),71.60,.5); camera(71.62,4.5,.26,0); put(DG,71.62,.6); du(71.8,[3,None,4,None,3,None,1],.10,.24); put(sting(2.6,(65.4,69.3,98,138.6)),73.6,.18,fi=.6); put(bell(1568,1.4,4),73.45,.10); put(whoosh(.8,200,2600,.6),74.15,.14); put(gulp(260),75.02,.36); put(gulp(240),75.24,.28); [put(drip(1200,.3),74.86+.12*i,.10) for i in range(3)]; put(DG,74.84,.9); put(sub(.9,64,28),74.84,.7); put(clink(2300,.6),76.0,.24); put(tick(600,.09),76.10,.4)
+# ================= лицо
+du(76.3,[0,None,3,None,4,None,3,None,1],.15,.24); [(put(splat(),76.20+.12+.26*i,.20,pan=.2),put(CR(.12),76.18+.12+.26*i,.12)) for i in range(7)]; put(s('my/creak'),77.0,.05,d=.9,rate=.8,fo=.3)
+for x,g in((78.46,.85),(79.38,.95),(80.30,1.1)): put(DG,x+.10,g*.8); put(sub(.5),x+.10,g*.5); put(whoosh(.25,200,2600,.8),x-.18,.26)
+put(splat(),78.62,.44); put(splat(),78.80,.30); put(CR(.3),78.6,.24); put(scratch(.5,81),79.48,.40); put(bandn(.5,200,1500)*np.sin(np.linspace(0,np.pi,int(.5*SR)))[:,None],79.46,.24); put(crunch(.12,600,3000),80.44,.26); put(crunch(.12,700,3200),80.62,.26); put(woodknock(1,320),80.92,.34); put(sting(.7,(92,98,138,196)),80.92,.22)
+put(tone(1.3,2700)*np.linspace(.2,1,int(1.3*SR))[:,None],81.45,.012,fo=.1); put(s('pet/heart'),81.45,.55,d=1.35,rate=1.25,fo=.1); put(breath(.4,700,3400),81.50,.20); put(whoosh(1.2,80,1400,.85),81.45,.34); put(riser(.7),82.18,.24)
+put(s('my/creak'),82.9,.24,d=.9,rate=.7,fo=.2); put(grind(.7),82.92,.16); put(whoosh(.2,300,4000,.9),83.66,.4)
+for i,x in enumerate((83.88,84.20,84.48)): put(s('ivan/impact'),x,.55+.08*i,d=.30,fo=.15); put(DG,x,1.0); put(sting(.4,(92,98,138,196)),x,.26); put(tick(900,.05),x,.4); put(sub(.4),x,.7)
+put(sting(1.4,(65.4,69.3,98,138.6)),84.55,.20,fo=.4); put(s('q/gong'),84.6,.22,rate=.6,d=1.4,fo=1.0,lp=1100)
+# ================= финал без слов
+put(s('pet/heart'),85.3,.40,d=1.9,rate=1.0,fo=.1); limpstep(85.50,.80,.34,.44,True,480,.35); put(breath(.3,600,3000),85.56,.14); limpstep(86.10,1.0,.0,.12,True,500,.2); put(CR(.25),86.42,.18); put(splat(),86.63,.24); put(DG,86.63,1.0); put(sub(.9,72,26),86.63,.9); put(sting(1.0,(92,98,138,196)),86.66,.30,fo=.2); put(whisp(.5,41),86.8,.10,pan=.4); put(bell(1760,.5,9),87.08,.12); put(riser(.75),86.72,.40,fo=.01); put(s('ivan/impact'),87.48,.85,d=.5,fo=.3); put(sub(.6,120,30),87.48,1.0); put(DG,87.48,1.0,d=.55,fo=.3); put(drag(.38),87.62,.30,fo=.05)
 v=load(D+'/voice_fast.mp3'); V=np.zeros((N,2),np.float32); V[:min(N,len(v))]=v[:N]
 env=np.abs(V).max(1); k=int(.03*SR); env=np.convolve(env,np.ones(k)/k,'same'); q=np.minimum(1,env/.045); al=math.exp(-1/(.16*SR)); 
 b=np.maximum.reduceat(q,np.arange(0,N,441)); e=np.zeros(len(b)); c=0

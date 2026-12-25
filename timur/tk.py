@@ -1,6 +1,16 @@
 # Самарканд-кит: ты (оператор), Тамерлан (царь / третий старик / глина), старики, учёные, Гур-Эмир, порталы, зал, плита, скелет, кинокамера, чайхана, репродуктор
 from mk import *
 SH.clear()
+# после каждого кадра руки всех кукол дорешиваются ещё раз — без отставания на кадр
+_PU=[]; _pi=Puppet.__init__
+def _init(p,*a,**k): _pi(p,*a,**k); _PU.append(p)
+if not getattr(Puppet,'_w',0): Puppet.__init__=_init; Puppet._w=1
+def shot(f):
+    def g():
+        _PU.clear(); u=f(); P=list(_PU)
+        def w(t,k): u(t,k); [p.solve() for p in P]
+        return w
+    SH[f.__name__[2:]]=g; return f
 SK.update(t1='skin_t1',t2='skin_t2')
 def mixv(a,b,k): return V(a)*(1-k)+V(b)*k
 BR='#7c4326'
