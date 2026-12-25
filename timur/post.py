@@ -138,7 +138,7 @@ def compose(f,frdir=None):
     im=None
     if not STILL: im=load(fr,name,k,n)
     elif not os.path.exists(p):
-        import glob; L=sorted(glob.glob(f'{fr}/{name}/0*.jpg'),key=lambda q:abs(int(q[-8:-4])-k)) or sorted(glob.glob(f'/tmp/claude-0/s/085225082230/scratchpad/bl/tm/h_{name}_[0-9][0-9].jpg'),key=lambda q:abs(int(q[-6:-4])/100-k/n)); p=L[0]
+        import glob; L=sorted(glob.glob(f'{fr}/{name}/0*.jpg'),key=lambda q:abs(int(q[-8:-4])-k)) or sorted(glob.glob(f'/tmp/claude-0/s/085225082230/scratchpad/bl/tm/h_{name}_[0-9][0-9].jpg'),key=lambda q:abs(int(q[-6:-4])/100-k/n)) or sorted(glob.glob('/tmp/claude-0/s/085225082230/scratchpad/bl/tm/h_guard_*.jpg')); p=L[0]
     if im is None: im=Image.open(p).convert('RGB')
     G=GRADE.get(name,{}); z=1.035; dx=dy=0
     if 'shake' in G: s=G['shake']; dx=s*(math.sin(t*61)+.6*math.sin(t*97+1)); dy=s*(math.cos(t*53)+.6*math.sin(t*83)); z=1.05
@@ -171,7 +171,7 @@ def compose(f,frdir=None):
         for q0,q1 in FCUT:
             if q0<=lt<q1: a=oldman(lt-q0); break
     if name=='roul' and 4.13<=t<4.45: q=.9*(1-(t-4.13)/.32)**1.6; a=a*(1-q)+q
-    if t>=87.42: a=a*(1-ss(t,87.42,87.62))
+    if t>=87.46: a=a*(1-ss(t,87.46,87.52))
     im=Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8)); 
     if name=='roul': roul(im,t)
     if name=='samar' and lt>.10: q=ss(lt,.10,.5); e=1-ss(lt,n/FPS-.32,n/FPS-.08); put(im,title('САМАРКАНД','Oswald',150,(255,246,228),(30,10,10),16),W/2,300+22*(1-q),1,q*e); q=ss(lt,.95,1.25); put(im,title('ИЮНЬ 1941','Oswald',96,(255,206,96),(30,10,10),14),W/2,452+18*(1-q),1,q*e)

@@ -6,7 +6,7 @@ def load(p):
     r=subprocess.run(['ffmpeg','-v','error','-i',p,'-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True).stdout; return np.frombuffer(r,np.float32).reshape(-1,2).copy()
 C={}
 P=dict(ivan='../ivan/sfx/',cal='../caligula/sfx/',st='../stalin37/sfx/',mao='../mao/sfx/',pet='../peter/sfx/',rob='../robes/sfx/',ky='../kylian/sfx/',mu='../murad/sfx/',my='../ceau/sfx/',ner='../nero/sfx/',q='../qin/sfx/',m='sfx/')
-OFF={'my/key':.05,'q/shovel':.24,'mu/cup':.15,'mu/tiles':.19}
+OFF={'my/key':.05,'q/shovel':.24,'mu/cup':.15,'m/stone':.68,'mu/tiles':.19}
 def s(n):
     if n not in C:
         a,b=n.split('/'); x=load(f'{D}/{P[a]}{b}.mp3'); C[n]=x[int(OFF.get(n,0)*SR):]/max(1e-4,np.abs(x).max())
@@ -157,9 +157,10 @@ def drag(d=.55,lp=1700): t=tt(d); u=t/d; e=np.sin(np.minimum(1,u*1.02)*np.pi)**.
 def limpstep(t0,g=1,dr=.40,d=.55,cane=True,lp=700,pan=0):   # «шаг… и шорох»
     put(step(lp,.20),t0,g*1.05,pan=pan); put(DG,t0,g*.42,pan=pan,lp=900); put(drum(150,70,.16,26,.4),t0,g*.6,pan=pan); cane and put(woodknock(1,240),t0+.03,g*.34,pan=pan+.1); put(drag(d),t0+dr,g*.62,pan=pan-.1)
 def camera(t0,d,g=.2,pan=0,bus=None):   # стрёкот кинокамеры
-    if HAVE('cam'): t=t0; [put(s('m/cam'),t0+i*2.6,g*1.5,d=min(2.75,d-i*2.6),fi=.03,fo=.08,pan=pan,bus=fx if bus is None else bus) for i in range(int(d//2.6)+1) if d-i*2.6>.1]; return
+    if HAVE('cam'): t=t0; [put(s('m/cam'),t0+i*1.6,g*1.5,d=min(1.68,d-i*1.6),fi=.06,fo=.08,pan=pan,bus=fx if bus is None else bus) for i in range(int(d//1.6)+1) if d-i*1.6>.1]
     t=t0
     while t<t0+d: put(tick(1500+300*(rg.random()),.018),t,g*(.7+.3*math.sin(t*12)),pan=pan,bus=fx if bus is None else bus); t+=1/22
+C['m/cam']=(lambda x:(lambda y:np.tanh(y/(np.sqrt((y**2).mean())*5)))(x[int(.7*SR):int(2.38*SR)]))(load(D+'/sfx/cam.mp3')) if HAVE('cam') else None
 def ratchet(t0,d,r=11,g=.3): [put(clang(.10),t0+i/r,g*.5,lp=4200,pan=-.35) or put(woodknock(1,300),t0+i/r,g*.55,pan=-.35) for i in range(int(d*r))]
 def flick(t0,n=1,g=.2): [put(buzz(.045),t0+.07*i,g,fo=.02) for i in range(n)]
 def bones(t0,g=.3,n=4,f=900): [put(st(np.sin(2*np.pi*(f+260*rg.random())*tt(.07))*np.exp(-tt(.07)*70))+bandn(.07,900,5000)*np.exp(-tt(.07)*90)[:,None]*.6,t0+.07*i*rg.uniform(.7,1.3),g*(1-.12*i),pan=rg.uniform(-.3,.3)) for i in range(n)]
@@ -175,9 +176,9 @@ for a,b,g in((7.46,11.2,.16),(20.52,23.3,.26),(44.92,50.2,.12),(50.24,62.66,.22)
 for a,b,g in((23.3,26.96,.18),(76.2,82.8,.06)): put(s('st/fire'),a,g,d=min(b-a,3.9),fi=.2,fo=.4,lp=2600,bus=bed)
 # ================= рулетка
 put(s('ivan/spin'),0,.46,d=3.7,fo=.5); darb(.0,3.42,120,.42,'D.TKD.T.D.TKTKTK',.5); beat(.0,3.42,120,.16,'L.......L...L...',.35,.5); put(s('ivan/impact'),3.42,.75,fo=.6); [put(buzz(.05),x,.28,fo=.02) for x in(3.52,3.60,3.68,3.76)]; put(riser(.6),3.58,.35); put(s('my/boom'),4.17-.55,.75); put(sub(1.2,120,32),4.17,.8); put(DG,4.20,.9); put(karnay(1.2,73.4),4.22,.14,lp=2600)
-put(clang(.8),4.62,.16); put(whoosh(.34,900,7000,.5),4.52,.26); put(sub(.8),5.38,.7); put(DG,5.38,1.0); put(clang(.7),5.38,.20,lp=3500); put(sub(.9),6.46,.75); put(DG,6.46,1.0); put(s('q/gong'),6.46,.42,d=1.6,fo=1.0); put(drag(.40),6.80,.42); put(whoosh(.45,200,2000),7.10,.34)
+put(clang(.8),4.62,.16); put(whoosh(.34,900,7000,.5),4.52,.26); put(sub(.8),5.38,.7); put(DG,5.38,1.0); put(clang(.7),5.38,.20,lp=3500); put(sub(.9),6.46,.75); put(DG,6.46,1.0); put(s('q/gong'),6.46,.42,d=1.6,fo=1.0); put(drag(.40),6.80,.42); put(whoosh(.42,200,2000),7.02,.30)
 # ================= завязка: плита сдвигается
-put(s('q/gong'),7.48,.20,d=1.6,fo=1.2,rate=.7,lp=1500); put(breath(.8,120,600),7.6,.14); [(put(s('ivan/impact'),x,g*.7,d=.6,fo=.4,lp=1600),put(DG,x,g),put(sub(.6,80,34),x,g*.8),put(crumbs(.6,16),x+.03,.30)) for x,g in((8.48,.70),(8.96,.95))]; put(riser(.5),9.0,.20)
+put(s('q/gong'),7.48,.14,d=1.6,fo=1.2,rate=.7,lp=1500); put(breath(.8,120,600),7.6,.14); [(put(s('ivan/impact'),x,g*.7,d=.6,fo=.4,lp=1600),put(DG,x,g),put(sub(.6,80,34),x,g*.8),put(crumbs(.6,16),x+.03,.30)) for x,g in((8.48,.70),(8.96,.95))]; put(riser(.5),9.0,.20)
 put(s('m/stone'),9.42,.85,d=1.75,fo=.3) if HAVE('stone') else put(grind(.9),9.5,.5); put(grind(.75),9.56,.30); put(crumbs(.8,30),9.66,.34); put(sub(.7,70,32),10.30,.5); put(whoosh(.3,300,2600,.7),10.20,.16); put(breath(.32,700,3400),10.78,.18); put(sting(.6,(82,87,123,174)),10.62,.12)
 # ================= Самарканд 1941
 W('samar',.34,d=.7,lo=150,hi=1800); du(11.28,[4,None,7,8,None,10,8,7,None,8,11,None],.25,.19); darb(11.28,13.5,96,.26,'D..KT..KD.D.T..K'); [put(gull(.4,f),x,g,pan=p) for x,f,g,p in((11.7,1900,.05,-.5),(12.9,2100,.04,.5))]; put(s('mao/flock'),11.35,.16,d=1.4,fo=.5); [put(bell(1500+90*i,.4,10),12.1+.55*i,.04,pan=.4) for i in range(3)]
@@ -232,7 +233,7 @@ W('speaker',.30); put(s('mao/flock'),66.84,.34,d=1.2,fo=.5); put(radio(1.35),67.
 put(s('q/gong'),68.36,.42,d=1.6,fo=1.0,rate=.6,lp=1500); put(DG,68.42,1.0); put(sub(1.4,90,26),68.42,1.0); put(sting(1.6,(73.4,77.8,110,146.8)),68.44,.24); put(radio(1.6),68.30,.07,fo=.4,lp=2200); t_=tt(1.55); put(st(np.sin(2*np.pi*np.cumsum(330+150*np.sin(np.pi*t_/1.5)**2)/SR)*.5+np.sin(4*np.pi*np.cumsum(330+150*np.sin(np.pi*t_/1.5)**2)/SR)*.25),68.46,.09,fi=.3,fo=.4,lp=1800)
 # ================= плёнка
 put(tick(700,.09),70.06,.4); [put(drip(f,.35),x,.16,pan=p) for x,f,p in((70.2,900,-.3),(70.65,1050,.3),(71.1,860,0),(71.4,980,.2))]; put(bandn(.5,400,2600)*np.sin(np.linspace(0,np.pi,int(.5*SR)))[:,None],70.1,.16); put(buzz(1.5),70.08,.018); put(breath(.3,600,3000),70.95,.18); put(sub(.6,70,30),70.98,.5)
-put(tick(900,.08),71.60,.5); camera(71.62,4.5,.26,0); put(DG,71.62,.6); du(71.8,[3,None,4,None,3,None,1],.10,.24); put(sting(2.6,(65.4,69.3,98,138.6)),73.6,.18,fi=.6); put(bell(1568,1.4,4),73.45,.10); put(whoosh(.8,200,2600,.6),74.15,.14); put(gulp(260),75.02,.36); put(gulp(240),75.24,.28); [put(drip(1200,.3),74.86+.12*i,.10) for i in range(3)]; put(DG,74.84,.9); put(sub(.9,64,28),74.84,.7); put(clink(2300,.6),76.0,.24); put(tick(600,.09),76.10,.4)
+put(tick(900,.08),71.60,.5); camera(71.62,4.5,.20,0); put(DG,71.62,.6); du(71.8,[3,None,4,None,3,None,1],.10,.24); put(sting(2.6,(65.4,69.3,98,138.6)),73.6,.18,fi=.6); put(bell(1568,1.4,4),73.45,.10); put(whoosh(.8,200,2600,.6),74.15,.14); put(gulp(260),75.78,.40); put(gulp(240),76.0,.28); [put(drip(1200,.3),74.86+.12*i,.10) for i in range(3)]; put(DG,74.84,.9); put(sub(.9,64,28),74.84,.7); put(clink(2300,.6),76.0,.24); put(tick(600,.09),76.10,.4)
 # ================= лицо
 du(76.3,[0,None,3,None,4,None,3,None,1],.15,.24); [(put(splat(),76.20+.12+.26*i,.20,pan=.2),put(CR(.12),76.18+.12+.26*i,.12)) for i in range(7)]; put(s('my/creak'),77.0,.05,d=.9,rate=.8,fo=.3)
 for x,g in((78.46,.85),(79.38,.95),(80.30,1.1)): put(DG,x+.10,g*.8); put(sub(.5),x+.10,g*.5); put(whoosh(.25,200,2600,.8),x-.18,.26)
@@ -247,10 +248,16 @@ v=load(D+'/voice_fast.mp3'); V=np.zeros((N,2),np.float32); V[:min(N,len(v))]=v[:
 env=np.abs(V).max(1); k=int(.03*SR); env=np.convolve(env,np.ones(k)/k,'same'); q=np.minimum(1,env/.045); al=math.exp(-1/(.16*SR)); 
 b=np.maximum.reduceat(q,np.arange(0,N,441)); e=np.zeros(len(b)); c=0
 for i,x in enumerate(b): c=max(x,c*math.exp(-441/SR/.32)); e[i]=c
+e=np.roll(e,-7); e[-7:]=0   # приглушение начинается за 70 мс до слова
 duck=np.interp(np.arange(N),np.arange(len(b))*441,e)[:,None]
 def sband(x):   # речевая полоса 300–4000 Гц (под голосом глушится сильнее остального)
     X=np.fft.rfft(x,axis=0); f=np.fft.rfftfreq(len(x),1/SR); g=1/(1+(300/np.maximum(f,1))**6)/(1+(f/4000)**6); return np.fft.irfft(X*g[:,None],len(x),axis=0).astype(np.float32)
-fs=sband(fx); FX=((fx-fs)*(1-.60*duck)+fs*(1-.82*duck))*.80
+fs=sband(fx)
+import json; G=np.zeros(len(b))   # автоподстройка: где слово тонет в эффектах — речевая полоса эффектов ещё тише (до −9 дБ)
+_v=sband(V); _n=fs*(1-.82*duck)*.80+sband(bed)*(1-.30*duck); _r=lambda z,i,j: math.sqrt(float((z[i:j]**2).mean())+1e-12)
+for w,a0,b0 in json.load(open(D+'/words.json')): i,j=int(a0*SR),int(b0*SR); q=6-20*math.log10(_r(_v,i,j)/_r(_n,i,j)) if j>i+400 else 0; i1,j1=max(0,i//441-4),j//441+3; G[i1:j1]=np.maximum(G[i1:j1],min(9,max(0,q)))
+G=np.convolve(np.pad(G,7,'edge'),np.hanning(9)/np.hanning(9).sum(),'same')[7:-7]; dk=10**(-np.interp(np.arange(N),np.arange(len(G))*441,G)/20)[:,None]
+FX=((fx-fs)*(1-.60*duck)+fs*(1-.82*duck)*dk)*.80; bed=bed*(.35+.65*dk)
 mix=V*1.0+FX+bed*(1-.30*duck)
 e_=int(END*SR); mix[e_-int(.02*SR):]*=0
 import wave
