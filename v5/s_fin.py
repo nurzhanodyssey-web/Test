@@ -99,15 +99,15 @@ def thumbprint(c, x, y, s=1.0, down=0.0):
 def z3(c):
     a = c.w("agree", d=1.4)
     c.ground("white")
-    c.cam(960, 540, c.lin(1.0, 1.0) if c.t < a - 0.3 else c.lin(1.0, 1.25, a - 0.3, a + 0.4, "io"))
+    c.cam(960, 540, c.lin(1.0, 1.0) if c.t < a - 0.3 else c.lin(1.0, 1.10, a - 0.3, a + 0.4, "io"))
     q = c.t > a
-    phone(c, 960, 560, 1000, scroll=min(1700, 40 + 900 * c.t), checked=q)
+    phone(c, 1240, 560, 1000, scroll=min(1700, 40 + 900 * c.t), checked=q)
     if c.t > a - 0.45:
         k = c.k(a - 0.45, 0.4, "out")
-        put(c, "hand", 800 + 260 * (1 - k), 930 + 300 * (1 - k), 150)
+        put(c, "hand", 1136 + 260 * (1 - k), 985 + 300 * (1 - k), 150)
         c.sfx("click", a, -2)
-    c.text("THE BIGGEST LIE", 400, 420, 100, RED, "A", c.w("terms", d=2.2), shadow=0)
-    c.text("EVER TOLD", 400, 550, 130, RED, "A", c.w("conditions", d=2.6), shadow=0)
+    c.text("THE BIGGEST LIE", 580, 420, 120, RED, "A", c.w("terms", d=2.2), shadow=0)
+    c.text("EVER TOLD", 580, 580, 160, RED, "A", c.w("conditions", d=2.6), shadow=0)
 
 
 @shot("z4")

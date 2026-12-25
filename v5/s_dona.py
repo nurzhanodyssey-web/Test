@@ -23,7 +23,7 @@ def n1(c):
     else:
         c.ground("red")
         c.cam(960, 520, c.lin(1.0, 1.08, p))
-        h = POPE.draw(c, 960, 1290, 980, face="smile", eyes="lazy", a=(20, 10), b=(100, 160))
+        h = POPE.draw(c, 960, 1330, 900, face="smile", eyes="lazy", a=(20, 10), b=(100, 160))
         if c.t > d - 0.8:
             put(c, "scroll", h["b"][0] + 20, h["b"][1] - 40, 330, rot=c.wob(4, 0.9, step=3) + 6, t0=d - 0.8)
             c.sfx("choir", d - 0.6, -8)
@@ -94,7 +94,7 @@ def n5(c):
         d.line((50 * z, 450 * z, 590 * z, 450 * z), fill=(40, 40, 46), width=3 * z)
         d.text((60 * z, 500 * z), "tip:", font=font("T", 60 * z), fill=(40, 40, 46))
     c.sheet(sheet("bill", 640, 880, bill, (250, 248, 240), 0.012), 960, 560, 1.12, -3, t0=0.02, frm=(0, 900))
-    c.note("half of Europe", 985, 800, t - 0.15, 110, col=(30, 50, 150), rot=-6, cps=34)
+    c.note("half of Europe", 965, 800, t - 0.15, 84, col=(30, 50, 150), rot=-6, cps=34)
     c.sfx("scribble", t - 0.15, -4, dur=0.5)
 
 
@@ -103,7 +103,7 @@ def n6(c):
     w = c.w("waved", d=1.4)
     c.ground("parch")
     c.cam(960, 560, c.lin(1.0, 1.05))
-    h = POPE.draw(c, 430, 1200, 960, face="open" if c.t > w else "flat", eyes="open", look=(1, 0), b=(110 + c.wob(16, 2.4, step=2), 150 + c.wob(20, 2.4, step=2)) if c.t > w - 0.2 else (40, 60))
+    h = POPE.draw(c, 430, 1250, 880, face="open" if c.t > w else "flat", eyes="open", look=(1, 0), b=(110 + c.wob(16, 2.4, step=2), 150 + c.wob(20, 2.4, step=2)) if c.t > w - 0.2 else (40, 60))
     put(c, "scroll", h["b"][0] + 30, h["b"][1] - 60, 260, rot=c.wob(16, 2.4, step=2) + 10)
     for i, k in enumerate(KINGS):
         s = c.k(w + 0.1 + i * 0.1, 0.4, "io")
@@ -162,7 +162,7 @@ def n9(c):
     for i, (row, a, b) in enumerate(((0, 70, 780), (1, 70, 560), (3, 180, 520), (4, 70, 480))):
         y = 550 - 380 * 1.18 + (80 + row * 128 + 66) * 1.18
         c.strike(X0 + a * 1.18, X0 + b * 1.18, y - 30, w - 0.35 + i * 0.22, 0.16, RED, 11)
-    c.note("satraps? in Rome??", 1420, 250, w + 0.7, 78)
+    c.note("satraps?? in Rome??", 1330, 560, w + 0.7, 66)
     c.stamp("F", 1530, 800, q, 330, -12)
 
 
