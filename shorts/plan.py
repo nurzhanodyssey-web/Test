@@ -162,3 +162,7 @@ SHORTS = {
         ],
         sub={"nine months": "9 months"}),
 }
+
+from plan5 import S5  # noqa: E402
+
+SHORTS.update(S5)

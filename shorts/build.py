@@ -19,7 +19,7 @@ from kit import FPS, H, INK, R, RED, W, WHT, YEL, back, box, clamp, clockim, eas
 from plan import SHORTS
 
 OUT = f"{R}/renders_shorts"
-AUD = {1: "renders", 2: "renders2", 3: "renders3", 4: "renders4"}
+AUD = {1: "renders", 2: "renders2", 3: "renders3", 4: "renders4", 5: "renders5"}
 COL = {"w": WHT, "k": INK, "y": YEL, "y2": (255, 206, 84), "r": RED, "r2": (255, 74, 62), "g": (0, 156, 52), "g2": (84, 240, 124), "c": (110, 226, 255)}
 CAPY = 1310
 
@@ -51,7 +51,7 @@ class Short:
                 b = round((x.get("t1", x["t0"] + x.get("dur", 0))) * FPS)
                 c0, c1 = (int(z) for z in cut.split(":")) if cut else (0, b - a)
                 p = f"{OUT}/cards/{sidx}.mp4" if kind == "card" else f"{R}/renders/clips/{int(sidx):03d}.mp4" if s.v == 1 else next(
-                    z for z in (f"{R}/renders{s.v}/{e}/{sidx}.mp4" for e in "bpd") if os.path.exists(z))
+                    z for z in (f"{R}/renders{s.v}/{e}/{sidx}.mp4" for e in "bpdf") if os.path.exists(z)) if s.v != 5 else next((z for z in (f"{R}/renders5/{e}/{sidx}.mp4" for e in "bf") if os.path.exists(z)), "")
                 d = dict(kind=kind, path=p, n=c1 - c0 + opt.get("tail", 0), off=c0, a=a + c0, id=sidx)
             d.update(o=o, win=win, labs=labs, yc=opt.get("yc", 880), capy=opt.get("capy", CAPY), sg=opt.get("sg", 7))
             if prev != d["a"]:
@@ -460,7 +460,7 @@ if __name__ == "__main__":
         n = int(a[3]) if len(a) > 3 else 3
         qs = [(i + 0.55) / n for i in range(n)]
         with ProcessPoolExecutor(4) as ex:
-            L = [x for y in ex.map(sheet, [(a[2], j, qs) for j in range(len(SHORTS[a[2]]["shots"]))]) for x in y]
+            L = [x for y in ex.map(sheet, [(a[2], j, qs) for j, d in enumerate(Short(a[2]).shots) if d["kind"] == "photo" or d["path"]]) for x in y]
         while len(L) % 9:
             L.append(np.zeros_like(L[0]))
         cv2.imwrite(a[1], np.vstack([np.hstack(L[i:i + 9]) for i in range(0, len(L), 9)])[..., ::-1], [1, 88])
