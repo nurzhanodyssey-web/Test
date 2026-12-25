@@ -352,16 +352,14 @@ def l18(N):
     pts = [(0.16 * math.sin(t) ** 3, (0.13 * math.cos(t) - 0.05 * math.cos(2 * t) - 0.02 * math.cos(3 * t) - 0.01 * math.cos(4 * t))) for t in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
     extrude(pts[::-1], 0.09, (0, 0.045, 0), M("Hrt", (0.88, 0.05, 0.10), 0.25, coat=0.7), (90, 0, 0), h, 0.02)
     f0 = fr("touched")
-    anim(h, "location", lambda f: (0.42, 0.75, 1.55 + 0.03 * math.sin(f * 0.2)), 1, None)
+    anim(h, "location", lambda f: (0.42, 0.75, 1.50 + 0.03 * math.sin(f * 0.2)), 1, None)
     anim(h, "scale", lambda f: (max(0.001, (ease((f - f0) / 8, "back") if f > f0 else 0) * (1.1 + 0.12 * max(0, math.sin(f * 0.45)))),) * 3, 1, None)
     s = empty((0, 0, 0), "Pile")
-    for i in range(5):
-        for j in range(2):
-            bundle((-0.09 + 0.18 * j, 0, 0.0142 * i), 0, 1.05, s)
-    t5 = text("$5,000", (0, -0.05, 0.10), 0.15, M("GrnT5", (0.08, 0.62, 0.24), 0.5), parent=s, ext=0.012)
+    cash_block((0.32, 0.14, 0.056), (0, 0, 0), 0, s)
+    t5 = text("$5,000", (0, -0.04, 0.085), 0.15, M("GrnT5", (0.08, 0.62, 0.24), 0.5), parent=s, ext=0.012)
     pop(t5, fr("thousand") - 3, 8)
-    anim(s, "location", lambda f: (0.0, 0.18 - 0.42 * S2(f, f1, f1 + 14), 0.762), 1, None)
-    cam([(1, (0.5, -1.9, 1.45), (0.05, 0.6, 1.22)), (f1, (0.25, -1.7, 1.42), (0.05, 0.6, 1.18)), (N, (0.05, -1.5, 1.50), (0.0, 0.3, 0.98))], 28, "s")
+    anim(s, "location", lambda f: (0.0, 0.18 - 0.42 * S2(f, f1, f1 + 14), 0.76), 1, None)
+    cam([(1, (0.5, -1.9, 1.45), (0.05, 0.6, 1.22)), (f1, (0.25, -1.7, 1.42), (0.05, 0.6, 1.18)), (N, (0.08, -1.62, 1.46), (0.03, 0.3, 1.10))], 28, "s")
 
 
 @sc("l19")
