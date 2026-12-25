@@ -90,8 +90,8 @@ def k5(c):
     c.cam(960, 560, c.lin(1.0, 1.08))
     n = c.wob(9, 1.7, step=3) if c.t > 0.6 else 0
     for i, d in enumerate(SCI):
-        d.draw(c, 270 + i * 460, 1200, 900, face="smile", eyes="closed" if c.t > b else "lazy", tilt=n * (1 if i % 2 else -1), a=(24, -120))
-    c.text("naturally.", 960, 120, 110, WHT, "M", b)
+        d.draw(c, 270 + i * 460, 1310, 900, face="smile", eyes="closed" if c.t > b else "lazy", tilt=n * (1 if i % 2 else -1), a=(24, -120))
+    c.text("naturally.", 960, 128, 104, WHT, "M", b)
 
 
 @shot("k6")

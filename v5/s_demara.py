@@ -91,11 +91,11 @@ def d4(c):
 def d5(c):
     j = c.w("isn't", d=1.9)
     c.ground("paper")
-    c.cam(960, 480, c.lin(1.3, 1.42))
-    c.cut("demara", 780, 1130, 980, gray=True)
-    c.lab("Dr. Joseph Cyr", 1370, 330, (1010, 420), INK, -1, 72, "M", 7)
-    c.strike(1090, 1650, 336, j + 0.25, 0.2, RED, 16)
-    c.text("?", 1370, 570, 260, RED, "A", j + 0.5, shadow=0)
+    c.cam(960, 480, c.lin(1.24, 1.34))
+    c.cut("demara", 700, 1130, 980, gray=True)
+    c.lab("Dr. Joseph Cyr", 1300, 330, (935, 420), INK, -1, 72, "M", 7)
+    c.strike(1020, 1580, 336, j + 0.25, 0.2, RED, 16)
+    c.text("?", 1300, 570, 260, RED, "A", j + 0.5, shadow=0)
     c.old(0.6, 0.2)
 
 
@@ -124,9 +124,9 @@ def d7(c):
         c.text("SCHOOL", 420, 300, 120, WHT, "M", f, shadow=0)
         put(c, "bank", 420, 700, 640, arg="SCHOOL")
         q = (c.t - f)
-        SCHOOL.draw(c, 860 + 420 * q, 1010, 560, walk=3.2, face="grin", a=(60, 150), b=(60, 150))
-        c.bubble("Bye!", 1000 + 420 * q, 330, f + 0.35, 90, to=(880 + 420 * q, 560))
-        c.text("age 16", 1500, 200, 100, YEL, "M", c.w("sixteen", d=3.5), shadow=0)
+        SCHOOL.draw(c, 860 + 310 * q, 1010, 560, walk=2.4, face="grin", a=(60, 150), b=(60, 150))
+        c.bubble("Bye!", 1030 + 310 * q, 330, f + 0.35, 90, to=(905 + 310 * q, 575))
+        c.text("age 16", 930, 215, 100, YEL, "M", c.w("sixteen", d=3.5), shadow=0)
 
 
 @shot("d8")
@@ -277,8 +277,8 @@ def d17(c):
     put(c, "prison", 960, 560, 1300)
     Doll(coat="suit", coatc=(70, 74, 86), hat="fedora", hatc=(60, 60, 66), hairc=(60, 40, 28), fat=1.2, tie=(120, 30, 30)).draw(c, 1420, 1130, 780, face="side", eyes="lazy", b=(12, 6), a=(60, 60))
     put(c, "key", 1090, 860, 260, rot=c.wob(9, 1.8) + 80)
-    c.text("PRISON BOSS", 620, 190, 130, WHT, "A", p - 0.2)
-    c.note("he was good at it, too", 560, 985, p - 0.1, 66, col=YEL, cps=70)
+    c.text("PRISON BOSS", 700, 195, 130, WHT, "A", p - 0.2)
+    c.note("he was good at it, too", 690, 945, p - 0.1, 52, col=INK, cps=70)
 
 
 @shot("d18")

@@ -158,7 +158,7 @@ def p10(c):
     c.ground("red")
     c.cam(960, 540, c.lin(1.0, 1.10))
     c.print("ponzi", 560, 560, 640, -4, 0.0, ar=0.80, fx=0.48, fy=0.36, zoom=1.12, gray=True, slam=False)
-    c.slam("SO WHERE IS\nTHE MONEY\nFROM?", 1380, 540, 176, WHT, 0.12)
+    c.slam("SO WHERE IS\nTHE MONEY\nFROM?", 1345, 540, 168, WHT, 0.12)
 
 
 @shot("p11")

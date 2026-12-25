@@ -49,17 +49,17 @@ def l3(c):
     t20 = c.w("twenty", d=2.4)
     c.ground("parch")
     c.cam(960, 540, c.lin(1.0, 1.08))
-    put(c, "eiffel", 430, 1020, 470, ay=1.0)
-    c.marker([(800, 640), (1780, 640)], 0.05, 0.4, (90, 60, 40), 10)
-    for i, (y, x) in enumerate(((1889, 850), (1909, 1290), (1925, 1700))):
+    put(c, "eiffel", 400, 1020, 470, ay=1.0)
+    c.marker([(760, 640), (1710, 640)], 0.05, 0.4, (90, 60, 40), 10)
+    for i, (y, x) in enumerate(((1889, 810), (1909, 1230), (1925, 1620))):
         t0 = (0.25, t20, t20 + 0.75)[i]
         if c.t >= t0:
             c.line([(x, 610), (x, 670)], (90, 60, 40), 10)
         c.text(str(y), x, 540, 92, INK, "S", t0, shadow=0)
-    c.text("built", 850, 740, 58, INK, "SI", 0.45, shadow=0)
-    c.text("supposed\nto go", 1290, 770, 58, RED, "SI", t20 + 0.1, shadow=0)
-    c.text("still\nstanding", 1700, 770, 58, INK, "SI", t20 + 0.85, shadow=0)
-    c.circle(1290, 540, 150, 72, t20 + 0.15, 0.3)
+    c.text("built", 810, 740, 58, INK, "SI", 0.45, shadow=0)
+    c.text("supposed\nto go", 1230, 770, 58, RED, "SI", t20 + 0.1, shadow=0)
+    c.text("still\nstanding", 1620, 770, 58, INK, "SI", t20 + 0.85, shadow=0)
+    c.circle(1230, 540, 150, 72, t20 + 0.15, 0.3)
 
 
 @shot("l4")
