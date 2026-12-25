@@ -154,7 +154,10 @@ def audio():
     os.makedirs(AUD, exist_ok=True)
     vo_path = f"{AUD}/vo.wav"
     P = [x for k in (1, 2, 3) for x in ("-i", f"{R}/{PROJ}/vo_part{k}.mp3")]
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *P, "-filter_complex", f"[0][1][2]concat=n=3:v=0:a=1,highpass=f=65,apad=whole_dur={TOTAL}",
+    F = f"[0][1][2]concat=n=3:v=0:a=1,highpass=f=65,apad=whole_dur={TOTAL}"
+    if VID == "5":                                                           # vo.wav comes from v5/voice5.py, it stays untouched
+        P, F, vo_path = ["-i", vo_path], f"[0]highpass=f=65,apad=whole_dur={TOTAL}", f"{AUD}/vo_mix.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *P, "-filter_complex", F,
                     "-ar", "48000", "-ac", "2", "-t", str(TOTAL), vo_path], check=True)
     vo, _ = read_wav(vo_path)
     m, _ = read_wav(f"{AUD}/music.wav")
