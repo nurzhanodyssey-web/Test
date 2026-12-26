@@ -93,3 +93,13 @@ timur/*.mp3
 timur/*.mp4
 timur/*.wav
 timur/*.jpg
+anna/tex/
+anna/sfx/
+anna/frames/
+anna/parts/
+anna/log_*
+anna/*.mp3
+anna/*.mp4
+anna/*.wav
+anna/*.jpg
+anna/*.png
