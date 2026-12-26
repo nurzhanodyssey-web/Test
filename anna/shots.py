@@ -354,14 +354,14 @@ def s_pass_():   # императрица идёт мимо, ты вытянул
     morning(1.0); fast(); H=doorset(wk=.75); mound(1.62,-.42); p=GV(False,loc=(.92,-.62,0)); m=musket(); an=FANN(); C_=[LDY(),CRT(1)]; light('AREA',(-1.6,-3.6,2.2),80,'#ffe6c4',.9,(0.3,0,1.3)); BR=[Breath(an,.9,.62,col='#ffffff',e=1.0),Breath(C_[0],1.1,.5,col='#ffffff',e=1.0),Breath(C_[1],1.2,.5,col='#ffffff',e=1.0)]; steps_([(2.6-.42*i,-1.52-.16*(i%2)) for i in range(4)]); c=Cam(42)
     def u(t,k):
         guard(p,m,t,.92,-.62); x=-2.0+1.95*t; h=ss(t,.4,.7); p.live(t,(mix(-.7,.75,ss(t,.35,1.55)),0),.0,yaw=mix(-.45,.45,ss(t,.4,1.55)),k=.3,brow=.5+.3*h,blink=t<.3); p.face(smile=.9-1.5*ss(t,1.0,1.5)); 
-        for i,(q,dx,dy) in enumerate(((an,0,-1.45),(C_[0],-.95,-1.30),(C_[1],-1.65,-1.55))): b=.012*math.sin((t*1.7+.3*i)*2*pi); q.root.location=(x+dx,dy,b); q.root.rotation_euler=(0,.02*math.sin((t*1.7+.3*i)*pi),pi/2); (q.walk(t*1.7+.3*i,.2) if i==2 else 0); q.live(t,(0,.05),.35 if i==0 else .15,k=.35,dz=0); q.face(smile=-.6 if i==0 else .1); BR[i].u(t)
+        for i,(q,dx,dy) in enumerate(((an,0,-1.45),(C_[0],-.95,-1.30),(C_[1],-1.65,-1.55))): b=.012*math.sin((t*1.7+.3*i)*2*pi); q.root.location=(x+dx,dy,b); q.root.rotation_euler=(0,.02*math.sin((t*1.7+.3*i)*pi),pi/2); (q.walk(t*1.7+.3*i,.2) if i==2 else 0); q.live(t,(0,.05),.35 if i==0 else .15,k=.35,dz=0); q.face(smile=-.6 if i==0 else .1); BR[i].u(t,(1-ss(t,.72,.82)+ss(t,1.36,1.42)) if i==0 else 1-ss(t,1.30,1.40) if i==1 else 1)   # чужой пар не должен висеть у рта часового
         an.L=V((-.10,-.34,1.02)); an.R=V((.10,-.34,1.02)); an.solve(); q=glide(k); c.look((.10+.45*q,-4.35+.55*q,1.25+.10*q),(.42+.22*q,-.4,1.36),-.04+.04*q)
     return u
 @shot
 def s_nolook():
     morning(1.0); fast(); wallbg(.40,1.0); p=GV(False,loc=(.0,.0,0)); an=FANN(); light('AREA',(-1.8,-2.8,2.0),60,'#ffe6c4',.8,(0,0,1.4)); light('AREA',(1.8,-1.6,2.2),22,'#8fb8ff',.7,(0,0,1.4)); BR=Breath(an,.8,.66,col='#ffffff',e=1.0); c=Cam(36)
     def u(t,k):
-        x=-.80+1.36*t+.10*ss(t,.85,1.2); an.root.location=(x,-.72,.0+.010*math.sin(t*2*pi*1.8)); an.root.rotation_euler=(0,0,pi/2-.12); s_=ss(t,.40,.52)*(1-ss(t,.72,.95)); an.live(t,(.0,.05),.42,yaw=0,k=.2,side=.0,dz=-.012*s_+.006*s_*math.sin(t*2*pi*12),twist=.03*s_*math.sin(t*2*pi*12),blink=False); an.face(smile=-.9); an.L=V((-.06,-.27,1.16)); an.R=V((.06,-.27,1.16)); an.solve(); BR.u(t+.35); p.live(t,(cl(x*1.4,-.7,.7),-.05),.0,yaw=cl(x*.8,-.4,.5),k=.25,brow=.75,blink=False); p.face(smile=.3-1.3*ss(t,.4,.9),open=.12*ss(t,.5,.8)); q=glide(k); c.look((-.30+.35*q,-2.60+.25*q,1.50),(.04,0,1.47),-.03+.03*q)
+        x=-.80+1.36*t+.10*ss(t,.85,1.2); an.root.location=(x,-.72,.0+.010*math.sin(t*2*pi*1.8)); an.root.rotation_euler=(0,0,pi/2-.12); s_=ss(t,.40,.52)*(1-ss(t,.72,.95)); an.live(t,(.0,.05),.42,yaw=0,k=.2,side=.0,dz=-.012*s_+.006*s_*math.sin(t*2*pi*12),twist=.03*s_*math.sin(t*2*pi*12),blink=False); an.face(smile=-.9); an.L=V((-.06,-.27,1.16)); an.R=V((.06,-.27,1.16)); an.solve(); BR.u(t+.35,ss(t,.40,.46)); p.live(t,(cl(x*1.4,-.7,.7),-.05),.0,yaw=cl(x*.8,-.4,.5),k=.25,brow=.75,blink=False); p.face(smile=.3-1.3*ss(t,.4,.9),open=.12*ss(t,.5,.8)); q=glide(k); c.look((-.30+.35*q,-2.60+.25*q,1.50),(.04,0,1.47),-.03+.03*q)
     return u
 # ================================================================ НОЧИ, ВЕСНА
 @shot
