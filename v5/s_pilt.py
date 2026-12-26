@@ -141,10 +141,10 @@ def k9(c):
     f = c.w("few", d=1.2)
     c.ground("black")
     c.cam(960, 540, c.lin(1.0, 1.08))
-    c.cut("pilt_skull", 560, 1000, 800, gray=False)
+    c.cut("pilt_skull", 500, 980, 740, gray=False)
     y = c.lin(500000, 600, f - 0.6, f + 0.4, "out5")
-    c.text(f"{y:,.0f}", 1360, 440, 260, YEL if c.t > f + 0.3 else WHT, "A", 0.02, shadow=0.5)
-    c.text("years old", 1360, 640, 90, WHT, "M", 0.1)
+    c.text(f"{y:,.0f}", 1400, 440, 236, YEL if c.t > f + 0.3 else WHT, "A", 0.02, shadow=0.5)
+    c.text("years old", 1400, 625, 90, WHT, "M", 0.1)
     c.sfx("spin", f - 0.6, -7)
 
 
