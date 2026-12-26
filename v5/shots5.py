@@ -76,7 +76,7 @@ def main():
         s["t0"], s["t1"], s["dur"] = s["f0"] / FPS, s["f1"] / FPS, s["n"] / FPS
         j = out[a + 1]["i"] if a + 1 < len(out) else len(W)
         s["vo"] = " ".join(w["word"] for w in W[s["i"]:j])
-        s["words"] = [(w["word"], round(w["start"] - s["t0"], 3), round(w["end"] - s["t0"], 3)) for w in W[s["i"]:j]]
+        s["words"] = [(w["word"], round(w["start"] - s["t0"], 3), round(w["end"] - s["t0"], 3)) for w in W[s["i"]:j] if not w.get("mute")]
     json.dump(out, open(f"{R}/project5/timeline.json", "w"), indent=1, ensure_ascii=False)
     d = [s["dur"] for s in out]
     print(len(out), "shots", f"{total / 60:.2f} min, average {sum(d) / len(d):.2f} s, longest {max(d):.1f} s, shortest {min(d):.2f} s,", sum(s["kind"] == "B" for s in out), "in 3D,", round(sum(s["dur"] for s in out if s["kind"] == "B")), "s")

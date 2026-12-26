@@ -8583,13 +8583,15 @@
 "word": "In",
 "start": 469.634,
 "end": 469.783,
-"i": 1430
+"i": 1430,
+"mute": true
 },
 {
 "word": "London,",
 "start": 469.783,
 "end": 470.332,
-"i": 1431
+"i": 1431,
+"mute": true
 },
 {
 "word": "Churchill",

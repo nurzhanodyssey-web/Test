@@ -164,7 +164,25 @@ MAN = {
     # ------------------------------------------------ extra sounds in some flat inserts
     "h3": "0 vscratch -5", "h8": "0 cinematic-drum-big -6", "d1": "0 cinematic-drum-big -7; 6 thunder -14 dur=1.6", "t7": "0 mechanical-shutter-light -5", "t8": "0 mechanical-shutter-light -5",
     "p12": "0 mechanical-shutter-heavy -3", "k3": "0 cinematic-drum-big -5", "s13": "@forty cinematic-slam-big -4", "z7": "0 cinematic-drum-massive -4; @notice crickets -5 dur=.9", "m20": "0 bass-rumble-long -9 dur=3; @big impact-deep-hard -3",
-    "c1": "0 bass-rumble-long -11 dur=5", "c13": "0 beep -13 p=1.2 dur=.2; 6 beep -13 p=1.2 dur=.2; 11 beep -13 p=1.2 dur=.2", "k11": "0 whoosh-medium-soft -6",
+    "c1": "0 bass-rumble-long -11 dur=5", 
+    # ------------------------------------------------ story shots that were flat before
+    "n2": "0 choir -12 dur=3.3; 6 foley-paper-slide -4; @constantine foley-fabric-slide -7; @constantine shimmer-medium-soft -9",
+    "n9": "0 fire -13 dur=3.4; @wrong-2 writing-marker-tick -1; @wrong+3 writing-marker-tick -2 p=1.05; @wrong+8 writing-marker-tick -2 p=.95; @wrong+13 writing-marker-tick -2 p=1.1; @words+4 writing-marker-draw -3 dur=.4; @words+10 pop-small-in -5; @wrong:1 bass-808-short -8",
+    "n11": "0 choir -14 dur=4; 0 whoosh-slow-soft -9; @four-4 clunk -7 pan=-.2; @hundred-4 clunk -7 p=1.06; @years-4 clunk -7 p=1.12; @after-4 clunk -6 p=1.18; 62 writing-pen-write -3 dur=1.4",
+    "k4": "0 birds -6 dur=3; @english-4 whoosh-medium-soft -4; @english-3 pop-medium-in -4; @english+5 foley-fabric-slide -5; @english foley-glass-touch -7 p=1.3; @english+3 tone-ding-high -9",
+    "k6": "0 whoosh-medium-medium -6;" + ";".join(f"@hundreds+{2 + round(2.6 * q)} foley-paper-touch -4 p={1 + .03 * (q % 5):.2f} pan={(-1) ** q * .06 * (q % 6):.2f} seed={q}" for q in range(15)) + "; @hundreds+4 foley-paper-slide -4; @hundreds+20 foley-paper-slide -5 p=1.1",
+    "k11": "0 hum -13 dur=5.4; 0 mechanical-switch-heavy -5; @scientists+8 swish-soft -5; @scientists+22 swish-soft -5 pan=.3; @dawson-16 swish-soft -5 pan=-.2; @dawson-4 mechanical-switch-heavy -2; @dawson-3 impact-heavy-soft -3; @dawson bass-808-short -6; @himself-2 impact-medium-firm -3",
+    "c13": "0 beep -11 p=1.2 dur=.2; 5 beep -11 p=1.2 dur=.2; 10 beep -11 p=1.2 dur=.35; 17 beep -12 p=1.2 dur=.2; @gets foley-paper-slide -3; @mincemeat-10 whoosh-medium-soft -6; @mincemeat-2 keyboard-typing-steady-short -8 dur=.8; @rod-2 keyboard-typing-steady-short -8 dur=.8; @rod props-splash -4; @rod+22 bubbles_ -10",
+    "c6": "@love+6 foley-paper-touch -1; @love+9 shimmer-short-soft -7; @love+14 pop-small-bubble -7; @love+19 pop-small-bubble -8 p=1.1; @theatre+2 foley-paper-touch -1 p=1.2; @theatre+8 foley-paper-touch -1 p=1.3",
+    "s7": "0 birds -9 dur=2.5; 0 time-clock -12 dur=4.4; @spaghetti foley-metal-touch -9; @exotic pop-small-bubble -7; @can+2 impact-medium-firm -2; @can+2 clunk -4 p=1.3",
+    "t6": "0 wind -11 dur=3.6; 0 mechanical-ratchet-heavy -10 p=1.2; @toured-4 move-spin -5; @toured+6 clunk -10 p=1.2; @toured+13 clunk -10 p=1.3; @toured+21 clunk -10 p=1.2; @toured+28 clunk -10 p=1.3; @eighty-6 pop-large-in -4",
+    "p4": "0 whoosh-medium-soft -6; @europe-4 pop-medium-in -4;" + ";".join(f"@europe+{2 * q + 3} foley-paper-touch -6 seed={q}" for q in range(0, 9, 2)) + ";" + ";".join(f"@swap{3 * q - 2:+d} swish-soft -5 p={1 + .03 * q:.2f} pan={.3 - .08 * q:.2f}" for q in range(9)) + "; @america-6 pop-medium-in -4; @america money-coin-drop -4",
+    "p13": "0 murmur -4 dur=1.6; 0 whoop -9; @ponzi+1 impact-heavy-hard +0; @ponzi+1 cinematic-slam-big -5; @scheme+3 impact-heavy-hard -1; @scheme+3 rubble -14 dur=.5; 12 money-notes -5",
+    "m10": "0 whoosh-medium-soft -7; @guidebook-3 swish-soft -5; @guidebook+2 impact-heavy-hard -1; @guidebook+2 foley-wood-touch -1; @three-2 doorcreak -14 p=1.6 dur=.5; @three+6 foley-paper-slide -2; @three+14 foley-paper-slide -3 p=1.1; @three+22 foley-paper-slide -3 p=1.2; @three+8 pop-medium-in -5",
+    "m21": "0 whoosh-medium-soft -5; 0 murmur -8 dur=3.4; 0 cart -13 dur=3.4; @moved pop-medium-in -5; @moved+3 foley-fabric-slide -5; @tried money-coin-drop -4; @tried+9 whoop -10",
+    "z6": "0 mechanical-ratchet-light -10 dur=.8; 0 foley-wood-slide -8; @first pop-medium-in -4; @first+3 tone-ding-high -7",
+    "d16": "@monk choir -9 dur=1.6; @monk perc_bell -14 p=.7; @college-8 whoosh-slow-medium -4; @college-8 groan -12 p=.8 dur=.7; @college+5 pop-medium-in -5; @college+10 writing-chalk-write -5 dur=.5",
+    "o13": "0 birds -5 dur=3.6; 0 wind -12 dur=3.6; 8 foley-glass-touch -8 p=1.3; @idea pop-medium-in -4; @idea+2 vscratch -13",
 }
 MAN["k2"] = MAN["k2"].replace("; @ape+5 bone -20", "")
 MAN["c3"] = MAN["c3"].replace("; @invent+45 foley-metal -30", "")

@@ -82,6 +82,27 @@ def cutlist(x, W, paras, hook_end):
     return out
 
 
+MUTE = [("In", "London,", "Churchill")]                                      # words taken out of the recording (he was in Washington that week), and the word after them
+
+
+def mute():
+    """silence the words of MUTE in vo.wav (the timing stays), mark them in words.json"""
+    words = json.load(open(f"{P5}/words.json"))
+    y = load(f"{OUT}/vo.wav").copy()
+    for *cut, nxt in MUTE:
+        i = next(i for i in range(len(words)) if [w["word"] for w in words[i:i + len(cut) + 1]] == [*cut, nxt])
+        for w in words[i:i + len(cut)]:
+            w["mute"] = True
+        h = int(0.02 * SR)
+        a, b = int(((words[i - 1]["end"] + words[i]["start"]) / 2 + 0.03) * SR), int((words[i + len(cut)]["start"] - 0.06) * SR)
+        y[a - h:a] *= np.linspace(1, 0, h)
+        y[a:b] = 0
+        y[b:b + h] *= np.linspace(0, 1, h)
+        print("muted", " ".join(cut), f"{a / SR:.2f}-{b / SR:.2f} s")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "pcm_s24le", f"{OUT}/vo.wav"], input=y.tobytes(), check=True)
+    json.dump(words, open(f"{P5}/words.json", "w"), indent=0, ensure_ascii=False)
+
+
 def main():
     AL = json.load(open(f"{P5}/align.json"))
     X = [load(f"{P5}/vo_part{i}.mp3") for i in (1, 2, 3, 4)]
@@ -135,4 +156,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] != ["mute"]:
+        main()
+    mute()

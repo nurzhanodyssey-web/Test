@@ -64,7 +64,7 @@ class Short:
         s.words = []
         for a, b, f in s.runs:
             for w in words:
-                if a / FPS - 0.06 <= w["start"] < b / FPS - 0.05:
+                if a / FPS - 0.06 <= w["start"] < b / FPS - 0.05 and not w.get("mute"):
                     s.words.append([w["word"], w["start"] - a / FPS + f / FPS, min(w["end"], b / FPS) - a / FPS + f / FPS])
         for d in s.shots:
             d["w"] = [(norm(w), t - d["o"] / FPS) for w, t, _ in s.words if d["o"] / FPS - 0.06 <= t < (d["o"] + d["n"]) / FPS - 0.05]

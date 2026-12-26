@@ -1,6 +1,7 @@
 """The spaghetti harvest, 1957: a living room, a farm in Switzerland, the telephones, the tin."""
 from k5 import *
 from k5 import _mat
+import os as _os
 
 PASTA = (0.97, 0.86, 0.56)
 
@@ -127,6 +128,31 @@ def basket(loc, s=1.0, full=True, parent=None):
     return e
 
 
+TVSEQ = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))), "renders5", "tv", "%04d.png")
+
+
+@sc("s1h")
+def s1h(N):
+    """what the family sees: a very serious man at a desk, a globe, a curtain (made grey afterwards)"""
+    inside(N, 0.30)
+    c = M("TvCur", (0.42, 0.42, 0.44), 0.9)
+    box((6, 0.1, 4), (0, 1.75, 2), c, 0)
+    for k in range(34):
+        cyl(0.075, 4, (-2.5 + 0.15 * k, 1.62, 2), c, n=16)
+    desk((0, 0.05, 0), 0, 2.4, 0.9, 0.80, M("TvDk", (0.16, 0.15, 0.15), 0.4))
+    P = suit("Host", (0.10, 0.10, 0.11), dict(nose=0.7, jaw=1.0, cheeks=0.5, chin=0.5, brow=0.9, smile=-0.6), texd="suit_black", hair=(0.10, 0.08, 0.07), glasses=True)
+    act(P, N, (0, 0.86), 0, "table", [(1, "table"), (int(N * 0.42), "pointup"), (int(N * 0.72), "table")], look=lambda f: ((0.10 * math.sin(f * 0.10), -4, 1.52 + 0.10 * math.sin(f * 0.45) * math.sin(f * 0.11)), 0.95), start=4)
+    for k in range(4):
+        box((0.30, 0.42, 0.008), (-0.02 + 0.01 * k, 0.02, 0.806 + 0.009 * k), M("PgW", (0.94, 0.91, 0.83), 0.9), 0.001, (0, 0, 3 * k - 4))
+    earth((0.62, 0.10, 1.03), 0.17, (0, 23, -30))
+    cyl(0.09, 0.05, (0.62, 0.10, 0.825), M("TvDk", (0.16, 0.15, 0.15), 0.4), n=30)
+    tube([(-0.62, -0.02, 0.80), (-0.60, -0.02, 0.98), (-0.54, 0.02, 1.08)], 0.012, ST(), None, 8)
+    lathe([(0, 0), (0.035, 0.01), (0.038, 0.12), (0.02, 0.15), (0, 0.155)], (-0.53, 0.03, 1.07), ST(0.4), (0, 25, 0), None, 24)
+    light("AREA", (-1.8, -2.4, 2.8), 130, 1.0, (1, 1, 1), (0, 0.8, 1.3))
+    light("SPOT", (1.8, 0.2, 3.4), 220, 0.3, (1, 1, 1), (0, 0.9, 1.4), 40, 0.6)
+    cam([(1, (0.03, -2.05, 1.44), (0.03, 0.8, 1.36)), (N, (0.03, -1.85, 1.44), (0.03, 0.8, 1.37))], 44, "s")
+
+
 @sc("s1")
 def s1(N):
     """1957: the family in front of the set, the respected host on the screen"""
@@ -143,7 +169,11 @@ def s1(N):
             tube([(sx * 0.5, sy * 0.2, 0.44), (sx * 0.6, sy * 0.26, 0)], 0.028, wd, tv, 10, rs=[0.035, 0.018])
     box((0.98, 0.04, 0.72), (-0.10, -0.31, 0.95), M("TvF", (0.86, 0.82, 0.70), 0.5), 0.06, parent=tv, seg=5)
     q = empty((-0.10, -0.335, 0.95), "Scr", tv)
-    card(0.86, 0.60, tex("tv_host.png", 0.2), (0, -0.012, 0), (90, 0, 0), q)
+    m = img_mat("TvSeq", TVSEQ % 1, 0.2, 0.15, 0.9)                          # the host is a 3D scene of its own ("s1h", tools: v5/tvhost5.sh)
+    t = next(n for n in m.node_tree.nodes if n.type == "TEX_IMAGE")
+    t.image.source = "SEQUENCE"
+    t.image_user.frame_duration, t.image_user.frame_start, t.image_user.use_auto_refresh = N, 1, True
+    card(0.86, 0.60, m, (0, -0.012, 0), (90, 0, 0), q)
     for z in (0.72, 0.60):
         cyl(0.035, 0.05, (0.52, -0.32, z + 0.40), G(), (90, 0, 0), tv, 20)
     for sx in (-1, 1):
