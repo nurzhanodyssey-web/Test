@@ -344,9 +344,9 @@ def s11(N):
     n = 9
     s_ = "TOMATO SAUCE"
     for i, ch in enumerate(s_):
-        a = math.radians(-90 + (i - (len(s_) - 1) / 2) * 11.5)
+        a = math.radians(-90 + (i - (len(s_) - 1) / 2) * 8.4)
         if ch != " ":
-            text(ch, (0.1545 * math.cos(a), 0.1545 * math.sin(a), 0.165), 0.050, M("TinR", (0.80, 0.08, 0.07), 0.4, coat=0.4), (90, 0, math.degrees(a) + 90), parent=t, ext=0.0008)
+            text(ch, (0.1545 * math.cos(a), 0.1545 * math.sin(a), 0.172), 0.038, M("TinR", (0.80, 0.08, 0.07), 0.4, coat=0.4), (90, 0, math.degrees(a) + 90), parent=t, ext=0.0008)
     card_ = lathe([(0.0, 0.318), (0.144, 0.318)], (0, 0, 0), M("Sce", (0.76, 0.10, 0.04), 0.15, coat=0.9), (0, 0, 0), t, 48, cap=False)
     ps = M("Pasta", PASTA, 0.45, coat=0.25)
     g = M("Lf11", (0.26, 0.56, 0.18), 0.6)
@@ -365,7 +365,7 @@ def s11(N):
     k_ = lambda f: S2(f, f1 - 14, f1 + 6)  # noqa: E731
     anim(b, "location", lambda f: (0.40 * (1 - k_(f)), 0, 1.02 + 0.16 * (1 - k_(f)) + 0.42 * math.sin(math.pi * k_(f)) * (1 - 0.4 * k_(f)) + 0.02 * math.sin(f * 0.15) * (1 - k_(f))), 1, None)
     anim(b, "rotation_euler", lambda f: (0, 0.35 * (1 - k_(f)) + 0.16 * S2(f, f2, f2 + 16), 0.4 * (1 - k_(f))), 1, None)
-    cam([(1, (0.45, -1.75, 1.35), (0.16, 0, 1.12)), (f1, (0.25, -1.65, 1.34), (0.03, 0, 1.18)), (N, (-0.05, -1.25, 1.22), (0, 0, 1.12))], 32, "s", dof=6)
+    cam([(1, (0.45, -1.75, 1.35), (0.16, 0, 1.12)), (f1, (0.25, -1.85, 1.30), (0.03, 0, 1.04)), (N, (-0.05, -1.88, 1.16), (0, 0, 0.93))], 32, "s", dof=6)
 
 
 SCENES = SC
