@@ -103,3 +103,13 @@ anna/*.mp4
 anna/*.wav
 anna/*.jpg
 anna/*.png
+mbappe/tex/
+mbappe/sfx/
+mbappe/frames/
+mbappe/parts/
+mbappe/log_*
+mbappe/*.mp3
+mbappe/*.mp4
+mbappe/*.wav
+mbappe/*.jpg
+mbappe/*.png
