@@ -554,6 +554,8 @@ def s_roul():
         if k=='MB': win=GEN(hands=('relax','point')); win.root.parent=g; win.root.location=(0,0,.17); win.root.scale=(.86,)*3; W=whistle(win)
         else: o=ginst(C[k],(0,0,.17),(0,0,0),1.02); o.parent=g
     LT=[light('AREA',(-1.6,-3.4,3.4),190,'#ffe8cc',1.2,(0,0,1.3)),light('AREA',(1.8,-3.2,2.0),70,'#ff6a4a',1.0,(0,0,1.3)),light('AREA',(0,-.2,4.4),90,'#ffd9b0',2.0,(0,0,1))]; E=[l.data.energy for l in LT]; RL=light('AREA',(0,-2.6,3.0),0,'#ff120a',1.4,(0,0,1.2)); KL=light('AREA',(-.8,-1.7,2.2),0,'#fff0d8',.5,(0,0,1.6))
+    GW=[o for o in win.root.parent.children if o.type=='MESH' and GL.name in [m.name for m in o.data.materials if m]]
+    for l in LT+[KL]: nolight(l,GW[0])   # иначе стекло победителя светлеет и лицо выходит бледным
     T1=3.45; x0=-1.6*SPc; x1=-(WINi*SPc)
     def pos(t): u=cl(t/T1); return x0+(x1-x0)*(1-(1-u)**2.6)
     for f in range(-2,420): row.location.x=pos(f/60); row.keyframe_insert('location',index=0,frame=f)
@@ -566,8 +568,9 @@ def s_roul():
         if t>=3.52:
             for i,(a,b) in enumerate(fk):
                 if t>=a: w=b if i<5 or i>=len(fk)-1 else mix(b,fk[i+1][1],cl((t-a)/(fk[i+1][0]-a)))
-        for l,e in zip(LT,E): l.data.energy=e*w
-        RL.data.energy=(1-min(1,w))*70 if t<4.17 else 0; KL.data.energy=62*ss(t,4.2,4.7); wht.node_tree.nodes['EM'].inputs[1].default_value=7*w+.05; red.node_tree.nodes['EM'].inputs[1].default_value=9*(1+.8*(w<.3))
+        dm=ss(t,4.17,4.55)
+        for l,e,q in zip(LT,E,(.50,.80,.50)): l.data.energy=e*w*(1-(1-q)*dm)
+        RL.data.energy=(1-min(1,w))*70 if t<4.17 else 0; KL.data.energy=16*ss(t,4.2,4.7); wht.node_tree.nodes['EM'].inputs[1].default_value=7*w+.05; red.node_tree.nodes['EM'].inputs[1].default_value=9*(1+.8*(w<.3))
         # «Килиан Мбаппе» — медленный взгляд; «Диктатор» — удар кулаком в ладонь и палец на себя: пасуй только мне
         y=ss(t,4.35,4.95); z=ss(t,5.55,5.86); e_=math.exp(-max(0,t-5.90)*9)*(t>=5.90); f_=ss(t,6.55,6.95); pk=.05*math.sin(cl((t-7.0)/.24)*pi)+.05*math.sin(cl((t-7.34)/.24)*pi)
         win.L=mix(V((-.25,-.10,.76)),V((-.30,-.06,.84)),z); win.R=mix(mix(V((.25,-.10,.76)),V((.17,-.46,1.42)),z),V((.205+pk*.4,-.36-pk*.5,1.34)),f_); win.eh=[V((-1,.4,-.4)),V((1,.0,-.5))]
