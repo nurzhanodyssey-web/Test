@@ -106,6 +106,9 @@ def watch():
     while True:
         todo = [s for s in TL if sig_of(s) and not fresh(s) and time.time() - os.path.getmtime(src_of(s)) > 4]
         if not todo:
+            if all(sig_of(s) and fresh(s) for s in TL):
+                print("all clips are ready", flush=True)
+                return
             if os.path.exists(f"{OUT}/STOPW"):
                 print("stopped", flush=True)
                 return
