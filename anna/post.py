@@ -18,7 +18,7 @@ def bk(x,a,b,k=2.0): x=cl((x-a)/(b-a))-1; return 1+(k+1)*x**3+k*x*x
 RED=set('правителей сбежал уснёт проснётся стреляет кудахчет клетке огнём запирают правило замёрзнут расстреляют умираем рука тепло секунду никто часового твоё лицо кто-то'.split()); REDT={(53.9,55.0),(88.2,88.8),(79.0,79.4),(57.5,58.0)}
 isred=lambda w: norm(w[0]) in RED or any(a<=w[1]<b for a,b in REDT)
 CAP=[]; PREP={'в','с','на','из','к','и','у','не','за','от','о','ни','со'}
-CAPY=dict(ice1=1640,gun=1640,bored=1600,bride=1640,figure=1640,autumn=1600,nights=1640,sentry=1640,drift=1560,found=1560,pearl=1640,hand=1600,cold2=1640,eyes=1600,warm=1600,flash=1600,face=1600,ghost=1640,nosleep=1600,shout=1640,alive=1600,cold1=1640,you=1600,bird=1600)
+CAPY=dict(cluck=1715,shootd=800,ice1=1640,gun=1640,bored=1600,bride=1640,figure=1640,autumn=1600,nights=1640,sentry=1640,drift=1560,found=1560,pearl=1640,hand=1600,cold2=1640,eyes=1600,warm=1600,flash=1600,face=1600,ghost=1640,nosleep=1600,shout=1640,alive=1600,cold1=1640,you=1600,bird=1600)
 def norm(w): return w.lower().strip('.,!?:—…')
 i=0
 while i<len(WD):
