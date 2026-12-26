@@ -36,7 +36,6 @@ CAPS = {
     "o13": [("0.15", "Sir John Herschel, Cape Town", 1, None)],
     "n2": [("Constantine-0.05", "Emperor Constantine, 4th century", 0, None)],
     "k11": [("Dawson-0.05", "Charles Dawson, lawyer", 0, None)],
-    "m21": [("Paris-0.4", "Paris, 1825", 1, None)],
     "c13": [("Churchill", "Winston Churchill, prime minister", 0, None)],
     "s1": [("0.1", "Panorama, BBC", 0, None)],
     "s2": [("Switzerland-0.3", "Ticino, Switzerland", 1, None)],
