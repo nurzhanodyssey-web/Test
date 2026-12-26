@@ -11,6 +11,7 @@ import j_mincemeat as MC
 import z_finale as ZF
 from g_spaghetti import PASTA
 import b_demara as DM
+import a_lustig as AL
 
 INK = lambda: M("InkD", (0.12, 0.10, 0.09), 0.8)  # noqa: E731
 RED = lambda: M("RdM", (0.84, 0.05, 0.06), 0.45, coat=0.3)  # noqa: E731
@@ -794,3 +795,162 @@ def o13(N):
 
 
 SCENES = SC
+
+
+# ------------------------------------------------------------------ Lustig's auction, the bribe, Capone's money; the papers climb to the top
+def envel(s=1.0, name="Env"):
+    """cream envelope with a wax seal, banknotes look out; front towards -y"""
+    e = empty((0, 0, 0), name)
+    q = empty((0, 0, 0), name + "q", e)
+    q.scale = (s,) * 3
+    box((0.27, 0.014, 0.165), (0, 0, 0), M("EnvC", (0.94, 0.89, 0.76), 0.85), 0.004, parent=q)
+    mesh("Flap", [(-0.133, -0.0085, 0.080), (0.133, -0.0085, 0.080), (0.0, -0.0105, -0.012)], [(0, 1, 2)], M("EnvD", (0.80, 0.73, 0.58), 0.85), parent=q, smooth=False, solid=0.0015)
+    cyl(0.021, 0.008, (0, -0.013, -0.006), M("Wax", (0.66, 0.05, 0.06), 0.35, coat=0.5), (90, 0, 0), q, 24, bevel=0.003)
+    for k, x in enumerate((-0.05, 0.0, 0.05)):
+        box((0.15, 0.002, 0.07), (x, 0.003 * (k - 1), 0.088 + 0.008 * (k % 2)), M(f"Nt{k}", ((0.36, 0.56, 0.38), (0.46, 0.64, 0.45), (0.40, 0.60, 0.42))[k], 0.85), 0, (0, 7 * (k - 1), 0), q)
+    return e
+
+
+@sc("l9")
+def l9(N):
+    """the tower as a model on the table, 7,000 tons; the dealers' hands go up one after the other"""
+    AL.salon(N)
+    table5((0, -0.35, 0), 0.92, 0.74)
+    eiffel((0, -0.20, 0.745), 1.08)
+    t = text("7,000 TONS", (0, -0.90, 0.752), 0.25, M("GldT", (0.95, 0.66, 0.16), 0.28, 0.9), ext=0.03)
+    pop(t, 2, 9)
+    s0, s1 = fr("sold"), fr("bidder")
+    D = dealers_(4)
+    T = [s0 - 2, s0 + 7, s0 + 13, s0 + 19]
+    for k, (p, x, o) in enumerate(zip(D, (-1.42, -0.62, 0.66, 1.46), (1, 0, 3, 2))):
+        up = ((0.30 + 0.03 * k, 0.14, 1.90 + 0.03 * k), 1.0, (0.05 * (k - 1), 0.05, 1.0), (0, 1.0, 0))
+        sd = {"R": "down", "L": "down"}
+        sd["R" if k % 2 else "L"] = [(1, "down"), (T[o] + 6, up), (T[o] + 14, ((0.33, 0.20, 1.86), 1.0, (0.1, 0.1, 1.0), (0, 1.0, 0)))]
+        act(p, N, (x, 0.92 + 0.10 * (k % 3 > 0)), -x * 9, sd["R"], sd["L"], look=lambda f, x=x, k=k: (lerp((0, -0.3, 1.25), (0.3 * x, -5, 1.55), S2(f, T[o] - 2, T[o] + 8) * 0.7), 0.9), start=2 + 3 * k)
+    P = lustig()
+    act(P, N, (-2.12, 0.10), 38, "waist", [(1, "present"), (s0, "present"), (s1 - 6, "up" if False else "point")], look=lambda f: (lerp((0, -0.2, 1.2), (0.8, 0.9, 1.6), S2(f, s0, s0 + 10)), 0.9), start=5)
+    light("SPOT", (0.6, -2.8, 3.0), 240, 0.4, (1.0, 0.88, 0.66), (0, -0.4, 1.0), 40, 0.7)
+    cam([(1, (0.62, -2.30, 1.02), (0.22, -0.4, 1.08)), (s0 - 10, (0.42, -2.55, 1.16), (0.12, -0.2, 1.14)), (s0 + 8, (0.0, -3.95, 1.62), (-0.30, 0.3, 1.26)), (N, (0.0, -3.80, 1.60), (-0.28, 0.4, 1.28))], 30, "s")
+
+
+def dealers_(n):
+    return AL.dealers(n)
+
+
+@sc("l12")
+def l12(N):
+    """the envelope: he refuses, then he takes it"""
+    AL.salon(N)
+    b, tk, f3 = fr("bribe") - 4, fr("sure") - 6, fr("win") - 4
+    A = AL.dealers(5, 0)[0]
+    P = lustig()
+    pa, pb = (-0.56, 0.30), (0.56, 0.30)
+    no = ((0.16, 0.40, 1.30), 1.0, (0.0, 0.15, 1.0), (0.1, 1.0, 0.1))
+    sa = [(1, "down"), (b - 8, "chest"), (b + 3, "give"), (tk + 14, "down")]
+    sb = [(1, "waist"), (b + 10, no), (tk - 9, no), (tk, "give"), (tk + 16, "chest")]
+    act(A, N, pa, 66, sa, "down", look=lambda f: (lerp((0.5, 0.2, 1.62), (0.05, 0.1, 1.2), pulse_(f, b - 6, b + 8)), 0.95), start=3)
+    act(P, N, pb, -66, [(1, "waist"), (b + 10, "chest"), (tk, "waist")], sb, look=lambda f: (lerp(lerp((-0.5, 0.2, 1.60), (0.0, 0.1, 1.16), S2(f, b, b + 8)), (0.25, -5, 1.62), S2(f, f3 - 8, f3 + 2)), 0.95), start=6)
+    e1, e2 = envel(1.0, "E1"), envel(1.0, "E2")
+    held(e1, "R", pa, 66, sa, (0.12, -0.05, 0.05), lambda f: (0, 5 * math.sin(f * 0.2), 8))
+    held(e2, "L", pb, -66, sb, (-0.12, -0.05, 0.05), lambda f: (0, 5 * math.sin(f * 0.2) + 24 * S2(f, tk, tk + 14), 8 - 30 * S2(f, tk + 4, tk + 16)))
+    show(e1, b - 6, tk)
+    show(e2, tk)
+    anim(e2, "scale", lambda f: (1 - 0.999 * S2(f, tk + 18, tk + 28),) * 3, tk, None)
+    light("SPOT", (0.2, -2.6, 2.9), 170, 0.35, (1.0, 0.88, 0.68), (0, 0.3, 1.2), 40, 0.8)
+    cam([(1, (0.9, -2.6, 1.50), (-0.12, 0.3, 1.36)), (b + 8, (0.25, -1.75, 1.36), (0.02, 0.25, 1.26)), (tk + 4, (0.15, -1.75, 1.38), (0.06, 0.25, 1.28)), (N, (0.30, -1.65, 1.50), (0.34, 0.3, 1.43))], 32, "s")
+
+
+def pulse_(f, a, b):
+    return S2(f, a, a + 6) * (1 - S2(f, b, b + 6))
+
+
+@sc("l15")
+def l15(N):
+    """Chicago: the boss pushes fifty thousand dollars across the desk"""
+    AL.office(N)
+    f1, f2 = fr("borrowed"), fr("fifty") - 3
+    f3 = fr("al") - 4
+    B = AL.boss()
+    chair((0, 1.0, 0), 0)
+    psh = lambda f: S2(f, f1 - 2, f1 + 14)  # noqa: E731
+    sit(B, N, (0, 0.92), 0, 0.46, 4, look=lambda f: (lerp((-0.6, -1.2, 1.65), (0.6, -3.2, 1.45), S2(f, f3 + 2, f3 + 12)), 0.9), hands=((-0.34, 0.26, 0.76), (0.34, 0.26, 0.76)))
+    P = lustig()
+    act(P, N, (-0.95, -1.00), 142, [(1, "chest"), (f1 - 6, "low"), (f2 + 14, "chest")], [(1, "down"), (f1 - 6, "low"), (f2 + 14, "down")], look=lambda f: (lerp((0, 0.9, 1.25), (0.1, -0.1, 0.9), pulse_(f, f1, f2 + 14)), 0.9), start=3)
+    s = empty((0, 0, 0), "Pile")
+    r = random.Random(5)
+    for k, (x, y, h) in enumerate(((-0.20, 0.02, 0.17), (0.02, 0.05, 0.23), (0.24, 0.02, 0.17), (0.02, -0.14, 0.115))):
+        cash_block((0.20, 0.15, h), (x, y, 0), r.uniform(-6, 6), s)
+    anim(s, "location", lambda f: (0.42 - 0.30 * psh(f), 0.26 - 0.26 * psh(f), 0.76), 1, None)
+    q = empty((0.02, 0.02, 0.26), "Lbl", s)
+    t = text("$50,000", (0, 0, 0), 0.19, M("GrnT5", (0.08, 0.62, 0.24), 0.5), parent=q, ext=0.016)
+    pop(t, f2, 9)
+    cam([(1, (1.75, -3.0, 1.70), (-0.40, 0.0, 1.25)), (f1 + 4, (1.25, -2.35, 1.60), (-0.12, 0.2, 1.12)), (f2 + 14, (0.75, -1.75, 1.45), (0.10, 0.25, 1.06)), (f3 + 8, (0.42, -1.50, 1.46), (0.05, 0.6, 1.24)), (N, (0.32, -1.36, 1.46), (0.04, 0.7, 1.27))], 28, "s")
+
+
+@sc("c11")
+def c11(N):
+    """the copy goes from hand to hand up the marble stairs: a clerk, a spy, an officer, and at the top a man seen from behind"""
+    inside(N, 0.40, (0.92, 0.95, 1.0))
+    X, dz = (-3.0, -1.25, 0.50, 2.35), 0.46
+    mb = noise_mat("MrbG", (0.70, 0.69, 0.66), (0.86, 0.85, 0.81), 1.2, 0.5, 0.3, 0.1, 9, coat=0.2)
+    box((16, 9, 0.1), (0, 0.5, -0.05), checker("FlC1", (0.30, 0.31, 0.32), (0.62, 0.62, 0.60), 0.8, 0.25), 0)
+    cr = noise_mat("Carp", (0.46, 0.05, 0.08), (0.58, 0.09, 0.11), 9, 0.95, 0.05, 0.3, 60)
+    for k, x in enumerate(X):
+        w = 1.76 if k < 3 else 3.6
+        xc = x if k < 3 else x + 0.92
+        z = dz * k
+        if k:
+            box((w, 2.6, z), (xc, 0.35, z / 2), mb, 0.02)
+            box((w + 0.05, 2.66, 0.05), (xc, 0.35, z - 0.012), mb, 0.012)
+        box((w + 0.02, 1.25, 0.014), (xc, 0.15, z + 0.018), cr, 0.004)
+        if k:
+            box((0.014, 1.25, dz), (xc - w / 2 - 0.03, 0.15, z - dz / 2 + 0.02), cr, 0)
+    panel_wall(17, 5.4, (0.5, 1.85, 0), 0, None, 9, M("WallH", (0.42, 0.44, 0.42), 0.8, 0.15), M("WallI", (0.52, 0.53, 0.50), 0.7, 0.15))
+    for x in (-4.0, -2.1, -0.38, 1.40, 4.3):
+        cyl(0.17, 5.2, (x, 1.62, 2.6), mb, n=36)
+        box((0.50, 0.40, 0.10), (x, 1.62, 5.0), mb, 0.02)
+    wd = wood("MpT", (0.26, 0.15, 0.08), (0.42, 0.26, 0.15), 0.4, 0.3)
+    desk((X[3] + 1.45, 0.55, 3 * dz + 0.02), -60, 1.5, 0.8, 0.78, wd)
+    A = suit("Clk", (0.30, 0.26, 0.20), dict(nose=0.9, cheeks=0.4), None, texd="suit_brown", hair=(0.08, 0.06, 0.05), beard="moustache")
+    Y = suit("Spy", (0.13, 0.13, 0.15), dict(nose=1.2, chin=0.6, cheeks=-0.6, long=0.5), "fedora", (0.10, 0.10, 0.12), texd="suit_grey", glasses="round", hair=(0.20, 0.14, 0.09))
+    O = guy("Gen0", "suit", dict(nose=1.0, jaw=0.5, brow=0.6, smile=-0.6), top=("jacket", (0.30, 0.33, 0.33)), pants=(0.24, 0.26, 0.27), hair=(0.56, 0.54, 0.50), fingers=0.4)
+    hat(O, "peaked", (0.28, 0.31, 0.31))
+    H = guy("Dict", "suit", dict(nose=0.2), top=("jacket", (0.40, 0.31, 0.18)), pants=(0.10, 0.10, 0.11), hair=(0.09, 0.07, 0.06), hair_style="fluffy", fingers=0.4)
+    a1, a2, a3 = fr("german") + 2, fr("spies") + 14, fr("hitler") + 3              # the copy arrives at the spy, the officer, the top
+    go = [a1 - 10, a2 - 10, a3 - 10]
+    arr = [None, a1, a2, a3]
+    K = []                                                                   # the way of the sheet
+    off = (0, -0.05, 0.11)
+    pt = lambda k, sx: (X[k] + sx * 0.52 + off[0], 0.15 - 0.30 + off[1], dz * k + 0.02 + 1.26 + off[2])  # noqa: E731
+    top = (X[3] - 0.60, 0.10, dz * 3 + 0.02 + 1.26 + 0.11)
+
+    def way(f):
+        if f <= go[0]:
+            return lerp((X[0] - 0.05, -0.32, 1.30), pt(0, 1), S2(f, go[0] - 10, go[0]))
+        for k in (1, 2, 3):
+            g, a = go[k - 1], arr[k]
+            p, q = pt(k - 1, 1), (pt(k, -1) if k < 3 else top)
+            if f <= a:
+                u = S2(f, g, a)
+                v = lerp(p, q, u)
+                return (v[0], v[1], v[2] + 0.30 * math.sin(math.pi * u))
+            if k < 3 and f <= go[k]:
+                u = S2(f, a, go[k])
+                v = lerp(q, pt(k, 1), u)
+                return (v[0], v[1] - 0.14 * math.sin(math.pi * u), v[2] - 0.08 * math.sin(math.pi * u))
+        return top
+    lk = lambda k: (lambda f: (lerp(way(f), (X[min(3, k + 1)] - 0.2, 0.1, dz * (k + 1) + 1.6), S2(f, go[k] + 12, go[k] + 22)), 0.95))  # noqa: E731
+    act(A, N, (X[0], 0.15), 6, [(1, "chest"), (go[0] - 2, "waist")], [(1, "chest"), (go[0], "present"), (go[0] + 16, "waist")], look=lk(0), start=3, z=0.02)
+    act(Y, N, (X[1], 0.15), 0, [(1, "down"), (a1, "present"), (a1 + 12, "waist")], [(1, "down"), (go[1], "present"), (go[1] + 16, "down")], look=lk(1), start=5, z=dz + 0.02)
+    act(O, N, (X[2], 0.15), 0, [(1, "down"), (a2, "present"), (a2 + 12, "waist")], [(1, "down"), (go[2], "present"), (go[2] + 14, "down")], look=lk(2), start=8, z=2 * dz + 0.02)
+    act(H, N, (X[3], 0.15), -150, "hips", [(1, "down"), (a3, "present")], look=lambda f: (lerp((X[3] + 1.6, 1.5, 3 * dz + 1.4), top, S2(f, a3 - 12, a3 - 2)), 0.95), start=4, z=3 * dz + 0.02)
+    p = empty((0, 0, 0), "Copy")
+    box((0.25, 0.006, 0.34), (0, 0.004, 0), M("Ppr", (0.96, 0.94, 0.88), 0.9), 0.001, parent=p)
+    for j in range(8):
+        box((0.19 - 0.05 * (j % 3 == 2), 0.002, 0.007), (-0.012 * (j % 3 == 2), 0.0, 0.055 - 0.024 * j), M("Lin", (0.25, 0.24, 0.24), 0.9), 0, parent=p)
+    text("TOP SECRET", (0, -0.0006, 0.095), 0.043, RED(), (90, 0, 0), parent=p, ext=0.001)
+    anim(p, "location", way, 1, None)
+    anim(p, "rotation_euler", lambda f: (math.radians(-6), math.radians(9 * math.sin(f * 0.33)), math.radians(6 * math.sin(f * 0.21))), 1, None)
+    light("AREA", (-2.4, -3.4, 3.8), 190, 1.6, (1.0, 0.93, 0.82), (-1.5, 0.2, 1.2))
+    light("AREA", (3.2, -3.0, 4.6), 200, 1.4, (1.0, 0.88, 0.70), (2.2, 0.2, 2.3))
+    cam([(1, (-2.0, -3.1, 1.45), (-2.35, 0.2, 1.18)), (a1, (-1.15, -3.3, 1.75), (-1.30, 0.2, 1.52)), (a2, (0.55, -3.3, 2.30), (0.50, 0.2, 2.02)), (a3, (1.65, -2.8, 2.90), (1.75, 0.2, 2.55)), (N, (1.75, -2.55, 2.95), (1.85, 0.2, 2.62))], 28, "s")

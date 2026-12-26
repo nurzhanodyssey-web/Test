@@ -19,6 +19,7 @@ CAPS = {
     "l4": [("Victor-0.05", "Victor Lustig, con man", 0, None)],
     "l7": [("luxury-0.05", "Hôtel de Crillon, Paris", 1, None)],
     "l13": [("0.15", "André Poisson, new owner", 0, None)],
+    "l15": [("0.1", "America, a few years later", 1, "Al-0.15"), ("Al-0.05", "Al Capone, gangster", 0, None)],
     "l16": [("0.15", "Chicago", 1, None)],
     "d2": [("0.15", "HMCS Cayuga, Royal Canadian Navy", 0, None)],
     "d4": [("Joseph-0.05", "Dr. Joseph Cyr, ship's doctor", 0, None)],
