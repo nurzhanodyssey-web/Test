@@ -1,12 +1,12 @@
 # suspicious rebuilt (even) frames: python3 mid.py id ... -> id frame area ; compares the frame with a flow blend of its rendered neighbours
 import subprocess, numpy as np, cv2, sys, os
 from concurrent.futures import ProcessPoolExecutor
-B=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'renders'+os.environ.get('VID','5'),'b')
+BD=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'renders'+os.environ.get('VID','5'),'b')
 W,H=480,270
 G=np.meshgrid(np.arange(W,dtype=np.float32),np.arange(H,dtype=np.float32))
 def f(i):
     cv2.setNumThreads(1); D=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST)
-    p=f'{B}/{i}.mp4'
+    p=f'{BD}/{i}.mp4'
     r=subprocess.run(["ffmpeg","-loglevel","error","-threads","1","-i",p,"-vf",f"scale={W}:{H}:flags=area","-pix_fmt","bgr24","-f","rawvideo","-"],capture_output=True).stdout
     x=np.frombuffer(r,np.uint8).reshape(-1,H,W,3); o=[]
     g=[cv2.cvtColor(q,cv2.COLOR_BGR2GRAY) for q in x]
@@ -23,7 +23,7 @@ def f(i):
         o.append((k+1,a,b,w))
     return i,o
 if __name__=="__main__":
-    ids=sys.argv[1:] or sorted(q[:-4] for q in os.listdir(os.path.join(B)) if q.endswith('.mp4') and '__' not in q)
+    ids=sys.argv[1:] or sorted(q[:-4] for q in os.listdir(BD) if q.endswith('.mp4') and '__' not in q)
     with ProcessPoolExecutor(2) as ex:
         for i,o in ex.map(f,ids):
             z=[(k,a,b,w) for k,a,b,w in o if b>900 or (w>3000 and b<50 and a<120)]
