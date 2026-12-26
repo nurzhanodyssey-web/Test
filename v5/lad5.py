@@ -1,4 +1,4 @@
-"""The ladder of lies: contiguous green steps with cardboard cut-outs from the 2D scenes; our man rides up with the steps."""
+"""The ladder of lies: contiguous green steps with the ten liars as 3D figures (fig5.py); our man rides up with the steps."""
 import os as _os
 import sys as _sys
 
@@ -6,7 +6,6 @@ _R = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _sys.path[:0] = [p for p in (_os.path.join(_R, "v4"), _os.path.join(_R, "v3")) if p not in _sys.path]
 from pr4 import *  # noqa: E402,F401,F403
 from pr4 import _mat  # noqa: E402,F401
-import json  # noqa: E402
 
 SP5 = 2.62
 CW5 = 2.5
@@ -14,29 +13,10 @@ ORD5 = ["lustig", "demara", "macg", "turk", "ponzi", "moon", "spag", "pilt", "mi
 X5 = {k: i * SP5 for i, k in enumerate(ORD5)}
 H5 = dict(lustig=0.55, demara=1.35, macg=2.25, turk=3.2, ponzi=4.25, moon=5.4, spag=6.65, pilt=8.0, minc=9.5, dona=11.1, top=13.4)
 LB5 = dict(lustig="1 man", demara="1 warship", macg="250 settlers", turk="80 years", ponzi="30,000 wallets", moon="a city", spag="8 million", pilt="science", minc="Hitler", dona="a continent", top="everyone")
-ST5 = json.load(open(_R + "/assets/tex5/st.json"))
-TH5 = dict(lustig=2.15, demara=2.15, macg=2.3, turk=2.1, ponzi=2.25, moon=2.1, spag=2.3, pilt=2.0, minc=1.9, dona=2.3)
-
-
-def standee(k, loc=(0, 0, 0), h=2.2, parent=None, rz=0):
-    """cardboard cut-out with a printed front, `h` tall"""
-    D = ST5[k]
-    e = empty(loc, "St_" + k, parent)
-    e.rotation_euler.z = math.radians(rz)
-    P = [(x * h, y * h) for x, y in D["pts"]]
-    if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(P, P[1:] + P[:1])) < 0:
-        P = P[::-1]
-    extrude(P, 0.07, (0, 0.035, 0), M("CardW", (0.90, 0.89, 0.85), 0.8, 0.15), (90, 0, 0), e)
-    m = _mat("StM" + k, lambda: img_mat("StM" + k, _os.path.join(_R, "assets", "tex5", f"st_{k}.png"), 0.62, 0.25))
-    n, w = len(P), D["w"] * h
-    mesh("Front", [(x, y, 0) for x, y in P], [tuple(range(n))], m, (0, -0.0375, 0), False, e, uv=[(x / w + 0.5, y / h) for x, y in P], rot=(90, 0, 0))
-    for s in (-1, 1):                                                    # feet
-        extrude([(0.03, 0), (0.62, 0), (0.03, 0.75)], 0.05, (s * w * 0.20 + 0.025, 0, 0), M("CardF", (0.72, 0.64, 0.52), 0.85, 0.1), (90, 0, 90), e)
-    return e
 
 
 def step5(k, H=None, label=True, thing=True, x=None):
-    """one step. H = None (stands) or fn(frame) -> height. returns (top empty, standee)"""
+    """one step. H = None (stands) or fn(frame) -> height. returns (top empty, the 3D figure on it)"""
     x = X5[k] if x is None else x
     fn = H or (lambda f: H5[k])
     m = flat_mat("Green5", GREEN, 0.5, 0.25)
@@ -59,7 +39,10 @@ def step5(k, H=None, label=True, thing=True, x=None):
         top.location.z = H5[k]
         if t:
             t.location.z = H5[k] - lh * 1.25
-    st = standee(k, (0, 0.62, 0), TH5[k], top) if thing and k != "top" else None
+    st = None
+    if thing and k != "top":
+        import fig5
+        st = fig5.figure(k, top, S["N"])
     return top, st
 
 
@@ -83,13 +66,12 @@ def lift(k0, k1, f0, f1, d=16):
     return lambda f: p(f) + q(f)
 
 
-def popst(st, f0, dur=9):
-    """the cut-out flips up from the floor of the step"""
+def popst(st, f0, dur=11):
+    """the figure springs up on its step"""
     if st is None:
         return
-    anim(st, "rotation_euler", lambda f: (math.radians(-88 * (1 - ease(min(1, max(0, (f - f0) / dur)), "back"))) * -1, 0, 0), 1, None)
-    for q in st.children:
-        show(q, max(1, int(f0)))
+    k = lambda f: ease(min(1, max(0, (f - f0) / dur)), "back") if f > f0 else 0.0  # noqa: E731
+    anim(st, "scale", lambda f: (max(0.001, k(f) * (1 + 0.25 * (1 - min(1, max(0, (f - f0) / dur))))),) * 2 + (max(0.001, k(f)),), 1, None)
 
 
 def cross(P, k0, k1, f0, f1, N, fn, y=-0.62, x0=0.35, x1=-0.35):
