@@ -175,7 +175,7 @@ def overlays(im,name,lt,t,n):
         for g0,g1 in GOAL:
             if name in('kick1','goal2','pen') and g0<=t<g1+.5: B=(B[0],B[1]+1,B[2],0); z=1+.22*math.exp(-(t-g0)*7)*math.cos((t-g0)*20); break
         else: z=1
-        a_=cl((lt-.02)/.10) if name in('goal1','goal2','pen','sad') else 1; put(im,bug(*B),W/2,330,z*(.92 if name!='sad' else 1.0),a_)
+        a_=cl((lt-.02)/.10) if name in('goal1','goal2','pen','sad') else 1; a_*=1-ss(lt,1.18,1.30) if name=='goal1' else 1; put(im,bug(*B),W/2,330,z*(.92 if name!='sad' else 1.0),a_)
     for i,(g0,g1) in enumerate(GOAL):
         if g0<=t<g1: q=bk(t,g0,g0+.16,2.2); put(im,title('ГОЛ!','RussoOne-Regular',230,(255,220,60),(200,90,0),6,16),W/2+6*math.sin(t*50)*math.exp(-(t-g0)*6),620,(1.5-.5*q)+.05*(t-g0),cl((t-g0)/.05)*(1-ss(t,g1-.10,g1)),(-5,5,-4)[i])
     if name=='rew':
