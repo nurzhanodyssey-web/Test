@@ -134,3 +134,14 @@ lift/*.wav
 lift/*.jpg
 lift/*.png
 lift/old/
+axe/tex/
+axe/sfx/
+axe/frames/
+axe/parts/
+axe/log_*
+axe/*.mp3
+axe/*.mp4
+axe/*.wav
+axe/*.jpg
+axe/*.png
+axe/old/
