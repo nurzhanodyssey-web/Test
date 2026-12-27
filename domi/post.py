@@ -68,7 +68,7 @@ def pencil(seed):
     r=np.random.default_rng(seed); n=Image.fromarray(r.normal(0,1,(H//2+300,W//2+300)).astype(np.float32),mode='F').rotate(38,Image.BICUBIC); a=np.asarray(n)[150:150+H//2,150:150+W//2]; k=np.ones(9)/9
     a=np.apply_along_axis(lambda v:np.convolve(v,k,'same'),1,np.asarray(Image.fromarray(a).rotate(0))); return np.array(Image.fromarray(a.astype(np.float32),mode="F").resize((W,H),Image.BICUBIC))
 PEN=pencil(3); PEN/=PEN.std()
-GRADE=dict(hk2=dict(gain=1.4),roul=dict(sat=.92,con=1.08),mos=dict(sat=1.06),stars=dict(sat=1.08),dgrin=dict(red=.16),run2=dict(shake=1.4),last=dict(lift=.004),his=dict(sat=.94),slab2=dict(sat=.94),week=dict(lift=.006),fly=dict(sat=1.0))
+GRADE=dict(hk1=dict(gain=1.35),hk2=dict(gain=1.4),roul=dict(sat=.92,con=1.08),mos=dict(sat=1.06),stars=dict(sat=1.08),dgrin=dict(red=.16),run2=dict(shake=1.4),last=dict(lift=.004),his=dict(sat=.94),slab2=dict(sat=.94),week=dict(lift=.006),fly=dict(sat=1.0))
 DUST={'hk1','hk2','hk3','walls','row','yours','name','food','eat','death','stay','band','nameon','looks','mir','with','ch1'}; CDUST=set()
 EMB=dict(dgrin=26,over=18,enter=22,smile=20,last=24); FOG=dict(night=.10,shad=.10,dead=.10,lit=.10,sold=.12,hands=.10,over=.05,enter=.05)
 SNOW={}
@@ -130,7 +130,7 @@ def load(fr,name,k,n):
     return Image.fromarray(cv2.cvtColor(a,cv2.COLOR_BGR2RGB))
 # ---------- счётчик «шанс выжить» с масляной лампой ----------
 HV=[(.12,100),(1.80,64),(3.00,21),(EV['slab'],3), (23.10,90),(25.11,72),(26.07,56),(27.01,41),(28.30,33),(EV['name'],14),(EV['beh'],8),(36.60,5),(41.66,30),(43.72,17),(45.10,12),(46.06,95),(47.10,40),(48.86,21),(EV['bolt'],99),(EV['knock']+.06,62),(EV['knock']+.22,33),(EV['knock']+.38,9),(56.24,5),(EV['slab2'],1),(59.62,100),(65.08,1), (73.34,100),(73.62,13),(76.22,100),(78.40,62),(79.46,41),(80.70,24),(EV['his'],4),(EV['smile'],1),(86.72,0)]
-HS=[(.12,4.20,0),(23.10,37.58,0),(41.42,53.56,0),(56.05,66.50,0),(73.34,99,1)]   # когда виден; 1 — это уже шанс императора
+HS=[(-.6,4.20,0),(23.10,37.58,0),(41.42,53.56,0),(56.05,66.50,0),(73.34,99,1)]   # когда виден; 1 — это уже шанс императора
 def lampimg(v,ph_):   # глиняная лампа; пламя гаснет вместе с шансом
     k=('L',round(v*24),ph_)
     if k in _c: return _c[k]

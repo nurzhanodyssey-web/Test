@@ -4,14 +4,21 @@ from meta import M as ML, ph, RS
 T0={a:b for a,b,c in ML}; A=lambda n,x: x-T0[n]
 _shot=shot
 import puppet as _pp
+_PP=set()
+def spk():   # после всех правок плана: где веко опущено — блик спрятан
+    for p in _PP:
+        if p._spk: [setattr(o,'hide_render',True) for e in p.eyes for o in e[1].children if abs(o.location.x)>1e-5]
 if not hasattr(_pp.Puppet,'_look0'):   # блик зрачка прячется под опущенным веком
     _pp.Puppet._look0=_pp.Puppet.look
     def _look(p,x=0,y=0,lid=.0,low=0,brow=0,anger=0):
-        p._look0(x,y,lid,low,brow,anger); h=.55-1.35*lid<.12+.6*y
+        p._look0(x,y,lid,low,brow,anger); h=.55-1.35*lid<.12+.6*y; p._spk=h; _PP.add(p)
         for e in p.eyes: [setattr(o,'hide_render',h) for o in e[1].children if abs(o.location.x)>1e-5]
     _pp.Puppet.look=_look
 def shot(f):   # у каждого плана — чистые настройки света
-    def g(): CEIL.clear(); NOFL[0]=0; return f()
+    def g():
+        CEIL.clear(); NOFL[0]=0; _PP.clear(); u0=f()
+        def u(t,k): u0(t,k); spk()
+        return u
     g.__name__=f.__name__; return _shot(g)
 P_=lambda n,s,e=0: ph(s,e)-T0[n]   # время фразы внутри плана
 # ---------------------------------------------------------------- общие помощники
