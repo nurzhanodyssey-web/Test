@@ -3,6 +3,13 @@ from dk import *
 from meta import M as ML, ph, RS
 T0={a:b for a,b,c in ML}; A=lambda n,x: x-T0[n]
 _shot=shot
+import puppet as _pp
+if not hasattr(_pp.Puppet,'_look0'):   # блик зрачка прячется под опущенным веком
+    _pp.Puppet._look0=_pp.Puppet.look
+    def _look(p,x=0,y=0,lid=.0,low=0,brow=0,anger=0):
+        p._look0(x,y,lid,low,brow,anger); h=.55-1.35*lid<.12+.6*y
+        for e in p.eyes: [setattr(o,'hide_render',h) for o in e[1].children if abs(o.location.x)>1e-5]
+    _pp.Puppet.look=_look
 def shot(f):   # у каждого плана — чистые настройки света
     def g(): CEIL.clear(); NOFL[0]=0; return f()
     g.__name__=f.__name__; return _shot(g)
@@ -262,7 +269,7 @@ def s_death():   # «и только о смерти»: пальцы гасят 
     def u(t,k):
         on=1-ss(t,T1-.02,T1+.05); [q['F'].u(t) for q in d.Q[1:]]; f.u(t,on); a=ss(t,T1-.62,T1); b=ss(t,T1+.10,T1+.6); tip=fp+V((.0,-.0,.012)); dd=V((-.62,.20,-.55)).normalized(); H.location=tip-dd*(.150+.34*(1-a)+.10*b); orient(H,dd,.4+.3*a); y.live(t,(-.05,-.55+.2*b),.0,k=.1,pitch=.12,brow=.95,blink=False); y.face(smile=-.6,open=.18,w=.6); rest(y,-.0); [p.live(t,((.4,-.4)[i],-.3),.0,k=.3,brow=.8) for i,p in enumerate(d.G)]
         for o,m,i in SM: q=t-T1-.05*i; o.location=fp+V((.02*math.sin(q*6+i),0,.05+.42*q)) if q>0 else (0,0,-9); w=.05+.22*max(0,q); o.scale=(w,w,w); m.node_tree.nodes['AL'].inputs[1].default_value=.5*max(0,1-q/.9)
-        q=glide(k); cam2(c,(.42,-1.75,.92),(.24,-1.52,.98),(-.02,-.40,.80),(.0,-.2,.92),q,.05-.05*q)
+        q=glide(k); cam2(c,(.52,-2.16,.98),(.30,-1.92,1.03),(-.02,-.40,.90),(.0,-.2,.99),q,.05-.05*q)
     return u
 def lithall(k=1): NOFL[0]=0
 @shot
@@ -289,7 +296,7 @@ def carpose(p,sd,t,ph):   # носильщик: внутренняя рука н
 def s_lit():   # носилки по ночной улице, несут чужие
     nightk(1.6,2.0,(-10,7,-4)); rstreet(-9,7,2.5,2,1.3); [torchw((s*2.38,yy,2.6),1,70,i,-s*pi/2) for i,(s,yy) in enumerate(((-1,1.6),(1,5.2),(-1,9)))]; g=empty((0,0,0)); l,ul=lectica(g,(0,0,1.06)); y=ME(); y.root.parent=g; y.sit(.12); y.sat=True; y.root.location=(.06,-.05,1.10); y.root.scale=(.90,)*3; [setattr(q,'hide_render',True) for A_,B_,f_ in y.legs for z in(A_,B_,f_) for q in grp(z)]; C=[]
     for i,(sx,yy) in enumerate(((-1,-1.55),(1,-1.55),(-1,1.6),(1,1.6))): p=CAR(i); p.root.parent=g; p.root.location=(sx*.80,yy,0); C.append((p,sx,i))
-    li=light('POINT',(.0,-.45,2.05),9,'#ffb868',.08); li.parent=g; light('AREA',(-1.6,-6.5,2.6),90,'#ffb070',1.2,(0,-3,1.3)); light('AREA',(2.6,1.5,4.5),130,'#8fb0ff',1.4,(0,-1.5,1.4)); c=Cam(31)
+    li=light('POINT',(.0,-.45,2.05),9,'#ffb868',.08); li.parent=g; L2=[light('AREA',(-1.6,-6.5,2.6),90,'#ffb070',1.2,(0,-3,1.3)),light('AREA',(2.6,1.5,4.5),130,'#8fb0ff',1.4,(0,-1.5,1.4)),li]; [setattr(q,'visible_glossy',False) for q in bpy.data.objects if q.type=='LIGHT']; c=Cam(31)
     def u(t,k):
         g.location=(-.1,1.1-1.15*t,0); ul(.62,t); l.location.z=1.06+.018*math.sin(t*11); l.rotation_euler=(0,.018*math.sin(t*5.5),0)
         for p,sx,i in C: p.walk(t*1.8+.5*(i%2),.17); carpose(p,sx,t,i); p.live(t,((.0),-.05),.12,k=.15,dz=p.body.location.z,blink=False)
