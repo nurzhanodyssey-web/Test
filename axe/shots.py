@@ -239,7 +239,7 @@ def s_sit():
 @shot
 def s_doze():
     P=Parlor(h=3,m=5,lampk=.6); p=ME9(hands=('relax','relax')); c=Cam(44)
-    def u(t,k): f=ss(t,.15,1.0); seated(P,p,t,(0,-.2),lid=.35+.65*f,blink=False,pitch=.05+.22*f,roll=.14*f,k=.3,lean=-.12); p.face(smile=.1,open=.15*f); shut(p,f>.85); P.dim(1-.45*f); up(c,mix((.18,-1.25,1.16),(.05,-.72,1.12),glide(k)),(-.02,.2,1.14-.03*f),t,.005,.10*f)
+    def u(t,k): f=ss(t,.15,1.0); seated(P,p,t,(0,-.2),lid=.35+.65*f,blink=False,pitch=.05+.22*f,roll=.14*f,k=.3,lean=-.12); p.face(smile=.1,open=.15*f); shut(p,f>.42); P.dim(1-.45*f); up(c,mix((.18,-1.25,1.16),(.05,-.72,1.12),glide(k)),(-.02,.2,1.14-.03*f),t,.005,.10*f)
     return u
 @shot
 def s_needle():
@@ -290,7 +290,7 @@ def s_spin():
 def s_sweat():
     P=Parlor(h=3,m=12,lampk=.6); P.dim(.75); p=ME9(hands=('open','hold')); SW=[sph(.012,(0,0,0),mat('#bfe4ff',rough=.05,alpha=.8,spec=1),None,(.8,.8,1.4),10) for _ in range(6)]; W=shadowman(-1.42,1.95,.85,1.0,False); a=axe(W.body,(0,0,0),(0,0,0),1.05); glint(W,4); c=Cam(38); light('AREA',(.4,-.7,1.6),20,'#ffb870',.35,(.62,1,1.4)); light('AREA',(-.7,.6,1.4),14,'#ff8a40',.4,(-1.4,1.9,1.5))
     def u(t,k):
-        e=ss(t,.05,.60); P.G.spin(t*5); P.G.play(.9); stand_crank(P,p,t*30,t,(-.9*ss(t,.1,.25),.05),yaw=-.65,brow=1,blink=False,lid=-.05); p.face(smile=-1,open=.7+.2*math.sin(t*40)); W.R=V((.18,-.20,1.20+.42*e)); W.L=V((-.02,-.24,1.10+.42*e)); W.eh=[V((-1,.2,0)),V((1,.2,0))]; grip(a,W,1,(-.30,.12,pi*.5),.25); W.live(t,(.3,-.2),.05,anger=1,blink=False,k=.3); H=p.head.matrix_world
+        e=ss(t,.05,.60); P.G.spin(t*5); P.G.play(.9); stand_crank(P,p,t*30,t,(-.9*ss(t,.1,.25),.05),yaw=-.65,brow=1,blink=False,lid=-.05); p.face(smile=-1,open=.7+.2*math.sin(t*40)); W.R=V((.18,-.20,1.20+.42*e)); W.L=V((-.02,-.24,1.10+.42*e)); W.eh=[V((-1,.2,0)),V((1,.2,0))]; grip(a,W,1,(-.30,.12,pi*.5),.25); W.live(t,(.3,-.2),.05,anger=1,blink=False,k=.3); bpy.context.view_layer.update(); H=p.head.matrix_world.copy()
         for i,o in enumerate(SW): q=((t*2+i*.19)%1); o.location=H@V(((-.13,-.08,.02,.07,.12,.14)[i],-.15-.02*q,.36-.26*q))
         up(c,mix((1.27,-.38,1.44),(1.15,-.15,1.46),glide(k)),(-.10,1.43,1.50),t,.014,.05)
     return u

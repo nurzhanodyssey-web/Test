@@ -38,8 +38,8 @@ coat('c_ax','#1b1a20',3021); coat('c_cop','#26365c',3022,btn=(226,180,70)); coat
 # капюшон зодиака
 im=paint(1024,1024,'#17161a',3031,.1,hatch=.1); d=ImageDraw.Draw(im); d.ellipse([402,210,622,430],outline=(236,232,224),width=17); d.line([(512,160),(512,480)],fill=(236,232,224),width=17); d.line([(352,320),(672,320)],fill=(236,232,224),width=17); save(im,'c_zo')
 # газета
-def paper(n,head,sub,seed,w=900,h=1200,pic=True):
-    im=paint(w,h,'#e2d6b8',seed,.06,dirt=.25,hatch=.05); d=ImageDraw.Draw(im); q=random.Random(seed); K=(30,22,18); ct(d,w/2,70,'ВЕСТНИК НОВОГО ОРЛЕАНА',PF(54,900),K); d.line([(40,118),(w-40,118)],fill=K,width=6); ct(d,w/2,146,'16 МАРТА 1919 · ЦЕНА 2 ЦЕНТА',PF(28,600),K); d.line([(40,174),(w-40,174)],fill=K,width=3)
+def paper(n,head,sub,seed,w=900,h=1200,pic=True,dt='16'):
+    im=paint(w,h,'#e2d6b8',seed,.06,dirt=.25,hatch=.05); d=ImageDraw.Draw(im); q=random.Random(seed); K=(30,22,18); ct(d,w/2,70,'ВЕСТНИК НОВОГО ОРЛЕАНА',PF(54,900),K); d.line([(40,118),(w-40,118)],fill=K,width=6); ct(d,w/2,146,dt+' МАРТА 1919 · ЦЕНА 2 ЦЕНТА',PF(28,600),K); d.line([(40,174),(w-40,174)],fill=K,width=3)
     y=190
     for l in head: s=170; 
     for l in head:
@@ -55,7 +55,7 @@ def paper(n,head,sub,seed,w=900,h=1200,pic=True):
             if yy>h-40 or (pic and c==1 and yy<y+420): continue
             d.line([(xa,yy),(xa+q.randint(200,250),yy)],fill=(90,78,66),width=5)
     save(im,n)
-paper('np1',('ПИСЬМО','ДРОВОСЕКА'),'«Я приду во вторник после полуночи»',3041); paper('np2',('НИКТО','НЕ ПОГИБ'),'Город играл джаз до утра',3042,pic=False)
+paper('np1',('ПИСЬМО','ДРОВОСЕКА'),'«Я приду во вторник после полуночи»',3041); paper('np2',('НИКТО','НЕ ПОГИБ'),'Город играл джаз до утра',3042,pic=False,dt='19')
 # плакат
 im=paint(800,1100,'#d9c79a',3051,.09,dirt=.4,hatch=.06); d=ImageDraw.Draw(im); K=(34,22,16); ct(d,400,110,'РОЗЫСК',RO(150),(150,20,18)); d.rectangle([150,210,650,790],fill=(168,150,116),outline=K,width=10); cx=400; d.ellipse([cx-210,360,cx+210,430],fill=K); d.rectangle([cx-112,240,cx+112,400],fill=K); d.ellipse([cx-104,340,cx+104,620],fill=K); d.polygon([(cx-236,784),(cx-170,620),(cx+170,620),(cx+236,784)],fill=K); ct(d,cx,500,'?',RO(190),(217,199,154)); ct(d,400,870,'ИМЯ НЕИЗВЕСТНО',RO(74),K); ct(d,400,970,'ЛИЦО НЕИЗВЕСТНО',RO(66),K); save(im,'poster')
 # письмо от руки
