@@ -337,7 +337,7 @@ walk_(T['city'],T['house'],176,.26); drone(T['write'],T['house'],.10,(49,49.5,73
 B=T['city']; put(imp(.7),B,.6); [put(bell(1050,.8,5),B+x,.12) for x in(.15,.38)]; B=T['year']; cutw('year'); pap(B,.18,.3); put(imp(.6),B+.08,.4)
 B=T['name']; put(sting(.9,(73.4,77.8,116.5,155.6)),B,.28); steel(B+.25,.26); put(DG,B+.25,.7); heart(B+.1,1,.5)
 B=T['write']; quil(B+.05,min(.9,T['paper']-B-.1),.40); B=T['paper']; pap(B,.34,.5,.6); put(whoosh(.38,500,6000,.9),B,.36); put(imp(.8),B+.38,.7)
-B=T['tues']; pap(B+.05,.34,.25); pap(B+.22,.34,.25); put(imp(.6),B+.42,.45); B=T['midn']; [put(tick(1700,.04),B+.05*i,.22) for i in range(8)]; bong(B+.42,.40); put(imp(),B+.42,.45)
+B=T['tues']; pap(B+.05,.34,.25); pap(B+.22,.34,.25); put(imp(.6),B+.42,.45); B=T['midn']; [put(tick(1700,.04),B+.05*i,.22) for i in range(8)]; bong(B+.42,.24); put(imp(),B+.42,.36)
 B=T['house']; put(pop(500),B,.3); [boot(B+.05+.2*i,.30) for i in range(3)]; gramo(B+.30,T['play'],.50,9.6,crk=0,lo=300,hi=5000); put(boing(420,.3),B+.72,.24); [put(tick(900,.04),B+1.1+.07*i,.18) for i in range(9)]
 # ================= ГОРОД ИГРАЕТ
 B=T['play']; bong(B+.02,.5); live(B,T['disc']+.02,.60,4.8); put(imp(),B,.7); crowdfx(B,T['trump'],.16)

@@ -24,6 +24,6 @@ for k in range(len(P)):
     for i,w in enumerate(ws): p=a if i==0 else w[2]; q=b if i==len(ws)-1 else w[3]; W.append([w[1],round(t+(max(p,a)-a)/T_,3),round(t+(min(q,b)-a)/T_,3)])
     R.append((round(t,2),round(t+len(x)/SR,2),P[k])); t+=len(x)/SR
 json.dump(W,open('words.json','w'),ensure_ascii=False)
-subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af','highpass=f=60,alimiter=limit=0.9:level=false','-b:a','192k','voice_fast.mp3'],input=X[:int((t+.3)*SR)].tobytes())
+subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af','highpass=f=60,acompressor=threshold=-26dB:ratio=3:attack=4:release=70:makeup=2.2,alimiter=limit=0.9:level=false','-b:a','192k','voice_fast.mp3'],input=X[:int((t+.3)*SR)].tobytes())
 json.dump(R,open('phr.json','w'),ensure_ascii=False)
 [print(k,*p) for k,p in enumerate(R)]

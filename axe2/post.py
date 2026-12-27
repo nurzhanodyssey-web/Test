@@ -18,14 +18,14 @@ def bk(x,a,b,k=2.0): x=cl((x-a)/(b-a))-1; return 1+(k+1)*x**3+k*x*x
 T={a:b for a,b,c in M}; T1_={a:c for a,b,c in M}
 RED=set('маньяков сбежал пустая двери минуты дровосек приду джаз полночь трубы рояли кастрюли одна три хрусть сломалась десять пять тишина хрустит шаг топор бам замер топает нравится быстрее танцует горят умрёшь ломается поёшь рассвет жив никого поймали записка завтра бис'.split()); REDT=[]
 isred=lambda w: norm(w[0]) in RED or any(a<=w[1]<b for a,b in REDT)
-CAP=[]; PREP={'в','с','на','из','к','и','у','не','за','от','о','ни','со'}
+PHS=[r[0] for r in json.load(open(D+'/phr.json'))]; CAP=[]; PREP={'в','с','на','из','к','и','у','не','за','от','о','ни','со'}
 CAPY=dict(house=1700,paper=1660,tues=1640,midn=1640,h1=1560,h2=1560,h3=1560,news=1700,write=1600,year=1560,pots=1560,axed=1500,tap=1560,stomp=1560,note2=1700,snap=1500,hands=1560,bam1=1560,faster=1560,clap=1560)
 def norm(w): return w.lower().strip('.,!?:—…«»')
 i=0
 while i<len(WD):
-    if any(T[q]-.02<=WD[i][1]<T1_[q]-.05 for q in('name','bam')): i+=1; continue      # эти слова показывает титр
+    if any(T[q]-.02<=WD[i][1]<T1_[q]-.05 for q in('name','bam','city')): i+=1; continue      # эти слова показывает титр
     g=[WD[i]]; 
-    while i+len(g)<len(WD) and WD[i+len(g)][1]-g[-1][2]<.16 and g[-1][0].rstrip('»')[-1] not in '.!?…:,' and len(' '.join(x[0] for x in g+[WD[i+len(g)]]))<=(16 if norm(g[0][0]) in PREP else 13) and len(g)<3: g.append(WD[i+len(g)])
+    while i+len(g)<len(WD) and not any(abs(WD[i+len(g)][1]-q)<.02 for q in PHS) and WD[i+len(g)][1]-g[-1][2]<.16 and g[-1][0].rstrip('»')[-1] not in '.!?…:,' and len(' '.join(x[0] for x in g+[WD[i+len(g)]]))<=(16 if norm(g[0][0]) in PREP else 13) and len(g)<3: g.append(WD[i+len(g)])
     while len(g)>1 and norm(g[-1][0]) in PREP and i+len(g)<len(WD) and g[-1][0].rstrip('»')[-1] not in '.!?…:,': g.pop()   # предлог уходит к следующему слову
     CAP.append([g[0][1],g[-1][2],[(x[0].strip('.,—').replace('«','').replace('»','').strip('.,—').upper(),isred(x)) for x in g]]); i+=len(g)
 for a,b in zip(CAP,CAP[1:]): a[1]=min(a[1]+.28,b[0]-.0) if b[0]-a[1]<.5 else a[1]+.22
@@ -166,7 +166,6 @@ def overlays(im,name,lt,t,n):
     if name=='roul':
         if t<1.62:
             put(im,title('ДЕНЬ ИЗ ИСТОРИИ','RussoOne-Regular',92,(255,46,40),(150,0,0),4),W/2,190,1); w=5; x=W/2; j=6*math.sin(t*50); d.line([(x,330),(x,1560)],fill=(255,206,40,60),width=22); d.line([(x,330),(x,1560)],fill=(255,212,52,255),width=w); d.polygon([(x-36+j,300),(x+36+j,300),(x,372)],fill=(255,212,52,255),outline=(20,10,0,255)); d.polygon([(x-36-j,1590),(x+36-j,1590),(x,1520)],fill=(255,212,52,255),outline=(20,10,0,255))
-        elif int(t*5)%2==0: slam(im,'СБЕЖАЛ!',170,(255,40,34),230,t,1.66)
     if name=='city': slam(im,'НОВЫЙ ОРЛЕАН',130,(255,255,255),260,lt,.05,(120,60,0))
     if name=='year': slam(im,'1919',300,(255,40,34),330,lt,.06)
     if name=='name': slam(im,'ДРОВОСЕК',180,(255,40,34),1500,lt,NMT)
