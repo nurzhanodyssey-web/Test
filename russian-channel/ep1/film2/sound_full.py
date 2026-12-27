@@ -1,4 +1,5 @@
 # python3 sound_full.py <voice.wav> <timing.js> <folder with sfx> <out.wav> : voice + effects + music for the whole episode. Keys = part*1000 + seconds in that recording
+# final step: alimiter=limit=0.7 at 176.4 kHz before AAC, so that peaks stay under -1 dB
 import sys,glob,os,re,json,subprocess,wave,numpy as np
 from scipy.signal import fftconvolve,butter,sosfilt
 from functools import lru_cache
