@@ -22,7 +22,7 @@ CAPY=dict(piter=1640,hats=1640,waltz=1600,ten=1640,cash=1660,siber=1640,signq=16
 def norm(w): return w.lower().strip('.,!?:—…«»')
 i=0
 while i<len(WD):
-    if 3.9<=WD[i][1]<7.0 or 21.2<=WD[i][1]<22.8: i+=1; continue      # эти слова показывает титр
+    if 3.9<=WD[i][1]<9.6 or 21.2<=WD[i][1]<22.8: i+=1; continue      # эти слова показывает титр
     g=[WD[i]]; 
     while i+len(g)<len(WD) and WD[i+len(g)][1]-g[-1][2]<.16 and g[-1][0].rstrip('»')[-1] not in '.!?…:,' and len(' '.join(x[0] for x in g+[WD[i+len(g)]]))<=(16 if norm(g[0][0]) in PREP else 13) and len(g)<3: g.append(WD[i+len(g)])
     while len(g)>1 and norm(g[-1][0]) in PREP and i+len(g)<len(WD) and g[-1][0].rstrip('»')[-1] not in '.!?…:,': g.pop()   # предлог уходит к следующему слову
