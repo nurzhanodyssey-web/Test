@@ -441,8 +441,8 @@ def glove_lift():   # рука с печатью
 def s_yell():
     fast(2,1,4); CD=corridor_(); P=[OFP(1),OFP(0),OFP(2)]; three(P,(-.52,.02,.55),(.25,.45,.25)); p=PIS(hands=('open','open')); p.root.location=(0,-1.05,0); light('AREA',(-1.3,-3.0,2.4),50,'#ffe0b8',.8,(0,-.8,1.3)); light('AREA',(1.8,-1.6,2.0),18,'#8fb0ff',.7,(0,-.5,1.3)); T1,T2=A('yell',80.95),A('yell',81.55); c=Cam(35)
     def u(t,k):
-        o=ss(t,T1-.14,T1+.04); m=talk(t,.10,.70,5)+0; j=.010*math.sin(t*53)*o*(1-ss(t,T2,T2+.3)); y=ss(t,T2+.05,T2+.35); p.L=mix(V((-.20,-.34,1.10)),V((-.52,-.22,1.46+j)),o); p.R=mix(V((.20,-.34,1.10)),V((.52,-.22,1.46-j)),o); p.eh=[V((-.8,.3,-.8)),V((.8,.3,-.8))]; op=max(m*.6*(t<T1-.1),(.55+.45*abs(math.sin((t-T1)*9)))*o*(1-ss(t,T2-.04,T2+.06)),.18*y)
-        p.live(t,(.5*math.sin(t*2)*(1-o)-.75*y,.05),.0,k=.1,brow=.95,anger=-.35*o,pitch=-.10*o*(1-y),yaw=-.40*y,lean=.10*o,blink=False,dz=.03*o*(1-y)); p.face(smile=-.45,open=op,w=1+.10*o); p.stand(-.09,0,.09)
+        o=ss(t,T1-.14,T1+.04); m=talk(t,.10,.70,5)+0; j=.010*math.sin(t*53)*o*(1-ss(t,T2,T2+.3)); y=ss(t,T2+.05,T2+.35); p.L=mix(V((-.20,-.34,1.10)),V((-.52,-.22,1.46+j)),o); p.R=mix(V((.20,-.34,1.10)),V((.52,-.22,1.46-j)),o); p.eh=[V((-.8,.3,-.8)),V((.8,.3,-.8))]; op=max(m*.6*(t<T1-.1),(1.35+.45*math.sin((t-T1)*14)**2)*o*(1-ss(t,T2-.04,T2+.06)),.18*y)
+        p.live(t,(.5*math.sin(t*2)*(1-o)-.75*y,.05),.0,k=.1,brow=.95,anger=-.35*o,pitch=-.10*o*(1-y),yaw=-.40*y,lean=.10*o,blink=False,dz=.03*o*(1-y)); p.face(smile=-.45,open=op,w=1+.45*o,z=-.012*o); p.stand(-.09,0,.09)
         for i,q_ in enumerate(P): q_.live(t,(0,.03),.24,k=.05,blink=(t>1.0)); q_.face(smile=-.25); q_.stand(-.07,0,.07); q_.L=V((-.26,-.06,.80)); q_.R=V((.26,-.06,.80))
         [flick(f,l,t+i,7) for i,(g,f,l) in enumerate(CD)]; q=glide(k); s2=.008*math.sin(t*47)*o*(1-ss(t,T2,T2+.2)); c.look((.34-.30*q,-4.15+.55*q,1.30+.05*q+s2),(.0,-1.05,1.34+s2),.05-.06*q)
     return u
