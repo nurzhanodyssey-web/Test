@@ -51,3 +51,9 @@ Thumbnail photos (cropped, recolored and combined; the phone screen and the pric
 • "Doodle Jumper" by David Goehring, CC BY 2.0, flickr.com/photos/carbonnyc/4581311847
 • Piltdown skull: Wellcome Collection, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 ```
+
+## Covers without words (`no_text/`)
+Same photos and the same blocks as above; the arrows, rings, tags, figures, eyes and the wooden nose are drawn. Only `no_text/v5_b` needs one more line:
+```
+• "Pile of Cash, Sir?" by Pictures of Money, CC BY 2.0, flickr.com/photos/pictures-of-money/16633914853
+```
