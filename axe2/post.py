@@ -107,7 +107,7 @@ def rain(t,k,seed):
     for i in range(int(34*k)):
         c=r.random()*.4; T=t*3.2+r.random(); g=T%1; rr=np.random.default_rng(int(T)*97+i); x=rr.random()*W/2; y=(.66+.33*rr.random())*H/2; q=(2+9*g)*(.5+y/(H/2)); cv2.ellipse(o,(int(x),int(y)),(int(q),max(1,int(q*.32))),0,0,360,int(120*(1-g)),1,cv2.LINE_AA)
     return cv2.resize(o,(W,H),interpolation=cv2.INTER_LINEAR).astype(np.float32)[...,None]/255
-SHK=tuple((T[n]+o,a_,d_) for n,o,a_,d_ in(('roul',1.64,16,7),('axed',.10,20,8),('axed',.46,30,6),('timer',.08,16,7),('name',.25,12,7),('paper',.38,12,8),('tues',.42,8,8),('midn',.42,14,6),('h1',.28,7,8),('h2',.28,7,8),('h3',.28,8,8),('snap',.42,16,8),('crack',.12,9,9),('crack',.40,10,9),('crack',.70,12,9),('crack',.92,18,7),('step1',.30,14,8),('step2',.32,16,8),('raise',.5,10,8),('bam',.20,32,5),('bam1',.10,9,10),('bam1',.62,9,10),('bam1',.86,10,10),('lbreak',.42,16,8),('note2',.02,8,7),('last',.95,14,6)))
+SHK=tuple((T[n]+o,a_,d_) for n,o,a_,d_ in(('roul',1.64,16,7),('axed',.10,20,8),('axed',.46,30,6),('timer',.08,16,7),('name',.25,12,7),('paper',.38,12,8),('tues',.42,8,8),('midn',.42,14,6),('h1',.28,7,8),('h2',.28,7,8),('h3',.28,8,8),('snap',.42,16,8),('crack',.12,9,9),('crack',.40,10,9),('crack',.70,12,9),('crack',.92,18,7),('step1',.30,14,8),('step2',.32,16,8),('raise',.5,10,8),('bam',.20,32,5),('bam1',.10,9,10),('bam1',.84,9,10),('bam1',1.18,10,10),('lbreak',.42,16,8),('note2',.02,8,7),('last',.95,14,6)))
 STILL=len(sys.argv)>1 and sys.argv[1]=='still'
 HAZE={}
 def shot_at(f):

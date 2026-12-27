@@ -358,7 +358,7 @@ B=T['pot']; beat(B,T['bam']+.15,190,.55,'LSHSLSHSLLSSLSSS',.4,.3); put(whoosh(.3
 B=T['bam']; X=B+.20; potb(X,1.6,330); put(clang(1.4),X,.7); put(imp(1.4),X,1.0); put(DG,X,.9); put(bell(330,2.0,1.6),X,.35)
 B=T['freeze']; put(tone(1.4,2600),B,.022,fi=.02,fo=.5); put(whoosh(.18,900,7000,.9),B-.02,.4); put(clang(.4),B+.02,.12); heart(B+.25,1,.5)
 # ================= ЕМУ НРАВИТСЯ
-B=T['bam1']; [potb(B+x,.95) for x in(.10,.62,.86)]
+B=T['bam1']; [potb(B+x,.95) for x in(.10,.84,1.18)]
 B=T['bam2']; pots_(B+.1,T['likes'],2.2*1.0,.5); B=T['tap']; [tapb(B+.27+.4348*i,1.0) for i in range(int((T['likes']-B-.2)/.4348)+1)]; put(boing(300,.2),B+.25,.10)
 B=T['likes']; put(imp(.6),B,.5); D0=B; live(B,T['faster'],.34,0); pots_(B,T['faster'],2.6*2,.45); put(slide(300,600,.35),B+.05,.12)
 B=T['faster']; pots_(B,T['dance1'],7,.60); beat(B,T['dance1'],188,.5,'L.S.L.SSL.S.LLSS',.3,.3); live(B,T['dance1'],.40,2.4); [gasp(B+.1+.3*i,.18) for i in range(3)]; put(riser(T['dance1']-B),B,.24)

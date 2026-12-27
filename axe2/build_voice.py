@@ -3,7 +3,7 @@ import subprocess,json,numpy as np
 SR=44100; T=1.2; SLOW={31:1.05,33:1.08,34:1.08,52:1.05,57:1.12,66:1.05,67:1.05}
 P,W0=json.load(open('align.json'))
 ix={}; [ix.setdefault(w[0],[]).append(i) for i,w in enumerate(W0)]
-G=[0.06, 0.16, 0.16, 0.14, 0.4, 0.1, 0.3, 0.24, 0.3, 0.1, 0.2, 0.05, 0.34, 0.14, 0.12, 0.08, 0.08, 0.28, 0.12, 0.24, 0.08, 0.12, 0.28, 0.1, 0.24, 0.08, 0.24, 0.14, 0.24, 0.34, 0.26, 0.34, 0.42, 0.38, 0.4, 0.24, 0.2, 0.1, 0.5, 0.36, 0.34, 0.34, 0.1, 0.26, 0.2, 0.18, 0.34, 0.18, 0.16, 0.2, 0.14, 0.26, 0.5, 0.3, 0.24, 0.08, 0.08, 0.44, 0.22, 0.2, 0.14, 0.26, 0.32, 0.14, 0.3, 0.24, 0.34, 0.14]
+G=[0.06, 0.16, 0.16, 0.14, 0.4, 0.1, 0.3, 0.24, 0.3, 0.1, 0.2, 0.05, 0.34, 0.14, 0.12, 0.08, 0.08, 0.28, 0.12, 0.24, 0.08, 0.12, 0.28, 0.1, 0.24, 0.08, 0.24, 0.14, 0.24, 0.34, 0.26, 0.34, 0.42, 0.38, 0.4, 0.24, 0.2, 0.1, 0.5, 0.36, 0.34, 0.34, 0.1, 0.26, 0.2, 0.18, 1.3, 0.2, 0.16, 0.2, 0.14, 0.26, 0.5, 0.3, 0.24, 0.08, 0.08, 0.44, 0.22, 0.2, 0.14, 0.26, 0.32, 0.14, 0.3, 0.24, 0.34, 0.14]
 raw=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','voice_raw.mp3','-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True).stdout,np.float32)
 B=[(W0[ix[k][0]][2],W0[ix[k][-1]][3]) for k in range(len(P))]
 def quiet(lo,hi):   # самая тихая точка между фразами
@@ -25,4 +25,5 @@ for k in range(len(P)):
     R.append((round(t,2),round(t+len(x)/SR,2),P[k])); t+=len(x)/SR
 json.dump(W,open('words.json','w'),ensure_ascii=False)
 subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af','highpass=f=60,alimiter=limit=0.9:level=false','-b:a','192k','voice_fast.mp3'],input=X[:int((t+.3)*SR)].tobytes())
+json.dump(R,open('phr.json','w'),ensure_ascii=False)
 [print(k,*p) for k,p in enumerate(R)]

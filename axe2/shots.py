@@ -33,6 +33,7 @@ def s_roul():
             hat_=None
         else: o=ginst(C[k],(0,0,.17),(0,0,0),1.0); o.parent=g
     LT=[light('AREA',(-1.6,-3.4,3.4),190,'#ffe8cc',1.2,(0,0,1.3)),light('AREA',(1.8,-3.2,2.0),70,'#ff6a4a',1.0,(0,0,1.3)),light('AREA',(0,-.2,4.4),90,'#ffd9b0',2.0,(0,0,1))]; E=[l.data.energy for l in LT]; SPK=[(sph(.012,(0,9,0),emat('#ffe08a',20),None,seg=8),r.uniform(-.8,.8),r.uniform(.2,1.8),r.uniform(0,.35)) for _ in range(14)]
+    AXp=AXM(); glint(AXp,5); EY=light('AREA',(-.5,.0,1.9),0,'#ff5a40',.3,(.0,1.15,1.25)); PF=[o for o in grp(AXp.root)]
     T1=1.62; x0=-.4*SPc; x1=-(WINi*SPc)
     def pos(t): u=cl(t/T1); return x0+(x1-x0)*(1-(1-u)**2.3)
     for f in range(-2,260): row.location.x=pos(f/60); row.keyframe_insert('location',index=0,frame=f)
@@ -44,6 +45,7 @@ def s_roul():
         s.frame_set(int(round(t*60))); s.render.use_motion_blur=t<T1+.05; q=glide(cl(t/T1)); b=ss(t,T1,T1+.12); fl=1 if t<T1 else (.25+.75*(math.sin(t*47)*math.sin(t*31)>-.1))
         for l,e in zip(LT,E): l.data.energy=e*(1-.45*b)*(1 if t<T1 else .6+.4*fl)
         win.node_tree.nodes['EM'].inputs[1].default_value=.4+6*fl; PB.rotation_euler=(0,(1.05+.30*math.exp(-max(0,t-T1)*1.8)*math.cos((t-T1)*9)-.30*math.exp(-max(0,t-T1)*8))*ss(t,T1-.1,T1+.15) ,0)
+        sh=t>2.35; [setattr(o,'hide_render',not sh) for o in PF]; e_=ei(t,2.45,2.95); put(AXp,.95-.85*glide(cl((t-2.35)/.75)),1.12,-.10); AXp.root.location.z=-.62; AXp.stand(); AXp.live(t,(0,-.1),.05,roll=.12*e_,anger=.9,blink=False,k=.2); EY.data.energy=26*e_
         for o,vx,vz,d in SPK: T_=(t-T1-d)%.8 if t>T1+d else -1; o.location=(-.3+vx*T_,-.55-.3*T_,2.72+vz*T_-4*T_*T_) if T_>0 else (0,99,0)
         z=ss(t,T1-.15,T1+.35); y=ss(t,T1+.3,3.6); p0=(.34-.34*q,-4.4+.30*q,1.62); c.look(mix(mix(p0,(.10,-2.7,1.45),z),(-.10,-1.75,1.15),y),mix(mix((0,0,1.50),(0,0,1.45),z),(.05,0,1.05),y),-.01*math.sin(t*1.1)+shk(t,T1,.03))
     return u
@@ -121,8 +123,8 @@ def s_freeze():   # топор замер в сантиметре над гол�
     return u
 @shot
 def s_bam1():   # робко стучишь: Бам… Бам-бам
-    P,W,a,p,D_,R,K_=duel(m=6); c=Cam(34); HT=[.10,.62,.86]
-    def u(t,k): h=max([KSH(t,x,.13) for x in HT]); put(p,HX,HY,-.10); p.stand(-.03,.02,.03,-.02); p.live(t,(-.9 if .28<t<.55 or t>1.0 else -.2,.35),lid=-.02,brow=1,blink=False,k=.2,pitch=-.04,dz=-.02*h); p.face(smile=-.7,open=.12+.2*h); D_.go(h,0,1.08,.22); put(W,-.95,1.15,1.1); W.stand(); raise_axe(W,a,.85); W.live(t,(.4,-.2),.05,brow=.4,blink=False,k=.2); raise_axe(W,a,.85); up(c,mix((.55,-.95,1.36),(.42,-.62,1.36),glide(k)),(.32,.72,1.30),t,.004,.05+sum(shk(t,x,.018,70,14) for x in HT))
+    P,W,a,p,D_,R,K_=duel(m=6); c=Cam(34); HT=[.10,.84,1.18]
+    def u(t,k): h=max([KSH(t,x,.13) for x in HT]); put(p,HX,HY,-.10); p.stand(-.03,.02,.03,-.02); p.live(t,(-.9 if .28<t<.62 else -.2,.35),lid=-.02,brow=1,blink=False,k=.2,pitch=-.04,dz=-.02*h); p.face(smile=-.7,open=.12+.2*h); D_.go(h,0,1.08,.22); put(W,-.95,1.15,1.1); W.stand(); raise_axe(W,a,.85); W.live(t,(.4,-.2),.05,brow=.4,blink=False,k=.2); raise_axe(W,a,.85); up(c,mix((.55,-.95,1.36),(.42,-.62,1.36),glide(k)),(.32,.72,1.30),t,.004,.05+sum(shk(t,x,.018,70,14) for x in HT))
     return u
 @shot
 def s_bam2():   # он: голова дёргается в такт
@@ -252,4 +254,16 @@ def s_last():   # ты оборачиваешься: в комнате весь 
         put(W,-.55,.98,.12); W.sit(.47); b=max(0,math.sin((t-.9)*2*pi*1.9))*ss(t,1.0,1.2); f=W.legs[1][2]; W.live(t,(.35,-.05),.12,low=.25*ss(t,1.2,1.5),anger=.3,blink=False,k=.2,lean=.02,roll=.06*math.sin(t*1.9*pi)*ss(t,1,1.3)); f.rotation_euler=(-.5*b,0,0); W.R=V((.30,-.34,.98)); W.L=V((-.34,-.24,.86)); W.solve(); h=V(W.root.location)+Matrix.Rotation(.12,3,'Z')@V((.30,-.40,.0)); a.location=h+V((0,0,.02)); a.rotation_euler=(-.05,.06,pi*.5+.4)
         for i,(o,x,y,z) in enumerate(G): o.location=(x,y,.02*abs(math.sin((t+z)*1.9*pi))*ss(t,1.0,1.2)); o.rotation_euler.y=.04*math.sin((t+z)*1.9*pi)*ss(t,1,1.2)
         z=ss(t,.30,2.4); up(c,mix((.95,-1.95,1.55),(.10,-1.80,1.45),z),mix((.35,.0,1.30),(-.22,1.1,1.18),ss(t,.35,1.2)),t,.003,.0)
+    return u
+
+@shot
+def s_jazz():
+    P=Parlor(h=12,m=2,lampk=.8); c=Cam(24); r=random.Random(7); NT=[]; NM_=[emat(x,1.6) for x in('#ffd070','#ff7a4a','#fff2d0')]
+    for i in range(11):
+        g=empty(); m=NM_[i%3]; IK(sph(.045,(0,0,0),m,g,(1.25,.6,.9),14),.004); IK(cyl(.010,.22,(.045,0,.11),m,g,seg=8),.003); IK(prism([(.045,.22),(.12,.15),(.13,.09),(.10,.13),(.045,.15)],.012,m,g),.003); NT.append((g,r.uniform(-.75,.6),r.uniform(.05,.8),r.uniform(0,.3),r.uniform(-3,3)))
+    L_=light('AREA',(.4,-.3,1.7),30,'#ffc060',.5,(1.2,1.1,1.1))
+    def u(t,k):
+        P.G.spin(t*9); P.G.play(.05); P.G.glow.data.energy=22*math.exp(-t*2.4)+5; b=1+.07*math.exp(-((t*3.2)%1)*5); P.G.g.scale=(b,2-b if 0 else b,1/b+.0); 
+        for g,vx,vz,d,w in NT: q=max(0,t-d); g.location=(1.10+vx*q*1.8,.92-1.7*q,1.18+vz*q); g.scale=(min(1,q*9)+.001,)*3; g.rotation_euler=(0,.5*math.sin(w+t*6),0)
+        up(c,mix((1.02,-.62,1.12),(1.00,-.30,1.16),eo(k)),(1.16,1.0,1.14),t,.012,.10*math.sin(t*20)*math.exp(-t*3))
     return u
