@@ -30,6 +30,8 @@ while i<len(WD):
     CAP.append([g[0][1],g[-1][2],[(x[0].strip('.,—').replace('«','').replace('»','').strip('.,—').upper(),isred(x)) for x in g]]); i+=len(g)
 for a,b in zip(CAP,CAP[1:]): a[1]=min(a[1]+.28,b[0]-.0) if b[0]-a[1]<.5 else a[1]+.22
 CAP[-1][1]=min(CAP[-1][0]+.9,T['last']-.02)
+for c in CAP:
+    if c[0]<T['bam']<c[1]: c[1]=T['bam']+.10
 _c={}
 def capimg(ws):
     k=str(ws)

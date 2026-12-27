@@ -330,7 +330,7 @@ for k in range(int(sp*400)):
     if c!=last_: last_=c; put(tick(1500+40*c,.05),t,.34); put(woodknock(1,240),t,.30,d=.1,fo=.06)
 put(imp(.8),0,.8); put(bandn(1.6,200,1800)*((1-tt(1.6)/1.7)**1.0)[:,None],0,.28,fo=.05); beat(0,1.6,172,.55,'L.HSL.HSLHL.SHSS',.3); put(riser(1.0),.62,.26)
 put(shatter(.9),1.62,.75); put(imp(1.4),1.62,1.0); put(DG,1.62,.8); put(sting(1.4,(73.4,77.8,110,155.6)),1.66,.26); [put(buzz(.05),1.8+x,.24,fo=.02) for x in(.05,.22,.31,.62,.9)]; put(creak(.6,160,3),1.95,.22)
-B=T['axed']; [chop(B+x,g) for x,g in((.10,1.0),(.46,1.3))]; put(imp(1.0),B+.46,1.0); put(crumbs(.8,40),B+.48,.5); steel(B+.46,.3); put(sting(.9,(110,116.5,155.6,233)),B+.75,.28)
+put(sting(1.0,(110,116.5,155.6,164.8)),2.48,.24); put(whisp(.7,17),2.5,.06); B=T['axed']; [chop(B+x,g) for x,g in((.10,1.0),(.46,1.3))]; put(imp(1.0),B+.46,1.0); put(crumbs(.8,40),B+.48,.5); steel(B+.46,.3); put(sting(.9,(110,116.5,155.6,233)),B+.75,.28)
 B=T['timer']; put(imp(.8),B+.02,.8); put(DG,B+.02,.7); gramo(B+.05,T['city'],.50,0); [put(tick(1700,.05),B+.10+.25*i,.30) for i in range(int((T['city']-B)/.25))]
 # ================= ГОРОД, ПИСЬМО
 walk_(T['city'],T['house'],176,.26); drone(T['write'],T['house'],.10,(49,49.5,73.4))
