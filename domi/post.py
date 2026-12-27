@@ -14,21 +14,22 @@ def F(n,s,wt=None):
 cl=lambda x,a=0,b=1:max(a,min(b,x))
 def ss(x,a=0,b=1): x=cl((x-a)/(b-a)); return x*x*(3-2*x)
 def bk(x,a,b,k=2.0): x=cl((x-a)/(b-a))-1; return 1+(k+1)*x**3+k*x*x
+T0_=lambda n:[b for a,b,c in M if a==n][0]
 # ---------- субтитры ----------
-RED=set('сбежал пушек пленника сбежал! францию императора своими глазами правило одно видел шляпа шляпа… птица дырка ножом глаз ночь шевелится три выбиваешь подушка синий флаг исчез садовник обрыву бежишь волны левой правой под суд умирает четыре гроба имени открывают опознать каждый полночь живой чернила рука руку вспоминаешь запираешь ставни ставне'.split()); REDT={(85.9,86.95)}
-isred=lambda w: norm(w[0]) in RED or any(a<=w[1]<b for a,b in REDT)
+RED=set('плита плита. конец иглой зеркальными спиной казнили добрый беги чёрные чёрный чёрная тени мёртвых смерти живы чужие стук солдат серебряная подарок тень пятый шестой врёт имя его глаза улыбаешься твоя твоё повязкой'.split()); REDT={(8.94,9.95)}; NOTRED={(.7,1.2),(23.9,24.8),(47.4,48.0)}
+isred=lambda w: (norm(w[0]) in RED and not any(a<=w[1]<b for a,b in NOTRED)) or any(a<=w[1]<b for a,b in REDT)
 CAP=[]; PREP={'в','с','на','из','к','и','у','не','за','от','о','ни','со'}
-CAPY=dict(guns=1660,aim=1640,one=1660,elba=1725,you=1660,job=1660,eyes=1640,closed=1660,prowl=1660,bush=1660,gard=1660,ask=1660,nod=1680,mon=1660,tue=1660,wed=1660,wr1=1640,wr2=1640,bird=1660,near=1660,hole=1600,knife=1660,peep=1660,eye=1640,night=1660,still=1660,hour=1680,kick=1660,pill=1660,pill2=1690,flag=1660,can=1660,dogs=1660,lant=1690,point=1690,runn=1690,cliff=1660,waves=1660,morn=1660,left=1690,right=1690,court=1730,wr3=1640,dies=1640,cof4=1660,slab=1640,nine=1690,open=1690,called=1690,every=1640,rain=1660,lidup=1700,alive=1680,ink=1660,remem=1690,hand=1690,so=1690,home=1690,lock=1560,close=1690,hole2=1640,sold=1660)
+CAPY=dict(roul=1640,stars=1700,silver=1670,kind=1670,stay=1650,name=1640,sold=1660,hands=1660,slab2=1690,hk3=1690)
 def norm(w): return w.lower().strip('.,!?:—…«»')
 i=0
 while i<len(WD):
-    if 3.9<=WD[i][1]<8.35 or 24.05<=WD[i][1]<25.5 or any(a<=WD[i][1]<a+.15 for a in(34.30,37.10,39.05)): i+=1; continue      # эти слова показывает титр
+    if any(a<=WD[i][1]<b for a,b in((6.95,7.6),(21.05,22.6),(37.8,41.1),(41.5,42.1),(53.7,54.7))): i+=1; continue      # эти слова показывает титр
     g=[WD[i]]; 
     while i+len(g)<len(WD) and WD[i+len(g)][1]-g[-1][2]<.16 and g[-1][0].rstrip('»')[-1] not in '.!?…:,' and len(' '.join(x[0] for x in g+[WD[i+len(g)]]))<=(16 if norm(g[0][0]) in PREP else 13) and len(g)<3: g.append(WD[i+len(g)])
     while len(g)>1 and norm(g[-1][0]) in PREP and i+len(g)<len(WD) and g[-1][0].rstrip('»')[-1] not in '.!?…:,': g.pop()   # предлог уходит к следующему слову
     CAP.append([g[0][1],g[-1][2],[(x[0].strip('.,—').replace('«','').replace('»','').strip('.,—').upper(),isred(x)) for x in g]]); i+=len(g)
 for a,b in zip(CAP,CAP[1:]): a[1]=min(a[1]+.28,b[0]-.0) if b[0]-a[1]<.5 else a[1]+.22
-CAP[-1][1]=103.40
+CAP[-1][1]=86.05
 _c={}
 def capimg(ws):
     k=str(ws)
@@ -67,9 +68,9 @@ def pencil(seed):
     r=np.random.default_rng(seed); n=Image.fromarray(r.normal(0,1,(H//2+300,W//2+300)).astype(np.float32),mode='F').rotate(38,Image.BICUBIC); a=np.asarray(n)[150:150+H//2,150:150+W//2]; k=np.ones(9)/9
     a=np.apply_along_axis(lambda v:np.convolve(v,k,'same'),1,np.asarray(Image.fromarray(a).rotate(0))); return np.array(Image.fromarray(a.astype(np.float32),mode="F").resize((W,H),Image.BICUBIC))
 PEN=pencil(3); PEN/=PEN.std()
-GRADE=dict(roul=dict(sat=.92,con=1.08),elba=dict(sat=1.04),court=dict(sat=1.04),right=dict(sat=.55),hand=dict(sat=.90),last=dict(lift=.004),eye=dict(sat=.94),still=dict(sat=.90),slab=dict(sat=.90),cliff=dict(shake=2.0),runn=dict(shake=2.4),near=dict(sat=.96))
-DUST={'eyes','slam','near','hole','peep','eye','pill','morn','left','right','dies','lock','hole2','last','knife','home'}; CDUST=set()
-EMB=dict(flag=26,lant=30); FOG=dict(wed=.16,night=.07,still=.06,lant=.06,cliff=.05,waves=.07,rain=.06,called=.06,open=.05,out=.09,bush=.03)
+GRADE=dict(roul=dict(sat=.92,con=1.08),mos=dict(sat=1.06),stars=dict(sat=1.08),dgrin=dict(red=.16),run2=dict(shake=1.4),last=dict(lift=.004),his=dict(sat=.94),slab2=dict(sat=.94),week=dict(lift=.006),fly=dict(sat=1.0))
+DUST={'hk1','hk2','hk3','walls','row','yours','name','food','eat','death','stay','band','nameon','looks','mir','with','ch1'}; CDUST=set()
+EMB=dict(dgrin=26,over=18,enter=22,smile=20,last=24); FOG=dict(night=.10,shad=.10,dead=.10,lit=.10,sold=.12,hands=.10,over=.05,enter=.05)
 SNOW={}
 FROST={}
 _fr=None
@@ -79,7 +80,7 @@ def frost(am,seed):
         A=np.asarray(Image.open(D+'/tex/frostw.png').convert('RGBA').resize((1920,1920),Image.LANCZOS),np.float32)/255; A=A[:,420:1500]; n=np.random.default_rng(4).normal(0,1,(26,15)).astype(np.float32); n=cv2.resize(n,(W,H),interpolation=cv2.INTER_CUBIC)
         e=np.minimum(np.minimum(xx,W-1-xx),np.minimum(yy,H-1-yy)*.80)/W+n*.030; _fr=(A[...,:3].mean(2)*.35+.65,A[...,3],e)
     c,al,e=_fr; m=np.clip((am-e)/.085,0,1); return (np.clip(m*(.30+.95*al),0,.94)[...,None],c[...,None])
-RAIN=dict(tue=1,rain=2.2,lidup=.6)
+RAIN={}
 def dots(kind,name,t,n,seed):
     o=Image.new('L',(W//2,H//2),0); d=ImageDraw.Draw(o); r=random.Random(seed)
     for i in range(n):
@@ -89,8 +90,10 @@ def dots(kind,name,t,n,seed):
         else: yy_=((y-t*.02*(.4+z)+.02*math.sin(t*.8+p))%1)*H/2; xx_=((x+.025*math.sin(t*.6+p*2))%1)*W/2; q=.5+1.3*z**2; a=int((40+90*z)*(.6+.4*math.sin(t*1.5+p)))
         d.ellipse([xx_-q,yy_-q,xx_+q,yy_+q],fill=a)
     return o.filter(ImageFilter.GaussianBlur(1.1)).resize((W,H),Image.BILINEAR)
-FLASH=dict(isle=((255,255,255),.60),guns=((255,230,180),.40),elba=((255,255,255),.35),you=((0,0,0),.40),slam=((0,0,0),.30),rulebig=((0,0,0),.40),closed=((255,255,255),.22),mon=((0,0,0),.40),tue=((0,0,0),.40),wed=((0,0,0),.40),hole=((0,0,0),.30),eye=((0,0,0),.45),night=((0,0,0),.45),kick=((255,255,255),.30),pill2=((255,50,30),.26),flag=((90,140,255),.34),can=((255,220,160),.26),waves=((0,0,0),.30),morn=((255,255,255),.55),left=((255,50,30),.22),court=((255,60,40),.26),dies=((0,0,0),.45),slab=((255,255,255),.26),open=((0,0,0),.40),rain=((200,220,255),.40),lidup=((0,0,0),.45),ink=((255,50,30),.24),remem=((0,0,0),.35),so=((255,255,255),.34),home=((0,0,0),.45),out=((0,0,0),.40),last=((0,0,0),.35))
-WHIP={'sold','aim','job','prowl','ask','wr1','wr2','dogs','runn','every'}   # смазанный вход (хлыст)
+FLASH=dict(hk2=((0,0,0),.35),hk3=((0,0,0),.40),rome=((255,240,210),.55),fly2=((0,0,0),.30),mir=((0,0,0),.80),mos=((255,255,255),.35),rulebig=((0,0,0),.45),night=((0,0,0),.40),walls=((0,0,0),.45),ceil=((0,0,0),.45),flr=((0,0,0),.45),name=((255,255,255),.26),behind=((0,0,0),.35),dead=((0,0,0),.35),eat=((120,255,150),.22),over=((0,0,0),.45),alive=((255,250,230),.60),home=((0,0,0),.35),bolt=((255,255,255),.22),sold=((160,190,255),.42),slab2=((0,0,0),.30),silver=((255,255,255),.62),gift=((255,240,190),.30),dgrin=((255,40,26),.45),run2=((0,0,0),.40),stay=((0,0,0),.40),used=((0,0,0),.25),stars=((255,255,255),.30),fifth=((255,50,30),.34),sixth=((0,0,0),.30),enter=((255,240,210),.35),his=((255,255,255),.30),looks=((0,0,0),.30),smile=((0,0,0),.40),last=((255,255,255),.42))
+WHIP={'hk2','fly2','mir2','yours','c3','c2','c1','lit','ch2b','kind','asks','with'}   # смазанный вход (хлыст)
+CALM={'roul','mos','stars','exh','relief','looks','last'}
+EV=dict(slab=3.62,stop=T0_('roul')+RS,flash=T0_('roul')+RS+.38,strike=ph('Император часами',1)-.40,run=ph('беги'),name=ph('твоё имя'),beh=ph('И встают')+.05,door=T0_('home')+.34,bolt=T0_('bolt')+.40,knock=T0_('knock'),slab2=ph('твоя плита')+.30,run2=ph('Беги.'),his=ph('его.')+.05,smile=ph('улыбаешься'))
 # туман: мягкий шум, ползёт
 _fg=np.random.default_rng(9).normal(0,1,(24,40)).astype(np.float32); _fg=cv2.resize(np.concatenate([_fg,_fg[:,:8]],1),(W*3,H//2),interpolation=cv2.INTER_CUBIC); _fg=np.clip((_fg-_fg.min())/(_fg.max()-_fg.min())*1.5-.45,0,1); _fm=np.clip((np.arange(H//2)/(H//2)-.30)/.45,0,1)[:,None]**1.3
 def fog(t,seed):
@@ -105,7 +108,7 @@ def rain(t,k,seed):
     for i in range(int(34*k)):
         c=r.random()*.4; T=t*3.2+r.random(); g=T%1; rr=np.random.default_rng(int(T)*97+i); x=rr.random()*W/2; y=(.66+.33*rr.random())*H/2; q=(2+9*g)*(.5+y/(H/2)); cv2.ellipse(o,(int(x),int(y)),(int(q),max(1,int(q*.32))),0,0,360,int(120*(1-g)),1,cv2.LINE_AA)
     return cv2.resize(o,(W,H),interpolation=cv2.INTER_LINEAR).astype(np.float32)[...,None]/255
-SHK=((5.26,13,6),(6.88,6,8),(9.70,10,6),(9.94,12,6),(12.55,6,8),(13.46,6,9),(20.62,5,10),(22.24,13,6),(24.10,12,7),(24.62,14,6),(35.10,4,9),(41.12,5,9),(44.16,8,8),(48.42,5,9),(49.42,12,6),(52.88,5,9),(53.49,5,9),(54.12,6,9),(54.72,15,6),(57.22,8,8),(57.72,9,7),(59.94,15,6),(60.32,6,9),(65.10,8,7),(69.53,9,7),(72.98,6,9),(73.44,11,7),(77.42,7,8),(78.24,9,9),(78.46,10,9),(78.68,11,9),(78.90,13,8),(83.22,7,7),(88.20,8,6),(89.02,9,7),(90.43,8,7),(92.68,12,6),(97.27,12,6),(98.98,11,7),(99.92,8,9),(101.06,12,7),(102.83,14,6),(105.28,12,6))   # удары: время, сила, затухание
+SHK=((EV['slab'],15,6),(EV['stop'],12,6),(EV['flash'],14,6),(7.95,6,8),(EV['strike'],16,7),(EV['run'],15,6),(25.11,9,8),(26.07,9,8),(27.01,10,8),(EV['name'],13,7),(EV['beh'],9,7),(39.14,8,9),(39.89,9,9),(40.64,11,9),(45.02,10,7),(EV['door'],11,8),(EV['bolt'],12,8),(EV['knock']+.06,14,9),(EV['knock']+.22,14,9),(EV['knock']+.38,17,8),(55.02,5,9),(55.36,6,9),(55.70,7,9),(EV['slab2'],12,7),(61.52,4,9),(61.75,4,9),(65.08,12,7),(EV['run2'],14,6),(73.46,9,7),(EV['his'],17,6),(EV['smile'],7,7))   # удары: время, сила, затухание
 STILL=len(sys.argv)>1 and sys.argv[1]=='still'
 HAZE={}
 def shot_at(f):
@@ -125,25 +128,87 @@ def load(fr,name,k,n):
         fab,fba=S(DIS.calc(a1,b1,None)),S(DIS.calc(b1,a1,None)); wa=cv2.remap(A,_gx-fab[...,0]*u,_gy-fab[...,1]*u,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE).astype(np.float32); wb=cv2.remap(B,_gx-fba[...,0]*(1-u),_gy-fba[...,1]*(1-u),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
         a=np.clip(wa*(1-u)+wb*u,0,255).astype(np.uint8)
     return Image.fromarray(cv2.cvtColor(a,cv2.COLOR_BGR2RGB))
-DAYS=dict(mon=('ПОНЕДЕЛЬНИК',34.30),tue=('ВТОРНИК',37.12),wed=('СРЕДА',39.08))
+# ---------- счётчик «шанс выжить» с масляной лампой ----------
+HV=[(.12,100),(1.80,64),(3.00,21),(EV['slab'],3), (23.10,90),(25.11,72),(26.07,56),(27.01,41),(28.30,33),(EV['name'],14),(EV['beh'],8),(36.60,5),(41.66,30),(43.72,17),(45.10,12),(46.06,95),(47.10,40),(48.86,21),(EV['bolt'],99),(EV['knock']+.06,62),(EV['knock']+.22,33),(EV['knock']+.38,9),(56.24,5),(EV['slab2'],1),(59.62,100),(65.08,1), (73.34,100),(73.62,13),(76.22,100),(78.40,62),(79.46,41),(80.70,24),(EV['his'],4),(EV['smile'],1),(86.72,0)]
+HS=[(.12,4.20,0),(23.10,37.58,0),(41.42,53.56,0),(56.05,66.50,0),(73.34,99,1)]   # когда виден; 1 — это уже шанс императора
+def lampimg(v,ph_):   # глиняная лампа; пламя гаснет вместе с шансом
+    k=('L',round(v*24),ph_)
+    if k in _c: return _c[k]
+    q=3; OX,OY=70,60; o=Image.new('RGBA',(330*q,330*q),(0,0,0,0)); d=ImageDraw.Draw(o); P=lambda L:[((x+OX)*q,(y+OY)*q) for x,y in L]; E_=lambda a,b,c,e:[(a+OX)*q,(b+OY)*q,(c+OX)*q,(e+OY)*q]; h=(26+88*v) if v>.004 else 0; w=(13+15*v); sx=5*math.sin(ph_*2.1); fx,fy=44,140
+    if h:
+        g=Image.new('RGBA',o.size,(0,0,0,0)); ImageDraw.Draw(g).ellipse(E_(fx-34-40*v,fy-h*.5-44-40*v,fx+34+40*v,fy-h*.5+44+40*v),fill=(255,150,40,int(90+80*v))); o.alpha_composite(g.filter(ImageFilter.GaussianBlur(16*q)))
+        for m_,c in((1.0,(22,10,8)),(.80,(255,120,24)),(.56,(255,206,70)),(.30,(255,250,220))):
+            H_=h*m_; w_=w*m_+(4 if m_==1 else 0); d.polygon(P([(fx+w_*math.sin(a)*(1-.0),fy-H_*.32+H_*.32*math.cos(a)) if abs(a)<1.75 else (fx+sx*(.5 if m_<1 else .5)+w_*.0,fy-H_) for a in[-1.75+3.5*i/18 for i in range(19)]]+[(fx+sx*.6,fy-H_-(6 if m_==1 else 0))]),fill=c+(255,))
+    else: d.line(P([(fx+7*math.sin(i*.7+ph_),fy-4-7*i) for i in range(12)]),fill=(190,190,200,150),width=5*q,joint='curve')
+    for g_,c in((6,(22,12,10)),(0,(198,112,64))):
+        d.ellipse(E_(62-g_,138-g_,172+g_,204+g_),fill=c+(255,)); d.polygon(P([(30-g_,140-g_),(56,134-g_),(96,150),(90,196+g_),(44-g_,170+g_)]),fill=c+(255,)); d.ellipse(E_(156-g_,134-g_,196+g_,174+g_),outline=c+(255,),width=(12+g_*2)*q)
+    d.ellipse(E_(92,146,146,164),fill=(120,58,34,255)); d.arc(E_(76,150,160,196),20,120,fill=(236,160,104,255),width=5*q); o=o.resize((330,330),Image.LANCZOS); _c[k]=o; return o
+def hudv(t):   # значение и свежесть изменения
+    p=None
+    for i,(a,v) in enumerate(HV):
+        if t>=a: p=i
+    if p is None: return 100,99,0
+    a,v=HV[p]; v0=HV[p-1][1] if p and not any(abs(a-h[0])<.01 for h in HS) else v; q=ss(t,a,a+(.42 if abs(v-v0)>30 else .26)); return v0+(v-v0)*q,t-a,v-v0
+def _hsh():
+    if 'HS' not in _c: a=np.zeros((420,W,4),np.uint8); a[...,3]=(150*np.clip(1-(np.arange(420)/420),0,1)**1.1).astype(np.uint8)[:,None]; _c['HS']=Image.fromarray(a,'RGBA')
+    return _c['HS']
+def hud(im,t):
+    S=[h for h in HS if h[0]<=t<h[1]]
+    if not S: return
+    a,b,k=S[0]; v,dt,dv=hudv(t); o=cl((t-a)/.12)*(1-ss(t,b-.16,b)); y0=-26*(1-bk(t,a,a+.24,1.6)); n=int(round(v)); f=math.exp(-dt*3.4)*(abs(dv)>0); col=(255,255,255) if n>50 else (255,206,70) if n>25 else (255,58,44)
+    if n>=95: col=(104,240,130)
+    if 59.6<=t<65.05: col=(255,214,92)
+    if f>.45: col=(255,60,44) if dv<0 else (96,244,128)
+    sh_=_hsh(); put(im,sh_,W/2,210,1,o); jx=7*f*math.sin(t*70)*(dv<0); s=1+.16*f+(.03*math.sin(t*14) if n<=10 else 0); put(im,title('ШАНС ИМПЕРАТОРА' if k else 'ШАНС ВЫЖИТЬ','Oswald',56,(255,214,92) if k else (255,240,225),(60,6,0),7,7),W/2,176+y0,1,o)
+    T_=title(f'{n}%','RussoOne-Regular',150,col,(150,10,0) if col[1]<80 else (40,24,0),2,11); put(im,T_,W/2+64+jx,302+y0,s,o); L=lampimg(n/100,int(t*12)%6); put(im,L,W/2+64+jx-(T_.width-200)/2*s-94,290+y0,1.0,o)
+# ---------- выбор ----------
+CH=[dict(a=37.86,b=38.27,c=39.14,n=(39.14,39.89,40.64),e=41.40,pick=0,t=('ЕШЬ','ОТКАЖЕШЬСЯ')),dict(a=53.77,b=54.30,c=54.92,n=(54.98,55.34,55.70),e=56.02,pick=0,t=('ОТКРЫТЬ','МОЛЧАТЬ'))]
+def button(tx,c,glow=0):
+    k=('B',tx,c,glow)
+    if k in _c: return _c[k]
+    q=2; w,h=760,128; o=Image.new('RGBA',((w+80)*q,(h+90)*q),(0,0,0,0)); g=Image.new('RGBA',o.size,(0,0,0,0)); d=ImageDraw.Draw(g); d.rounded_rectangle([40*q,45*q,(40+w)*q,(45+h)*q],40*q,fill=(c if glow else (0,0,0))+(210,)); o.alpha_composite(g.filter(ImageFilter.GaussianBlur((20 if glow else 10)*q))); d=ImageDraw.Draw(o)
+    d.rounded_rectangle([40*q,45*q,(40+w)*q,(45+h)*q],40*q,fill=(16,8,8,255)); d.rounded_rectangle([49*q,54*q,(31+w)*q,(36+h)*q],33*q,fill=tuple(int(v*.72) for v in c)+(255,)); d.rounded_rectangle([49*q,54*q,(31+w)*q,(22+h)*q],33*q,fill=c+(255,)); d.rounded_rectangle([66*q,62*q,(14+w)*q,(82)*q],12*q,fill=tuple(int(v+(255-v)*.35) for v in c)+(255,))
+    f=F('Montserrat',78*q,900); d.text(((40+w/2)*q,(43+h/2)*q),tx,font=f,fill=(255,255,255,255),stroke_width=7*q,stroke_fill=(16,8,8,255),anchor='mm'); o=o.resize((w+80,h+90),Image.LANCZOS); _c[k]=o; return o
+GC,RC_=(48,176,84),(214,48,40)
+def choice(im,t):
+    for h in CH:
+        if not h['a']-.02<=t<h['e']+.62: continue
+        done=t>=h['e']; q=t-h['e']
+        for i,(tx,c,t0,y) in enumerate(((h['t'][0],GC,h['a'],1390),(h['t'][1],RC_,h['b'],1548))):
+            if t<t0: continue
+            z=.55+.45*bk(t,t0,t0+.17,2.2); o=cl((t-t0)/.05); x=W/2; r=0
+            if not done and t>=h['c']: z*=1+.028*math.sin((t-h['c'])*2*pi*2.6+i*pi)
+            if done:
+                if i==h['pick']: z*=1+.16*math.exp(-q*7); o=1-ss(q,.30,.44)
+                else: y+=900*q*q+30*q; r=-28*q; o=1-ss(q,.18,.36)
+            put(im,button(tx,c,int(done and i==h['pick'])),x,y,z,o,r)
+        if not done and t>=h['c']-.1:
+            d=ImageDraw.Draw(im,'RGBA'); k=1-cl((t-h['c'])/(h['e']-h['c'])); d.rounded_rectangle([160,1262,920,1292],15,fill=(16,8,8,230)); d.rounded_rectangle([166,1268,166+max(18,748*k),1286],9,fill=((104,240,130) if k>.66 else (255,206,70) if k>.33 else (255,58,44))+(255,))
+            for n,t0 in zip((3,2,1),h['n']):
+                if t0<=t<t0+(.70 if h is CH[0] else .33):
+                    u=t-t0; q_=bk(t,t0,t0+.15,1.8); a_=1-ss(u,.50,.68) if h is CH[0] else 1-ss(u,.24,.33); R_=int(150+520*ss(u,0,.42)); al=int(170*max(0,1-u/.42)); al and d.ellipse([W/2-R_,300-R_,W/2+R_,300+R_],outline=(255,80,50,al),width=int(16*(1-u/.42))+2); put(im,title(str(n),'RussoOne-Regular',330,(255,58,44) if n==1 else (255,206,70) if n==2 else (255,255,255),(160,10,0),0,15),W/2,300,1.7-.7*q_,a_)
+# ---------- глаз мухи ----------
+def hexmap(r=74):
+    h=r*math.sqrt(3); best=np.full((H,W),1e9,np.float32); cx=np.zeros((H,W),np.float32); cy=np.zeros((H,W),np.float32); d2=np.full((H,W),1e9,np.float32)
+    for ox,oy in((0,0),(1.5*r,h/2)):
+        for sx,sy in((0,0),):
+            X=np.round((xx-ox)/(3*r))*3*r+ox; Y=np.round((yy-oy)/h)*h+oy; d=np.hypot(xx-X,yy-Y); m=d<best; d2=np.where(m,best,np.minimum(d2,d)); best=np.where(m,d,best); cx=np.where(m,X,cx); cy=np.where(m,Y,cy)
+    return cx,cy,best,d2
+HX=None
+def flyeye(a,q):
+    global HX
+    if HX is None: HX=hexmap()
+    cx,cy,b,d2=HX; k=1+2.4*q; mx_=np.clip(cx+(xx-cx)*k+(cx-W/2)*-.10*q,0,W-1).astype(np.float32); my_=np.clip(cy+(yy-cy)*k+(cy-H/2)*-.10*q,0,H-1).astype(np.float32); o=cv2.remap(a.astype(np.float32),mx_,my_,cv2.INTER_LINEAR); e=np.clip((d2-b)/16,0,1)[...,None]; o=o*(1-.85*q*(1-e))*(1+.35*q*np.clip(1-b/60,0,1)[...,None]); return o*(1-.25*q)+o*np.array([1.25,.80,.55],np.float32)*.25*q
 def overlays(im,name,lt,t,n):
-    e=n/FPS; o=1-ss(lt,e-.22,e-.04)
-    if name=='isle':
-        q=ss(lt,.08,.34); put(im,title('ОСТРОВ','Oswald',118,(255,255,255),(10,24,60),14),W/2,250+22*(1-q),1,q*o); q=ss(lt,.26,.52); put(im,title('СВЯТОЙ ЕЛЕНЫ','Oswald',150,(255,255,255),(10,24,60),12),W/2,404+22*(1-q),1,q*o)
-        q=ss(lt,.86,1.06); lt>.86 and put(im,title('1819 ГОД','Oswald',92,(255,214,120),(40,20,0),12),W/2,560+18*(1-q),1,q*o)
-    if name in DAYS:
-        tx,t0=DAYS[name]; q=bk(t,t0,t0+.16,1.8); t>=t0 and put(im,title(tx,'Oswald',150,(255,255,255),(20,20,30),10),W/2,205,1.5-.5*q,cl((t-t0)/.06)*o)
-    if name=='nine': y=int(1821+19*ss(t,81.46,82.70)); f_=(19*ss(t,81.46,82.70))%1*(y<1840); b=1+.10*max(0,1-abs(t-82.72)/.12); put(im,title(str(y),'Oswald',230,(255,214,120) if y==1840 else (255,255,255),(40,20,0),8),W/2,230-26*(f_-.5)*(y<1840),b,o)
-    if name=='open': q=ss(lt,.08,.34); put(im,title('1840 ГОД','Oswald',150,(255,214,120),(40,20,0),14),W/2,260+20*(1-q),1,q*o)
-def scope(a,t,name):   # подзорная труба: круг с мягким краем и латунным ободком
-    u={'mon':0,'tue':1.7,'wed':3.1,'still':4.4}[name]; cx=W/2+13*math.sin(t*1.9+u); cy=H*.47+11*math.sin(t*2.6+u); r=np.hypot(xx-cx,yy-cy); R_=498; m=np.clip((R_-r)/10,0,1)[...,None]; v=np.clip(1.10-.55*(r/R_)**5,0,1.1)[...,None]
-    g=np.exp(-((r-R_-9)/8)**2)[...,None]*(.30+.35*np.clip((-(xx-cx)-(yy-cy))/R_*.7,-.6,1))[...,None]; b=np.stack([a[...,0],a[...,1],a[...,2]],-1); k=np.clip((r/R_-.80)/.2,0,1)[...,None]; b=b*(1+k*np.array([.10,-.03,-.10],np.float32))
-    return b*m*v+g*np.array([1,.72,.34],np.float32)+(1-m)*.006
-FCUT=((.20,.40,'gard',.55),(.66,.84,'ask',.55),(1.06,1.24,'hour',.60),(1.46,1.66,'point',.60))
-def insert(name,u,q):
-    k0=round(u*(TODO[name][-1]))+int(q*60); L=TODO[name]; k1=min(L,key=lambda v:abs(v-k0)); p=f'{D}/frames/{name}/{k1:04d}.jpg'
-    if not os.path.exists(p): import glob; p=sorted(glob.glob(f'/tmp/claude-0/s/085225082230/scratchpad/bl/tm/h_{name}_*.jpg'))[0]
-    a=np.asarray(Image.open(p).convert('RGB').resize((W,H),Image.LANCZOS),np.float32)/255; a=np.clip(a,0,1)**.84; l=(a@np.array([.3,.59,.11],np.float32))[...,None]; return (l+(a-l)*.45)*np.array([1.08,1.0,.84],np.float32)*VIG
+    e=n/FPS; o=1-ss(lt,e-.14,e-.02)
+    if name=='rome': q=bk(lt,.10,.30,1.6); put(im,title('ДРЕВНИЙ РИМ','Oswald',132,(255,255,255),(60,24,0),10),W/2,250,1.35-.35*q,cl((lt-.10)/.08)*o); q=ss(lt,.34,.50); lt>.34 and put(im,title('I ВЕК Н. Э.','Oswald',80,(255,214,120),(40,20,0),10),W/2,396,1,q*o)
+    if name=='week':
+        i=min(6,int(lt/e*7)); u=lt-i*e/7; q=bk(u,0,.09,1.6); put(im,title(f'ДЕНЬ {i+1}','RussoOne-Regular',170,(255,255,255) if i<6 else (255,58,44),(40,10,0),4,12),W/2,250,1.22-.22*q); d=ImageDraw.Draw(im,'RGBA')
+        for j in range(7): x=W/2+(j-3)*78; d.ellipse([x-22,390-22,x+22,390+22],fill=(16,8,8,255)); d.ellipse([x-15,390-15,x+15,390+15],fill=(255,206,70,255) if j<=i else (96,84,80,255))
+    if name=='rulebig':
+        TR=ph('Если он'); 
+        for i,(tx,t0,c,z_,y) in enumerate((('ЕСЛИ ОН',TR,(255,255,255),150,250),('ДОБРЫЙ',ph('Если он',1)-.44,(255,214,92),200,420),('БЕГИ',ph('беги'),(255,44,38),330,1470))):
+            if t>=t0: q=bk(t,t0,t0+.16,1.7); put(im,title(tx,'RussoOne-Regular',z_,c,(200,10,10) if i==2 else (70,20,0),4,14),W/2+(6*math.sin(t*66)*math.exp(-(t-t0)*4) if i==2 else 0),y,(1.55-.55*q)+.03*(t-t0),cl((t-t0)/.05)*o)
 def compose(f,frdir=None):
     t=f/FPS; name,k,n=shot_at(f); lt=k/FPS; fr=frdir or os.environ.get('FR',D+'/frames'); p=f'{fr}/{name}/{k:04d}.jpg'
     im=None
@@ -157,7 +222,7 @@ def compose(f,frdir=None):
         if 0<=t-q0<1.2: q=am*math.exp(-(t-q0)*dc); dx+=q*math.sin((t-q0)*58); dy+=q*math.cos((t-q0)*47)
     if 'punch' in G: q=math.exp(-abs(lt-.10)*14)*(lt>=.07); z+=.035*q; dy+=14*q*math.sin(lt*90)
     # лёгкий толчок на склейке
-    z+=.03*math.exp(-lt*7)*(name in WHIP or name in FLASH)
+    z+=.042*math.exp(-lt*8)*(name not in CALM)
     w0,h0=im.size; cw,ch=w0/z,h0/z; x0=(w0-cw)/2+dx*w0/W; y0=(h0-ch)/2+dy*w0/W; im=im.resize((W,H),Image.LANCZOS,box=(max(0,x0),max(0,y0),min(w0,x0+cw),min(h0,y0+ch)))
     im=im.filter(ImageFilter.UnsharpMask(2.2,55,2))
     if name in HAZE:
@@ -182,35 +247,28 @@ def compose(f,frdir=None):
     if name in FLASH:
         c,s=FLASH[name]; q=s*max(0,1-k/(18 if c!=(0,0,0) else 14))**1.6
         if q>0: a=a*(1-q)+np.array(c,np.float32)/255*q
-    if name in('mon','tue','wed','still'): a=scope(a,t,name)
-    if name=='remem':
-        for q0,q1,nm,u in FCUT:
-            if q0<=lt<q1: a=insert(nm,u,lt-q0); a=a+(1-a)*.45*max(0,1-(lt-q0)*18); break
-    if name=='roul' and 4.13<=t<4.45: q=.9*(1-(t-4.13)/.32)**1.6; a=a*(1-q)+q
-    if t>=END-.20: a=a*(1-ss(t,END-.20,END-.12))
+    if name=='fly2': q=1-ss(lt,.10,.55); a=flyeye(a,q) if q>.01 else a; a=a*(1-(t>=EV['strike']+.05))
+    if name=='roul' and 0<=t-EV['flash']<.32: q=.9*(1-(t-EV['flash'])/.32)**1.6; a=a*(1-q)+q
+    if t>=END-.17: a=a*(1-ss(t,END-.17,END-.10))
     im=Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8)); 
     if name=='roul': roul(im,t)
     overlays(im,name,lt,t,n)
-    # большая надпись правила
-    if 24.08<=t<25.66:
-        for i,(tx,t0,c,z_) in enumerate((('НЕ ТЕРЯЙ',24.10,(255,255,255),190),('ЕГО ИЗ ВИДУ',24.62,(255,44,38),190))):
-            if t>=t0: q=bk(t,t0,t0+.18,1.6); put(im,title(tx,'RussoOne-Regular',z_,c,(200,10,10)),W/2,1440+i*200,(1.5-.5*q)+.03*(t-t0),cl((t-t0)/.06))
-    else:
+    hud(im,t); choice(im,t)
+    if not(name=='rulebig') and t<86.05:
         for a0,b0,ws in CAP:
-            if a0<=t<b0: q=bk(t,a0-.01,a0+.13,2.4); put(im,capimg(ws),W/2,CAPY.get(name,1345),.72+.28*q,cl((t-a0)/.035+.35)); break
+            if a0<=t<b0: q=bk(t,a0-.01,a0+.13,2.4); put(im,capimg(ws),W/2,CAPY.get(name,1430),.72+.28*q,cl((t-a0)/.035+.35)); break
     return im
 def roul(im,t):
-    d=ImageDraw.Draw(im,'RGBA')
-    if t<3.55 or 4.13<t: put(im,title('ДЕНЬ ИЗ ИСТОРИИ','RussoOne-Regular',92,(255,46,40),(150,0,0),4),W/2,190,1+.008*math.sin(t*5),1-ss(t,4.14,4.3) if t>4 else 1)
-    if t<4.16:   # жёлтый указатель
-        w=5; x=W/2; j=6*math.sin(t*50)*(t<3.4)*(1-t/3.6); d.line([(x,330),(x,1560)],fill=(255,206,40,60),width=22); d.line([(x,330),(x,1560)],fill=(255,212,52,255),width=w); d.polygon([(x-36+j,300),(x+36+j,300),(x,372)],fill=(255,212,52,255),outline=(20,10,0,255)); d.polygon([(x-36-j,1590),(x+36-j,1590),(x,1520)],fill=(255,212,52,255),outline=(20,10,0,255))
-    if t>4.2:   # линии скорости
-        r=random.Random(int(t*20)); q=.8*ss(t,4.2,4.6)*(1-.35*ss(t,5.6,6.5))
+    d=ImageDraw.Draw(im,'RGBA'); b=EV['stop']; tf=EV['flash']; pi=math.pi; e=T0_('rome')
+    if t<b+.1 or tf<t: put(im,title('ДЕНЬ ИЗ ИСТОРИИ','RussoOne-Regular',92,(255,46,40),(150,0,0),4),W/2,190,1+.008*math.sin(t*5),1-ss(t,tf+.01,tf+.17) if t>b+.1 else 1)
+    if t<tf+.03:   # жёлтый указатель
+        w=5; x=W/2; j=6*math.sin(t*50)*(t<b-.1)*(1-(t-T0_('roul'))/RS); d.line([(x,330),(x,1530)],fill=(255,206,40,60),width=22); d.line([(x,330),(x,1530)],fill=(255,212,52,255),width=w); d.polygon([(x-36+j,300),(x+36+j,300),(x,372)],fill=(255,212,52,255),outline=(20,10,0,255)); d.polygon([(x-36-j,1560),(x+36-j,1560),(x,1490)],fill=(255,212,52,255),outline=(20,10,0,255))
+    if t>tf+.07:   # линии скорости
+        u=t-tf; r=random.Random(int(t*20)); q=.8*ss(u,.07,.47)*(1-.35*ss(u,1.5,2.4))
         for i in range(64):
             a=r.random()*2*pi; rr=r.uniform(.70,.98); L=r.uniform(.12,.42); ca,sa=math.cos(a),math.sin(a); X=W/2+ca*W*.62*rr; Y=H*.47+sa*H*.60*rr; nx,ny=-sa,ca; w=r.uniform(3,10); d.polygon([(X,Y),(X+ca*L*1100+nx*w,Y+sa*L*1500+ny*w),(X+ca*L*1100-nx*w,Y+sa*L*1500-ny*w)],fill=(255,30+r.randint(0,40),26,int(170*q)))
-        q=bk(t,4.20,4.38); put(im,title('НАПОЛЕОН','RussoOne-Regular',160,(255,255,255),(120,0,0)),W/2,1420,1.5-.5*q,cl((t-4.20)/.08))
-        if t>5.26: q=bk(t,5.26,5.44); put(im,title('БОНАПАРТ','RussoOne-Regular',160,(255,40,34),(190,0,0)),W/2+7*math.sin((t-5.26)*60)*math.exp(-(t-5.26)*7),1590,1.6-.6*q,cl((t-5.26)/.08))
-        if t>5.70: q=ss(t,5.70,5.94); put(im,title('НЕ ТЕРЯЙ ЕГО ИЗ ВИДУ','Oswald',74,(255,240,225),(80,0,0),12,6),W/2,1752+20*(1-q),1,q)
+        T1=7.02; q=bk(t,T1,T1+.17); t>=T1 and put(im,title('ИМПЕРАТОР','RussoOne-Regular',150,(255,255,255),(120,0,0)),W/2,1290,1.5-.5*q,cl((t-T1)/.07)); T2=7.24
+        if t>T2: q=bk(t,T2,T2+.17); put(im,title('ДОМИЦИАН','RussoOne-Regular',172,(255,40,34),(190,0,0)),W/2+7*math.sin((t-T2)*60)*math.exp(-(t-T2)*7),1460,1.6-.6*q,cl((t-T2)/.07))
 pi=math.pi
 if __name__=='__main__':
     if sys.argv[1]=='still':
