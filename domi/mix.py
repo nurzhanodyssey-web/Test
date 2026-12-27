@@ -306,7 +306,7 @@ stamp(7.02+.02,.45); stamp(7.26,.70); hn(7.26,(0,4,8),.20,.8,1.4); [timp(x,.36) 
 # ================= Рим, муха, зеркала
 B=T['rome']; put(sub(1.0),B,.6); put(DG,B+.02,.7); hn(B+.03,(0,4,8,12),.17,.9,1.2); put(roarx:=bandn(1.0,250,1600)*np.sin(np.linspace(0,np.pi,int(1.0*SR)))[:,None],B,.10); timp(B+.02,.5); put(s('mu/gulls'),B+.05,.16,d=.8,fo=.3); darb(B+.1,T['mos']-.02,112,.26,'D..KT.D.D.TKT..K')
 B=T['fly']; put(onefly(T['fly2']-B+.05,200,2),B-.12,.34,fi=.1,fo=.05); [put(tick(700,.04),B+.15+.25*i,.12) for i in range(4)]; put(sq(520,.12),B+.55,.06)
-B=T['fly2']; put(whoosh(.2,500,5000,.7),B-.14,.26); put(onefly(EV['strike']-B,150,5,.35),B,.62,fi=.02,fo=.01); put(tone(EV['strike']-B,72),B,.12,fo=.02); put(riser(EV['strike']-B),B,.28); X=EV['strike']; put(whoosh(.18,700,8000,.92),X-.17,.46); put(woodknock(1,300),X,.9); put(tick(2400,.05),X,.6); put(splat(),X+.01,.30,d=.16,fo=.1); put(sub(.6,110,34),X,.8); put(clink(2300,.4),X+.03,.20)
+B=T['fly2']; put(whoosh(.2,500,5000,.7),B-.14,.26); put(onefly(EV['strike']-B,150,5,.35),B,.62,fi=.02,fo=.01); put(tone(EV['strike']-B,72),B,.12,fo=.02); put(riser(EV['strike']-B),B,.28); X=EV['strike']; put(whoosh(.18,700,8000,.92),X-.17,.46); put(woodknock(1,300),X,.9); put(tick(2400,.05),X,.6); put(splat(),X+.01,.30,d=.16,fo=.1); put(sub(.6,110,34),X,.8); put(clink(2300,.4),X+.03,.20); [put(tick(3400-120*i,.03),X+.06+.40*(i/16)**.8,.24*(1-.03*i),pan=rg.uniform(-.6,.6)) for i in range(17)]; put(powerdown(.5),X+.05,.22); put(shatter(.5),X+.02,.16)
 B=T['mir']; put(glass(DM[11]*2,1.6),B+.02,.14); [estep(B+.12+.36*i,.34,(-.3,.3)[i%2]) for i in range(4)]; [put(glass(DM[n]*2,1.2),B+.35+.28*i,.08,pan=(-.4,.4)[i%2]) for i,n in enumerate((8,9,8,5))]
 B=T['mir2']; put(whoosh(.24,500,5200,.6),B-.14,.28); put(DG,B+.03,.6); put(sting(.9,(92,98,138,196)),B+.04,.09); [put(glass(DM[n]*2,1.0),B+.10+.12*i,.10,pan=(-.5,.5)[i%2]) for i,n in enumerate((11,12,15,14))]; put(tick(1100,.05),B+.55,.24)
 # ================= мозаика: обнял, угостил, казнили
@@ -360,7 +360,7 @@ B=T['dgrin']; slam(B+.04,1.05); put(sting(1.0,(65.4,69.3,98,138.6)),B+.03,.32); 
 B=T['run2']; X=EV['run2']; put(tone(1.0,1500),B,.03,fi=.05,fo=.3); put(DG,X,1.1); put(s('ivan/impact'),X,.5,d=.7,fo=.5); put(riser(.75),B+.12,.30); HT(X+.05,.85,.60,1.5); put(whoosh(.8,120,2200,.8),B+.05,.30); put(breath(.2,900,4400),X+.02,.36)
 # ================= неделя
 B=T['stay']; put(DG,B,.7); put(sub(1.0,70,28),B,.6); put(tone(1.1,82),B,.09,fi=.1,fo=.3); put(tick(1000,.05),B+.45,.26); hn(B+.40,(0,4),.10,.8,.7); [put(timpx:=DG,x,.4) for x in(67.35,67.68)]
-B=T['band']; [put(CR(.13),B+.04+.115*i,.34*(1+.03*i),pan=(-.3,.3)[i%2]) for i in range(7)]; put(clink(2600,.3),B+.42,.12)
+B=T['band']; [put(CR(.16),B+.03+.155*i,.36*(1+.03*i),pan=(-.3,.3)[i%2]) for i in range(5)]; put(clink(2600,.3),B+.42,.12)
 B=T['week']; N_=(T['used']-B)/7; march(B,T['used'],150,.26); [(put(pluck(DM[n],.5,.15),B+N_*i,.26,fo=.2),put(DUM,B+N_*i,.55),put(tick(1500+90*i,.04),B+N_*i,.34),put(whoosh(.10,1500,8000,.6),B+N_*i-.05,.22,pan=(-.4,.4)[i%2]),sandal(B+N_*i+.03,.34)) for i,n in enumerate((4,5,7,8,9,11,12))]
 B=T['used']; put(DG,B,.5); [sandal(B+.08+.27*i,.34,-.3) for i in range(3)]; put(clang(.2),B+.12,.07,pan=.3); put(breath(.5,250,1500),B+.46,.46,pan=.2); put(slide(260,170,.45),B+.46,.07,pan=.2)
 # ================= звёзды, пятый час

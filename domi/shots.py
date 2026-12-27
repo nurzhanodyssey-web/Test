@@ -450,7 +450,7 @@ def s_band():   # повязка наматывается на руку
     for j in range(N): r=.056+.0008*j; o=IK(torus(r,.0155,(0,0,.02+.030*j),M,H,(.20*(-1)**j,.12,0),n=24),.0035); O.append(o)
     H.location=(.10,-.06,.80); orient(H,(-.86,-.26,-.20),.7); K2=armprop('hold','c_tgs','skin_r1',-1); tp=tube([(0,0,0)]*4,.016,M,None,smooth=True); light('AREA',(-.8,-1.2,2.2),30,'#ffd0a0',.6,(0,0,.8)); light('AREA',(1.0,.9,1.8),16,'#8fb0ff',.6,(0,0,.8)); c=Cam(42)
     def u(t,k):
-        F.u(t); w=.12+.95*ss(k*.9+.05); n=w*N; bpy.context.view_layer.update(); [setattr(o,'hide_render',j>n) for j,o in enumerate(O)]; m=H.matrix_world; z=.02+.030*min(N-1,n); a=n*2*pi; e0=m@V((.066*math.cos(a),.066*math.sin(a),z)); hp=m@V((.17*math.cos(a),.17*math.sin(a),z+.02))+V((0,-.10,.05)); K2.location=hp-V((-.55,.35,-.62)).normalized()*.10; orient(K2,(-.55,.35,-.62),.5); setpts(tp,[tuple(e0),tuple(e0.lerp(hp,.35)+V((0,0,-.01))),tuple(e0.lerp(hp,.7)),tuple(hp)]); q=glide(k); cam2(c,(-.10,-1.32,1.46),(.12,-1.12,1.32),(.24,.02,.90),(.28,.02,.92),q,.10-.14*q)
+        F.u(t); w=.75*k+.25*ss(k); n=4+10*w; bpy.context.view_layer.update(); [setattr(o,'hide_render',j>n) for j,o in enumerate(O)]; m=H.matrix_world; z=.02+.030*min(N-1,n); a=2.0+w*2.8*2*pi; e0=m@V((.066*math.cos(a),.066*math.sin(a),z)); hp=m@V((.17*math.cos(a),.17*math.sin(a),z+.02))+V((0,-.10,.05)); K2.location=hp-V((-.55,.35,-.62)).normalized()*.10; orient(K2,(-.55,.35,-.62),.5); setpts(tp,[tuple(e0),tuple(e0.lerp(hp,.35)+V((0,0,-.01))),tuple(e0.lerp(hp,.7)),tuple(hp)]); q=glide(k); cam2(c,(-.10,-1.32,1.46),(.12,-1.12,1.32),(.24,.02,.90),(.28,.02,.92),q,.10-.14*q)
     return u
 @shot
 def s_week():   # семь дней: одно и то же, меняется только свет

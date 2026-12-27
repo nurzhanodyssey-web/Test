@@ -179,8 +179,8 @@ def choice(im,t):
             z=.55+.45*bk(t,t0,t0+.17,2.2); o=cl((t-t0)/.05); x=W/2; r=0
             if not done and t>=h['c']: z*=1+.028*math.sin((t-h['c'])*2*pi*2.6+i*pi)
             if done:
-                if i==h['pick']: z*=1+.16*math.exp(-q*7); o=1-ss(q,.30,.44)
-                else: y+=900*q*q+30*q; r=-28*q; o=1-ss(q,.18,.36)
+                if i==h['pick']: z*=1+.16*math.exp(-q*7); o=1-(ss(q,.30,.44) if h is CH[0] else ss(q,.12,.24))
+                else: y+=900*q*q+30*q; r=-28*q; o=1-(ss(q,.18,.36) if h is CH[0] else ss(q,.04,.14))
             put(im,button(tx,c,int(done and i==h['pick'])),x,y,z,o,r)
         if not done and t>=h['c']-.1:
             d=ImageDraw.Draw(im,'RGBA'); k=1-cl((t-h['c'])/(h['e']-h['c'])); d.rounded_rectangle([160,1262,920,1292],15,fill=(16,8,8,230)); d.rounded_rectangle([166,1268,166+max(18,748*k),1286],9,fill=((104,240,130) if k>.66 else (255,206,70) if k>.33 else (255,58,44))+(255,))
@@ -199,6 +199,11 @@ def flyeye(a,q):
     global HX
     if HX is None: HX=hexmap()
     cx,cy,b,d2=HX; k=1+2.4*q; mx_=np.clip(cx+(xx-cx)*k+(cx-W/2)*-.10*q,0,W-1).astype(np.float32); my_=np.clip(cy+(yy-cy)*k+(cy-H/2)*-.10*q,0,H-1).astype(np.float32); o=cv2.remap(a.astype(np.float32),mx_,my_,cv2.INTER_LINEAR); e=np.clip((d2-b)/16,0,1)[...,None]; o=o*(1-.85*q*(1-e))*(1+.35*q*np.clip(1-b/60,0,1)[...,None]); return o*(1-.25*q)+o*np.array([1.25,.80,.55],np.float32)*.25*q
+def flydie(a,u):   # удар: глаз мухи раскалывается, соты гаснут от центра к краям
+    global HX
+    if HX is None: HX=hexmap()
+    cx,cy,b,d2=HX; rnd=np.modf(np.abs(np.sin(cx*12.9898+cy*78.233)*43758.5453))[0]; ds=np.hypot(cx-W*.52,cy-H*.42)/1100; dead=.05+.30*ds+.12*rnd; o=flyeye(a,1.0); l=np.clip(1-(u-dead)/.045,0,1)[...,None]
+    o=o*(1-.55*ss(u,.02,.30)*np.array([.1,1,1],np.float32)); fl=np.clip(1-np.abs(u-dead)/.03,0,1)[...,None]*.55*(u>.03); o=o*l+fl*l*np.array([1,.45,.30],np.float32); return o+max(0,1-u/.06)*.75*(1-o)
 def overlays(im,name,lt,t,n):
     e=n/FPS; o=1-ss(lt,e-.14,e-.02)
     if name=='rome': q=bk(lt,.10,.30,1.6); put(im,title('ДРЕВНИЙ РИМ','Oswald',132,(255,255,255),(60,24,0),10),W/2,250,1.35-.35*q,cl((lt-.10)/.08)*o); q=ss(lt,.34,.50); lt>.34 and put(im,title('I ВЕК Н. Э.','Oswald',80,(255,214,120),(40,20,0),10),W/2,396,1,q*o)
@@ -247,7 +252,7 @@ def compose(f,frdir=None):
     if name in FLASH:
         c,s=FLASH[name]; q=s*max(0,1-k/(18 if c!=(0,0,0) else 14))**1.6
         if q>0: a=a*(1-q)+np.array(c,np.float32)/255*q
-    if name=='fly2': q=1-ss(lt,.10,.55); a=flyeye(a,q) if q>.01 else a; a=a*(1-(t>=EV['strike']+.05))
+    if name=='fly2': q=1-ss(lt,.10,.55); a=flyeye(a,q) if q>.01 else a; a=flydie(a,t-EV['strike']) if t>=EV['strike'] else a
     if name=='roul' and 0<=t-EV['flash']<.32: q=.9*(1-(t-EV['flash'])/.32)**1.6; a=a*(1-q)+q
     if t>=END-.17: a=a*(1-ss(t,END-.17,END-.10))
     im=Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8)); 
