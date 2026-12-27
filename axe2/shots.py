@@ -244,7 +244,7 @@ def s_note():   # топор воткнут в столик, под ним ли�
 @shot
 def s_note2():   # крупно: «Завтра на бис»
     sky('#1a1210',.4); fast(2,1,4); plane(3,3,(0,0,0),mat(tex='wood_dark',rough=.5,tint='#8a4c2a'),(-pi/2,0,0)); n=plane(.6,.8,(0,0,.012),mat(tex='note2',rough=.95),(-pi/2,0,0)); L_=light('AREA',(-.8,-.6,1.2),16,'#ffc890',.4,(0,0,0)); R=light('AREA',(.9,.4,.9),3,'#ff2a18',.4,(0,0,0)); a=axe(None,(0,0,0),(0,0,0),.8); SHD=box((.5,.3,.02),(1.8,.9,1.0),mat('#000'),0); c=Cam(44)
-    def u(t,k): z=ss(t,.0,1.9); a.location=(.62,.30,.05); a.rotation_euler=(pi/2-.02,.0,2.6); R.data.energy=3+22*ss(t,.9,1.3); L_.data.energy=16*(1-.4*ss(t,.9,1.3))*(1 if math.sin(t*40)*math.sin(t*23)<.8 else .5); SHD.location=(mix(1.6,.30,ss(t,.7,1.9)),.25,.8); up(c,mix((.02,-.42,1.45),(.0,-.16,1.10),z),mix((0,.04,0),(0,-.05,0),z),t,.002,.10-.12*z)
+    def u(t,k): z=ss(t,.0,1.9); a.location=(.62,.30,.05); a.rotation_euler=(pi/2-.02,.0,2.6); R.data.energy=3+22*ss(t,.9,1.3); L_.data.energy=16*(1-.4*ss(t,.9,1.3))*(1 if math.sin(t*40)*math.sin(t*23)<.8 else .5); SHD.location=(mix(1.6,.30,ss(t,.7,1.9)),.25,.8); up(c,mix((.02,-.42,1.45),(.0,-.22,1.30),z),mix((0,.04,0),(0,-.05,0),z),t,.002,.10-.12*z)
     return u
 @shot
 def s_last():   # ты оборачиваешься: в комнате весь зал — вся рулетка пришла на концерт

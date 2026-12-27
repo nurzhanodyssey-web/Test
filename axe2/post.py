@@ -19,7 +19,7 @@ T={a:b for a,b,c in M}; T1_={a:c for a,b,c in M}
 RED=set('маньяков сбежал пустая двери минуты дровосек приду джаз полночь трубы рояли кастрюли одна три хрусть сломалась десять пять тишина хрустит шаг топор бам замер топает нравится быстрее танцует горят умрёшь ломается поёшь рассвет жив никого поймали записка завтра бис'.split()); REDT=[]
 isred=lambda w: norm(w[0]) in RED or any(a<=w[1]<b for a,b in REDT)
 PHS=[r[0] for r in json.load(open(D+'/phr.json'))]; CAP=[]; PREP={'в','с','на','из','к','и','у','не','за','от','о','ни','со'}
-CAPY=dict(house=1700,paper=1660,tues=1640,midn=1640,h1=1560,h2=1560,h3=1560,news=1700,write=1600,year=1560,pots=1560,axed=1500,tap=1560,stomp=1560,note2=1700,snap=1500,hands=1560,bam1=1560,faster=1560,clap=1560)
+CAPY=dict(house=1700,paper=1660,tues=1640,midn=1640,h1=1560,h2=1560,h3=1560,news=1700,write=1600,year=1560,pots=1560,axed=1500,tap=1560,stomp=1560,note2=1740,note=1700,snap=1500,hands=1560,bam1=1560,faster=1560,clap=1560)
 def norm(w): return w.lower().strip('.,!?:—…«»')
 i=0
 while i<len(WD):
