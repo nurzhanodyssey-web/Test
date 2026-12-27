@@ -15,20 +15,21 @@ cl=lambda x,a=0,b=1:max(a,min(b,x))
 def ss(x,a=0,b=1): x=cl((x-a)/(b-a)); return x*x*(3-2*x)
 def bk(x,a,b,k=2.0): x=cl((x-a)/(b-a))-1; return 1+(k+1)*x**3+k*x*x
 # ---------- субтитры ----------
-RED=set('маньяков сбежал ночью дыру топор твой бессильна сам полуночи приду джаз полночь трубы рояли кастрюли граммофон три рука отваливается кончилась тишина хрустит шаг коридоре крути быстрее стихли жив никого поймали стоп семь кто'.split()); REDT=[]
+T={a:b for a,b,c in M}; T1_={a:c for a,b,c in M}
+RED=set('маньяков сбежал пустая двери минуты дровосек приду джаз полночь трубы рояли кастрюли одна три хрусть сломалась десять пять тишина хрустит шаг топор бам замер топает нравится быстрее танцует горят умрёшь ломается поёшь рассвет жив никого поймали записка завтра бис'.split()); REDT=[]
 isred=lambda w: norm(w[0]) in RED or any(a<=w[1]<b for a,b in REDT)
 CAP=[]; PREP={'в','с','на','из','к','и','у','не','за','от','о','ни','со'}
-CAPY=dict(house=1700,paper=1660,tues=1640,midn=1640,midn2=1560,h1=1560,h2=1560,h3=1560,clk7=1560,label=1600,news=1700,eye=1500,icome=1600,doze=1560,stopf=1560,write=1600,year=1560,pots=1560,cops=1560)
+CAPY=dict(house=1700,paper=1660,tues=1640,midn=1640,h1=1560,h2=1560,h3=1560,news=1700,write=1600,year=1560,pots=1560,axed=1500,tap=1560,stomp=1560,note2=1700,snap=1500,hands=1560,bam1=1560,faster=1560,clap=1560)
 def norm(w): return w.lower().strip('.,!?:—…«»')
 i=0
 while i<len(WD):
-    if 3.4<=WD[i][1]<7.3: i+=1; continue      # эти слова показывает титр
+    if any(T[q]-.02<=WD[i][1]<T1_[q]-.05 for q in('name','bam')): i+=1; continue      # эти слова показывает титр
     g=[WD[i]]; 
     while i+len(g)<len(WD) and WD[i+len(g)][1]-g[-1][2]<.16 and g[-1][0].rstrip('»')[-1] not in '.!?…:,' and len(' '.join(x[0] for x in g+[WD[i+len(g)]]))<=(16 if norm(g[0][0]) in PREP else 13) and len(g)<3: g.append(WD[i+len(g)])
     while len(g)>1 and norm(g[-1][0]) in PREP and i+len(g)<len(WD) and g[-1][0].rstrip('»')[-1] not in '.!?…:,': g.pop()   # предлог уходит к следующему слову
     CAP.append([g[0][1],g[-1][2],[(x[0].strip('.,—').replace('«','').replace('»','').strip('.,—').upper(),isred(x)) for x in g]]); i+=len(g)
 for a,b in zip(CAP,CAP[1:]): a[1]=min(a[1]+.28,b[0]-.0) if b[0]-a[1]<.5 else a[1]+.22
-CAP[-1][1]=64.7
+CAP[-1][1]=min(CAP[-1][0]+.9,T['last']-.02)
 _c={}
 def capimg(ws):
     k=str(ws)
@@ -67,9 +68,10 @@ def pencil(seed):
     r=np.random.default_rng(seed); n=Image.fromarray(r.normal(0,1,(H//2+300,W//2+300)).astype(np.float32),mode='F').rotate(38,Image.BICUBIC); a=np.asarray(n)[150:150+H//2,150:150+W//2]; k=np.ones(9)/9
     a=np.apply_along_axis(lambda v:np.convolve(v,k,'same'),1,np.asarray(Image.fromarray(a).rotate(0))); return np.array(Image.fromarray(a.astype(np.float32),mode="F").resize((W,H),Image.BICUBIC))
 PEN=pencil(3); PEN/=PEN.std()
-GRADE=dict(grab=dict(sat=1,shake=3),spin=dict(sat=1,shake=6),sweat=dict(sat=1,shake=4),quiet=dict(sat=.80),who=dict(sat=.88),last=dict(sat=.92,lift=.012),clk3=dict(sat=.45),jazz=dict(sat=1.05),play=dict(sat=1.05))
-DUST={'rule','quiet','disc','three','label','still','stopf','who','last','morn','write','asleep'}; CDUST=set()
-EMB=dict(play=40,jazz=40); FOG=dict(come=.10,noaxe=.06,icome=.08,step1=.10,step2=.10,corr=.06)
+GRADE=dict(faster=dict(sat=1,shake=4),raise_=dict(),mute=dict(sat=.75),silent=dict(sat=.70),raise2=dict(sat=.9,shake=3),dance1=dict(sat=1.1),dance2=dict(sat=1.1),likes=dict(sat=1.05),play=dict(sat=1.05),sing=dict(sat=1.1,shake=3),last=dict(sat=.95,lift=.012))
+GRADE['raise']=dict(sat=.95,shake=2)
+DUST={'timer','mute','disc','three','silent','last','morn','write','dawn','hat','bow','note','note2'}; CDUST=set()
+EMB=dict(play=40,dance1=30,dance2=36,sing=30); FOG=dict(step1=.10,step2=.10,name=.08)
 SNOW={}
 FROST={}
 _fr=None
@@ -89,8 +91,8 @@ def dots(kind,name,t,n,seed):
         else: yy_=((y-t*.02*(.4+z)+.02*math.sin(t*.8+p))%1)*H/2; xx_=((x+.025*math.sin(t*.6+p*2))%1)*W/2; q=.5+1.3*z**2; a=int((40+90*z)*(.6+.4*math.sin(t*1.5+p)))
         d.ellipse([xx_-q,yy_-q,xx_+q,yy_+q],fill=a)
     return o.filter(ImageFilter.GaussianBlur(1.1)).resize((W,H),Image.BILINEAR)
-FLASH={n:((255,255,255),.38) for n in('city','cops','play','trump','piano','pots','you','jazz','news','paper')}|{n:((255,40,30),.34) for n in('rule','eye','yours','icome','corr','sweat','clk7','step2')}|{n:((0,0,0),.6) for n in('come','quiet','crack','asleep','who')}|{'morn':((255,240,200),.75),'last':((0,0,0),.85),'clk3':((255,255,255),.5),'wait':((255,255,255),.3)}
-WHIP={'year','noaxe','house','disc','c1','c2','sit','grab','spin','wanted','fall'}
+FLASH={n:((255,255,255),.42) for n in('axed','city','play','trump','piano','pots','likes','dance1','dance2','stomp','clap','sing','news','paper')}|{n:((255,40,30),.36) for n in('timer','name','snap','step2','raise','raise2','lbreak','hands')}|{n:((0,0,0),.6) for n in('mute','crack','silent')}|{'dawn':((255,240,200),.9),'last':((0,0,0),.9),'freeze':((255,255,255),.5)}
+WHIP={'year','house','disc','c1','c2','pot','faster','bam1','bam2','tap','clocks','sweep','wanted','hat'}
 # туман: мягкий шум, ползёт
 _fg=np.random.default_rng(9).normal(0,1,(24,40)).astype(np.float32); _fg=cv2.resize(np.concatenate([_fg,_fg[:,:8]],1),(W*3,H//2),interpolation=cv2.INTER_CUBIC); _fg=np.clip((_fg-_fg.min())/(_fg.max()-_fg.min())*1.5-.45,0,1); _fm=np.clip((np.arange(H//2)/(H//2)-.30)/.45,0,1)[:,None]**1.3
 def fog(t,seed):
@@ -105,7 +107,7 @@ def rain(t,k,seed):
     for i in range(int(34*k)):
         c=r.random()*.4; T=t*3.2+r.random(); g=T%1; rr=np.random.default_rng(int(T)*97+i); x=rr.random()*W/2; y=(.66+.33*rr.random())*H/2; q=(2+9*g)*(.5+y/(H/2)); cv2.ellipse(o,(int(x),int(y)),(int(q),max(1,int(q*.32))),0,0,360,int(120*(1-g)),1,cv2.LINE_AA)
     return cv2.resize(o,(W,H),interpolation=cv2.INTER_LINEAR).astype(np.float32)[...,None]/255
-SHK=((3.49,18,5),(4.12,9,8),(6.88,12,7),(11.92,12,8),(17.58,12,8),(18.74,8,8),(19.57,14,6),(23.84,9,7),(32.48,7,8),(33.70,7,8),(34.88,8,8),(40.97,9,9),(41.25,10,9),(41.55,12,9),(41.77,18,7),(42.60,14,8),(43.44,16,8),(45.41,12,9),(47.19,20,5),(48.15,10,9),(57.90,14,6),(62.28,14,6),(66.52,8,6))
+SHK=tuple((T[n]+o,a_,d_) for n,o,a_,d_ in(('roul',1.64,16,7),('axed',.10,20,8),('axed',.46,30,6),('timer',.08,16,7),('name',.25,12,7),('paper',.38,12,8),('tues',.42,8,8),('midn',.42,14,6),('h1',.28,7,8),('h2',.28,7,8),('h3',.28,8,8),('snap',.42,16,8),('crack',.12,9,9),('crack',.40,10,9),('crack',.70,12,9),('crack',.92,18,7),('step1',.30,14,8),('step2',.32,16,8),('raise',.5,10,8),('bam',.20,32,5),('bam1',.10,9,10),('bam1',.62,9,10),('bam1',.86,10,10),('lbreak',.42,16,8),('note2',.02,8,7),('last',.95,14,6)))
 STILL=len(sys.argv)>1 and sys.argv[1]=='still'
 HAZE={}
 def shot_at(f):
@@ -125,23 +127,53 @@ def load(fr,name,k,n):
         fab,fba=S(DIS.calc(a1,b1,None)),S(DIS.calc(b1,a1,None)); wa=cv2.remap(A,_gx-fab[...,0]*u,_gy-fab[...,1]*u,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE).astype(np.float32); wb=cv2.remap(B,_gx-fba[...,0]*(1-u),_gy-fba[...,1]*(1-u),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
         a=np.clip(wa*(1-u)+wb*u,0,255).astype(np.uint8)
     return Image.fromarray(cv2.cvtColor(a,cv2.COLOR_BGR2RGB))
-def roul(im,t):
-    d=ImageDraw.Draw(im,'RGBA')
-    if t<2.95 or 3.46<t: put(im,title('ДЕНЬ ИЗ ИСТОРИИ','RussoOne-Regular',92,(255,46,40),(150,0,0),4),W/2,190,1+.008*math.sin(t*5),1-ss(t,3.47,3.62) if t>3.3 else 1)
-    if t<3.48:   # жёлтый указатель
-        w=5; x=W/2; j=6*math.sin(t*50)*(t<2.8)*(1-t/3.0); d.line([(x,330),(x,1560)],fill=(255,206,40,60),width=22); d.line([(x,330),(x,1560)],fill=(255,212,52,255),width=w); d.polygon([(x-36+j,300),(x+36+j,300),(x,372)],fill=(255,212,52,255),outline=(20,10,0,255)); d.polygon([(x-36-j,1590),(x+36-j,1590),(x,1520)],fill=(255,212,52,255),outline=(20,10,0,255))
-    if t>3.5:   # линии скорости
-        r=random.Random(int(t*20)); q=.8*ss(t,3.5,3.8)
-        for i in range(64):
-            a=r.random()*2*pi; rr=r.uniform(.70,.98); L=r.uniform(.12,.42); ca,sa=math.cos(a),math.sin(a); X=W/2+ca*W*.62*rr; Y=H*.47+sa*H*.60*rr; nx,ny=-sa,ca; w=r.uniform(3,10); d.polygon([(X,Y),(X+ca*L*1100+nx*w,Y+sa*L*1500+ny*w),(X+ca*L*1100-nx*w,Y+sa*L*1500-ny*w)],fill=(255,30+r.randint(0,40),26,int(170*q)))
-        q=bk(t,3.55,3.72); put(im,title('ДРОВОСЕК','RussoOne-Regular',180,(255,255,255),(150,0,0)),W/2+7*math.sin((t-3.55)*60)*math.exp(-(t-3.55)*7),1470,1.6-.6*q,cl((t-3.55)/.07))
-        if t>4.12: q=bk(t,4.12,4.28); put(im,title('НОВЫЙ ОРЛЕАН, 1919','RussoOne-Regular',96,(255,40,34),(190,0,0)),W/2,1640,1.4-.4*q,cl((t-4.12)/.07))
+BM=lambda t,r: abs(math.sin(t*r*math.pi))**.6
+def mmss(s): s=max(0,math.ceil(s-1e-6)); return f'{int(s)//60}:{int(s)%60:02d}'
+HUDV=dict(timer=(180,179),disc=(180,180),three=(180,150),crank=(14,2),h1=(64,30),c1=(28,12),h2=(52,28),c2=(26,10),h3=(44,31),snap=(29,20),broke=(18,12),needle=(10,6),five=(5,0),mute=(0,0),crack=(0,0),step1=(0,0),step2=(0,0),pot=(0,0)); HUDV['raise']=(0,0)
+EQ={n:v for n,v in dict(bam=.7,freeze=.35,bam1=.5,bam2=.55,tap=.65,likes=.8,faster=1,dance1=1,dance2=1,clocks=.9,hands=.75,sweep=.7,lbreak=.6,silent=0,raise2=0,stomp=.7,clap=.85,sing=1.0).items()}
+def panel(w,h,col): 
+    k=('pn',w,h,col)
+    if k in _c: return _c[k]
+    o=Image.new('RGBA',(w+60,h+60),(0,0,0,0)); g=Image.new('L',o.size,0); ImageDraw.Draw(g).rounded_rectangle([30,30,w+30,h+30],h//2,fill=170); gl=Image.new('RGBA',o.size,col+(255,)); gl.putalpha(g.filter(ImageFilter.GaussianBlur(14))); o.alpha_composite(gl); ImageDraw.Draw(o).rounded_rectangle([30,30,w+30,h+30],h//2,fill=(18,8,10,235),outline=col+(255,),width=6); _c[k]=o; return o
+def disc_(im,x,y,r,a):
+    d=ImageDraw.Draw(im,'RGBA'); d.ellipse([x-r,y-r,x+r,y+r],fill=(30,26,30,255),outline=(230,220,210,255),width=4); d.ellipse([x-r*.4,y-r*.4,x+r*.4,y+r*.4],fill=(226,44,36,255))
+    for q in(0,pi): d.arc([x-r*.75,y-r*.75,x+r*.75,y+r*.75],math.degrees(a+q),math.degrees(a+q)+42,fill=(210,200,200,255),width=4)
+def hud(im,name,lt,t,n):   # таймер пластинки сверху, потом — «не останавливайся»
+    y=205
+    if name in HUDV or name=='last':
+        if name=='last':
+            if lt<.0: return
+            v=180-max(0,lt-1.1); q=bk(lt,.95,1.15) if lt>.95 else 0
+            if lt<.95: return
+        else: a_v,b_v=HUDV[name]; v=a_v+(b_v-a_v)*lt/(n/FPS); q=1
+        hot=v<=15; col=(255,44,36) if hot or name in('timer','last') else (255,206,70); s=1.0; Y=y
+        if name=='timer': z=ss(lt,.55,.85); s=2.3-1.3*z; Y=860+(y-860)*z; s*=1.5-.5*bk(lt,.0,.16)
+        if name=='last': s=1.5*(1.6-.6*q); Y=330
+        if hot and v>0: s*=1+.10*math.exp(-((lt*1)%1 if name!='five' else (lt*n/60*2)%1)*6)
+        if v<=0 and int(t*6)%2 and name in('mute','crack','raise','pot'): return
+        w,h=330,104; o=panel(w,h,col).copy(); disc_(o,92,30+h/2,36,t*8 if v>0 else 0); d=ImageDraw.Draw(o); d.text((238,30+h/2+2),mmss(v),font=F('RussoOne-Regular',76),fill=(255,60,50) if hot else (255,255,255),anchor='mm'); put(im,o,W/2,Y,s)
+        if name in('timer',) and lt>.10: put(im,title('ПОКА ИГРАЕТ ДЖАЗ — ТЫ ЖИВ','RussoOne-Regular',62,(255,255,255),(150,0,0)),W/2,Y+150*s*.62,1,cl((lt-.10)/.1))
+    if name in EQ:
+        e=EQ[name]
+        if name=='lbreak' and lt>.42: e=.7*math.exp(-(lt-.42)*9)
+        dead=e<.06; col=(255,44,36) if dead else (255,206,70); w,h=560,104; o=panel(w,h,col).copy(); d=ImageDraw.Draw(o)
+        for i in range(17): u=abs(math.sin(t*(9+i%5*1.7)+i*1.9))*e; hh=6+72*u; x=70+i*29; d.rounded_rectangle([x,30+h/2-hh/2,x+17,30+h/2+hh/2],6,fill=(255,60,50) if dead else (255,int(210-120*u),60))
+        put(im,o,W/2,y,1+.05*e*BM(t,5)); put(im,title('ТИШИНА' if dead else 'НЕ ОСТАНАВЛИВАЙСЯ','RussoOne-Regular',50,(255,70,60) if dead else (255,255,255),(120,0,0)),W/2,y+96,1)
+def slam(im,tx,size,col,y,t,b,glow=(200,10,10)):
+    if t>=b: q=bk(t,b,b+.17); put(im,title(tx,'RussoOne-Regular',size,col,glow),W/2+7*math.sin((t-b)*60)*math.exp(-(t-b)*7),y,1.6-.6*q,cl((t-b)/.07))
 def overlays(im,name,lt,t,n):
-    if name=='roul': roul(im,t)
-    if name=='year' and lt>.06: q=bk(lt,.06,.24); put(im,title('1919','RussoOne-Regular',300,(255,40,34),(190,0,0),8),W/2,330,1.5-.5*q,cl((lt-.06)/.07))
-    if name=='rule':
-        for a,b,s_,c,y in(('НЕ ВЫКЛЮЧАЙ',6.20,150,(255,255,255),1450),('ДЖАЗ!',6.88,300,(255,40,34),1650)):
-            if t>=a_(b): q=bk(t,b,b+.17); put(im,title(a,'RussoOne-Regular',s_,c,(200,10,10)),W/2+7*math.sin((t-b)*60)*math.exp(-(t-b)*7),y,1.6-.6*q,cl((t-b)/.07))
+    d=ImageDraw.Draw(im,'RGBA')
+    if name=='roul':
+        if t<1.62:
+            put(im,title('ДЕНЬ ИЗ ИСТОРИИ','RussoOne-Regular',92,(255,46,40),(150,0,0),4),W/2,190,1); w=5; x=W/2; j=6*math.sin(t*50); d.line([(x,330),(x,1560)],fill=(255,206,40,60),width=22); d.line([(x,330),(x,1560)],fill=(255,212,52,255),width=w); d.polygon([(x-36+j,300),(x+36+j,300),(x,372)],fill=(255,212,52,255),outline=(20,10,0,255)); d.polygon([(x-36-j,1590),(x+36-j,1590),(x,1520)],fill=(255,212,52,255),outline=(20,10,0,255))
+        elif int(t*5)%2==0: slam(im,'СБЕЖАЛ!',170,(255,40,34),230,t,1.66)
+    if name=='city': slam(im,'НОВЫЙ ОРЛЕАН',130,(255,255,255),260,lt,.05,(120,60,0))
+    if name=='year': slam(im,'1919',300,(255,40,34),330,lt,.06)
+    if name=='name': slam(im,'ДРОВОСЕК',180,(255,40,34),1500,lt,NMT)
+    if name=='bam': slam(im,'БАМ!',430,(255,214,60),1420,lt,.18,(220,30,10))
+    if name=='tap': slam(im,'ТУК-ТУК',110,(255,214,60),420,lt,.25,(160,40,0)) if int(lt*4.6)%2==0 else None
+    hud(im,name,lt,t,n)
+NMT=max(.05,next((w[1] for w in WD if w[0].startswith('Дровосек')),0)-T['name'])
 a_=lambda x:x
 def ban():
     if 'ban' in _c: return _c['ban']
@@ -185,7 +217,7 @@ def compose(f,frdir=None):
     if name in FLASH:
         c,s=FLASH[name]; q=s*max(0,1-k/(18 if c!=(0,0,0) else 14))**1.6
         if q>0: a=a*(1-q)+np.array(c,np.float32)/255*q
-    if 3.46<=t<3.82: q=.95*(1-(t-3.46)/.36)**1.6; a=a*(1-q)+q
+    if name=='roul' and 1.60<=lt<1.80: q=.9*(1-(lt-1.60)/.20)**1.6; a=a*(1-q)+np.array([1,.25,.2],np.float32)*q
     if t>=END-.24: a=a*(1-ss(t,END-.24,END-.16))
     im=Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8)); 
     overlays(im,name,lt,t,n)

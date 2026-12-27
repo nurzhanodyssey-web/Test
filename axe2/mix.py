@@ -312,71 +312,74 @@ def clocktick(t0,n,r=2,g=.12): [put(tick(1250 if i%2 else 1600,.05),t0+i/r,g,pan
 def bong(t0,g=.3,f=147): put(bell(f,2.2,1.4),t0,g,lp=2600)
 def cutw(n,g=.24): put(whoosh(.24,900,6500,.55),T[n]-.12,g)
 def steel(t0,g=.25): put(clang(.7),t0,g,hp=1500); put(whoosh(.25,2500,11000,.3),t0,g*.8)
-# ================= РУЛЕТКА 0–5.12
-sp=2.88; W_=17+1.6; pos=lambda t: W_*(1-(1-min(1,t/sp))**2.5); last_=-1
+
+T1={a:c for a,b,c in M}
+def live(a,b,g,off,**k): put(JAZ[int(off*SR):int((off+b-a)*SR)],a,g,fi=.01,fo=k.pop('fo',.05),**k)
+def potb(t0,g=1,f=430): t=tt(.55); put(st(sum(np.sin(2*np.pi*f*r*t+i)*np.exp(-t*(9+5*i))*w for i,(r,w) in enumerate(((1,.9),(2.32,.7),(3.9,.5),(5.6,.35)))))*.45+bandn(.55,900,7000)*np.exp(-t*70)[:,None]*.7,t0,g); put(drum(210,120,.16,24,.4),t0,g*.7)
+def pots_(a,b,r,g,acc=4):   # ритм кастрюли
+    t=a; i=0
+    while t<b-.03: potb(t,g*(1 if i%acc==0 else .62),430 if i%2==0 else 520); t+=1/r; i+=1
+def tapb(t0,g=.8): put(step(1500,.10),t0,g); put(woodknock(1,190),t0,g*.6)
+def hum(a,b,g,ns=(58,62,65,70,69,65)):   # твоё пение: «ля-ля» через форманту
+    d=(b-a)/len(ns)
+    for i,n in enumerate(ns): t=tt(d*.95); f=MD(n-12)*(1+.02*np.sin(2*np.pi*6*t)); ph=2*np.pi*np.cumsum(f)/SR; x=sum(np.sin(ph*k)*(math.exp(-((MD(n-12)*k-700)/260)**2)+.7*math.exp(-((MD(n-12)*k-1150)/300)**2)+.12/k) for k in range(1,16)); put(st(np.tanh(x)*np.minimum(1,t*30)*np.minimum(1,(d*.95-t)*20)),a+i*d,g)
+# ================= РУЛЕТКА: колба пуста
+sp=1.62; W_=11.4; pos=lambda t: W_*(1-(1-min(1,t/sp))**2.3); last_=-1
 for k in range(int(sp*400)):
     t=k/400; c=int(pos(t)+.5)
-    if c!=last_: last_=c; put(tick(1500+30*c,.05),t,.34); put(woodknock(1,240),t,.30,d=.1,fo=.06)
-put(imp(.8),0,.7); put(bandn(2.9,200,1800)*((1-tt(2.9)/2.95)**1.2)[:,None],0,.26,fo=.05); beat(0,2.9,164,.50,'L.HSL.HSLHL.SHSS',.3); put(riser(1.5),1.45,.22)
-[put(buzz(.05),x,.30,fo=.02) for x in(2.93,3.00,3.07,3.14)]; put(powerdown(.4),3.20,.35); put(imp(1.5),3.49,1.0); put(DG,3.49,.9); steel(3.52,.26); put(sting(1.5,(73.4,77.8,110,155.6)),3.55,.26); put(DG,4.05,.7); put(woodknock(1,90),4.12,.5); steel(4.12,.20)
-# ================= ПРАВИЛО: граммофон
-B=T['rule']; cutw('rule',.3); put(imp(.6),B,.4); gramo(B+.05,T['city'],.60,0); put(imp(.7),6.20,.35); put(imp(.9),6.88,.62); put(DG,6.88,.7); put(riser(.5),7.0,.18)
-# ================= ГОРОД И ОН
-walk_(T['city'],T["house"],172,.27); wind(T['city'],T['year'],.10); drone(T['come'],T['cops'],.12); drone(T['write'],T['house'],.11,(49,49.5,73.4))
-B=T['city']; put(imp(.7),B,.6); [put(bell(1050,.8,5),B+x,.12) for x in(.15,.38)]; put(cartfx(1.1,1.2),B,.22,fi=.05,fo=.1)
-B=T['year']; cutw('year'); pap(B,.18,.3); put(imp(.6),B+.08,.4); gasp(B+.85,.16)
-B=T['come']; put(sub(.8,70,30),B,.6); [boot(B+x,.45,p) for x,p in((.10,-.1),(.42,.1),(.74,-.1),(1.06,.1))]
-B=T['chis']; put(scratch(.42,3),B,.50); [chop(B+x,.45) for x in(.10,.25)]; chop(B+.42,.95)
-B=T['eye']; put(sting(.8,(110,116.5,164.8,233)),B,.26); put(imp(.6),B,.45); heart(B+.1,1,.5)
-B=T['noaxe']; cutw('noaxe'); put(whoosh(.3,300,2600),B+.05,.30); put(DG,B+.12,.5)
-B=T['yours']; put(DG,B,.5); put(grind(.3),B+.35,.30); steel(B+.55,.36); put(imp(.7),B+.55,.5)
-B=T['cops']; cutw('cops'); ref(.32,.16,B+.05); [put(boing(260+40*i,.18),B+.25+.24*i,.10) for i in range(4)]
-B=T['write']; quil(B+.05,.70,.42)
-B=T['paper']; pap(B,.34,.5,.6); put(whoosh(.38,500,6000,.9),B,.36); put(imp(.8),B+.38,.8); put(DG,B+.38,.6)
-B=T['tues']; pap(B+.05,.36,.25); pap(B+.22,.36,.25,.8); put(imp(.6),B+.42,.55)
-B=T['midn']; [put(tick(1700,.04),B+.05*i,.26) for i in range(8)]; bong(B+.42,.50); put(imp(),B+.42,.6)
-B=T['icome']; put(sting(.8,(73.4,77.8,116.5,155.6)),B,.30); steel(B+.2,.26); heart(B+.1,1,.6)
-# ================= рисованная вставка
-B=T['house']; put(pop(500),B,.3); [boot(B+.05+.2*i,.32) for i in range(3)]; gramo(B+.30,T['wait'],.55,9.6,crk=0,lo=300,hi=5000); put(boing(420,.3),B+.72,.26); put(slide(300,900,.4),B+1.05,.16); [put(tick(900,.04),B+1.1+.07*i,.22) for i in range(11)]; [put(pop(600+90*i),B+.35+.13*i,.12) for i in range(10)]
-# ================= ПОЛНОЧЬ, играет весь город
-B=T['wait']; put(imp(.6),B,.35); clocktick(B,3,2.4,.20); gasp(B+.35,.2); B=T['midn2']; bong(B+.18,.55); put(riser(.5),B+.1,.26)
-def live(a,b,g,off): put(JAZ[int(off*SR):int((off+b-a)*SR)],a,g,fi=.01,fo=.05)
-live(T['play'],T['you']+.02,.62,4.8); put(imp(),T['play'],.7); crowdfx(T['play'],T['trump'],.16); roar_=[put(whisp(.5,60+i),T['play']+.3*i,.10) for i in range(4)]
-B=T['trump']; [put(tpt(MD(n),d),B+x,.34) for n,x,d in((74,0,.12),(77,.13,.12),(82,.26,.28))]; B=T['piano']
-[put(pluck(MD(n),.35,.02)+pluck(MD(n+12),.35,.02)*.6,B+.075*i,.34,fo=.1) for i,n in enumerate((58,62,65,70,74,77,82,77,74,70))]; B=T['pots']; [(put(clang(.4),B+.105+.2094*i,.60),put(woodknock(1,520),B+.105+.2094*i,.4)) for i in range(3)]
-# ================= ГРАММОФОН
-B=T['you']; put(imp(.4),B,.35); put(slide(500,300,.35),B+.25,.08); clocktick(B,3,2.4,.10)
-B=T['disc']; cutw('disc'); put(whoosh(.4,700,5000),B,.24); ding(B+.35,.12,1568); B=T['three']; put(woodknock(1,600),B+.30,.30); put(scratch(.3,5),B+.28,.26)
-G0=B+.38; gramo(G0,T['needle']+.95,.46,0,slow=.62); crankfx(T['crank'],T['h1'],1.75,.26); drone(T['h1'],T['quiet'],.09)
-for n in('h1','h2','h3'): B=T[n]; [put(tick(1500,.04),B+.05*i,.20) for i in range(6)]; bong(B+.28,.42,147 if n!='h3' else 131)
-crankfx(T['c1'],T['h2'],2.0,.26); crankfx(T['c2'],T['h3'],1.6,.26); put(sting(.5,(110,116.5,164.8,220)),T['c1']+.05,.14); put(sting(.6,(98,103.8,146.8,196)),T['c2']+.05,.18); crankfx(T['tired'],T['tired']+.45,1.0,.24); put(slide(420,180,.4),T['tired']+.5,.12); put(breath(.6,400,2200),T['tired']+.55,.26)
-B=T['sit']; put(splat(),B+.30,.5); put(creak(.4,120,3),B+.28,.30); put(breath(.6,300,1700),B+.35,.24); B=T['doze']; [put(breath(.6,250,1300),B+.1+.75*i,.26) for i in range(2)]
-B=T['needle']; [put(scratch(.10,7),B+.95+.0*i,.0) for i in range(1)]; [put(tick(700,.05),B+x,.34) for x in(.98,1.12)]; put(powerdown(.5),B+.55,.22)
-# ================= ТИШИНА
-B=T['quiet']; put(tone(2.4,1750),B,.010,fi=.3,fo=.4); clocktick(B+.05,3,2,.16); put(sub(1.0,60,28),B+.15,.55); gasp(B+.55,.22)
-B=T['crack']; wind(B,T['corr'],.10); [chop(B+x,g) for x,g in((.12,.62),(.40,.75),(.70,.85),(.92,1.15))]; put(imp(.6),B+.92,.55); put(woodknock(1,150),B+1.20,.6); put(crumbs(.7,26),B+1.0,.35)
-[(boot(x,1.15,p),put(imp(.7),x,.45),put(creak(.4,90,int(x*9)),x+.08,.20)) for x,p in((T['step1']+.30,-.1),(T['step2']+.32,.1))]; put(grind(.5),T['step1']+.32,.10)
-heart(T['quiet']+.2,1,.35); heart(T['crack']+1.25,1,.5); heart(T['step1']+.45,2,.55,.36)
-B=T['corr']; put(sting(1.2,(73.4,77.8,110,155.6)),B,.32,fi=.05); [boot(B+x,.9,p) for x,p in((.12,-.1),(.45,.1),(.78,-.1),(1.1,.1))]; put(riser(1.2),B+.0,.30); steel(B+.15,.2)
-# ================= КРУТИ!
-B=T['grab']; beat(B,T['jazz']-.05,184,.62,'LSHSLSHSLLSSLSSS',.4,.3); put(whoosh(.3,300,4000),B,.4); [put(step(1600,.09),B+.08+.11*i,.7) for i in range(3)]; put(woodknock(1,300),B+.36,.7); crankfx(T['spin'],T['jazz'],4.6,.40); put(riser(1.25),T['spin'],.42); [gasp(T['sweat']+.05+.22*i,.24) for i in range(3)]; steel(T['sweat']+.12,.26)
-gx=warp(JAZ,np.clip(np.linspace(.12,.9,int(1.25*SR)),0,1)); put(np.tanh(gx*2)*.6,T['spin'],.26,lp=2800,hp=420,fi=.1,fo=.02)
-# ================= ДЖАЗ!
-B=T['jazz']+.03; put(imp(),B,.9); put(DG,B,.8); live(B,T['halt'],.40,0); gramo(B,T['fall'],.60,0)
-B=T['halt']; boot(B+.20,1.0); put(sub(.6,70,34),B+.25,.5); heart(B+.35,1,.4); B=T['hush']; [boot(B+.1+.3*i,.30*(1-.28*i),-.4) for i in range(3)]; put(creak(.4,100,9),B+.3,.18)
-B=T['fall']; gramo(B,T['asleep'],.42,2.35); put(splat(),B+.34,.55); put(creak(.4,120,3),B+.32,.32); put(breath(.6,400,2000),B+.40,.34)
-B=T['asleep']; gramo(B,T['morn'],.34,3.4,hi=2200); [put(breath(.5,150,900),B+.1+.5*i,.24) for i in range(2)]; put(sub(.6,60,30),B+.3,.35); put(clang(.5),B+.55,.07,hp=2000)
-# ================= УТРО
-B=T['morn']; [put(gull(.10,2700+300*(i%2)),B+x,.10,pan=.4) for i,x in enumerate((.02,.14,.26,.9,1.02))]; gramo(B,T['wanted'],.42,4.8); ding(B+.45,.18,1568); put(slide(300,700,.3),B+.45,.10)
-B=T['news']; pap(B,.34,.4,.6); put(imp(.4),B+.05,.3); B=T['wanted']; cutw('wanted'); live(B,T['still'],.20,7.2); crowdfx(B,T['still'],.14); [boot(B+.1+.33*i,.42,-.3+.15*i) for i in range(4)]; put(sting(.5,(110,116.5,164.8,220)),B+.85,.15)
-B=T['still']; gramo(B,T['stopf']+.10,.58,9.6)
-# ================= СТОП
-B=T['stopf']; put(imp(1.2),B+.10,.85); put(whoosh(.10,900,7000,.9),B,.4); gramo(B+.12,T['last'],.17,11.3,hi=1700); drone(B,T['last'],.13,(49,49.5,73.4)); put(tone(6,1700),B+.2,.006,fi=.5,fo=.5)
-B=T['label']; put(DG,B+.05,.45); clocktick(B,4,2.4,.12); B=T['clk3']; put(DG,B,.45); crankfx(B,B+.9,1.9,.18); bong(B+.05,.30,131); B=T['clk7']; [put(tick(1500,.04),B+.045*i,.26) for i in range(13)]; bong(B+.60,.52,110); put(imp(),B+.60,.75)
-B=T['who']; heart(B+.05,3,.55,.42); put(riser(1.9),B+.05,.20); put(creak(.5,160,5),B+1.0,.16,pan=.35)
-# ================= финал без слов: он крутит ручку
-B=T['last']; put(sub(1.0,65,28),B,.6); gramo(B,END-.03,.62,13.0,slow=.5,hi=3000); [(put(creak(.40,200+20*(i%2),i),B+.15+.75*i,.40,pan=.3)) for i in range(5)]; crankfx(B+.1,END-.1,.67,.30); [put(step(1300,.09),B+.2+.645*i,.50,pan=.2) for i in range(5)]
-put(sting(1.9,(73.4,77.8,116.5,155.6)),B+1.70,.42,fi=.25); put(imp(),B+1.78,.7); heart(B+.6,3,.45,.42); gasp(B+2.35,.34); put(riser(1.2),END-1.35,.30)
+    if c!=last_: last_=c; put(tick(1500+40*c,.05),t,.34); put(woodknock(1,240),t,.30,d=.1,fo=.06)
+put(imp(.8),0,.8); put(bandn(1.6,200,1800)*((1-tt(1.6)/1.7)**1.0)[:,None],0,.28,fo=.05); beat(0,1.6,172,.55,'L.HSL.HSLHL.SHSS',.3); put(riser(1.0),.62,.26)
+put(shatter(.9),1.62,.75); put(imp(1.4),1.62,1.0); put(DG,1.62,.8); put(sting(1.4,(73.4,77.8,110,155.6)),1.66,.26); [put(buzz(.05),1.8+x,.24,fo=.02) for x in(.05,.22,.31,.62,.9)]; put(creak(.6,160,3),1.95,.22)
+B=T['axed']; [chop(B+x,g) for x,g in((.10,1.0),(.46,1.3))]; put(imp(1.0),B+.46,1.0); put(crumbs(.8,40),B+.48,.5); steel(B+.46,.3); put(sting(.9,(110,116.5,155.6,233)),B+.75,.28)
+B=T['timer']; put(imp(.8),B+.02,.8); put(DG,B+.02,.7); gramo(B+.05,T['city'],.50,0); [put(tick(1700,.05),B+.10+.25*i,.30) for i in range(int((T['city']-B)/.25))]
+# ================= ГОРОД, ПИСЬМО
+walk_(T['city'],T['house'],176,.26); drone(T['write'],T['house'],.10,(49,49.5,73.4))
+B=T['city']; put(imp(.7),B,.6); [put(bell(1050,.8,5),B+x,.12) for x in(.15,.38)]; B=T['year']; cutw('year'); pap(B,.18,.3); put(imp(.6),B+.08,.4)
+B=T['name']; put(sting(.9,(73.4,77.8,116.5,155.6)),B,.28); steel(B+.25,.26); put(DG,B+.25,.7); heart(B+.1,1,.5)
+B=T['write']; quil(B+.05,min(.9,T['paper']-B-.1),.40); B=T['paper']; pap(B,.34,.5,.6); put(whoosh(.38,500,6000,.9),B,.36); put(imp(.8),B+.38,.7)
+B=T['tues']; pap(B+.05,.34,.25); pap(B+.22,.34,.25); put(imp(.6),B+.42,.45); B=T['midn']; [put(tick(1700,.04),B+.05*i,.22) for i in range(8)]; bong(B+.42,.40); put(imp(),B+.42,.45)
+B=T['house']; put(pop(500),B,.3); [boot(B+.05+.2*i,.30) for i in range(3)]; gramo(B+.30,T['play'],.50,9.6,crk=0,lo=300,hi=5000); put(boing(420,.3),B+.72,.24); [put(tick(900,.04),B+1.1+.07*i,.18) for i in range(9)]
+# ================= ГОРОД ИГРАЕТ
+B=T['play']; bong(B+.02,.5); live(B,T['disc']+.02,.60,4.8); put(imp(),B,.7); crowdfx(B,T['trump'],.16)
+B=T['trump']; [put(tpt(MD(n),d),B+x,.34) for n,x,d in((74,0,.12),(77,.13,.12),(82,.26,.28))]; B=T['piano']; [put(pluck(MD(n),.35,.02)+pluck(MD(n+12),.35,.02)*.6,B+.075*i,.34,fo=.1) for i,n in enumerate((58,62,65,70,74,77,82))]; B=T['pots']; [potb(B+.105+.2094*i,.6) for i in range(int((T['disc']-B)/.21))]
+# ================= ПЛАСТИНКА
+B=T['disc']; cutw('disc'); ding(B+.35,.12,1568); G0=T['three']+.30; gramo(G0,T['needle']+min(1.0,T['five']-T['needle']),.44,0,slow=.0); crankfx(T['crank'],T['h1'],1.75,.24); drone(T['h1'],T['mute'],.10)
+for n in('h1','h2','h3'): B=T[n]; [put(tick(1500,.04),B+.05*i,.20) for i in range(6)]; bong(B+.28,.40,147 if n!='h3' else 131)
+crankfx(T['c1'],T['h2'],2.0,.26); crankfx(T['c2'],T['h3'],1.6,.26); put(sting(.5,(110,116.5,164.8,220)),T['c1']+.05,.16); put(sting(.6,(98,103.8,146.8,196)),T['c2']+.05,.20)
+B=T['snap']; crankfx(B,B+.40,2.1,.26); put(crunch(.3,400,7000),B+.42,1.0); put(clang(.6),B+.42,.50); put(woodknock(1,420),B+.42,.8); put(clink(3100,.4),B+.95,.25); put(sub(.6,90,40),B+.42,.5)
+B=T['broke']; put(slide(500,170,.6),B+.10,.14); put(sq(700,.12),B+.55,.10); gasp(B+.62,.20)
+t0_=T['needle']; [put(tick(1900,.06),t0_+i*.33,.34) for i in range(int((T['mute']-t0_)/.33))]; [put(tone(.09,880),t0_+i*.66,.05) for i in range(int((T['mute']-t0_)/.66))]; gramo(T['five'],T['mute']-.02,.46,6.0,slow=max(.4,T['mute']-T['five']-.1)); heart(T['five'],2,.45,.3)
+# ================= ТИШИНА, ОН ЗДЕСЬ
+B=T['mute']; put(sub(1.2,70,26),B,.7); put(tone(2.4,1750),B,.010,fi=.3,fo=.4); gasp(B+.45,.24); put(powerdown(.5),B,.25)
+B=T['crack']; wind(B,T['raise'],.10); [chop(B+x,g) for x,g in((.12,.62),(.40,.75),(.70,.85),(.92,1.1))]; put(imp(.6),B+.92,.5); put(crumbs(.7,26),B+1.0,.3); heart(B+1.2,1,.5)
+[(boot(x,1.15,p_),put(imp(.7),x,.45),put(creak(.4,90,int(x*9)),x+.08,.20)) for x,p_ in((T['step1']+.30,-.1),(T['step2']+.32,.1))]; heart(T['step1']+.45,2,.55,.36)
+B=T['raise']; put(sting(1.3,(73.4,77.8,110,155.6)),B,.36,fi=.05); steel(B+.12,.36); put(riser(T['bam']-B+.15),B+.02,.44); put(whoosh(.5,200,2500,.7),B+.1,.3)
+B=T['pot']; beat(B,T['bam']+.15,190,.55,'LSHSLSHSLLSSLSSS',.4,.3); put(whoosh(.3,300,4000),B,.4); put(clang(.4),B+.27,.35)
+B=T['bam']; X=B+.20; potb(X,1.6,330); put(clang(1.4),X,.7); put(imp(1.4),X,1.0); put(DG,X,.9); put(bell(330,2.0,1.6),X,.35)
+B=T['freeze']; put(tone(1.4,2600),B,.022,fi=.02,fo=.5); put(whoosh(.18,900,7000,.9),B-.02,.4); put(clang(.4),B+.02,.12); heart(B+.25,1,.5)
+# ================= ЕМУ НРАВИТСЯ
+B=T['bam1']; [potb(B+x,.95) for x in(.10,.62,.86)]
+B=T['bam2']; pots_(B+.1,T['likes'],2.2*1.0,.5); B=T['tap']; [tapb(B+.27+.4348*i,1.0) for i in range(int((T['likes']-B-.2)/.4348)+1)]; put(boing(300,.2),B+.25,.10)
+B=T['likes']; put(imp(.6),B,.5); D0=B; live(B,T['faster'],.34,0); pots_(B,T['faster'],2.6*2,.45); put(slide(300,600,.35),B+.05,.12)
+B=T['faster']; pots_(B,T['dance1'],7,.60); beat(B,T['dance1'],188,.5,'L.S.L.SSL.S.LLSS',.3,.3); live(B,T['dance1'],.40,2.4); [gasp(B+.1+.3*i,.18) for i in range(3)]; put(riser(T['dance1']-B),B,.24)
+B=T['dance1']; put(imp(),B,.8); put(DG,B,.8); live(B,T['hands'],.74,4.8); pots_(B,T['hands'],5.2,.40); [tapb(B+i/2.6+.05,.50) for i in range(int((T['hands']-B)*2.6))]
+[put(tick(1500,.04),T['clocks']+.06*i,.14) for i in range(int((T['hands']-T['clocks'])/.06))]
+B=T['hands']; live(B,T['lbreak'],.36,9.6,lp=2400); pots_(B,T['lbreak'],4.4,.45); put(flame(.9),B,.24); [gasp(B+.1+.35*i,.20) for i in range(3)]; B=T['sweep']; steel(B+.35,.36); put(whoosh(.5,500,6000,.6),B+.1,.34); put(sting(.8,(98,103.8,146.8,196)),B+.1,.20); heart(B+.5,1,.5)
+B=T['lbreak']; X=B+.42; live(B,X,.55,2.4,fo=.01); pots_(B,X-.05,7,.5); put(crunch(.3,500,7000),X,1.1); put(woodknock(1,520),X,1.0); put(slide(700,250,.5),X+.05,.16); [put(woodknock(1,600),X+.55+.12*i,.3*.6**i) for i in range(3)]
+B=T['silent']; put(sub(1.2,70,26),B,.7); put(tone(2,1750),B,.010,fi=.2,fo=.3); put(creak(.7,80,5),B+.35,.24); heart(B+.2,2,.5,.36)
+B=T['raise2']; put(sting(1.3,(73.4,77.8,110,155.6)),B,.38,fi=.05); steel(B+.15,.34); put(riser(T['stomp']-B),B,.46); heart(B+.1,2,.55,.25)
+B=T['stomp']; put(imp(.6),B,.5); [tapb(B+.04+.139*2*i,1.1) for i in range(int((T['clap']-B)/.278)+1)]; [boot(B+.04+.278*i,.6) for i in range(int((T['clap']-B)/.278)+1)]
+B=T['clap']; [put(bandn(.12,900,6000)*np.exp(-tt(.12)*45)[:,None],B+.02+.263*i,1.0) for i in range(int((T['sing']-B)/.263)+1)]; [tapb(B+.15+.263*i,.5) for i in range(int((T['sing']-B)/.263))]
+B=T['sing']; put(imp(),B,.7); live(B,T['dawn'],.60,0); hum(B+.05,T['dawn'],.45); [put(bandn(.12,900,6000)*np.exp(-tt(.12)*45)[:,None],B+.15+.30*i,.5) for i in range(int((T['dawn']-B)/.3))]
+# ================= РАССВЕТ
+B=T['dawn']; [put(st(np.tanh(2*np.sin(2*np.pi*np.cumsum(f_)/SR)+np.sin(4*np.pi*np.cumsum(f_)/SR))*np.minimum(1,tt(d)*30)*np.minimum(1,(d-tt(d))*12)),B+.05+x,.12,lp=3500,pan=.3) for x,d,f in((0,.13,620),(.16,.13,780),(.32,.55,900)) for f_ in[f*(1+.12*np.sin(np.linspace(0,np.pi,len(tt(d)))))]]; put(choir(T['leave']-B+1.0,(146.8,185,220)),B,.10); gramo(B,T['morn'],.10,0,hi=1500,crk=0); [put(breath(.5,400,2000),B+.3+.6*i,.22) for i in range(2)]
+B=T['hat']; put(whoosh(.4,300,2600),B+.1,.30); put(pop(620),B+.40,.30); put(boing(520,.25),B+.42,.14); B=T['bow']; put(creak(.5,130,4),B+.05,.26); put(whoosh(.4,200,1500),B+.05,.2); B=T['leave']; [boot(B+.1+.30*i,.5*(1-.12*i)) for i in range(4)]; [put(fife(MD(n),.16),B+.1+.17*i,.09) for i,n in enumerate((82,86,89,91,89,86))]
+B=T['morn']; put(imp(.5),B,.4); [put(gull(.10,2700+300*(i%2)),B+x,.10,pan=.4) for i,x in enumerate((.02,.14,.26,.9))]; ding(B+.40,.2,1568); live(B,T['note'],.26,4.8)
+B=T['news']; pap(B,.32,.4); B=T['wanted']; cutw('wanted'); [boot(B+.1+.33*i,.40,-.3+.15*i) for i in range(4)]
+B=T['note']; put(sub(.8,70,28),B,.6); drone(B,END,.13,(49,49.5,73.4)); put(sting(.8,(92,98,138,196)),B+.1,.16); clocktick(B,4,2.4,.12)
+B=T['note2']; put(DG,B,.6); pap(B,.24,.3); put(whisp(1.0,31),B+.2,.05,pan=-.6); heart(B+.3,3,.5,.36); put(riser(T['last']-B),B,.24)
+# ================= финал: полный зал
+B=T['last']; put(sub(1.0,65,28),B,.6); put(creak(.4,100,9),B+.2,.24); X=B+.95; put(imp(),X,.9); put(DG,X,.8); put(sting(1.8,(73.4,77.8,116.5,155.6)),X,.40); [tapb(X+.18+.526*i,.75) for i in range(5)]; [put(bandn(.12,900,6000)*np.exp(-tt(.12)*45)[:,None],X+.18+.526*i+.01*j,.35,pan=(-.5,.5,.1)[j]) for i in range(5) for j in range(3)]; [put(tick(1700,.05),X+.25*i,.26) for i in range(9)]; gramo(X+.2,END-.03,.34,0,slow=.6,hi=2200); gasp(B+.55,.30); put(riser(1.2),END-1.25,.30)
 
 fx[int((END-.04)*SR):]*=np.exp(-np.arange(N-int((END-.04)*SR))/SR*120)[:,None]; bed[int((END-.05)*SR):]*=0
 v=load(D+'/voice_fast.mp3'); V=np.zeros((N,2),np.float32); V[:min(N,len(v))]=v[:N]
