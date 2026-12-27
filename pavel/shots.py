@@ -59,7 +59,7 @@ def s_roul():
         for l,e,q in zip(LT,E,(.50,.80,.50)): l.data.energy=e*w*(1-(1-q)*dm)
         RL.data.energy=(1-min(1,w))*70 if t<4.17 else 0; KL.data.energy=16*ss(t,4.2,4.7); wht.node_tree.nodes['EM'].inputs[1].default_value=7*w+.05; red.node_tree.nodes['EM'].inputs[1].default_value=9*(1+.8*(w<.3))
         # медленный взгляд исподлобья; на «человек-приказ» свиток с хлопком разворачивается вниз
-        y=ss(t,4.35,4.95); z=ss(t,5.36,5.62); f_=eo(t,5.66,5.98); e_=math.exp(-max(0,t-5.98)*9)*(t>=5.98); hz=.90+.21*z; hy=-.24-.10*z; sp=.17
+        y=ss(t,4.35,4.95); z=ss(t,5.36,5.62); f_=eo(t,5.66,5.98); e_=math.exp(-max(0,t-6.01)*8)*ss(t,5.90,6.01); hz=.90+.21*z; hy=-.24-.10*z; sp=.17
         win.L=V((-sp,hy,hz)); win.R=V((sp,hy,hz)); win.eh=[V((-1,.3,-.5)),V((1,.3,-.5))]; SC.g.location=(0,hy-.012,hz+.004); SC.u(.07+(.60-.07)*f_,.05*e_*math.sin((t-5.98)*30)+.03)
         win.live(t,(-.30*(1-y)+.04*ss(t,6.2,6.6),.0),.40-.20*y-.18*z,yaw=-.22*(1-y)+.02,pitch=.05*(1-y)-.03+.05*e_,k=.3,anger=.30+.55*z,blink=t>4.4 and t<5.3,dz=-.014*e_); win.face(smile=-.55+.10*ss(t,6.6,7.0),w=.9)
         q=glide(cl(t/3.5)); z=ss(t,4.10,5.1); y=ss(t,4.9,7.3); p0=(.34-.34*q,-5.05+.35*q,1.62); p=mix(mix(p0,(.14,-2.85,1.52),z),(-.05,-2.10,1.46),y); tg=mix(mix((0,0,1.52),(0,0,1.44),z),(.0,0,1.38),y); sh_=.014*math.exp(-max(0,t-5.98)*8)*math.sin((t-5.98)*70)*(t>5.98); c.look(V(p)+V((0,0,sh_)),V(tg)+V((0,0,sh_)),-.01*math.sin(t*1.1))
@@ -366,7 +366,7 @@ def s_carry():
         st=ss(t,TK-.05,TK+.02); y=.55*t if t<TK else .55*TK; Y=1.0-y; sg=ss(t,T1-.05,T1+.25); dz=-.10-.13*sg-.02*abs(math.sin(t*6)); roll=.05*math.sin(t*3.1)*(1-st)+.05*sg*math.sin(t*2)
         g.location=(0,Y,1.31+dz); g.rotation_euler=(.02*math.sin(t*3),roll,0); kn=[TK+.02,TK+.20,TK+.38]; LD.location=(0,0,.36+sum(.055*math.sin(cl((t-a)/.12)*pi) for a in kn)); LD.rotation_euler=(sum(.03*math.sin(cl((t-a)/.12)*pi) for a in kn),0,0)
         for i,p in enumerate(P):
-            s_=(-1,1)[i%2]; row_=i//2; p.root.location=(s_*.60,Y-.72+.72*row_,0); j=.012*math.sin(t*31+i*2)*(1-st); b=p.walk(t*.95+.13*i+.5*(i%2),.13) if t<TK else 0; p.live(t,((-s_*.75)*st,.35*st+.1),.02 if st>.5 else .30,k=.2,anger=.0,brow=.9*st,dz=dz*.95+(b or 0)*.5+j,pitch=.06*(1-st),roll=s_*.12*(1-st),blink=st<.1); p.face(smile=-.75*(1-st)-.3*st,open=.30*(1-st)*(1+.4*math.sin(t*9+i))+.0*st,w=1.15 if st<.5 else .75); hh=V((-s_*.27,-.06,1.27-dz*.9)); a_=V((-s_*.10,-.14,1.32)); 
+            s_=(-1,1)[i%2]; row_=i//2; p.root.location=(s_*.60,Y-.72+.72*row_,0); j=.012*math.sin(t*31+i*2)*(1-st); b=p.walk(min(t,TK)*.95+.13*i+.5*(i%2),.13)*(t<TK); p.live(t,((-s_*.75)*st,.35*st+.1),.02 if st>.5 else .30,k=.2,anger=.0,brow=.9*st,dz=dz*.95+(b or 0)*.5+j,pitch=.06*(1-st),roll=s_*.12*(1-st),blink=st<.1); p.face(smile=-.75*(1-st)-.3*st,open=.30*(1-st)*(1+.4*math.sin(t*9+i))+.0*st,w=1.15 if st<.5 else .75); hh=V((-s_*.27,-.06,1.27-dz*.9)); a_=V((-s_*.10,-.14,1.32)); 
             if s_<0: p.R=hh; p.L=V((.20,-.25,1.17-dz*.9))
             else: p.L=hh; p.R=V((-.20,-.25,1.17-dz*.9))
             p.eh=[V((-1,-.2,-.6)),V((1,-.2,-.6))]
