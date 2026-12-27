@@ -123,3 +123,13 @@ pavel/*.mp4
 pavel/*.wav
 pavel/*.jpg
 pavel/*.png
+lift/tex/
+lift/sfx/
+lift/frames/
+lift/parts/
+lift/log_*
+lift/*.mp3
+lift/*.mp4
+lift/*.wav
+lift/*.jpg
+lift/*.png
