@@ -21,7 +21,7 @@ if __name__=='__main__':
         if Q:
             s,u=setup(name,W,H,SPP); s.render.threads_mode='FIXED'; s.render.threads=TH; t0=time.time(); t1=t0
             for i,f in enumerate(Q):
-                u(f/FPS,f/max(1,n-1)); (i==0 and u(f/FPS,f/max(1,n-1))); tmp=O+'/t%04d_%d.jpg'%(f,os.getpid()); s.render.filepath=tmp; bpy.ops.render.render(write_still=True); os.replace(tmp,O+'/%04d.jpg'%f)
+                u(f/FPS,f/max(1,n-1)); (i==0 and [(bpy.context.view_layer.update(),u(f/FPS,f/max(1,n-1))) for _ in(0,1)]); tmp=O+'/t%04d_%d.jpg'%(f,os.getpid()); s.render.filepath=tmp; bpy.ops.render.render(write_still=True); os.replace(tmp,O+'/%04d.jpg'%f)
                 if i==0: t1=time.time()
             print('DONE',name,len(Q),'кадров; 1-й',round(t1-t0,1),'далее',round((time.time()-t1)/max(1,len(Q)-1),2),'с/кадр',flush=True)
     if mode=='tv':   # кадры броска для монитора: 640x376, 20 к/с, 1.75 с

@@ -172,7 +172,7 @@ def stage3(y=7,h=.95):
 def s_worse():
     day(st=False,dom=False); sq(half=8.5); stage3(5.6); F,g,b=fiddler(2); D_,d,S=drummer(0); F2,g2,b2=fiddler(4)
     for p,x in((F,-1.35),(D_,0),(F2,1.4)): p.root.location=(x,5.4,1.0)
-    C=Crowd(rate=2.6); C.ring(46,0,5,12,lambda x,y:y>3.7 or(abs(x)<.4 and y<1),.72,0,1.4); c=Cam(32)
+    C=Crowd(rate=2.6); C.ring(46,0,5,12,lambda x,y:y>3.7 or(abs(x)<.4 and y<1),.72,0,1.4); [setattr(o,"hide_render",True) for o,x,y,a,j in C.I if y<-1.2 and j%8==4]; c=Cam(32)
     def u(t,k): C.u(t,1.3,.9); fid_u(F,g,b,t,2.6); fid_u(F2,g2,b2,t+.2,2.6); drum_u(D_,S,t,2.6); up(c,(mix(-1.0,.8,ss(k)),-4.1+.8*k,mix(2.5,2.1,k)),(0,5,1.55),t,.008,.04*math.sin(t*4))
     return u
 @shot
