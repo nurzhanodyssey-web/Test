@@ -393,7 +393,7 @@ def s_gift():   # подарки сыплются на стол
 def s_gshad():   # «и даже тень»: сдёргиваешь чёрное покрывало, а под ним живой человек с той же серьгой
     e,K=house(); a0=SHD(True); b0=grinny(SLV()); T1=P_('gshad','И даже')+.60; [setattr(p.root,'location',(.10,-.62,0)) for p in(a0,b0)]; y=grinny(ME()); y.root.location=(-.86,-1.0,0); y.root.rotation_euler=(0,0,1.05); light('AREA',(1.2,-2.4,2.4),44,'#ffd0a0',.8,(0,-.6,1.3)); BKL=BLK(.55); CK=empty((0,0,0)); NN=26; NJ=12
     vs=[(0,0,0)]*(NN*NJ); fs=[(j*NN+i,j*NN+(i+1)%NN,(j+1)*NN+(i+1)%NN,(j+1)*NN+i) for j in range(NJ-1) for i in range(NN)]; ck=IK(obj('ck',mesh(vs,fs),BKL,CK),.008); DU=dcloud(9,.5,5,'#e8dcc8',.22,.8); c=Cam(33)
-    PR=[(0,.29,.22),(.35,.27,.21),(.7,.25,.20),(1.0,.26,.20),(1.25,.25,.24),(1.36,.23,.27),(1.52,.235,.275),(1.68,.22,.24),(1.79,.15,.17),(1.83,.05,.05),(1.835,.03,.03),(1.84,.005,.005)]
+    PR=[(0,.29,.22),(.35,.27,.21),(.7,.31,.25),(1.0,.325,.26),(1.25,.30,.26),(1.36,.23,.27),(1.52,.235,.275),(1.68,.22,.24),(1.79,.15,.17),(1.83,.05,.05),(1.835,.03,.03),(1.84,.005,.005)]
     def cloth(f,hd):   # f 0 — на человеке, 1 — в руке
         co=[]
         for jj,(z,rx,ry) in enumerate(PR):
@@ -406,11 +406,11 @@ def s_gshad():   # «и даже тень»: сдёргиваешь чёрное
         for A_,B_,f_ in b0.legs: hide(A_,True)
         for A_,B_,f_ in a0.legs: hide(A_,True)
         w=ss(t,T1-.02,T1+.30); r=ss(t,T1-.34,T1-.06)
-        if on: z=ss(t,T1+.16,T1+.48); b0.live(t,(-.45*z,-.05),.9*(1-z)+.06,k=.2,brow=.7*z,roll=.05*z,blink=False,pitch=.10*(1-z)); b0.smile(.75*z); side_(b0); [hide(q[1],z<.2) for q in b0.eyes]
+        if on: z=ss(t,T1+.16,T1+.48); b0.live(t,(-.45*z,-.05),.9*(1-z)+.06,k=.2,brow=.7*z,roll=.05*z,blink=False,pitch=.10*(1-z)); b0.smile(.75*z); side_(b0); ar=ss(t,T1+.08,T1+.34); b0.L=V((-.20,-.03,.76)).lerp(b0.L,ar); b0.R=V((.20,-.03,.76)).lerp(b0.R,ar); [hide(q[1],z<.2) for q in b0.eyes]; [setattr(o,'hide_render',True) for q in b0.eyes for o in q[1].children if abs(o.location.x)>1e-5 and z<.7]
         else: a0.live(t,(-.25,-.05),.06,k=.2,blink=False); side_(a0); a0.mouth.hide_render=a0.mop.hide_render=a0.teeth.hide_render=True; [setattr(q[4],'hide_render',True) for q in a0.eyes]
         y.live(t,(.3,.05),.08,k=.3,brow=.8,lean=.06*r-.10*w,twist=-.3*w); y.smile(.9); y.L=V((-.24,-.16,.86)); y.R=V((.24,-.14,.86)).lerp(V((.10,-.50,1.42)),r).lerp(V((.42,-.02,1.36)),w); y.eh[1]=V((1,.1,-.4)); y.solve(); bpy.context.view_layer.update(); hd=y.arm[1][2].matrix_world@V((0,0,-.07))
         if on: cloth(w,hd)
-        DU(t-T1-.02,(.1,-.85,.9),1,(0,-.1,0)); q=glide(k); cam2(c,(.42,-3.7,1.25),(.18,-3.0,1.40),(-.16,-.7,1.12),(-.06,-.7,1.22),q,-.05+.05*q)
+        DU(-1,(.1,-.85,.9),1,(0,-.1,0)); q=glide(k); cam2(c,(.42,-3.7,1.25),(.18,-3.0,1.40),(-.16,-.7,1.12),(-.06,-.7,1.22),q,-.05+.05*q)
     return u
 @shot
 def s_kind():   # «какой он…»: ты в умилении
