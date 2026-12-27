@@ -68,7 +68,7 @@ def pencil(seed):
     r=np.random.default_rng(seed); n=Image.fromarray(r.normal(0,1,(H//2+300,W//2+300)).astype(np.float32),mode='F').rotate(38,Image.BICUBIC); a=np.asarray(n)[150:150+H//2,150:150+W//2]; k=np.ones(9)/9
     a=np.apply_along_axis(lambda v:np.convolve(v,k,'same'),1,np.asarray(Image.fromarray(a).rotate(0))); return np.array(Image.fromarray(a.astype(np.float32),mode="F").resize((W,H),Image.BICUBIC))
 PEN=pencil(3); PEN/=PEN.std()
-GRADE=dict(roul=dict(sat=.92,con=1.08),mos=dict(sat=1.06),stars=dict(sat=1.08),dgrin=dict(red=.16),run2=dict(shake=1.4),last=dict(lift=.004),his=dict(sat=.94),slab2=dict(sat=.94),week=dict(lift=.006),fly=dict(sat=1.0))
+GRADE=dict(hk2=dict(gain=1.4),roul=dict(sat=.92,con=1.08),mos=dict(sat=1.06),stars=dict(sat=1.08),dgrin=dict(red=.16),run2=dict(shake=1.4),last=dict(lift=.004),his=dict(sat=.94),slab2=dict(sat=.94),week=dict(lift=.006),fly=dict(sat=1.0))
 DUST={'hk1','hk2','hk3','walls','row','yours','name','food','eat','death','stay','band','nameon','looks','mir','with','ch1'}; CDUST=set()
 EMB=dict(dgrin=26,over=18,enter=22,smile=20,last=24); FOG=dict(night=.10,shad=.10,dead=.10,lit=.10,sold=.12,hands=.10,over=.05,enter=.05)
 SNOW={}
@@ -231,7 +231,7 @@ def compose(f,frdir=None):
         a=np.asarray(im,np.float32); L=(120,88,60,38,22,12,5)[k]; c=np.cumsum(np.concatenate([np.repeat(a[:,:1],L,1),a,np.repeat(a[:,-1:],L,1)],1),1); a=(c[:,2*L:]-c[:,:-2*L])/(2*L); im=Image.fromarray(a[:,:W].clip(0,255).astype(np.uint8))
     a=np.asarray(im,np.float32)/255
     # цвет: подъём теней, спад насыщенности, тёплый свет / холодная тень
-    a=a+G.get('lift',.0); lum=(a@np.array([.3,.59,.11],np.float32))[...,None]; sat=G.get('sat',.98); a=lum+(a-lum)*sat; a=np.clip(a,0,1)**.84; a=.012+a*.99; a=a+(np.array([-.012,.0,.020],np.float32))*(1-lum)**3+(np.array([.012,.004,-.010],np.float32))*lum
+    a=np.clip(a*G.get('gain',1.0),0,None)+G.get('lift',.0); lum=(a@np.array([.3,.59,.11],np.float32))[...,None]; sat=G.get('sat',.98); a=lum+(a-lum)*sat; a=np.clip(a,0,1)**.84; a=.012+a*.99; a=a+(np.array([-.012,.0,.020],np.float32))*(1-lum)**3+(np.array([.012,.004,-.010],np.float32))*lum
     a=a*(1+.030*PEN[...,None]*(.35+.65*(1-lum)))          # карандашная фактура
     if name in FOG: s=fog(t,len(name))[...,None]*FOG[name]; a=a+(np.array([.42,.50,.66])-a)*s
     if name in EMB: s=np.asarray(dots('emb',name,t,EMB[name],len(name)*7),np.float32)[...,None]/255; a=a+np.array([1.0,.52,.14])*s*1.1
