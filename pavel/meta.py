@@ -10,10 +10,12 @@ def frames(n):
     for a,b,c in M:
         if a==n: return round(b*FPS),round(c*FPS)
 def step(n): return 1 if n in HFR or n in D2 else 2
+import json as _j,os as _o
+_p=_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'extra.json'); EXTRA=_j.load(open(_p)) if _o.path.exists(_p) else {}   # кадры, которые ghost.py велел досчитать честно
 def todo(n):
     if n in VIRT: return []
     f0,f1=frames(n); N=f1-f0; L=list(range(0,N,step(n)))
     if n=='roul': L=list(range(0,216))+list(range(216,N,2))
     if L[-1]!=N-1: L.append(N-1)
-    return L
+    return sorted(set(L)|{k for k in EXTRA.get(n,[]) if k<N})
 EXPO={}
