@@ -60,7 +60,7 @@ def GD(hat=True,tk=True,**k):   # садовник: то же лицо, щети
     if tk: tuck(p,'#7a5a38')
     return p
 def ME(old=False,hat=True,coat=None,**k):   # ты — английский офицер: рыжий, веснушки, бакенбарды; через 19 лет — седой, в морщинах
-    c=coat or ('c_old' if old else 'c_of'); a=dict(cloth=c,sleeve=c+'s',skin='b3' if old else 'b2',hair=('short' if hat else 'grey') if old else 'short',hc='#c9c4ba' if old else '#a34e22',leg='#3a3f4c' if old else '#8b90a0',seed=211,brow=1.15 if old else 1.05,hands=('relax','relax'),kind='coat',fat=.98 if old else .92,nose=1.22,eyeR=.054,headw=.98,old=old,h=.97 if old else 1.0); a.update(k); p=Puppet(**a); p.fk=a['fat']; p.hw=a['headw']; bakes(p); boots(p)
+    c=coat or ('c_old' if old else 'c_of'); a=dict(cloth=c,sleeve=c+'s',skin='b3' if old else 'b2',hair=('flat' if hat else 'grey') if old else 'short',hc='#c9c4ba' if old else '#a34e22',leg='#3a3f4c' if old else '#8b90a0',seed=211,brow=1.15 if old else 1.05,hands=('relax','relax'),kind='coat',fat=.98 if old else .92,nose=1.22,eyeR=.054,headw=.98,old=old,h=.97 if old else 1.0); a.update(k); p=Puppet(**a); p.fk=a['fat']; p.hw=a['headw']; bakes(p); boots(p)
     if old: p.I(torus(.092,.024,(0,-.004,1.262),mat('#e8e2d2',rough=.95),p.body),.7); hat and tophat(p,.150)
     else: ucollar(p,'#2c4f86'); shoulders(p); hat and shako(p)
     return p
