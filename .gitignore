@@ -133,3 +133,13 @@ napo/*.mp4
 napo/*.wav
 napo/*.jpg
 napo/*.png
+domi/tex/
+domi/sfx/
+domi/frames/
+domi/parts/
+domi/log_*
+domi/*.mp3
+domi/*.mp4
+domi/*.wav
+domi/*.jpg
+domi/*.png
