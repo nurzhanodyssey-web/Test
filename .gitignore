@@ -83,3 +83,8 @@ project5/photos/
 renders5/
 project5/queue.txt
 assets/tex3/.*
+
+# channel pictures: big renders, rebuilt with brand/render.py
+brand/src/face.png
+brand/src/peek.png
+brand/src/banner.png
