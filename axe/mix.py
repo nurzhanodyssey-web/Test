@@ -389,10 +389,10 @@ def sband(x):   # речевая полоса 300–4000 Гц (под голос
     X=np.fft.rfft(x,axis=0); f=np.fft.rfftfreq(len(x),1/SR); g=1/(1+(300/np.maximum(f,1))**6)/(1+(f/4000)**6); return np.fft.irfft(X*g[:,None],len(x),axis=0).astype(np.float32)
 fs=sband(fx)
 import json; G=np.zeros(len(b))   # автоподстройка: где слово тонет в эффектах — речевая полоса эффектов ещё тише (до −13 дБ)
-_v=sband(V); _n=fs*(1-.90*duck)*.68+sband(bed)*(1-.62*duck); _r=lambda z,i,j: math.sqrt(float((z[i:j]**2).mean())+1e-12)
+_v=sband(V); _n=fs*(1-.90*duck)*.54+sband(bed)*(1-.62*duck); _r=lambda z,i,j: math.sqrt(float((z[i:j]**2).mean())+1e-12)
 for w,a0,b0 in json.load(open(D+'/words.json')): i,j=int(a0*SR),int(b0*SR); q=9-20*math.log10(_r(_v,i,j)/_r(_n,i,j)) if j>i+400 else 0; i1,j1=max(0,i//441-4),j//441+3; G[i1:j1]=np.maximum(G[i1:j1],min(22,max(0,q+2)))
 G=np.convolve(np.pad(G,7,'edge'),np.hanning(9)/np.hanning(9).sum(),'same')[7:-7]; dk=10**(-np.interp(np.arange(N),np.arange(len(G))*441,G)/20)[:,None]
-FX=((fx-fs)*(1-.74*duck)+fs*(1-.90*duck)*dk)*.68; bed=bed*(.35+.65*dk)
+FX=((fx-fs)*(1-.74*duck)+fs*(1-.90*duck)*dk)*.54; bed=bed*(.35+.65*dk); bed=bed*.8
 mix=V*1.0+FX+bed*(1-.62*duck)
 e_=int(END*SR); mix[e_-int(.02*SR):]*=0
 import wave
