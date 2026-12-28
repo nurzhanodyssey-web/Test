@@ -156,3 +156,14 @@ axe2/*.wav
 axe2/*.jpg
 axe2/*.png
 axe2/old/
+holmes/tex
+holmes/sfx/
+holmes/frames
+holmes/parts/
+holmes/log_*
+holmes/*.mp3
+holmes/*.mp4
+holmes/*.wav
+holmes/*.jpg
+holmes/*.png
+holmes/old/
