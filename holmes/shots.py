@@ -363,7 +363,7 @@ def s_d5():
 @shot
 def s_locked():   # дёргаешь ручку; сзади появляется тень в котелке
     H=d5(.7); me=HE(hands=('hold','open')); sockoff(me,1); h=HO(line=.004); put(h,.25,-3.2,pi); BL=light('SPOT',(.35,-5.5,1.7),1500,'#ffb060',.06,(.1,2,1.1),40,.5); c=Cam(22); A_(12,-.6,1.5,1.9,.25,'#ffd8a8',(-.1,1.2,1.4))
-    def u(t,k): j=.03*math.sin(t*38); put(me,-.12,1.32,pi-.15); me.stand(-.04,.02,.04,-.02); w=ss(t,.58,.78); me.live(t,(.9*w,0),-.05,brow=1,blink=False,lean=.05-.10*abs(math.sin(t*19)),yaw=1.15*w); me.face(smile=-1,open=.6); wh(me,1,V((.33,1.90+j,1.02))); wh(me,0,V((-.18,1.88,1.35))); me.solve(); H.open_(-.02*abs(math.sin(t*19))); h.location=0 if 0 else None; put(h,.42,-2.9+1.0*t,pi); h.walk(t,.15); h.solve(); up(c,mix((-.72,1.80,1.52),(-.62,1.84,1.50),k),mix((.02,1.0,1.38),(.10,.4,1.38),k),t,.006,.06+j*.4)
+    def u(t,k): j=.03*math.sin(t*26); put(me,-.12,1.32,pi-.15); me.stand(-.04,.02,.04,-.02); w=ss(t,.58,.78); me.live(t,(.9*w,0),-.05,brow=1,blink=False,lean=.05-.07*math.sin(t*13)**2,yaw=1.15*w); me.face(smile=-1,open=.6); wh(me,1,V((.33,1.90+j,1.02))); wh(me,0,V((-.18,1.88,1.35))); me.solve(); H.open_(-.02*math.sin(t*13)**2); h.location=0 if 0 else None; put(h,.42,-2.9+1.0*t,pi); h.walk(t,.15); h.solve(); up(c,mix((-.72,1.80,1.52),(-.62,1.84,1.50),k),mix((.02,1.0,1.38),(.10,.4,1.38),k),t,.006,.06+j*.4)
     return u
 @shot
 def s_keyin():   # макро: ключ № 13 входит в замок

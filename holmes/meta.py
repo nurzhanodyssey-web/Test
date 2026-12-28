@@ -11,7 +11,7 @@ _C=[('roul',0),('rent',p(1,-.03)),('doors5',p(2,-.08)),('fair',p(5)),('year',p(6
 END=round(_E+3.9,2)
 M=[(n,t,(_C[i+1][1] if i+1<len(_C) else END)) for i,(n,t) in enumerate(_C)]
 FPS=60
-HFR={'roul','click','fall','fall2','out','d1'}
+HFR={'locked','tag2','roul','click','fall','fall2','out','d1'}
 D2={'plan'}; VIRT=set(); OLD={}
 def frames(n):
     for a,b,c in M:

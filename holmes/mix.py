@@ -387,7 +387,7 @@ B=T['cellar']; put(imp(1.4),B+.14,1.2); put(DG,B+.14,1.0); [put(woodknock(1,140+
 B=T['furn']; put(growl(.6,48),B,.45); put(flame(.6),B,.6); B=T['cases']; put(sting(1.2,(82.4,87.3,123.5,174.6)),B,.26); B=T['cases2']; put(whoosh(.7,200,2000,.3),B,.4); [boot(B+.1+.31*i,.35) for i in range(4)]; put(choir(1.5,(110,130.8,155.6)),B,.13)
 B=T['tag']; pap(B+.35,.2,.3); heart(B+.05,3,.6,.32); put(riser(T['tag2']-B),B,.34); B=T['tag2']; pap(B,.45,.25); put(imp(1.0),B+.24,1.0); put(DG,B+.24,.8); put(sting(1.0,(110,116.5,155.6,233)),B+.24,.42)
 # ================= ПЯТАЯ
-B=T['locked']; [(put(woodknock(1,260),B+.05+.165*i,.8),put(clang(.18),B+.05+.165*i,.28)) for i in range(6)]; put(sting(.8,(98,103.8,146.8,196)),B+.55,.30); [boot(B+.45+.35*i,.55,.3) for i in range(2)]
+B=T['locked']; [(put(woodknock(1,260),B+.10+.24*i,.8),put(clang(.18),B+.10+.24*i,.28)) for i in range(4)]; put(sting(.8,(98,103.8,146.8,196)),B+.55,.30); [boot(B+.45+.35*i,.55,.3) for i in range(2)]
 B=T['keyin']; jing(B+.05,7,.18,.07); put(clang(.3),B+.62,.4); [put(tick(1500+90*i,.04),B+.45+.05*i,.3) for i in range(5)]; put(riser(T['turn']+.44-B),B,.44); boot(B+.35,.6,-.3); boot(B+.85,.75,.3); B=T['turn']; boot(B+.18,.9); lockclick(B+.42,.9); put(imp(.8),B+.44,.8); put(whoosh(.5,400,7000,.5),B+.42,.6)
 # ================= УЛИЦА
 B=T['out']; put(imp(),B,.8); organ(B,T['police']+.03,.24); crowdfx(B,T['police'],.40); put(choir(2.6,(146.8,185,220,293.7)),B,.16); [put(gull(.10,2700+300*(i%2)),B+.2+.13*i,.09) for i in range(4)]; ding(B+.05,.24,1568); put(breath(.7,400,2400),T['air']+.02,.5); pong(T['saved']+.08,(74,78,81,86),.08,.16)
