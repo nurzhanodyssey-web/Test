@@ -60,3 +60,7 @@ All photos of banner 2 with their links:
 ## EVERMOST set
 
 `evermost/`: name, logo, avatar, banner, video sign, texts. Build: `python3 brand/evermost.py [logo avatar banner]`. Letters: Archivo Expanded (SIL Open Font License).
+
+## ZERO TO CRAZY set
+
+`zerotocrazy/`: name, logo, two avatars, banner, video sign, texts. Build: `python3 brand/zerotocrazy.py [logo avatar avatar2 watermark banner]`. Letters: Luckiest Guy (Apache License 2.0).
