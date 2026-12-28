@@ -1,4 +1,4 @@
-"""Pictures for the channel (path traced, transparent background):  python3 brand/render.py face|peek|banner out.png [spp] [percent]
+"""Pictures for the channel (path traced, transparent background):  python3 brand/render.py face|face2|peek|banner|banner2|logo|mark out.png [spp] [percent]
 face = the hero close up for the avatar; peek = he looks out from behind a red button (video watermark); banner = the words that climb the green steps."""
 import math
 import os
@@ -182,6 +182,144 @@ def banner():
     camera((0.0, -26, 2.6), (0.0, 0, 0.0), 44)
 
 
+YELL = (1.0, 0.72, 0.01)
+
+
+def glasses(xc, z, r, tube=0.145):
+    """the two O of the name: thick round glasses that stand on the step; xc = middle of the bridge; returns the right edge"""
+    ye, dk = M("OO", YELL, 0.30, coat=0.5), M("OOin", (0.012, 0.012, 0.02), 0.35, coat=0.5)
+    g = r + 0.10
+    for i, s in enumerate((-1, 1)):
+        c = (xc + s * g, 0, z + r)
+        for rad, t, m in ((r - tube, tube, ye), (r - 2 * tube - 0.01, 0.045, dk)):
+            bpy.ops.mesh.primitive_torus_add(location=c, rotation=(math.pi / 2, 0, 0), major_radius=rad, minor_radius=t, major_segments=128, minor_segments=32)
+            o = bpy.context.object
+            o.data.materials.append(m)
+            bpy.ops.object.shade_smooth()
+        q = r - 2 * tube
+        n = 96
+        me = bpy.data.meshes.new("Lens")
+        me.from_pydata([(c[0] + q * math.cos(a), 0.02, c[2] + q * math.sin(a)) for a in (2 * math.pi * k / n for k in range(n))], [], [tuple(range(n))])
+        uv = me.uv_layers.new()
+        for l in me.loops:
+            v = me.vertices[l.vertex_index].co
+            uv.data[l.index].uv = (0.25 + 0.5 * i + (v.x - c[0]) / q * 0.25, 0.5 + (v.z - c[2]) / q * 0.5)
+        o = bpy.data.objects.new("Lens", me)
+        bpy.context.collection.objects.link(o)
+        m = bpy.data.materials.new("LensP")
+        m.use_nodes = True
+        nt = m.node_tree
+        nt.nodes.clear()
+        N = lambda k: nt.nodes.new("ShaderNode" + k)  # noqa: E731
+        ou, mx, em, gl, im = N("OutputMaterial"), N("MixShader"), N("Emission"), N("BsdfGlossy"), N("TexImage")
+        im.image = bpy.data.images.load(f"{R}/brand/src/lens2.png")
+        im.extension = "EXTEND"
+        gl.inputs["Roughness"].default_value = 0.08
+        mx.inputs[0].default_value = 0.02
+        nt.links.new(im.outputs[0], em.inputs[0])
+        nt.links.new(em.outputs[0], mx.inputs[1])
+        nt.links.new(gl.outputs[0], mx.inputs[2])
+        nt.links.new(mx.outputs[0], ou.inputs[0])
+        me.materials.append(m)
+    b = [(xc - g + (r - tube) * math.cos(0.45), 0, z + r + (r - tube) * math.sin(0.45)), (xc, 0, z + r * 1.74), (xc + g - (r - tube) * math.cos(0.45), 0, z + r + (r - tube) * math.sin(0.45))]
+    cu = bpy.data.curves.new("Bridge", "CURVE")
+    cu.dimensions, cu.bevel_depth, cu.bevel_resolution, cu.resolution_u = "3D", 0.115, 8, 24
+    sp = cu.splines.new("BEZIER")
+    sp.bezier_points.add(2)
+    for k, v in enumerate(b):
+        sp.bezier_points[k].co = v
+        sp.bezier_points[k].handle_left_type = sp.bezier_points[k].handle_right_type = "AUTO"
+    o = bpy.data.objects.new("Bridge", cu)
+    bpy.context.collection.objects.link(o)
+    cu.materials.append(ye)
+    return xc + g + r
+
+
+KL = "KLIMB"
+
+
+def name_steps(x, z, cap, dz, dc, bottom=None, gap=0.10):
+    """K L I M B, each letter on its own step, then the glasses; returns the edges of all steps"""
+    E = []
+    for i, ch in enumerate(KL):
+        x1 = word(ch, cap + dc * i, WHITE, z + dz * i, x + gap)
+        E.append((x, x1 + gap, z + dz * i))
+        x = x1 + gap
+    r = (cap + dc * 5) / 2
+    zz = z + dz * 5
+    x1 = glasses(x + 0.08 + 2 * r + 0.10, zz, r) + 0.08
+    E.append((x, x1, zz))
+    for a, b, t in E:
+        if bottom is None:
+            step(a, b, t)
+        else:
+            box((b - a - 0.015, 1.3, t - bottom), ((a + b) / 2, 0.1, (t + bottom) / 2), flat_mat("GreenB", GRN, 0.42, 0.3), 0.035, name="Step", seg=4)
+    return E
+
+
+def logo():
+    setup(2400, 1200)
+    world((0.10, 0.12, 0.30), (0.2, 0.2, 0.4), 0.50, (0.80, 0.86, 1.0))
+    E = name_steps(-4.9, -0.95, 1.75, 0.16, 0.05, bottom=-1.75)
+    print("EDGES", E)
+    lamps([((-6, -12, 9), 1500, 5, (1.0, 0.95, 0.88)), ((9, -9, 5), 900, 5, (0.80, 0.74, 1.0)), ((0, 7, 8), 1200, 6, (0.6, 0.8, 1.0))], (0, 0, 0))
+    xm = (E[0][0] + E[-1][1]) / 2
+    camera((xm, -26, 1.9), (xm, 0, 0.25), 82)
+
+
+def banner2():
+    """the name in the middle, the hero runs up to it, the things of the videos on both sides; no other words"""
+    setup(2560, 1440)
+    world((0.10, 0.12, 0.30), (0.2, 0.2, 0.4), 0.42, (0.70, 0.78, 1.0))
+    E = name_steps(-4.45, -1.42, 1.72, 0.17, 0.04)
+    print("EDGES", E)
+    x, z = E[0][0], E[0][2] - 0.17
+    from lad import item
+    for i, w in enumerate((1.75, 1.9, 2.2, 2.4)):
+        step(x - w, x, z - 0.17 * i)
+        if i:
+            e = empty((x - w / 2, 0.1, z - 0.17 * i), f"It{i}")
+            item(("", "toilet", "cash", "dia")[i], e)
+            greencash()
+        else:
+            P = ourhero(big=1.18, fingers=0.75)
+            P.mocap("09_01", 1, 6, start=0.55, face=66, at=(0, 0), inplace=True, look=lambda f: ((3.5, -6, 1.2), 0.8))
+            q = empty((x - w / 2 - 0.05, 0.0, z), "HeroAt")
+            q.scale = (1.12,) * 3
+            P.ob.parent = q
+        x -= w
+    r, z = E[-1][1], E[-1][2]
+    for i, w in enumerate((1.9, 2.1, 2.4)):
+        step(r, r + w, z + 0.2 * (i + 1))
+        e = empty((r + w / 2, 0.1, z + 0.2 * (i + 1)), f"Rt{i}")
+        if i == 0:
+            eiffel((0, 0.1, 0), 1.98, e)
+        elif i == 1:
+            o, _ = cloth5((0, 0, 0), 0.72)
+            o.parent = e
+        r += w
+    lamps([((-6, -12, 9), 1500, 5, (1.0, 0.94, 0.86)), ((9, -9, 5), 800, 5, (0.72, 0.62, 1.0)), ((0, 7, 8), 1500, 6, (0.55, 0.75, 1.0)), ((11, 4, 7), 900, 3, (1.0, 0.75, 0.35))], (0, 0, 0))
+    camera((0.0, -26, 2.6), (0.0, 0, 0.0), 44)
+
+
+def mark():
+    """only the glasses on the steps: small sign of the channel"""
+    setup(1600, 1600)
+    world((0.10, 0.12, 0.30), (0.2, 0.2, 0.4), 0.50, (0.80, 0.86, 1.0))
+    glasses(0, -0.95, 1.05, 0.17)
+    for a, b, t in ((-4.6, -2.3, -1.65), (-2.3, 2.3, -0.95), (2.3, 4.6, -0.25)):
+        step(a, b, t)
+    lamps([((-6, -12, 9), 1500, 5, (1.0, 0.95, 0.88)), ((9, -9, 5), 900, 5, (0.80, 0.74, 1.0)), ((0, 7, 8), 1200, 6, (0.6, 0.8, 1.0))], (0, 0, 0))
+    camera((0, -26, 2.4), (0, 0, -0.15), 172)
+
+
+def face2():
+    """closer than face(): the glasses fill the circle"""
+    face()
+    P = bpy.data.objects.get("Hero")
+    camera((0.30, -2.35, 1.53), (0.030, 0, 1.640), 196)
+
+
 def greencash():
     """the notes are nearly white in the bright light of the ladder: multiply them with green"""
     for m in bpy.data.materials:
@@ -219,7 +357,7 @@ def right(i, e):
 
 
 if __name__ == "__main__":
-    dict(face=face, peek=peek, banner=banner)[what]()
+    dict(face=face, peek=peek, banner=banner, logo=logo, banner2=banner2, face2=face2, mark=mark)[what]()
     sc = bpy.context.scene
     sc.frame_set(3)
     sc.render.filepath = out
