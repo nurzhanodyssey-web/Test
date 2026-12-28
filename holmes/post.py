@@ -19,7 +19,7 @@ T={a:b for a,b,c in M}; T1_={a:c for a,b,c in M}
 RED=set('маньяков сбежал дверей двери дверь холмса ключ закрывай закрываешь щёлк ручки кирпич шипение газ носок глаз ждёт уснёшь первая вторая третья четвёртая пятая потолок комната шаги пол подвал печь чемоданы чемоданов имя заперта подходит спасён пропало потайные комнаты тишина'.split()); REDT=[]
 isred=lambda w: norm(w[0]) in RED or any(a<=w[1]<b for a,b in REDT)
 PHS=[r[0] for r in json.load(open(D+'/phr.json'))]; CAP=[]; PREP={'в','с','на','из','к','и','у','не','за','от','о','ни','со'}
-CAPY=dict(d3c=1640,roul=1400,key=1560,polite=1500,handsome=1500,smile=1560,scr1=1560,scr2=1640,click=1500,eye=1560,peep=1560,plug=1560,sock=1640,tag=1560,tag2=1640,cases2=1500,steps=1560,keyin=1620,full=1560,street1=1640,saved=1640,police=1660,police2=1640,count=1660,hotel2=1640,host2=1660,key2=1640,close2=1640,quiet=1600,d2c=1560,plan=1600,air=1560)
+CAPY=dict(d3c=1640,roul=1400,key=1560,polite=1500,handsome=1500,smile=1560,scr1=1560,scr2=1640,click=1500,eye=1560,peep=1740,plug=1560,sock=1640,tag=1560,tag2=1640,cases2=1500,steps=1560,keyin=1620,full=1560,street1=1640,saved=1640,police=1660,police2=1640,count=1660,hotel2=1640,host2=1660,key2=1640,close2=1640,quiet=1600,d2c=1560,plan=1600,air=1560)
 def norm(w): return w.lower().strip('.,!?:—…«»')
 i=0
 while i<len(WD):
