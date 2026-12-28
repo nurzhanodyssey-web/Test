@@ -14,8 +14,9 @@ def wheel(n):   # колесо рулетки, злодей в центре
     for i in range(N): x,y=P(517*K,math.radians(360/N*i-90)); d.ellipse([x-10*K,y-10*K,x+10*K,y+10*K],fill=(255,250,220))
     d.ellipse(B(404*K),fill=(255,206,90)); im=im.resize((S,S),Image.LANCZOS); r=388; f=base(n).crop((60,40,S-60,S-80)).resize((2*r,2*r),Image.LANCZOS); m=Image.new('L',(4*r,4*r),0); ImageDraw.Draw(m).ellipse([0,0,4*r-1,4*r-1],fill=255); im.paste(f,(S//2-r,S//2-r),m.resize((2*r,2*r),Image.LANCZOS))
     o=Image.new('RGBA',(Z,Z),(0,0,0,0)); ImageDraw.Draw(o).polygon([(c-62*K,14*K),(c+62*K,14*K),(c,170*K)],fill=(255,216,60,255),outline=(20,8,0,255),width=9*K); im=im.convert('RGBA'); im.alpha_composite(o.resize((S,S),Image.LANCZOS)); return im.convert('RGB')
-L=[('1_ulybka',ring(base('grin'))),('2_ruletka',wheel('grin')),('3_glaz',ring(base('eye',1.2,1.3))),('4_ten',ring(base('shade'))),('5_za_spinoy',ring(base('scared'))),('6_kolba',ring(base('capsule')))]
-for n,i in L: i.save(f'{A}avatar_{n}.png')
-O=Image.new('RGB',(3*380,2*380+130),(18,18,20)); q=lambda i,s:(i.resize((s,s),Image.LANCZOS),(lambda m:(ImageDraw.Draw(m).ellipse([0,0,4*s-1,4*s-1],fill=255),m.resize((s,s),Image.LANCZOS))[1])(Image.new('L',(4*s,4*s),0)))
-for k,(n,i) in enumerate(L): a,m=q(i,350); O.paste(a,(15+k%3*380,15+k//3*380),m); a,m=q(i,96); O.paste(a,(47+k*190,775),m)
-O.save(f'{A}preview.png')
+if __name__=='__main__':
+    L=[('1_ulybka',ring(base('grin'))),('2_ruletka',wheel('grin')),('3_glaz',ring(base('eye',1.2,1.3))),('4_ten',ring(base('shade'))),('5_za_spinoy',ring(base('scared'))),('6_kolba',ring(base('capsule')))]
+    for n,i in L: i.save(f'{A}avatar_{n}.png')
+    O=Image.new('RGB',(3*380,2*380+130),(18,18,20)); q=lambda i,s:(i.resize((s,s),Image.LANCZOS),(lambda m:(ImageDraw.Draw(m).ellipse([0,0,4*s-1,4*s-1],fill=255),m.resize((s,s),Image.LANCZOS))[1])(Image.new('L',(4*s,4*s),0)))
+    for k,(n,i) in enumerate(L): a,m=q(i,350); O.paste(a,(15+k%3*380,15+k//3*380),m); a,m=q(i,96); O.paste(a,(47+k*190,775),m)
+    O.save(f'{A}preview.png')
