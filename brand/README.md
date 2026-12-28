@@ -57,6 +57,6 @@ All photos of banner 2 with their links:
 | triple sevens at triple diamonds | John Lambert Pearson | https://www.flickr.com/photos/orphanjones/2369741985 |
 | diamonds r us | daddyboskeazy | https://www.flickr.com/photos/85059977@N04/15815237695 |
 
-## KLIMBOO set
+## EVERMOST set
 
-`klimboo/`: name, logo, avatar, banner. Build: `python3 brand/lens2.py`, `python3 brand/render.py banner2|logo|mark|face2 brand/src/<name>.png 24 100` (face2 with `hood`), then `python3 brand/make_name.py`.
+`evermost/`: name, logo, avatar, banner, video sign, texts. Build: `python3 brand/evermost.py [logo avatar banner]`. Letters: Archivo Expanded (SIL Open Font License).
