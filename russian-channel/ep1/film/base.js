@@ -1,0 +1,10 @@
+const SK='#ffd9b0';const K='#15101c';let seed=7;const R=(a=1,b=0)=>{seed=(seed*16807)%2147483647;return b+(a-b)*seed/2147483647};
+const P=(d,f,w=9,x='')=>`<path d="${d}" fill="${f}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
+const E=(x,y,a,b,f,w=9,q='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" stroke="${K}" stroke-width="${w}" ${q}/>`;
+const G=(x,y,s,c,r=0,fl=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s*fl} ${s})">${c}</g>`;
+const rad=(id,a,b,c)=>`<radialGradient id="${id}"><stop offset="0" stop-color="${a}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${c||b}"/></radialGradient>`;
+const lin=(id,...c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${c.map((k,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${k}"/>`).join('')}</linearGradient>`;
+const fur=(x,y,w,h,n)=>{let d=`M${x} ${y}`;const s=w/n;for(let i=0;i<n;i++)d+=`q${s/2} ${-h*.35} ${s} 0`;d+=`q${h*.35} ${h/2} 0 ${h}`;for(let i=0;i<n;i++)d+=`q${-s/2} ${h*.35} ${-s} 0`;return P(d+`q${-h*.35} ${-h/2} 0 ${-h}z`,'url(#fur)')};
+const T=(x,y,s,t,f='#fff',a='middle',r=0,ow=.2)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" fill="${f}" stroke="${K}" stroke-width="${s*ow}" paint-order="stroke" stroke-linejoin="round" transform="rotate(${r} ${x} ${y})" style="filter:drop-shadow(0 7px 0 rgba(0,0,0,.45))">${t}</text>`;
+const rays=(x,y,c,o,n=18)=>Array.from({length:n},(_,i)=>{const a=i/n*6.283,b=a+3.14/n;return `<path d="M${x} ${y}L${x+1600*Math.cos(a)} ${y+1600*Math.sin(a)}L${x+1600*Math.cos(b)} ${y+1600*Math.sin(b)}z" fill="${c}" opacity="${o}"/>`}).join('');
+const bg=f=>`<rect width="1280" height="720" fill="${f}"/>`;

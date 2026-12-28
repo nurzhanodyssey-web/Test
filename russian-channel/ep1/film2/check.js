@@ -1,0 +1,3 @@
+// node check.js [files...]: every shot must build without NaN or undefined
+const fs=require('fs'),f=['timing.js','art.js','art2.js','shots.js','ep_a.js','ep_b.js','ep_c.js'].filter(x=>fs.existsSync(__dirname+'/'+x));
+new Function(f.map(x=>fs.readFileSync(__dirname+'/'+x,'utf8')).join('\n')+`;let l=0;SH.forEach(([k,o],i)=>{if(k<l)console.log('ORDER',k);l=k;const n=SH[i+1]?Math.min(8,SH[i+1][0]-k):4;for(const p of[0,.05,.2,.35,.5,.7,.9,1]){const h=o.fg(p*n,p,k+p);const m=(h+o.bg).match(/.{0,70}(NaN|undefined|Infinity|e-\\d+ .{0,1}[A-Z]).{0,30}/);if(m||o.cam(p*n,p).some(v=>!(v===v))){console.log('BAD',k,p,m&&m[0]);break}}});console.log('shots',SH.length)`)();
