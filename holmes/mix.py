@@ -350,7 +350,7 @@ put(imp(1.4),1.30,1.1); put(DG,1.30,.9); put(creak(.4,170,3),1.12,.3); put(sting
 B=T['rent']; put(whoosh(.4,300,3000,.5),B,.34); put(whisp(.7,17),B+.1,.05); jing(B+.62,7,.22); put(sting(1.1,(98,103.8,146.8,196)),B+.32,.24); steel(B+.32,.26); put(imp(.7),B+.78,.7)
 B=T['doors5']; put(imp(.6),B,.5); [(put(tick(1300+110*i,.06),B+x,.4),put(woodknock(1,200+20*i),B+x,.45)) for i,x in enumerate((.05,.17,.29,.41,.53))]; [slamd(B+1.44+.05*i,.45) for i in range(5)]; pong(B+.56,(62,69),.08,.14); put(riser(T['fair']-B-1.6),B+1.65,.34); heart(B+.9,2,.4,.25)
 # ================= ВЫСТАВКА
-organ(T['fair'],T['full']+.02,.30); crowdfx(T['fair'],T['full'],.34); B=T['fair']; put(imp(),B,.7); put(whoosh(.7,250,3000,.4),B,.34); [put(gull(.10,2500+300*i),B+.3+.12*i,.06) for i in range(3)]; B=T['year']; cutw('year'); put(imp(.6),B+.05,.6); [put(boing(420+60*i,.2),B+.5+.7*i,.10) for i in range(2)]
+organ(T['fair'],T['full']+.02,.16); crowdfx(T['fair'],T['full'],.20); B=T['fair']; put(imp(),B,.7); put(whoosh(.7,250,3000,.4),B,.34); [put(gull(.10,2500+300*i),B+.3+.12*i,.06) for i in range(3)]; B=T['year']; cutw('year'); put(imp(.6),B+.05,.6); 0
 B=T['crowd']; put(whoosh(.3,300,4000),B-.1,.3); [boot(B+.15+.2*i,.22) for i in range(6)]
 B=T['full']; put(whoosh(.24,500,5000,.9),B,.4); put(woodknock(1,110),B+.22,1.1); put(imp(.9),B+.22,1.0); put(clang(.4),B+.24,.25); wrong(B+.30,.26); [put(creak(.22,210,4+i),B+.5+.34*i,.12) for i in range(3)]
 # ================= ХОЛМС
@@ -363,7 +363,7 @@ B=T['scr1']; drone(B,T['click'],.12,(55,58.3,82.6)); put(scratch(1.3,4),B+.2,.24
 B=T['click']; X=B+.14; put(clang(.6),X,.75); put(woodknock(1,300),X,1.2); put(tick(1700,.06),X,.6); put(imp(1.0),X,.9); put(DG,X,.6); echo(woodknock(1,240),X+.1,.35,2)
 # ================= КОМНАТА 13
 B=T['nohand']; [pat(B+.06+.13*i,.5,260+20*(i%2)) for i in range(6)]; gasp(B+.4,.2); walk_(T['nohand'],T['lamp'],150,.24)
-B=T['window']; put(whoosh(.35,500,6000,.7),B+.32,.5); [put(clink(2100+200*i,.2),B+.4+.03*i,.14) for i in range(5)]; put(imp(.9),B+.50,.8); put(sting(.9,(98,103.8,146.8,196)),B+.5,.26); wrong(B+.72,.20)
+B=T['window']; put(whoosh(.35,500,6000,.7),B+.32,.5); [put(clink(2100+200*i,.2),B+.4+.03*i,.14) for i in range(5)]; put(imp(.9),B+.50,.8); put(sting(.9,(98,103.8,146.8,196)),B+.5,.26); wrong(B+.95,.12)
 B=T['lamp']; [put(buzz(.05),B+x,.3,fo=.02) for x in(.28,.36,.47)]; put(powerdown(.6),B+.53,.45); hissg(B,T['sock']+.9,.10); B=T['hiss']; hissg(B,T['plug']+.46,.34); put(sting(1.4,(73.4,77.8,103.8,155.6)),B+.3,.22,fi=.2)
 B=T['gas']; put(sting(1.0,(110,116.5,155.6,164.8)),B,.26); put(breath(.4,500,2200),B+.35,.4); put(splat(),B+.55,.2); heart(B+.2,2,.55,.3); put(riser(1.1),B,.18)
 B=T['sock']; [put(boing(360+40*i,.2),B+.12+.29*i,.24) for i in range(2)]; put(slide(300,900,.32),B+.2,.14); put(pop(800),B+.52,.55); put(whoosh(.3,600,6000),B+.5,.3); [boot(B+.14+.285*i,.25) for i in range(4)]
@@ -373,14 +373,14 @@ B=T['eye']; put(sting(1.5,(110,116.5,155.6,233,311)),B+.06,.46); put(imp(1.0),B+
 B=T['waits']; clocktick(B,6,4,.24); put(creak(.6,85,8),B+.75,.26); wal(B+.9,(4,8,11),.10,.16)
 B=T['draft']; wind(B,T['d1'],.34); put(grind(.55),B+.08,.6); put(woodknock(1,90),B+.62,.7); put(riser(.8),T['d1']-.8,.3)
 # ================= ПЯТЬ ДВЕРЕЙ
-chase(T['d1'],T['steps']-.03,.28,168); chase(T['d4'],T['fall']+.02,.30,176); chase(T['d5'],T['turn']+.40,.32,184); hissg(T['d3b'],T['steps'],.08)
+chase(T['d1'],T['steps']-.03,.22,168); chase(T['d4'],T['fall']+.02,.25,176); chase(T['d5'],T['turn']+.40,.32,184); hissg(T['d3b'],T['steps'],.08)
 runsteps(T['d1'],T['d1']+.42,7,.6); runsteps(T['d2'],T['d2b'],7,.55); runsteps(T['d2b'],T['d2c'],8,.6,lp=1800); runsteps(T['d3'],T['d3b'],7,.55); runsteps(T['d4'],T['fall'],7.5,.6); runsteps(T['d5'],T['locked'],8,.65)
 for n,x in(('d1',.42),('d2',.22),('d3',.18),('d4',.25)): put(creak(.2,160,int(x*20)),T[n]+x-.1,.35); slamd(T[n]+x+.02,.95); put(whoosh(.25,400,5000),T[n]+x-.15,.4)
 for n,x in(('d1b',.08),('d2c',.24),('d3c',.10)): wrong(T[n]+x,.42)
 B=T['d1b']; pat(B+.05,1.2,180); put(crumbs(.6,30),B+.06,.5); put(imp(.5),B+.05,.6); gasp(B+.35,.2); B=T['d2c']; put(woodknock(1,520),B+.22,1.4); put(boing(260,.35),B+.24,.30); put(crumbs(.6,26),B+.26,.4); pong(B+.32,(93,96,91),.09,.09)
 B=T['d3b']; put(whoosh(.3,300,3000),B,.3); [put(splat(),B+.05+.12*i,.2) for i in range(3)]; B=T['d3c']; put(sq(560,.14),B+.3,.16); put(slide(500,200,.45),B+.25,.10)
 B=T['steps']; put(sub(1.2,70,26),B,.8); drone(B,T['plan'],.16,(46.2,49,69.3)); [(boot(B+x,1.2),echo(woodknock(1,100),B+x+.12,.22,2)) for x in(.12,.60)]; B=T['walks']; [boot(B+x,.95) for x in(.14,.62)]; jing(B+.1,8,.12,.09); [put(powerdown(.3),B+.08+.17*i,.28) for i in range(3)]
-B=T['plan']; organ(B,T['d4'],.20); [put(pop(420+70*i),B+.16+.07*i,.34) for i in range(6)]; [put(tick(900+100*(i%3),.03),B+.09*i,.16) for i in range(16)]; quil(B,.3,.3); put(laugh and creak(.4,210,5),B+.9,.1)
+B=T['plan']; organ(B,T['d4'],.12); [put(pop(420+70*i),B+.16+.07*i,.34) for i in range(6)]; [put(tick(900+100*(i%3),.03),B+.09*i,.16) for i in range(16)]; quil(B,.3,.3); put(laugh and creak(.4,210,5),B+.9,.1)
 B=T['fall']; put(woodknock(1,80),B+.02,1.3); put(imp(.8),B+.02,.9); put(slide(900,180,1.3),B+.08,.30); put(whoosh(1.35,250,2600,.8),B+.05,.75); [put(woodknock(1,130),B+.10+.08*i,.4) for i in range(2)]
 # ================= ПОДВАЛ
 B=T['cellar']; put(imp(1.4),B+.14,1.2); put(DG,B+.14,1.0); [put(woodknock(1,140+30*i),B+.14+.09*i,.8*.7**i) for i in range(5)]; put(flame(T['d5']-B),B,.26,bus=bed); drone(B,T['d5'],.13,(43.7,46.2,65.4))
