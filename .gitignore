@@ -143,3 +143,14 @@ domi/*.mp4
 domi/*.wav
 domi/*.jpg
 domi/*.png
+vse/tex/
+vse/sfx/
+vse/frames/
+vse/parts/
+vse/log_*
+vse/*.mp3
+vse/*.mp4
+vse/*.wav
+vse/*.jpg
+vse/*.png
+vse/__pycache__/
