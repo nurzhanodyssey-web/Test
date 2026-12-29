@@ -2,8 +2,9 @@
 import sys,os,time
 from shots import *
 from meta import *
+TREE=('t5',)   # где без дерева света видна рябь после шумоподавления
 def setup(name,w,h,spp):
-    s=reset(w,h,spp); s.cycles.use_light_tree=False; s.cycles.denoising_quality='FAST'; s.view_settings.exposure=EXPO.get(name,.45); u=SH[name](); mirrortex(); return s,u
+    s=reset(w,h,spp); s.cycles.use_light_tree=(name in TREE); s.cycles.denoising_quality='FAST'; s.view_settings.exposure=EXPO.get(name,.45); u=SH[name](); mirrortex(); return s,u
 if __name__=='__main__':
     mode=sys.argv[1]; TH=int(os.environ.get('TH',1))
     if mode=='test':

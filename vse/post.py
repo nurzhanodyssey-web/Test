@@ -19,7 +19,7 @@ T0_=lambda n:[b for a,b,c in M if a==n][0]
 RED=set('сбежал листай моргнул ближе казнил кофе мороз анна расстрел спать мурад наполеон моргаешь тут приказ павла спорят тамерлана война нельзя домициан казнью бежать сторон замерли процент другой смотрит'.split()); NOTRED={(1.0,2.2),(70.0,71.2)}; REDT=set()
 isred=lambda w: (norm(w[0]) in RED and not any(a<=w[1]<b for a,b in NOTRED)) or any(a<=w[1]<b for a,b in REDT)
 CAP=[]; PREP={'в','с','на','из','к','и','у','не','за','от','о','ни','со'}
-CAPY=dict(roul=1640,k2=1640,k3=1690,smash=1660,shootd=1690,lift=1690,speaker=1690,mos=1690,p1=1690,p2=1690,e5=1690,e6=1700,t1=1560,n3=1560,a1=1560)
+CAPY=dict(roul=1640,k2=1640,k3=1690,p3=1690,smash=1660,shootd=1690,lift=1690,speaker=1690,mos=1690,p1=1690,p2=1690,e5=1690,e6=1700,t1=1560,n3=1560,a1=1560)
 def norm(w): return w.lower().strip('.,!?:—…«»')
 i=0
 while i<len(WD):

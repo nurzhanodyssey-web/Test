@@ -272,7 +272,7 @@ def s_t4():   # ладони на плите, трещина светится, �
     return u
 @shot
 def s_t5():   # спиной к плите; слева трость Павла, справа из темноты — Тамерлан
-    d=Door(1.0,False); cu=d.crack(); cu(1); you=YOU(hands=('flat','flat')); warp(you,-.10,.72,0); c=Cam(33); p=RUL('TI'); warp(p,.66,.50,-.45); pa=RUL('PA'); warp(pa,-.86,.28,.55); T_=P_('t5','нельзя'); K=light('AREA',(.35,-.9,2.1),0,'#ffd9a0',.4,(.62,.5,1.5)); K2=light('AREA',(-.6,-1.1,2.1),16,'#e6ecff',.4,(-.4,.5,1.4)); G2=light('AREA',(1.05,.9,2.2),30,'#50ffa0',.4,(.6,.5,1.5))
+    d=Door(1.0,False); cu=d.crack(); cu(1); you=YOU(hands=('flat','flat')); warp(you,-.10,.72,0); c=Cam(33); p=RUL('TI'); warp(p,.66,.50,-.45); pa=RUL('PA'); warp(pa,-.86,.28,.55); T_=P_('t5','нельзя'); K=light('AREA',(.35,-.9,2.1),0,'#ffd9a0',.4,(.62,.5,1.5)); K2=light("AREA",(-.6,-1.1,2.1),16,'#e6ecff',.4,(-.4,.5,1.4)); G2=light('AREA',(1.05,.9,2.2),30,'#50ffa0',.4,(.6,.5,1.5))
     def u(t,k):
         q=glide(k); on=ss(t,T_-.32,T_-.10); K.data.energy=15*on+1.0; tr=.008*math.sin(t*52); you.L=V((-.41,.05,.80)); you.R=V((.41,.05,.80)); you.eh=[V((-1,-.1,-.4)),V((1,-.1,-.4))]; g=ss(t,T_-.15,T_+.10); you.live(t,(-.75*(1-g)+.85*g,.05),-.05,k=.2,yaw=-.45*(1-g)+.55*g+tr,blink=False,brow=.9,twist=0); you.face(open=.10+.55*g,w=.65); cp=cam2(c,(-.04,-1.95,1.52),(.10,-1.45,1.50),(-.08,.6,1.42),(.18,.6,1.46),q,-.03+.05*q); side_(p); at(p,t,V((-.10,.72,1.5)).lerp(cp,ss(t,T_+.10,T_+.30)),.35,.2,blink=False,lid=.10,anger=.6); side_(pa); at(pa,t,(-.10,.5,1.5),.5,.2,blink=False,anger=.6)
     return u
