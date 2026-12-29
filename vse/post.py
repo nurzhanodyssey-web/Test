@@ -19,7 +19,7 @@ T0_=lambda n:[b for a,b,c in M if a==n][0]
 RED=set('сбежал листай моргнул ближе казнил кофе мороз анна расстрел спать мурад наполеон моргаешь тут приказ павла спорят тамерлана война нельзя домициан казнью бежать сторон замерли процент другой смотрит'.split()); NOTRED={(1.0,2.2),(70.0,71.2)}; REDT=set()
 isred=lambda w: (norm(w[0]) in RED and not any(a<=w[1]<b for a,b in NOTRED)) or any(a<=w[1]<b for a,b in REDT)
 CAP=[]; PREP={'в','с','на','из','к','и','у','не','за','от','о','ни','со'}
-CAPY=dict(roul=1640,k3=1690,smash=1660,shootd=1690,lift=1690,speaker=1690,mos=1690,p1=1690,p2=1690,e5=1690,e6=1700,t1=1560,n3=1560,a1=1560)
+CAPY=dict(roul=1640,k2=1640,k3=1690,smash=1660,shootd=1690,lift=1690,speaker=1690,mos=1690,p1=1690,p2=1690,e5=1690,e6=1700,t1=1560,n3=1560,a1=1560)
 def norm(w): return w.lower().strip('.,!?:—…«»')
 i=0
 while i<len(WD):
@@ -68,7 +68,7 @@ def pencil(seed):
     r=np.random.default_rng(seed); n=Image.fromarray(r.normal(0,1,(H//2+300,W//2+300)).astype(np.float32),mode='F').rotate(38,Image.BICUBIC); a=np.asarray(n)[150:150+H//2,150:150+W//2]; k=np.ones(9)/9
     a=np.apply_along_axis(lambda v:np.convolve(v,k,'same'),1,np.asarray(Image.fromarray(a).rotate(0))); return np.array(Image.fromarray(a.astype(np.float32),mode="F").resize((W,H),Image.BICUBIC))
 PEN=pencil(3); PEN/=PEN.std()
-GRADE=dict(h1=dict(gain=1.06),h2=dict(gain=1.04),h3=dict(gain=1.06),bed1=dict(gain=1.10),r3=dict(gain=1.25,lift=.010),roul=dict(sat=.95,con=1.08,gain=1.22,lift=.004),clk=dict(gain=1.30,lift=.006),bed2=dict(gain=1.08),r2=dict(gain=1.20,lift=.004),k1=dict(gain=1.30,lift=.006),n1=dict(gain=1.10),n2=dict(gain=1.08),p1=dict(gain=1.08),p3=dict(gain=1.22,lift=.004),d1=dict(gain=1.12),d2=dict(gain=1.10),e5=dict(sat=.96),e8=dict(gain=1.12),e9=dict(gain=1.06),lift=dict(gain=1.12),speaker=dict(gain=1.10))
+GRADE=dict(h1=dict(gain=1.06),h2=dict(gain=1.04),h3=dict(gain=1.06),bed1=dict(gain=1.10),r3=dict(gain=1.25,lift=.010),roul=dict(sat=.95,con=1.08,gain=1.22,lift=.004),clk=dict(gain=1.30,lift=.006),bed2=dict(gain=1.08),r2=dict(gain=1.20,lift=.004),k1=dict(gain=1.30,lift=.006),k2=dict(gain=1.14),k3=dict(gain=1.08),n1=dict(gain=1.10),n2=dict(gain=1.08),p1=dict(gain=1.08),p3=dict(gain=1.22,lift=.004),d1=dict(gain=1.12),d2=dict(gain=1.10),e5=dict(sat=.96),e8=dict(gain=1.12),e9=dict(gain=1.06),lift=dict(gain=1.12),speaker=dict(gain=1.10))
 DUST={'bed1','k2','k3','t1','t5','d1','e8','k1','n1'}; CDUST={'a1','a2','a0','a4'}
 EMB=dict(roul=20,r2=22,r3=26,e2=18,e1=18); FOG=dict(r3=.05,n1=.08,n3=.06,t1=.05,a2=.10)
 SNOW=dict(a0=26,a1=46,a2=46)
@@ -225,7 +225,7 @@ def overlays(im,name,lt,t,n):
         for tx,t0,c,z_,y in(('СБЕЖАЛИ',EV['five']-.02,(255,255,255),190,1330),('ПЯТЕРО',EV['five2'],(255,206,70),210,1530)):
             if t>=t0: q=bk(t,t0,t0+.15,1.7); put(im,title(tx,'RussoOne-Regular',z_,c,(150,10,0),4,14),W/2,y,1.5-.5*q,cl((t-t0)/.04)*o)
     if name=='r3' and t>=EV['esc']-.02:
-        for tx,t0,c,z_,y in(('СБЕЖАЛИ',EV['esc']-.02,(255,255,255),190,900),('ВСЕ',EV['all']-.02,(255,44,38),400,1180)):
+        for tx,t0,c,z_,y in(('СБЕЖАЛИ',EV['esc']-.02,(255,255,255),168,910),('ВСЕ',EV['all']-.02,(255,44,38),400,1180)):
             if t>=t0: q=bk(t,t0,t0+.16,1.7); put(im,title(tx,'RussoOne-Regular',z_,c,(200,10,0),6,17),W/2+8*math.sin(t*66)*math.exp(-(t-t0)*4),y,(1.6-.6*q)+.03*(t-t0),cl((t-t0)/.04)*o)
     TT=dict(smash='СТАМБУЛ, 1633',lift='САМАРКАНД, 1941',mos='РИМ, I ВЕК')
     if name in TT: q=bk(lt,.03,.18,1.6); put(im,title(TT[name],'Oswald',92,(255,255,255),(40,16,0),6,9),W/2,464,1.3-.3*q,cl(lt/.08)*o)
