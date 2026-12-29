@@ -16,7 +16,7 @@ def ss(x,a=0,b=1): x=cl((x-a)/(b-a)); return x*x*(3-2*x)
 def bk(x,a,b,k=2.0): x=cl((x-a)/(b-a))-1; return 1+(k+1)*x**3+k*x*x
 T0_=lambda n:[b for a,b,c in M if a==n][0]
 # ---------- субтитры ----------
-RED=set('листай моргнул ближе казнил кофе мороз анна расстрел спать мурад наполеон моргаешь тут приказ павла спорят тамерлана война нельзя домициан казнью бежать сторон замерли процент другой смотрит'.split()); NOTRED={(1.0,2.2),(70.0,71.2)}; REDT=set()
+RED=set('сбежал листай моргнул ближе казнил кофе мороз анна расстрел спать мурад наполеон моргаешь тут приказ павла спорят тамерлана война нельзя домициан казнью бежать сторон замерли процент другой смотрит'.split()); NOTRED={(1.0,2.2),(70.0,71.2)}; REDT=set()
 isred=lambda w: (norm(w[0]) in RED and not any(a<=w[1]<b for a,b in NOTRED)) or any(a<=w[1]<b for a,b in REDT)
 CAP=[]; PREP={'в','с','на','из','к','и','у','не','за','от','о','ни','со'}
 CAPY=dict(roul=1640,k3=1690,smash=1660,shootd=1690,lift=1690,speaker=1690,mos=1690,p1=1690,p2=1690,e5=1690,e6=1700,t1=1560,n3=1560,a1=1560)
@@ -68,7 +68,7 @@ def pencil(seed):
     r=np.random.default_rng(seed); n=Image.fromarray(r.normal(0,1,(H//2+300,W//2+300)).astype(np.float32),mode='F').rotate(38,Image.BICUBIC); a=np.asarray(n)[150:150+H//2,150:150+W//2]; k=np.ones(9)/9
     a=np.apply_along_axis(lambda v:np.convolve(v,k,'same'),1,np.asarray(Image.fromarray(a).rotate(0))); return np.array(Image.fromarray(a.astype(np.float32),mode="F").resize((W,H),Image.BICUBIC))
 PEN=pencil(3); PEN/=PEN.std()
-GRADE=dict(h1=dict(gain=1.06),h2=dict(gain=1.04),h3=dict(gain=1.06),bed1=dict(gain=1.10),r3=dict(gain=1.25,lift=.010),roul=dict(sat=.95,con=1.08),r2=dict(gain=1.05),k1=dict(gain=1.30,lift=.006),n1=dict(gain=1.10),n2=dict(gain=1.08),p1=dict(gain=1.08),p3=dict(gain=1.22,lift=.004),d1=dict(gain=1.12),d2=dict(gain=1.10),e5=dict(sat=.96),e8=dict(gain=1.12),e9=dict(gain=1.06),lift=dict(gain=1.12),speaker=dict(gain=1.10))
+GRADE=dict(h1=dict(gain=1.06),h2=dict(gain=1.04),h3=dict(gain=1.06),bed1=dict(gain=1.10),r3=dict(gain=1.25,lift=.010),roul=dict(sat=.95,con=1.08,gain=1.22,lift=.004),clk=dict(gain=1.30,lift=.006),bed2=dict(gain=1.08),r2=dict(gain=1.20,lift=.004),k1=dict(gain=1.30,lift=.006),n1=dict(gain=1.10),n2=dict(gain=1.08),p1=dict(gain=1.08),p3=dict(gain=1.22,lift=.004),d1=dict(gain=1.12),d2=dict(gain=1.10),e5=dict(sat=.96),e8=dict(gain=1.12),e9=dict(gain=1.06),lift=dict(gain=1.12),speaker=dict(gain=1.10))
 DUST={'bed1','k2','k3','t1','t5','d1','e8','k1','n1'}; CDUST={'a1','a2','a0','a4'}
 EMB=dict(roul=20,r2=22,r3=26,e2=18,e1=18); FOG=dict(r3=.05,n1=.08,n3=.06,t1=.05,a2=.10)
 SNOW=dict(a0=26,a1=46,a2=46)
