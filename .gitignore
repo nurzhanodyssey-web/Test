@@ -168,3 +168,14 @@ holmes/*.jpg
 holmes/*.png
 holmes/old/
 assets/avatars/raw_*
+final/tex
+final/sfx/
+final/frames
+final/parts/
+final/log_*
+final/*.mp3
+final/*.mp4
+final/*.wav
+final/*.jpg
+final/*.png
+final/old/
