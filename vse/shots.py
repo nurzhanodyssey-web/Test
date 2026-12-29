@@ -213,7 +213,7 @@ def s_n2():   # не моргать: глаза красные, пот
         for a in(2.7,3.3,3.9,-.5,.1,.6): tube([(.0585*math.cos(a)*q,-.0592*math.sqrt(max(0,1-q*q)),.0585*math.sin(a)*q) for q in(.97,.86,.74,.62)],.0016,vein,e,smooth=True)
     def u(t,k):
         q=glide(k); you.live(t,(.05*math.sin(t*37),.03*math.sin(t*31)),-.22-.10*k,blink=False,k=.25,brow=1.25+.10*math.sin(t*41),low=-.5); you.face(smile=-.9,w=.9,open=.0); s=.006*math.sin(t*44)
-        f=lambda x:(x*1.0,you.front(.33,x)-.10,1.24+.055+.44); you.L=V((-.135,-.235,1.515+s)); you.R=V((.135,-.235,1.515-s)); you.eh=[V((-1,-.1,-.35)),V((1,-.1,-.35))]; you.solve()
+        f=lambda x:(x*1.0,you.front(.33,x)-.10,1.24+.055+.44); you.L=V((-.170,-.225,1.545+s)); you.R=V((.170,-.225,1.545-s)); you.eh=[V((-1,-.1,-.35)),V((1,-.1,-.35))]; you.solve()
         for i,d in enumerate(D_): w=(t*.55+i*.4)%1; d.location.z=(.33,.36)[i]-.11*w; d.scale=(max(.02,math.sin(pi*w)**.4),)*3
         cam2(c,(.10,-1.55,1.56),(.02,-1.02,1.545),(0,0,1.50),(0,0,1.525),q,.02-.02*q)
     return u

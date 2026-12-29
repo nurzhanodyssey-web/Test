@@ -27,7 +27,7 @@ while i<len(WD):
     g=[WD[i]]; 
     while i+len(g)<len(WD) and WD[i+len(g)][1]-g[-1][2]<.16 and g[-1][0].rstrip('»')[-1] not in '.!?…:,' and len(' '.join(x[0] for x in g+[WD[i+len(g)]]))<=(16 if norm(g[0][0]) in PREP else 13) and len(g)<3: g.append(WD[i+len(g)])
     while len(g)>1 and norm(g[-1][0]) in PREP and i+len(g)<len(WD) and g[-1][0].rstrip('»')[-1] not in '.!?…:,': g.pop()   # предлог уходит к следующему слову
-    CAP.append([g[0][1],g[-1][2],[(x[0].strip('.,—').replace('«','').replace('»','').strip('.,—').upper(),isred(x)) for x in g]]); i+=len(g)
+    CAP.append([g[0][1],g[-1][2],[(x[0].strip('.,—').replace('«','').replace('»','').strip('.,—:').upper(),isred(x)) for x in g]]); i+=len(g)
 for a,b in zip(CAP,CAP[1:]): a[1]=min(a[1]+.28,b[0]-.0) if b[0]-a[1]<.5 else a[1]+.22
 CAP[-1][1]=75.3
 _c={}
@@ -72,7 +72,7 @@ GRADE=dict(h1=dict(gain=1.06),h2=dict(gain=1.04),h3=dict(gain=1.06),bed1=dict(ga
 DUST={'bed1','k2','k3','t1','t5','d1','e8','k1','n1'}; CDUST={'a1','a2','a0','a4'}
 EMB=dict(roul=20,r2=22,r3=26,e2=18,e1=18); FOG=dict(r3=.05,n1=.08,n3=.06,t1=.05,a2=.10)
 SNOW=dict(a0=26,a1=46,a2=46)
-FROST=dict(a0=(.0,.13),a1=(.17,.15),a2=(.15,.12))
+FROST=dict(a0=(.0,.09),a1=(.075,.06),a2=(.06,.035))
 _fr=None
 def frost(am,seed):
     global _fr
