@@ -15,6 +15,8 @@ import numpy as np
 import soundfile as sf
 from PIL import Image, ImageDraw
 
+if any("s6_" in x for x in sys.argv):
+    os.environ["SFPS"] = "30"
 from kit import FPS, H, INK, R, RED, W, WHT, YEL, back, box, clamp, clockim, ease, font, lerp, photo, pinim, put, text, window
 from plan import SHORTS
 
@@ -34,8 +36,11 @@ class Short:
         P = SHORTS[sid]
         s.id, s.P, s.v = sid, P, P["v"]
         tl = json.load(open(f"{R}/project{'' if s.v == 1 else s.v}/timeline.json"))
+        if s.v == 6:                                                            # frames -> seconds; the finished clips with the sound of the whole video
+            words = [dict(word=w, start=(x["f0"] + a - 1) / 30, end=(x["f0"] + b - 1) / 30) for x in tl for w, a, b in x["words"]]
+            tl = [dict(id=x["id"], t0=x["f0"] / 30, t1=(x["f0"] + x["n"]) / 30) for x in tl]
         T = {x.get("id", x.get("n")): x for x in tl}
-        words = json.load(open(f"{R}/shorts/words_v1.json" if s.v == 1 else f"{R}/project{s.v}/words.json"))
+        words = words if s.v == 6 else json.load(open(f"{R}/shorts/words_v1.json" if s.v == 1 else f"{R}/project{s.v}/words.json"))
         s.shots, s.runs, o, prev = [], [], 0, None
         for src, win, labs, *opt in P["shots"]:
             opt = opt[0] if opt else {}
@@ -50,10 +55,10 @@ class Short:
                 a = round(x["t0"] * FPS)
                 b = round((x.get("t1", x["t0"] + x.get("dur", 0))) * FPS)
                 c0, c1 = (int(z) for z in cut.split(":")) if cut else (0, b - a)
-                p = f"{OUT}/cards/{sidx}.mp4" if kind == "card" else f"{R}/renders/clips/{int(sidx):03d}.mp4" if s.v == 1 else next(
+                p = f"{R}/renders6/c/{sidx}.mkv" if s.v == 6 else f"{OUT}/cards/{sidx}.mp4" if kind == "card" else f"{R}/renders/clips/{int(sidx):03d}.mp4" if s.v == 1 else next(
                     z for z in (f"{R}/renders{s.v}/{e}/{sidx}.mp4" for e in "bpdf") if os.path.exists(z)) if s.v != 5 else next((z for z in (f"{R}/renders5/{e}/{sidx}.mp4" for e in "bf") if os.path.exists(z)), "")
                 d = dict(kind=kind, path=p, n=c1 - c0 + opt.get("tail", 0), off=c0, a=a + c0, id=sidx)
-            d.update(o=o, win=win, labs=labs, yc=opt.get("yc", 880), capy=opt.get("capy", CAPY), sg=opt.get("sg", 7))
+            d.update(o=o, win=win, labs=labs, yc=opt.get("yc", 846 if s.v == 6 else 880), capy=opt.get("capy", 1466 if s.v == 6 else CAPY), sg=opt.get("sg", 7))
             if prev != d["a"]:
                 s.runs.append([d["a"], d["a"], o])                       # source frame in, out; output frame
             prev = d["a"] + d["n"]
@@ -373,7 +378,7 @@ def open_(sid):
 
 # ------------------------------------------------------------------ sound
 def audio(S, out):
-    p = f"{R}/{AUD[S.v]}/audio/mix.wav"
+    p = f"{R}/renders6/audio/full/mix.wav" if S.v == 6 else f"{R}/{AUD[S.v]}/audio/mix.wav"
     w = sf.SoundFile(p)                                                   # 24 bit
     sr, ch = w.samplerate, w.channels
     N = round(S.n / FPS * sr)
@@ -413,7 +418,7 @@ def render(sid):
     S = open_(sid)
     wav, tmp = f"{OUT}/{sid}.wav", f"{OUT}/{sid}.t.mp4"
     ln = sound(S, wav)
-    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "24", "-i", "-", "-i", wav, "-map", "0:v", "-map", "1:a",
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav, "-map", "0:v", "-map", "1:a",
                           "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "14M", "-bufsize", "20M", "-threads", "1",
                           "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-af", ln, "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", tmp], stdin=subprocess.PIPE)
     for d in S.shots:

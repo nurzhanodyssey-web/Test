@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-W, H, FPS = 1080, 1920, 24
+W, H, FPS = 1080, 1920, int(os.environ.get("SFPS", 24))                     # video 6 has 30 pictures a second
 F = {"A": f"{R}/assets/fonts/Anton.ttf", "M": f"{R}/assets/fonts/PermanentMarker.ttf", "T": f"{R}/assets/fonts/ShareTech.ttf",
      "B": "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf", "S": "/usr/share/fonts/opentype/inter/Inter-Bold.otf"}
 WHT, INK, YEL, RED, GRN, GOLD = (255, 255, 255), (16, 16, 20), (255, 214, 10), (226, 32, 38), (20, 190, 84), (255, 196, 60)

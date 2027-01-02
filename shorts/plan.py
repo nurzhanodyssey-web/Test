@@ -166,3 +166,6 @@ SHORTS = {
 from plan5 import S5  # noqa: E402
 
 SHORTS.update(S5)
+from plan6 import S6  # noqa: E402
+
+SHORTS.update(S6)

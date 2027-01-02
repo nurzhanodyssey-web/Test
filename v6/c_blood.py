@@ -706,7 +706,7 @@ def b5(N):
     sn = snail((0, 0, 0), 90, 1.25, None, N)
     vs = 0.052
     track(sn, lambda f: dict(loc=(X - 2.9 + vs * (f - c1), -4.25, 0.0), scale=(1.25, 1.25 * (1 + 0.07 * math.sin(f * 0.33)), 1.25 * (1 - 0.04 * math.sin(f * 0.33)))))
-    o = say("3 km/h", (X + 0.75, -1.75, 2.0), 0.78, ink(), depth=0.14)
+    o = say("2 mph", (X + 0.75, -1.75, 2.0), 0.78, ink(), depth=0.14)
     popin(o, grew + 40)
     fly(c1, c2, [
         (c1, (X + 5.4, -7.2, 1.15), (X + 0.9, -1.9, 0.9), 29, 7, 7),
