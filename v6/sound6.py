@@ -19,7 +19,7 @@ A = f"{R}/renders6/audio"
 END = 595                                                                      # black after the cut, the last sound dies away
 NS = int(END / 30 * SR)
 VO = os.environ.get("VO", "am_michael+am_fenrir")
-LINES = [(0.15, 0), (1.62, 1), (4.05, 2), (6.70, 3), (7.72, 4), (10.40, 5), (11.85, 6), (13.60, 7), (15.45, 8)]
+LINES = [(0.15, 0), (1.84, 1), (4.05, 2), (6.70, 3), (7.72, 4), (10.40, 5), (11.85, 6), (13.60, 7), (15.45, 8)]
 SFX = np.zeros((2, NS), np.float64)
 
 
@@ -292,10 +292,10 @@ def main():
     v = voice()
     m = sf.read(f"{A}/music.wav")[0].T
     m = np.pad(m, ((0, 0), (0, max(0, NS - m.shape[1]))))[:, :NS]
-    m = level(m, -19.5)
+    m = level(m, -17.5)
     d = envelope(v)
     m = m * db(-6.0 * d)
-    s = SFX * db(-3.0 * d)
+    s = SFX * db(-4.5 * d)
     s = compress(s, -14, 2.5)
     black = int(at(571) * SR)                                                  # one empty moment right before the last hit
     for b in (m, s):
