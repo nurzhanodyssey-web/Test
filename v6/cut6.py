@@ -17,7 +17,7 @@ END = 595
 CUT = 571                                                                      # first black frame
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 q = ((xx / W - 0.5) ** 2 * 1.0 + (yy / H - 0.5) ** 2 * 0.9)
-VIG = (1 - 0.34 * np.clip(q - 0.06, 0, None) ** 1.1 / 0.44 ** 1.1)[..., None].astype(np.float32)
+VIG = (np.clip(q - 0.06, 0, None) ** 1.1 / 0.44 ** 1.1)[..., None].astype(np.float32)
 
 
 def load(p):
@@ -46,9 +46,9 @@ def grade(x, g, part, f):
     sh = x - cv2.GaussianBlur(x, (0, 0), 1.3)
     x = x + 0.45 * sh                                                          # crisper after the enlargement
     y = x.mean(2, keepdims=True)
-    x = y + (x - y) * 1.07
-    x = x + 0.05 * np.sin((np.clip(x, 0, 1) - 0.5) * 2 * np.pi) * -0.0 + 0.10 * (x - 0.5) * (1 - np.abs(2 * np.clip(x, 0, 1) - 1))
-    x = x * VIG
+    x = y + (x - y) * 1.10
+    x = x + 0.10 * (x - 0.5) * (1 - np.abs(2 * np.clip(x, 0, 1) - 1))
+    x = x * (1 - (0.28 if dark else 0.10) * VIG)
     return x
 
 
@@ -56,7 +56,7 @@ def white(g, part, f):
     """flashes: explosion of the atom, coming out of the zero, the light under the cloth"""
     w = 0.0
     if part == "s2":
-        w = max(0.55 * np.exp(-(f - 91) / 2.2) if f >= 91 else 0, 0.35 * np.exp(-(f - 108) / 2.5) if f >= 108 else 0)
+        w = max(0.38 * np.exp(-(f - 91) / 2.2) if f >= 91 else 0, 0.35 * np.exp(-(f - 108) / 2.5) if f >= 108 else 0)
     if part == "s3":
         w = max(np.exp(-(f - 1) / 3.0), np.clip((f - 111) / 8.5, 0, 1) ** 1.8)
     return float(w)
@@ -90,4 +90,5 @@ def main():
     print(OUT, os.path.getsize(OUT) // 1024, "KB", g, "frames")
 
 
-main()
+if __name__ == "__main__":
+    main()
