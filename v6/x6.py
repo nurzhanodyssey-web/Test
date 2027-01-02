@@ -139,7 +139,7 @@ def start(sid):
 
 
 def setup(N, spp=None, blur=0.5, bounces=(5, 2, 3, 6, 16)):
-    sc = k6.setup(N, spp, blur, bounces)
+    sc = k6.setup(N, spp, blur, (*bounces[:4], max(48, bounces[4])))             # many puffs of dust behind each other must not turn black
     S.update(cams=[], full=[])
     return sc
 

@@ -849,7 +849,7 @@ def ground8(kind, N=None, seed=1, size=60, parent=None, loc=(0, 0, 0), amp=0.5, 
     i, j = np.meshgrid(np.arange(n - 1), np.arange(n - 1), indexing="ij")
     a = (i * n + j).ravel()
     F = np.stack([a, a + n, a + n + 1, a + 1], 1)
-    C = dict(moon=((0.44, 0.44, 0.46), (0.72, 0.72, 0.73)), mars=((0.56, 0.24, 0.12), (0.82, 0.44, 0.24)))[kind]
+    C = dict(moon=((0.44, 0.44, 0.46), (0.72, 0.72, 0.73)), mars=((0.56, 0.24, 0.12), (0.82, 0.44, 0.24)), alien=((0.30, 0.20, 0.50), (0.52, 0.38, 0.72)))[kind]
     m = kit3.noise_mat(f"Gnd{kind}", *C, 0.8, 0.98, 0.05, 0.7, 9, dist=0.05)
     o = mesh("Ground8", V.tolist(), F.tolist(), m, loc, parent=parent)
     rm = kit3.noise_mat(f"Gst{kind}", tuple(c * 0.8 for c in C[0]), C[1], 4, 0.98, 0.05, 0.9, 12, dist=0.02)
