@@ -232,8 +232,9 @@ def curves(o, path, frames, vals, lin=True):
         else:
             getattr(cont, attr)[i] = float(V[0, i])
         cont.keyframe_insert(attr, frame=float(frames[0]), index=idx)
+    full = o.path_from_id(path) if isinstance(o, bpy.types.ShapeKey) else path
     for fc in kit3.fcurves(o):
-        if fc.data_path == path:
+        if fc.data_path == full:
             i = fc.array_index if vals.ndim > 1 else 0
             n = len(frames)
             kp = fc.keyframe_points
