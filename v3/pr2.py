@@ -673,7 +673,7 @@ def _thin(P, eps):
     return out
 
 
-def relief(names, lon0, lat0, k=0.12, h=0.25, mat=None, parent=None, loc=(0, 0, 0), min_area=0.6, bevel=None, side=None):
+def relief(names, lon0, lat0, k=0.12, h=0.25, mat=None, parent=None, loc=(0, 0, 0), min_area=0.6, bevel=None, side=None, cdt=False):
     """countries as a raised plate; k = metres per degree of latitude"""
     r = root(loc, 0, 1, parent, "Relief")
     c = math.cos(math.radians(lat0))
@@ -700,6 +700,13 @@ def relief(names, lon0, lat0, k=0.12, h=0.25, mat=None, parent=None, loc=(0, 0, 
         T_ = P + nn * bv * 0.55
         V = [(x, y, 0.0) for x, y in P] + [(x, y, h - bv) for x, y in P] + [(x, y, h) for x, y in T_]
         F = [tuple(2 * n + i for i in range(n))]
+        if cdt:                                                               # clean triangles also where the moved outline crosses itself
+            from mathutils import Vector as Vc
+            from mathutils.geometry import delaunay_2d_cdt
+            vo, _, fo, *_ = delaunay_2d_cdt([Vc(q) for q in T_], [], [list(range(n))], 1, 1e-6)
+            b0 = len(V)
+            V += [(q.x, q.y, h) for q in vo]
+            F = [tuple(b0 + i for i in t) for t in fo]
         for i in range(n):
             j = (i + 1) % n
             F += [(i, j, n + j, n + i), (n + i, n + j, 2 * n + j, 2 * n + i)]

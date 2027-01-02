@@ -184,6 +184,7 @@ def c1(N):
     @x6.part(k2, k3)
     def _():
         Y = 90.0
+        from p6 import cone
         cone(src, (0, Y, 0), 2.2, 1.0, 1500, 0.25, 8, pw=0.5, flat=0.40)
         rings = [r_ for r_ in pr2.country_polys(["United States of America"]) if -126 < np.mean([p[0] for p in r_]) < -66 and 24 < np.mean([p[1] for p in r_]) < 50]
         big = max(rings, key=len)
