@@ -115,24 +115,36 @@ def skin(bpy, col=((0.30, 0.47, 0.24), (0.48, 0.64, 0.33)), belly=(0.80, 0.78, 0
 
 
 def bend(V, yaw, pitch):
-    """turns the neck and head about the root of the neck, more and more towards the head"""
-    V = V.copy().astype(float)
-    s = np.clip(((V[:, 0] - 1.15) * 0.45 + (V[:, 2] - 2.55) * 0.89) / 2.9, 0, 1.15)
-    s = np.where((V[:, 0] > 0.9) & (V[:, 2] > 2.3), s, 0)
-    n = 24
-    for i in range(n):                                                        # many small turns, each about a point further up the neck
-        t = (i + 0.5) / n
-        w = np.clip((s - t) * n * 0.5 + 0.5, 0, 1)
-        k = min(3, int(t * 4))
-        c = np.array(NECK[k]) + (np.array(NECK[k + 1]) - np.array(NECK[k])) * (t * 4 - k)
-        for ang, (i0, i1) in ((yaw / n, (0, 1)), (pitch / n, (0, 2))):
-            if not ang:
-                continue
-            a = math.radians(ang) * w
-            p, q = V[:, i0] - c[i0], V[:, i1] - c[i1]
-            V[:, i0], V[:, i1] = c[i0] + p * np.cos(a) - q * np.sin(a), c[i1] + p * np.sin(a) + q * np.cos(a)
-        # the centres are not moved along: small angles, good enough
-    return V
+    """turns the neck and head, more and more towards the head, along the line of the neck (true bend, no crushing)"""
+    V = V.astype(float)
+    K = np.array(NECK + [(3.45, 0, 5.25)], float)
+    m = 120
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(K, axis=0), axis=1))]
+    t = np.linspace(0, 1, m)
+    C = np.stack([np.interp(t * d[-1], d, K[:, i]) for i in range(3)], 1)
+    for _ in range(30):                                                       # soft line without corners
+        C[1:-1] = (C[:-2] + 2 * C[1:-1] + C[2:]) / 4
+    T = np.gradient(C, axis=0)
+    w = np.clip(t / 0.86, 0, 1)
+    w = w * w * (3 - 2 * w)
+
+    def R_(a, b):                                                             # pitch about y (b), then yaw about z (a)
+        ca, sa, cb, sb = math.cos(a), math.sin(a), math.cos(b), math.sin(b)
+        return np.array([[ca, -sa, 0], [sa, ca, 0], [0, 0, 1]]) @ np.array([[cb, 0, -sb], [0, 1, 0], [sb, 0, cb]])
+    Rs = np.stack([R_(math.radians(yaw) * k, math.radians(pitch) * k) for k in w])
+    dP = np.einsum("nij,nj->ni", Rs, T)
+    P = C[0] + np.r_[np.zeros((1, 3)), np.cumsum((dP[1:] + dP[:-1]) / 2, axis=0)]
+    out = V.copy()
+    sel = np.nonzero((V[:, 0] > 0.9) & (V[:, 2] > 2.3))[0]
+    for q in np.array_split(sel, 12):
+        D = np.linalg.norm(V[q][:, None] - C[None], axis=2)
+        i = D.argmin(1)
+        e = np.exp(-((D - D.min(1, keepdims=True)) / 0.10) ** 2)              # soft choice of the place on the line
+        e /= e.sum(1, keepdims=True)
+        del i
+        X = np.einsum("mij,nmj->nmi", Rs, V[q][:, None] - C[None]) + P[None]
+        out[q] = (X * e[..., None]).sum(1)
+    return out
 
 
 def build(bpy, name="Dino", loc=(0, 0, 0), face=0.0, scale=1.0, col=None):
@@ -157,7 +169,7 @@ def build(bpy, name="Dino", loc=(0, 0, 0), face=0.0, scale=1.0, col=None):
     bpy.context.collection.objects.link(o)
     o.location, o.rotation_euler, o.scale = loc, (0, 0, math.radians(face)), (scale,) * 3
     o.shape_key_add(name="Basis")
-    K = dict(yaw=bend(V, 70, 0), down=bend(V, 0, -75), up=bend(V, 0, 22))
+    K = dict(yaw=bend(V, 60, 0), down=bend(V, 0, -45), down2=bend(V, 0, -95), up=bend(V, 0, 22))
     for n, (hx, sy) in HIP.items():
         w = np.clip((1.75 - V[:, 2]) / 0.9, 0, 1) ** 1.2 * (np.abs(V[:, 0] - hx) < 0.80) * (V[:, 1] * sy > 0.06)
         a = math.radians(24) * w
@@ -184,7 +196,9 @@ def live(o, N, walk=None, yaw=None, down=None, ph=0.0, stride=44):
         for n, p in (("fl", 0.0), ("br", 0.20), ("fr", 0.5), ("bl", 0.70)):
             x6.curves(k[n], "value", fs, [math.sin(2 * math.pi * (walk(f) / 2.3 + p)) for f in fs])
     x6.curves(k["yaw"], "value", fs, [(yaw(f) if yaw else 0.22 * math.sin(f * 0.05 + ph)) for f in fs])
-    x6.curves(k["down"], "value", fs, [(down(f) if down else 0.05 * math.sin(f * 0.07 + ph) + 0.05) for f in fs])
+    D = [(down(f) if down else 0.05 * math.sin(f * 0.07 + ph) + 0.05) for f in fs]
+    x6.curves(k["down"], "value", fs, [(2 * d if d < 0.5 else 2 - 2 * d) for d in D])
+    x6.curves(k["down2"], "value", fs, [max(0, 2 * d - 1) for d in D])
     x6.curves(k["tail"], "value", fs, [0.8 * math.sin(f * 0.075 + ph) for f in fs])
     return o
 

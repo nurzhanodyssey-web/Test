@@ -763,7 +763,7 @@ def cash_bag(loc=(0, 0, 0), s=1.0, parent=None, seed=1, col=(0.10, 0.11, 0.13)):
     return r
 
 
-def tree_round(loc, s=1.0, seed=1, parent=None, cols=((0.12, 0.30, 0.09), (0.30, 0.52, 0.18))):
+def tree_round(loc, s=1.0, seed=1, parent=None, cols=((0.12, 0.30, 0.09), (0.30, 0.52, 0.18)), leaves=1500, leaf=1.0):
     """leafy tree from leaf cards on a noisy crown"""
     r = root(loc, seed * 41, s, parent, "Tree")
     rnd = random.Random(seed)
@@ -771,7 +771,7 @@ def tree_round(loc, s=1.0, seed=1, parent=None, cols=((0.12, 0.30, 0.09), (0.30,
     cyl(0.16, 2.2, (0, 0, 1.1), bark, parent=r, n=12, r2=0.09)
     lf = _mat(f"Lf{cols}", lambda: noise_mat(f"Lf{cols}", cols[0], cols[1], 2.2, 0.8, 0.2))
     V, F = [], []
-    for k in range(1500):
+    for k in range(leaves):
         a, u = rnd.uniform(0, 6.283), rnd.uniform(-1, 1)
         q = (1 - u * u) ** 0.5
         rr = 1.35 * rnd.uniform(0.72, 1.08) * (1 + 0.16 * math.sin(3 * a + seed) + 0.12 * math.sin(5 * u + 2 * a))
@@ -779,7 +779,7 @@ def tree_round(loc, s=1.0, seed=1, parent=None, cols=((0.12, 0.30, 0.09), (0.30,
         nn = Vector((q * math.cos(a) + rnd.uniform(-.5, .5), q * math.sin(a) + rnd.uniform(-.5, .5), u + rnd.uniform(-.2, .8))).normalized()
         t = nn.orthogonal().normalized()
         b = nn.cross(t)
-        w = rnd.uniform(0.09, 0.17)
+        w = rnd.uniform(0.09, 0.17) * leaf
         i = len(V)
         V += [c + t * w, c + b * w * 0.6, c - t * w, c - b * w * 0.6]
         F.append((i, i + 1, i + 2, i + 3))

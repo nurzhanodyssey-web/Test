@@ -1,4 +1,6 @@
 """Props for the chapter "1": stamp, cycad, press, scales, market, laboratory, kitchen"""
+import os
+
 from q6 import *  # noqa: F401,F403
 import k5
 import pr2
@@ -107,12 +109,12 @@ def cycad(loc=(0, 0, 0), s=1.0, seed=1, parent=None, h=2.0, leaves=34, cones=3, 
         for c in range(cones):
             a = 2 * math.pi * c / cones + 0.5
             b = Vector((0.13 * math.cos(a), 0.13 * math.sin(a), h - 0.02))
-            ax = Vector((0.22 * math.cos(a), 0.22 * math.sin(a), 1)).normalized()
+            ax = Vector((0.40 * math.cos(a), 0.40 * math.sin(a), 1)).normalized()
             n_, k_ = 26, 46
             q = len(V)
             x_ = ax.orthogonal().normalized()
             y_ = ax.cross(x_)
-            hh = 0.72 * g.uniform(0.9, 1.1)
+            hh = 1.02 * g.uniform(0.9, 1.1)
             for j in range(k_ + 1):
                 t = j / k_
                 for i in range(n_):
@@ -491,8 +493,8 @@ def door6(loc, seq, rz=0, w=0.98, h=2.12, parent=None, col=(0.34, 0.18, 0.10)):
     e.rotation_euler.z = math.radians(rz)
     wh, wd = mat6("DrF", (0.90, 0.88, 0.82), 0.5), kit3.noise_mat(f"DrW{col}", col, tuple(min(1, c * 1.4) for c in col), 2.5, 0.4, 0.3)
     for x in (-w / 2 - 0.05, w / 2 + 0.05):
-        box((0.10, 0.16, h + 0.10), (x, 0, (h + 0.10) / 2), wh, 0.01, parent=e)
-    box((w + 0.20, 0.16, 0.10), (0, 0, h + 0.05), wh, 0.01, parent=e)
+        box((0.10, 0.16, h), (x, 0, h / 2), wh, 0.01, parent=e)
+    box((w + 0.24, 0.20, 0.12), (0, 0, h + 0.06), wh, 0.01, parent=e)
     lf = empty((w / 2, -0.02, 0), "Leaf", e)
     box((w, 0.05, h), (-w / 2, 0, h / 2), wd, 0.006, parent=lf)
     for z, hh in ((0.55, 0.75), (1.50, 0.85)):
@@ -584,30 +586,61 @@ def vase6(loc, parent=None, s=1.0):
     for _ in range(4):
         R_[1:-1] = (R_[:-2] + 2 * R_[1:-1] + R_[2:]) / 4
     n = 48
-    V = [(R_[j] * math.cos(2 * math.pi * i / n), R_[j] * math.sin(2 * math.pi * i / n), Z[j]) for j in range(60) for i in range(n)]
-    F = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(59) for i in range(n)]
-    idx = [vpat(i / n, j / 59) for j in range(59) for i in range(n)]
-    mesh("VaseM", V, F, None, parent=e, mats=vmats(), idx=idx, solid=0.008)
+    uv, V2, F = vgrid(R_, Z, 0, n, 0, 59)
+    mesh("VaseM", V2, F, vmat(), parent=e, uv=uv, solid=0.008)
     return e, (R_, Z)
 
 
 VASE = [(0.10, 0.0), (0.115, 0.02), (0.10, 0.05), (0.15, 0.14), (0.205, 0.26), (0.215, 0.36), (0.16, 0.46), (0.075, 0.52), (0.065, 0.56), (0.095, 0.615), (0.10, 0.62)]
 
 
-def vmats():
-    return [mat6("VsW", (0.95, 0.96, 0.98), 0.12, 0.6, coat=0.7), mat6("VsB", (0.08, 0.22, 0.62), 0.12, 0.6, coat=0.7)]
+def vgrid(R_, Z, i0, i1, j0, j1, n=48, s=1.0):
+    """part of the vase as (uv, points, faces); open seam, so that the picture can run round"""
+    m = i1 - i0 + 1
+    V = [(R_[j] * math.cos(2 * math.pi * i / n) * s, R_[j] * math.sin(2 * math.pi * i / n) * s, Z[j] * s) for j in range(j0, j1 + 1) for i in range(i0, i1 + 1)]
+    uv = [(i / n, j / 59) for j in range(j0, j1 + 1) for i in range(i0, i1 + 1)]
+    F = [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(j1 - j0) for i in range(m - 1)]
+    return uv, V, F
 
 
-def vpat(u, v):
-    if v < 0.05 or 0.16 < v < 0.19 or 0.66 < v < 0.69 or v > 0.965:
-        return 1
-    if 0.24 < v < 0.62:
-        a, b = (u * 6) % 1 - 0.5, (v - 0.43) / 0.19
-        r = math.hypot(a * 2, b)
-        return 1 if r < 0.28 or 0.55 < r < 0.78 else 0
-    if 0.72 < v < 0.90:
-        return 1 if ((u * 12) % 1 < 0.5) else 0
-    return 0
+def vmat():
+    """blue-and-white picture of the vase, drawn once"""
+    m = bpy.data.materials.get("VaseM6")
+    if m:
+        return m
+    p = f"{T6}/vase.png"
+    if not os.path.exists(p):
+        from PIL import Image, ImageDraw
+        W, H = 3000, 1200
+        im = Image.new("RGB", (W, H), (244, 246, 250))
+        q = ImageDraw.Draw(im)
+        B, L = (22, 58, 158), (96, 140, 214)
+        Y = lambda v: H * (1 - v)                                              # noqa: E731
+        for a, b in ((0, 0.05), (0.155, 0.185), (0.655, 0.685), (0.965, 1.0)):
+            q.rectangle((0, Y(b), W, Y(a)), fill=B)
+        for k in range(24):                                                    # leaves round the neck and the foot
+            x = W * (k + 0.5) / 24
+            q.polygon([(x - 46, Y(0.70)), (x, Y(0.90)), (x + 46, Y(0.70))], fill=B)
+            q.polygon([(x - 22, Y(0.715)), (x, Y(0.82)), (x + 22, Y(0.715))], fill=L)
+            q.ellipse((x - 16, Y(0.135), x + 16, Y(0.075)), fill=B)
+        for k in range(6):                                                     # big flowers
+            x, y = W * (k + 0.5) / 6, Y(0.425)
+            for i in range(8):
+                a = math.pi / 4 * i
+                cx, cy = x + 92 * math.cos(a), y + 92 * math.sin(a)
+                q.ellipse((cx - 52, cy - 52, cx + 52, cy + 52), fill=B)
+                q.ellipse((cx - 27, cy - 27, cx + 27, cy + 27), fill=L)
+            q.ellipse((x - 48, y - 48, x + 48, y + 48), fill=(244, 246, 250))
+            q.ellipse((x - 30, y - 30, x + 30, y + 30), fill=B)
+            x2 = W * k / 6
+            for xx in (x2, x2 + W):
+                for sg in (-1, 1):
+                    q.polygon([(xx, y), (xx - 44, y + sg * 90), (xx, y + sg * 205), (xx + 44, y + sg * 90)], fill=B)
+                    q.polygon([(xx, y + sg * 40), (xx - 18, y + sg * 95), (xx, y + sg * 160), (xx + 18, y + sg * 95)], fill=L)
+        im.save(p)
+    m = kit3.img_mat("VaseM6", p, 0.10, 0.6)
+    m.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = 0.7
+    return m
 
 
 def shatter(loc, prof, f0, N, v0=(0, 0, 0), seed=2, nu=9, nv=6, s=1.0, floor=0.0, out=1.6):
@@ -619,18 +652,10 @@ def shatter(loc, prof, f0, N, v0=(0, 0, 0), seed=2, nu=9, nv=6, s=1.0, floor=0.0
         for b in range(nv):
             i0, j0, j1 = a * 48 // nu, b * 59 // nv, (b + 1) * 59 // nv
             i1 = (a + 1) * 48 // nu
-            V, F, I = [], [], []
-            for j in range(j0, j1 + 1):
-                for i in range(i0, i1 + 1):
-                    w = 2 * math.pi * i / 48
-                    V.append(Vector((R_[j] * math.cos(w), R_[j] * math.sin(w), Z[j])) * s)
-            m = i1 - i0 + 1
-            for j in range(j1 - j0):
-                for i in range(m - 1):
-                    F.append((j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i))
-                    I.append(vpat((i0 + i) / 48, (j0 + j) / 59))
+            uv, V, F = vgrid(R_, Z, i0, i1, j0, j1, s=s)
+            V = [Vector(v) for v in V]
             c = sum(V, Vector()) / len(V)
-            o = mesh("Shard", [tuple(v - c) for v in V], F, None, mats=vmats(), idx=I, solid=0.008 * s)
+            o = mesh("Shard", [tuple(v - c) for v in V], F, vmat(), uv=uv, solid=0.008 * s)
             d = Vector((c.x, c.y, 0)).normalized() if c.xy.length > 1e-4 else Vector((1, 0, 0))
             vel = d * out * g.uniform(0.4, 1.2) + Vector((v0[0], v0[1], g.uniform(0.6, 2.4)))
             p, A = Vector(loc) + c, [0.0] * 3
@@ -653,3 +678,185 @@ def shatter(loc, prof, f0, N, v0=(0, 0, 0), seed=2, nu=9, nv=6, s=1.0, floor=0.0
             x6.curves(o, "location", fs, Lp)
             x6.curves(o, "rotation_euler", fs, Lr)
             hide(o, f0)
+
+
+def clone(e, loc, rz=0.0, s=1.0):
+    """a second copy of a built thing (root with children), sharing its meshes"""
+    def cp(o, parent):
+        q = o.copy()
+        x6.link(q)
+        q.parent = parent
+        for c in o.children:
+            cp(c, q)
+        return q
+    n = cp(e, None)
+    n.location, n.rotation_euler, n.scale = loc, (0, 0, math.radians(rz)), (s,) * 3
+    return n
+
+
+def forest(spots, kinds=3, seed=1, cols=(((0.22, 0.42, 0.13), (0.48, 0.66, 0.24)), ((0.30, 0.48, 0.14), (0.60, 0.72, 0.28)), ((0.17, 0.38, 0.16), (0.38, 0.58, 0.26)))):
+    """leafy trees at spots = [(x, y, s)]"""
+    g = random.Random(seed)
+    src = []
+    for i, (x, y, s) in enumerate(spots):
+        k = i % kinds
+        if len(src) <= k:
+            t = pr2.tree_round((x, y, 0), 1.0, seed + k, cols=cols[k % len(cols)], leaves=4600, leaf=0.58)
+            t.rotation_euler.z, t.scale = g.uniform(0, 6), (s,) * 3
+            src.append(t)
+        else:
+            clone(src[k], (x, y, 0), g.uniform(0, 360), s)
+
+
+def rocks(P, seed=1, col=((0.46, 0.42, 0.38), (0.66, 0.62, 0.56))):
+    g = np.random.default_rng(seed)
+    m = kit3.noise_mat("Rock7", col[0], col[1], 3, 0.9, 0.2, 0.8, 9, dist=0.05)
+    for x, y, s in P:
+        o = sphere(s, (x, y, s * 0.35), m, None, 26, 1.0 + 0.3 * g.random(), 0.8 + 0.3 * g.random(), 0.72)
+        for v in o.data.vertices:
+            c = v.co
+            n = math.sin(c.x * 5 / s + x * 7) * math.sin(c.y * 4 / s + y * 5) + 0.5 * math.sin(c.z * 9 / s + x)
+            v.co = c * (1 + 0.10 * n)
+        o.rotation_euler.z = g.uniform(0, 6)
+
+
+def volcano(loc, r, h, N, seed=1, f0=-80):
+    """far volcano with a glowing mouth and a slow column of smoke"""
+    m = kit3.noise_mat("Volc", (0.40, 0.33, 0.33), (0.56, 0.48, 0.46), 0.06, 0.95, 0.1)
+    n, k = 80, 30
+    V = []
+    for i in range(k + 1):
+        t = i / k
+        q = r * (1 - t) ** 1.5 + r * 0.13
+        for j in range(n):
+            a = 2 * math.pi * j / n
+            w = 1 + 0.07 * math.sin(a * 9 + seed) * (1 - t) + 0.05 * math.sin(a * 17 + 3 * t)
+            V.append((q * w * math.cos(a), q * w * math.sin(a), h * t + 0.02 * h * math.sin(a * 5) * t))
+    F = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(k) for j in range(n)]
+    e = empty(loc, "Volcano")
+    mesh("VolcM", V, F, m, parent=e)
+    cyl(r * 0.13, 0.5, (0, 0, h * 0.97), x6.emit6("Lava6", (1.0, 0.36, 0.06), 3.0), parent=e, n=40)
+    sm = kit3.noise_mat("VSmk", (0.80, 0.78, 0.78), (0.93, 0.92, 0.92), 0.05, 1.0, 0.0)
+    g = random.Random(seed)
+    life = 130
+    for i in range(int((N - f0) / 9)):                                         # round puffs, one after the other
+        o = sphere(1.0, (0, 0, 0), sm, None, 20)
+        b, a, q = f0 + 9 * i, g.uniform(0, 6.28), g.uniform(0.8, 1.25)
+        fs = [b + k * 10 for k in range(life // 10 + 1)]
+        us = [k * 10 / life for k in range(life // 10 + 1)]
+        x6.curves(o, "location", fs, [(loc[0] + r * (0.10 * math.cos(a) + 0.75 * u ** 1.6), loc[1] + r * 0.1 * math.sin(a), loc[2] + h * (0.96 + 0.95 * u ** 0.8)) for u in us])
+        x6.curves(o, "scale", fs, [(q * r * (0.08 + 0.12 * u ** 0.7) * min(1, (1 - u) * 6 + 0.001),) * 3 for u in us])
+        hide(o, b, b + life)
+        o.visible_shadow = False
+    return e
+
+
+def drone6(N, parent=None, s=1.0):
+    """quadcopter about 1.1 wide with turning rotors and a camera eye"""
+    e = empty((0, 0, 0), "Drone", parent)
+    e.scale = (s,) * 3
+    w, dk = mat6("DrnW", (0.93, 0.94, 0.96), 0.25, 0.5, coat=0.5), mat6("DrnD", (0.10, 0.11, 0.13), 0.4, 0.5)
+    sphere(0.20, (0, 0, 0), w, e, 36, 1.25, 1.0, 0.52)
+    sphere(0.085, (0, -0.10, -0.115), dk, e, 24)
+    sphere(0.045, (0, -0.165, -0.125), x6.emit6("DrnEye", (0.25, 0.75, 1.0), 3.0), e, 18)
+    fs = list(range(0, N + 3))
+    bl = bpy.data.materials.get("DrnBl")
+    if bl is None:
+        bl = glass6("DrnBl", (0.62, 0.66, 0.72), (0.40, 0.44, 0.50), 1.2, 0.2)
+    for i in range(4):
+        a = math.radians(45 + 90 * i)
+        x, y = 0.46 * math.cos(a), 0.46 * math.sin(a)
+        tube([(0.12 * math.cos(a), 0.12 * math.sin(a), 0.02), (x, y, 0.06)], 0.022, w, e, 10)
+        cyl(0.045, 0.09, (x, y, 0.08), dk, parent=e, n=20)
+        r = empty((x, y, 0.135), "Rot", e)
+        cyl(0.235, 0.004, (0, 0, 0), bl, parent=r, n=40)
+        box((0.46, 0.026, 0.006), (0, 0, 0.004), dk, 0, parent=r)
+        x6.curves(r, "rotation_euler", fs, [(0, 0, (1 if i % 2 else -1) * 1.9 * f) for f in fs])
+        torus(0.245, 0.010, (x, y, 0.135), w, (0, 0, 0), e, 40, 8)
+        sphere(0.018, (x, y, 0.02), x6.emit6("DrnL" + "RG"[i % 2], ((1.0, 0.10, 0.08), (0.15, 1.0, 0.30))[i % 2], 4.0), e, 10)
+    for sx in (-1, 1):
+        tube([(sx * 0.13, 0.12, -0.08), (sx * 0.17, 0.13, -0.21), (sx * 0.17, -0.13, -0.21), (sx * 0.13, -0.12, -0.08)], 0.012, dk, e, 8)
+    return e
+
+
+def copier6(loc, N, flashes=(), parent=None, s=1.0):
+    """office photocopier; a bar of light runs under the glass at every frame in flashes"""
+    e = empty(loc, "Copier", parent)
+    e.scale = (s,) * 3
+    w, g, d = mat6("CpW", (0.92, 0.93, 0.95), 0.4, 0.4, coat=0.2), mat6("CpG", (0.52, 0.58, 0.66), 0.45, 0.4), mat6("CpD", (0.13, 0.14, 0.17), 0.5)
+    box((1.9, 1.2, 1.12), (0, 0, 0.60), w, 0.05, parent=e)
+    box((1.96, 1.26, 0.10), (0, 0, 0.06), g, 0.03, parent=e)
+    box((1.96, 1.26, 0.09), (0, 0, 1.17), g, 0.03, parent=e)
+    box((1.62, 0.98, 0.012), (0, 0.02, 1.218), mat6("CpGl", (0.66, 0.84, 0.92), 0.05, 0.7, coat=0.8), 0, parent=e)
+    for z in (0.34, 0.62):
+        box((1.30, 0.03, 0.23), (-0.18, -0.605, z), g, 0.012, parent=e)
+        box((0.34, 0.04, 0.035), (-0.18, -0.625, z + 0.04), d, 0.008, parent=e)
+    box((0.06, 0.96, 0.92), (0.94, 0, 0.60), d, 0.01, parent=e)
+    box((0.42, 0.06, 0.20), (0.62, -0.62, 1.02), d, 0.02, parent=e)
+    sphere(0.045, (0.74, -0.66, 1.02), x6.emit6("CpB", (0.15, 1.0, 0.35), 3.0), e, 18)
+    box((0.20, 0.02, 0.10), (0.56, -0.655, 1.02), x6.emit6("CpS", (0.35, 0.75, 1.0), 1.5), 0.005, parent=e)
+    br = box((0.07, 0.94, 0.02), (0, 0.02, 1.232), x6.emit6("CpL", (0.70, 1.0, 0.85), 14.0), 0, parent=e)
+    br.visible_shadow = False
+    for i, f in enumerate(flashes):
+        o = br if i == 0 else None
+        if o is None:
+            o = br.copy()
+            x6.link(o)
+            o.animation_data_clear()
+        key(o, "location", [(f - 1, (-0.80, 0.02, 1.232), "SINE_IN_OUT"), (f + 11, (0.80, 0.02, 1.232))])
+        hide(o, f - 1, f + 12)
+    return e
+
+
+def face7(e, y, z, s=1.0, N=100, look=None, seed=1, tie=(0.88, 0.10, 0.14), hatk=None):
+    """two big eyes, brows and a bow tie for a plant: on the front of the trunk; y = surface, z = height of the eyes"""
+    h = empty((0, y, z), "Face7", e)
+    wh, bk = mat6("EyeW7", (0.98, 0.98, 0.97), 0.12, 0.6, coat=0.6), mat6("EyeB7", (0.02, 0.02, 0.025), 0.06, 0.8)
+    fs = list(range(0, N + 3))
+    g = random.Random(seed)
+    bl = sorted(g.uniform(0, N) for _ in range(N // 50 + 1))
+    for sx in (-1, 1):
+        q = empty((sx * 0.105 * s, -0.01, 0), "Eye7", h)
+        sphere(0.095 * s, (0, 0, 0), wh, q, 32, 1, 0.62, 1.12)
+        p = sphere(0.046 * s, (0, -0.045 * s, 0), bk, q, 20, 1, 0.55, 1.1)
+        if look:
+            x6.curves(p, "location", fs, [(0.040 * s * look(f)[0], -0.045 * s, 0.045 * s * look(f)[1]) for f in fs])
+        x6.curves(q, "scale", fs, [(1, 1, max(0.08, min([1.0] + [abs(f - b) / 3.0 for b in bl]))) for f in fs])
+    if tie:
+        b = empty((0, -0.05, -0.36 * s), "Tie", h)
+        m = mat6(f"Tie{tie}", tie, 0.45, 0.4)
+        for sg in (-1, 1):
+            V = [(0, -0.03, 0.022), (sg * 0.17, -0.045, 0.085), (sg * 0.17, -0.045, -0.085), (0, -0.03, -0.022), (0, 0.02, 0.022), (sg * 0.17, 0.02, 0.085), (sg * 0.17, 0.02, -0.085), (0, 0.02, -0.022)]
+            mesh("BowT", [tuple(c * s for c in v) for v in V], [(0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3)], m, parent=b, smooth=False, bevel=0.01 * s)
+        box((0.055 * s, 0.075 * s, 0.065 * s), (0, -0.015, 0), m, 0.012 * s, parent=b)
+    return h
+
+
+def cross6(loc, r=0.4, rot=(0, 0, 0), m=None, parent=None):
+    e = empty(loc, "Cross", parent)
+    e.rotation_euler = tuple(math.radians(a) for a in rot)
+    m = m or mat6("RedX", (0.95, 0.10, 0.10), 0.35, 0.4, coat=0.3)
+    for a in (45, -45):
+        box((r * 2, r * 0.30, r * 0.30), (0, 0, 0), m, r * 0.05, (0, a, 0), e)
+    return e
+
+
+def bracket6(loc, r=0.9, rot=(0, 0, 0), m=None, parent=None):
+    """the four corners of a search frame"""
+    e = empty(loc, "Brk", parent)
+    e.rotation_euler = tuple(math.radians(a) for a in rot)
+    m = m or x6.emit6("BrkG", (0.25, 1.0, 0.45), 1.6)
+    t = r * 0.10
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            box((r * 0.5, t, t), (sx * (r - r * 0.25), 0, sz * r), m, 0, parent=e)
+            box((t, t, r * 0.5), (sx * r, 0, sz * (r - r * 0.25)), m, 0, parent=e)
+    return e
+
+
+def woodletters(s, loc, h, depth=None, rot=(90, 0, 0), parent=None):
+    """letters cut from a plank"""
+    m = kit3.noise_mat("WdL", (0.50, 0.30, 0.15), (0.74, 0.50, 0.28), 3, 0.45, 0.4, 0.15, 26, dist=0.01, coat=0.25)
+    o = say(s, loc, h, m, rot, depth or h * 0.26, parent=parent)
+    o.data.space_character = 1.07
+    return o
