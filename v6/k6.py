@@ -237,8 +237,8 @@ def nomouth(me):
     bm = bmesh.new()
     bm.from_mesh(me)
     bm.faces.ensure_lookup_table()
-    t = BVHTree.FromBMesh(bm)
     skin = {i for i, m in enumerate(me.materials) if m and "skin" in m.name.lower()}
+    t = BVHTree.FromPolygons([v.co for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces if f.material_index in skin])  # without hair, or the scalp goes too
     top = max(v.co.z for v in bm.verts)
     r = random.Random(1)
     D = [Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized() for _ in range(70)]

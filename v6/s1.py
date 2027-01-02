@@ -334,12 +334,25 @@ def build():
     bright()
     t0 = time.time()
     k6.nomouth(person(0).data)
-    o = bpy.data.objects.new("Front", person(0).data)                          # the one we look at
-    link(o)
+    import bmesh
+    hairy = {i for i, m in enumerate(person(0).data.materials) if any(h in m.name.lower() for h in k6.HAIRY)}
     from k6 import vessels
     vessels(0, True)
     H = S["heart"]
-    xray(o, H, [(XR - 1, -0.3), (XR, 0.0), (XR + 16, 1.55)])
+    fr = []
+    for hair in (False, True):                                                 # the one we look at; his hair is gone for good once he is glass
+        me = person(0).data.copy()
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if (f.material_index in hairy) != hair], context="FACES")
+        bm.to_mesh(me)
+        bm.free()
+        o = bpy.data.objects.new("FrontHair" if hair else "Front", me)
+        link(o)
+        xray(o, H, [(XR - 1, -0.3), (XR, 0.0), (XR + 16, 1.55)])
+        fr.append(o)
+    vis(fr[1], None, XR + 11)
+    o = fr[0]
     g = glassperson(0, fine=True)
     bpy.data.objects.remove(g.children[0])                                     # its own body turns to glass, only the vessels are new
     for c in g.children:
