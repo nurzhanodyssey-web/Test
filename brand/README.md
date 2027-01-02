@@ -64,3 +64,7 @@ All photos of banner 2 with their links:
 ## ZERO TO CRAZY set
 
 `zerotocrazy/`: name, logo, two avatars, banner, video sign, texts. Build: `python3 brand/zerotocrazy.py [logo avatar avatar2 watermark banner]`. Letters: Luckiest Guy (Apache License 2.0).
+
+## owen billions set
+
+`owenbillions/`: name, two logos, avatar, banner, video sign, phone preview, texts. Build: `python3 brand/owen.py [logo avatar watermark banner preview]`. Needs the cut-out `brand/src/marsyas_cut.png` (not in git; photo by Rodney, CC BY 2.0, flickr.com/photos/rjhuttondfw/1253780899). Letters: Inter (OFL).
