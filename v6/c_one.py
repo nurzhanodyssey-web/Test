@@ -711,6 +711,7 @@ def e4(N):
         del c, me
         y = say("1895", (-3.1, 1.75, 0.10), 1.05, goldm(), depth=0.24)
         popin(y, y95 + 8)
+        popout(y, bot + 14)
         w = pr4.guy("Wood", "suit", dict(nose=0.8, jaw=0.2, cheeks=0.2, chin=0.4, long=0.3, brow=0.3), top=("jacket", (0.50, 0.40, 0.26)), pants=(0.36, 0.30, 0.22), hair=(0.38, 0.27, 0.17), hair_style="short", beard="full", skin="light", fingers=0.45)
         k5.hat(w, "straw", (0.86, 0.76, 0.54), (0.30, 0.18, 0.10))
         arr = round(find + 12)

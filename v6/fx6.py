@@ -927,7 +927,7 @@ def _():
         a(f, "gem", 2, RN.uniform(.9, 1.15), 0.2)
     a(636, "groan", -13, 1.3, 0.2, dur=1.6)                                     # the pan with the gold slowly wins ground
     k = T("ever sold.") + 7                                                    # the stamp slams down, the gold flies off
-    a(k - 3, "whoosh-fast-firm", -2, 1.0, -0.2)
+    a(k - 3, "whoosh-fast-hard", -2, 1.0, -0.2)
     a(k + 4, "impact-heavy-firm", 1, 1.0, -0.2)
     a(k + 5, "groan", -10, 1.5, 0.0, dur=0.7)
     for i in range(7):
