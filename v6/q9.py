@@ -667,3 +667,251 @@ def rocket8(loc, N, parent=None, s=1.0, burn=(0, 9999), col=(0.92, 0.14, 0.12)):
         o.visible_shadow = False
         x6.curves(o, "scale", fs, [((1 + 0.22 * math.sin(f * 1.7 + k) + 0.14 * math.sin(f * 2.9)) * (1 if burn[0] <= f <= burn[1] else 0.001), 1 + 0.06 * math.sin(f * 2.3), 1 + 0.06 * math.sin(f * 2.3)) for f in fs])
     return e
+
+
+def umbrella8(s=1.0, parent=None, loc=(0, 0, 0), cols=((0.92, 0.14, 0.16), (0.97, 0.97, 0.95))):
+    """open umbrella, handle at the origin, top at 1.25 * s"""
+    e = empty(loc, "Umbr", parent)
+    e.scale = (s,) * 3
+    R_, n, k = 0.95, 8, 10
+    V, F, I = [], [], []
+    m = n * 6
+    for i in range(k + 1):
+        u = i / k
+        for j in range(m + 1):
+            a = 2 * math.pi * j / m
+            sag = 1 - 0.07 * u ** 3 * (0.5 - 0.5 * math.cos(a * n))
+            V.append((R_ * math.sin(u * 1.25) / math.sin(1.25) * math.cos(a) * sag, R_ * math.sin(u * 1.25) / math.sin(1.25) * math.sin(a) * sag, 1.20 - 0.46 * (1 - math.cos(u * 1.25)) / (1 - math.cos(1.25)) * (2 - sag)))
+    for i in range(k):
+        for j in range(m):
+            F.append((i * (m + 1) + j, (i + 1) * (m + 1) + j, (i + 1) * (m + 1) + j + 1, i * (m + 1) + j + 1))
+            I.append((j // 6) % 2)
+    mesh("Canopy", V, F, None, parent=e, mats=[mat6(f"Um{c}", c, 0.5, 0.4) for c in cols], idx=I, solid=0.010)
+    st = mat6("FmS", (0.76, 0.78, 0.82), 0.25, 0.6, metal=0.85)
+    cyl(0.013, 1.30, (0, 0, 0), st, parent=e, n=12, origin="b")
+    tube([(0, 0, 0.10), (0, 0, -0.10), (0.03, 0, -0.16), (0.08, 0, -0.16), (0.10, 0, -0.10)], 0.024, mat6("UmH", (0.30, 0.16, 0.08), 0.35, coat=0.5), e, 10)
+    sphere(0.025, (0, 0, 1.30), goldm(), e, 14)
+    return e
+
+
+def beetle8(loc, kind, N, parent=None, s=1.0, rz=0, col=(0.16, 0.20, 0.42), ph=0.0, hair=(0.10, 0.06, 0.04)):
+    """a little bug in a suit with a mop of hair, standing on two legs; kind = guitar, bass, drums, sing"""
+    e = empty(loc, "Beetle", parent)
+    e.scale, e.rotation_euler = (s,) * 3, (0, 0, math.radians(rz))
+    b = empty((0, 0, 0), "BtB", e)
+    sh, dk, wh = mat6(f"Btl{col}", col, 0.18, 0.7, coat=0.9), mat6("BtD", (0.07, 0.06, 0.08), 0.35, 0.5), mat6("EyeW7", (0.98, 0.98, 0.97), 0.12, 0.6, coat=0.6)
+    sphere(0.34, (0, 0.02, 0.62), sh, b, 40, 1, 0.82, 1.22)
+    for sg in (-1, 1):                                                         # wing cases behind
+        sphere(0.35, (sg * 0.10, 0.10, 0.62), sh, b, 32, 0.80, 0.72, 1.22)
+    sphere(0.25, (0, -0.10, 0.60), mat6("BtS", (0.97, 0.97, 0.95), 0.6), b, 28, 0.72, 0.86, 1.25)
+    for z, w in ((0.84, 0.085), (0.70, 0.030)):
+        box((w, 0.03, 0.15 if z < 0.8 else 0.05), (0, -0.325, z), dk, 0.01, parent=b)
+    hd = empty((0, -0.02, 1.16), "BtH", b)
+    sphere(0.25, (0, 0, 0), dk, hd, 36, 1.06, 0.95, 0.96)
+    for sg in (-1, 1):
+        sphere(0.095, (sg * 0.105, -0.195, 0.0), wh, hd, 24, 1, 0.6, 1.12)
+        sphere(0.045, (sg * 0.10, -0.245, -0.005), mat6("EyeB7", (0.02, 0.02, 0.025), 0.06, 0.8), hd, 16, 1, 0.5, 1)
+        tube([(sg * 0.08, 0.0, 0.26), (sg * 0.13, -0.04, 0.44), (sg * 0.22, -0.08, 0.52)], 0.014, dk, hd, 8)
+        sphere(0.032, (sg * 0.225, -0.08, 0.525), dk, hd, 14)
+    tube([(-0.07, -0.235, -0.125), (0, -0.25, -0.145), (0.07, -0.235, -0.125)], 0.012, mat6("BtM", (0.90, 0.30, 0.30), 0.5), hd, 8)
+    hm = kit3.noise_mat(f"BtHr{hair}", tuple(c * 0.7 for c in hair), tuple(min(1, c * 1.8) for c in hair), 40, 0.5, 0.5, 0.6, 60, dist=0.01)
+    V, F = [], []                                                              # the mop: a bowl with a fringe of strands
+    n, k = 72, 12
+    for i in range(k + 1):
+        for j in range(n):
+            a = 2 * math.pi * j / n
+            fr = max(0.0, math.cos(a - math.pi * 1.5))
+            end = 1.72 - 0.42 * fr + 0.06 * (j % 3 == 0)
+            t = end * i / k
+            r = 0.295 * (1 + 0.035 * math.sin(a * 12 + 2) * (i / k))
+            V.append((r * math.sin(t) * math.cos(a) * 1.06, r * math.sin(t) * math.sin(a) * 1.02 + 0.01, r * math.cos(t) * 1.0 + 0.02))
+    for i in range(k):
+        for j in range(n):
+            F.append((i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n))
+    mesh("Mop", V, F, hm, parent=hd, solid=0.03)
+    for sg in (-1, 1):
+        tube([(sg * 0.12, 0, 0.30), (sg * 0.15, -0.02, 0.14), (sg * 0.13, -0.02, 0.05)], 0.035, dk, b, 10)
+        sphere(0.06, (sg * 0.135, -0.07, 0.035), dk, b, 18, 1, 1.5, 0.62)
+    fs = list(range(0, N + 3))
+    w = 0.42
+    x6.curves(b, "location", fs, [(0.02 * math.sin(f * w / 2 + ph), 0, 0.055 * abs(math.sin(f * w / 2 + ph))) for f in fs])
+    x6.curves(b, "rotation_euler", fs, [(0, 0.07 * math.sin(f * w / 2 + ph), 0) for f in fs])
+    x6.curves(hd, "rotation_euler", fs, [(0.10 * math.sin(f * w + ph), 0.16 * math.sin(f * w / 2 + ph), 0.22 * math.sin(f * 0.07 + ph)) for f in fs])
+
+    def arm(sg, fn):
+        h = sphere(0.045, (0, 0, 0), dk, b, 16)
+        u = cyl(0.026, 1.0, (0, 0, 0), dk, parent=b, n=10)
+        S_ = Vector((sg * 0.27, -0.10, 0.84))
+        P = [Vector(fn(f)) for f in fs]
+        x6.curves(h, "location", fs, [tuple(p) for p in P])
+        x6.curves(u, "location", fs, [tuple((p + S_) / 2) for p in P])
+        x6.curves(u, "rotation_euler", fs, [tuple((p - S_).to_track_quat("Z", "Y").to_euler()) for p in P])
+        x6.curves(u, "scale", fs, [(1, 1, (p - S_).length) for p in P])
+    if kind in ("guitar", "bass"):
+        g = empty((0.02, -0.40, 0.60), "Gtr", b)
+        g.rotation_euler = (0, math.radians(-64), 0)
+        c = (0.62, 0.20, 0.08) if kind == "bass" else (0.90, 0.16, 0.14)
+        gm = mat6(f"Gt{c}", c, 0.15, 0.6, coat=0.9)
+        for z, r in ((-0.10, 0.155), (0.10, 0.115)):
+            cyl(r, 0.07, (0, 0, z), gm, (90, 0, 0), g, 36, bevel=0.015)
+        box((0.15, 0.065, 0.12), (0, 0, 0.0), gm, 0.01, parent=g)
+        cyl(0.045, 0.006, (0, -0.037, 0.0), dk, (90, 0, 0), g, 24)
+        box((0.040, 0.030, 0.62), (0, -0.030, 0.42), mat6("UmH", (0.30, 0.16, 0.08), 0.35, coat=0.5), 0.006, parent=g)
+        box((0.070, 0.028, 0.13), (0, -0.028, 0.76), dk, 0.01, parent=g)
+        arm(-1, lambda f: (-0.02 + 0.01 * math.sin(f), -0.47, 0.60 + 0.085 * math.sin(f * w * 2 + ph)))
+        arm(1, lambda f: (0.42 + 0.06 * math.sin(f * w + ph), -0.45, 0.80 + 0.03 * math.sin(f * w + ph)))
+    elif kind == "drums":
+        d = empty((0, -0.62, 0), "Drum", e)
+        cyl(0.33, 0.26, (0, 0, 0.36), mat6("DrR", (0.92, 0.18, 0.18), 0.2, 0.6, coat=0.8), (90, 0, 0), d, 56)
+        for y in (-0.13, 0.13):
+            torus(0.335, 0.020, (0, y, 0.36), mat6("FmS", (0.76, 0.78, 0.82), 0.25, 0.6, metal=0.85), (90, 0, 0), d, 48, 10)
+        cyl(0.325, 0.004, (0, -0.132, 0.36), mat6("BtS", (0.97, 0.97, 0.95), 0.6), (90, 0, 0), d, 48)
+        for x in (-0.40, 0.40):
+            cyl(0.16, 0.15, (x, 0.06, 0.64), mat6("DrR", (0.92, 0.18, 0.18), 0.2, 0.6, coat=0.8), (-12, 0, 0), d, 36)
+            cyl(0.155, 0.156, (x, 0.06, 0.642), mat6("BtS", (0.97, 0.97, 0.95), 0.6), (-12, 0, 0), d, 36)
+        for x in (-0.66, 0.66):
+            cyl(0.010, 0.95, (x, 0.12, 0), mat6("FmS", (0.76, 0.78, 0.82), 0.25, 0.6, metal=0.85), parent=d, n=10, origin="b")
+            cyl(0.21, 0.010, (x, 0.12, 0.96), goldm(), (-10, 0, 0), d, 36)
+        arm(-1, lambda f: (-0.34, -0.48, 0.80 + 0.13 * max(0, math.sin(f * w * 2 + ph))))
+        arm(1, lambda f: (0.34, -0.48, 0.80 + 0.13 * max(0, -math.sin(f * w * 2 + ph))))
+    else:
+        cyl(0.012, 1.02, (0, -0.50, 0), mat6("FmS", (0.76, 0.78, 0.82), 0.25, 0.6, metal=0.85), parent=e, n=10, origin="b")
+        cyl(0.11, 0.02, (0, -0.50, 0), dk, parent=e, n=24, origin="b")
+        sphere(0.055, (0, -0.48, 1.06), dk, e, 20)
+        arm(-1, lambda f: (-0.05, -0.47, 0.86 + 0.01 * math.sin(f * w)))
+        arm(1, lambda f: (0.44 + 0.03 * math.sin(f * w), -0.25, 1.02 + 0.10 * math.sin(f * w / 2)))
+    return e
+
+
+def dishes():
+    return None
+
+
+def ringbox(loc, N, s=1.0, rz=0, col=(0.10, 0.14, 0.34), parent=None, cush=None):
+    """open jewel case with a cushion"""
+    e = empty(loc, "RBox", parent)
+    e.scale, e.rotation_euler = (s,) * 3, (0, 0, math.radians(rz))
+    m, v = mat6(f"RbB{col}", col, 0.35, 0.5, coat=0.5), mat6(f"RbV{cush}", cush or (0.95, 0.94, 0.92), 0.95, 0.1)
+    box((1.5, 1.2, 0.50), (0, 0, 0.25), m, 0.08, parent=e)
+    box((1.34, 1.04, 0.10), (0, 0, 0.50), v, 0.05, parent=e)
+    l_ = empty((0, 0.60, 0.50), "Lid8", e)
+    l_.rotation_euler.x = math.radians(-102)
+    box((1.5, 1.2, 0.36), (0, -0.60, 0.18), m, 0.08, parent=l_)
+    box((1.34, 1.04, 0.04), (0, -0.60, 0.0), v, 0.02, parent=l_)
+    torus(0.09, 0.022, (0, -0.60, 0.30), goldm(), (90, 0, 0), e, 28, 8)
+    return e
+
+
+def pricetag(loc, text, h=0.5, rot=(90, 0, 0), parent=None, col=(0.98, 0.84, 0.10)):
+    e = empty(loc, "PrTag", parent)
+    e.rotation_euler = tuple(math.radians(a) for a in rot)
+    w = h * (0.52 * len(text) + 0.9)
+    V = [(-w / 2, -h / 2, 0), (-w / 2 + h * 0.3, -h / 2 - h * 0.12, 0), (w / 2, -h / 2 - h * 0.12, 0), (w / 2, h / 2 + h * 0.12, 0), (-w / 2 + h * 0.3, h / 2 + h * 0.12, 0), (-w / 2, h / 2, 0)]
+    mesh("TagB", [(x - h * 0.15, y, z) for x, y, z in V], [(0, 1, 2, 3, 4, 5)], mat6(f"PrT{col}", col, 0.5), parent=e, solid=0.03 * h / 0.5, smooth=False)
+    say(text, (0.10 * h, -h * 0.34, 0.02 * h / 0.5), h * 0.68, ink(), (0, 0, 0), depth=0.02, parent=e)
+    return e
+
+
+def detector8(parent=None, loc=(0, 0, 0), s=1.0):
+    """metal detector, handle at the origin, plate in front (-y) below"""
+    e = empty(loc, "Detec", parent)
+    e.scale = (s,) * 3
+    dk, rd = mat6("FmD", (0.12, 0.13, 0.15), 0.5), mat6("RedX", (0.95, 0.10, 0.10), 0.35, 0.4, coat=0.3)
+    tube([(0, 0.32, 0.20), (0, 0.0, 0.04), (0, -0.80, -0.82)], 0.016, mat6("FmS", (0.76, 0.78, 0.82), 0.25, 0.6, metal=0.85), e, 10)
+    box((0.07, 0.16, 0.08), (0, 0.04, 0.10), dk, 0.01, parent=e)
+    sphere(0.018, (0.0, -0.05, 0.14), x6.emit6("DtL", (0.3, 1.0, 0.4), 3.0), e, 12)
+    torus(0.17, 0.028, (0, -0.83, -0.86), rd, (0, 0, 0), e, 40, 10)
+    torus(0.07, 0.016, (0, -0.83, -0.86), rd, (0, 0, 0), e, 28, 8)
+    return e
+
+
+def ground8(kind, N=None, seed=1, size=60, parent=None, loc=(0, 0, 0), amp=0.5, craters=26, keep=3.0):
+    """uneven ground of a dead world, with craters and stones; flat within `keep` of the middle"""
+    g = np.random.default_rng(seed)
+    n = 220
+    u = np.linspace(-1, 1, n)
+    q = np.sign(u) * np.abs(u) ** 1.8 * size
+    X, Y = np.meshgrid(q, q, indexing="ij")
+    Z = np.zeros_like(X)
+    for _ in range(14):
+        a, w, p = g.uniform(0, 6.28), g.uniform(0.08, 0.5), g.uniform(0, 6.28)
+        Z += amp * 0.16 / (w * 4) * np.sin((X * np.cos(a) + Y * np.sin(a)) * w + p)
+    for _ in range(craters):
+        x, y, r = g.uniform(-22, 22), g.uniform(-4, 34), g.uniform(0.5, 2.6)
+        if math.hypot(x, y) < keep + r:
+            continue
+        d = np.hypot(X - x, Y - y) / r
+        Z += r * 0.24 * (np.exp(-((d - 1) / 0.22) ** 2) * 0.55 - np.clip(1 - d ** 2, 0, 1) * 0.9)
+    D = np.hypot(X, Y)
+    Z *= np.clip((D - keep * 0.4) / keep, 0, 1)
+    Z += np.clip((D - 24) / 30, 0, 1) ** 2 * 5 * (0.5 + 0.5 * np.sin(np.arctan2(Y, X) * 7 + 1)) * amp * 1.4
+    V = np.stack([X, Y, Z], -1).reshape(-1, 3)
+    i, j = np.meshgrid(np.arange(n - 1), np.arange(n - 1), indexing="ij")
+    a = (i * n + j).ravel()
+    F = np.stack([a, a + n, a + n + 1, a + 1], 1)
+    C = dict(moon=((0.44, 0.44, 0.46), (0.72, 0.72, 0.73)), mars=((0.56, 0.24, 0.12), (0.82, 0.44, 0.24)))[kind]
+    m = kit3.noise_mat(f"Gnd{kind}", *C, 0.8, 0.98, 0.05, 0.7, 9, dist=0.05)
+    o = mesh("Ground8", V.tolist(), F.tolist(), m, loc, parent=parent)
+    rm = kit3.noise_mat(f"Gst{kind}", tuple(c * 0.8 for c in C[0]), C[1], 4, 0.98, 0.05, 0.9, 12, dist=0.02)
+    for _ in range(46):
+        x, y, r = g.uniform(-16, 16), g.uniform(-2, 26), g.uniform(0.05, 0.34)
+        if math.hypot(x, y) < 1.6:
+            continue
+        ix, iy = (int(np.argmin(np.abs(q - c))) for c in (x, y))
+        pr5.rock((x + loc[0], y + loc[1], float(Z[ix, iy]) + r * 0.25 + loc[2]), r, int(g.integers(1, 9)), parent, rm)
+    return o
+
+
+def glowdisc(loc, r, col, strength=2.0, parent=None, rot=(90, 0, 0), core=0.30, power=2.6):
+    """round soft glow (a flat disc that fades out), for something that shines"""
+    nm = f"GlowD{col}{strength}{core}"
+    m = bpy.data.materials.get(nm)
+    if m is None:
+        m = bpy.data.materials.new(nm)
+        m.use_nodes = True
+        nt = m.node_tree
+        nt.nodes.clear()
+        N_, L = nt.nodes.new, nt.links.new
+        tc, ln, mr, pw, em, tr, mx, out = (N_(f"ShaderNode{k}") for k in ("TexCoord", "VectorMath", "MapRange", "Math", "Emission", "BsdfTransparent", "MixShader", "OutputMaterial"))
+        ln.operation = "LENGTH"
+        L(tc.outputs["Object"], ln.inputs[0])
+        L(ln.outputs["Value"], mr.inputs["Value"])
+        for k, v in (("From Min", core), ("From Max", 1.0), ("To Min", 1.0), ("To Max", 0.0)):
+            mr.inputs[k].default_value = v
+        pw.operation, pw.inputs[1].default_value = "POWER", power
+        L(mr.outputs[0], pw.inputs[0])
+        em.inputs[0].default_value, em.inputs[1].default_value = (*kit3.srgb(col), 1), strength
+        L(pw.outputs[0], mx.inputs[0])
+        L(tr.outputs[0], mx.inputs[1])
+        L(em.outputs[0], mx.inputs[2])
+        L(mx.outputs[0], out.inputs[0])
+    n = 64
+    o = mesh("GlowD", [(math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n), 0) for i in range(n)], [tuple(range(n))], m, loc, False, parent, rot=rot)
+    o.scale = (r, r, r)
+    o.visible_shadow = False
+    return o
+
+
+def octa8(r, loc, parent, mat, seed=1):
+    """rough diamond: an eight-sided crystal with cut edges"""
+    g = np.random.default_rng(seed)
+    k = 0.16
+    P = []
+    for ax in range(3):
+        for sg in (-1, 1):
+            for a in range(2):
+                for s2 in (-1, 1):
+                    v = np.zeros(3)
+                    v[ax] = sg * (1 - k)
+                    v[(ax + 1 + a) % 3] = s2 * k
+                    P.append(v)
+    P = np.array(P) * np.array([1.0, g.uniform(0.85, 1.1), g.uniform(1.05, 1.35)]) * r
+    from scipy.spatial import ConvexHull
+    h = ConvexHull(P)
+    F = []
+    for s_ in h.simplices:
+        a, b, c = P[s_]
+        if np.dot(np.cross(b - a, c - a), a + b + c) < 0:
+            s_ = s_[::-1]
+        F.append(tuple(int(q) for q in s_))
+    return mesh("Octa", P.tolist(), F, mat, loc, parent=parent, smooth=False)
