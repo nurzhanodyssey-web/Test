@@ -86,6 +86,8 @@ def main():
     P = plan(N)
     json.dump(dict(n=N, cuts=[max(1, a) for a, _, _ in x6.S["cams"]], first=P[0]), open(f"{d}/plan.json", "w"))
     fs = P[ps - 1]
+    if os.environ.get("STEP"):                                                  # quick moving sketch: OUT=anim W=320 SPP=1 STEP=5
+        fs = list(range(1, N + 1, int(os.environ["STEP"])))
     if len(sys.argv) > 5:
         fs = [f for f in fs if int(sys.argv[4]) <= f <= int(sys.argv[5])]
     for f in fs:

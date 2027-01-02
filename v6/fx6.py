@@ -497,8 +497,15 @@ def _():
 def _():
     auto(first=False)
     a(1, "whoosh-medium-soft", -4)
-    a(3, "shimmer-long-bright", -2)
+    a(3, "shimmer-long-bright", -4)
+    a(T("golden") + 1, "pop-large-in", -5)
+    a(T("golden") + 4, "whoosh-slow-medium", -5, 1.15)
+    for k in range(5):                                                         # gold bars come out, circle, and fall on the floor
+        a(T("golden") + 2 + 1.5 * k, "clink", -9 + k, 1.25 + 0.14 * k, -0.5 + 0.25 * k)
     a(T("isn't"), "notification-failure-pluck", -7)
+    a(T("isn't") + 7, "swish-hard", -6, 0.85)
+    for k in range(5):
+        a(T("isn't") + 25 + 2.4 * k, "metal", -6 - k, 0.82 + 0.07 * k, -0.5 + 0.25 * k)
     a(T("It's"), "swish-soft", -4)
     a(T("red,"), "transform-morph", -3, 1.0)
     a(T("red,") + 3, "props-drip", -4)
@@ -536,15 +543,17 @@ def _():
         a(72 + 9 * k, "pop-medium-bubble", -5, 1 + 0.05 * k, (-0.5, -0.2, 0.3, 0.6)[k])
     for k in range(4):                                                         # theirs bounce off
         x = (-0.3, -0.2, 0.15, 0.3)[k]
-        a(132 + 9 * k, "whoosh-fast-soft", -6, 1.1, x)
-        a(141 + 9 * k, "move-bounce", -5, 1.05, x, to=141 + 9 * k + 14)
-        a(142 + 9 * k, "notification-error-soft", -7, 1.0 - 0.05 * k, x)
-        a(150 + 9 * k, "foley-plastic-touch", -2, 0.8, x)
-    a(T("only golden"), "shimmer-short-bright", -5)
+        a(124 + 6 * k, "whoosh-fast-soft", -6, 1.1, x)
+        a(133 + 6 * k, "move-bounce", -5, 1.05, x, to=133 + 6 * k + 14)
+        a(134 + 6 * k, "notification-error-soft", -7, 1.0 - 0.05 * k, x)
+        a(142 + 6 * k, "foley-plastic-touch", -2, 0.8, x)
+    a(162, "whoosh-medium-soft", -4, 1.1)
+    a(169, "shimmer-short-bright", -4)
+    a(170, "pop-medium-bubble", -4, 0.8)
     a(193, "whoosh-slow-hard", -2, 0.9)
     loop(194, 396, "wind", -18, 0.7)
-    word(T("eight billion") - 3, 1, 0, True, 0.9)
-    a(242, "pop-large-out", -4)
+    word(T("planet") + 6, 1, 0, True, 0.9)
+    a(248, "pop-large-out", -4)
     for k in range(18):
         a(242 + 1.6 * k, "pop-small-in", -8, 0.9 + 0.045 * k, RN.uniform(-.5, .5))
     a(250, "data-number-land", 0)

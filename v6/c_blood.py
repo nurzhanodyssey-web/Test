@@ -448,6 +448,33 @@ def b3(N):
     bag = bloodbag((0, 0, 2.28), 0.62, N, seq)
     track(bag, lambda f: dict(rot=(0, 1.6 * math.sin(f * 0.07), 10 * math.sin(f * 0.035))))
     key(bag, "scale", [(red - 4, (0.62,) * 3, "QUAD_OUT"), (red + 1, (0.69, 0.69, 0.66), "BACK_OUT"), (red + 12, (0.62,) * 3)])
+    # gold bars fly out and circle the bag; then it turns out that it isn't gold
+    gold, drop = T("golden") + 1, T("isn't") + 5
+    a_, b_, h_, t_ = 0.094, 0.040, 0.034, 0.016
+    bv = [(-a_, -b_, -h_ / 2), (a_, -b_, -h_ / 2), (a_, b_, -h_ / 2), (-a_, b_, -h_ / 2), (-a_ + t_, -b_ + t_, h_ / 2), (a_ - t_, -b_ + t_, h_ / 2), (a_ - t_, b_ - t_, h_ / 2), (-a_ + t_, b_ - t_, h_ / 2)]
+    gm = goldm("IngotG", 0.18, 0.05)
+    gb = next(n for n in gm.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    gb.inputs["Metallic"].default_value = 0.85
+    for lk in list(gb.inputs["Base Color"].links):
+        gm.node_tree.links.remove(lk)
+    gb.inputs["Base Color"].default_value = (1.0, 0.60, 0.085, 1)
+    for i in range(5):
+        o = mesh(f"Ingot{i}", bv, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], gm, smooth=False, bevel=0.005)
+        fd = drop + 1.6 * i
+
+        def pos(f, i=i):
+            a = math.radians(72 * i - 60 + 3.3 * (f - gold))
+            k = ease((f - gold - 1.2 * i) / 16, "out")
+            return Vector((0.43 * k * math.cos(a), 0.30 * k * math.sin(a) - 0.02, 1.985 + 0.055 * math.sin(1.9 * i + f * 0.09) + 0.10 * k * math.sin(a + 0.6)))
+
+        def fall(f, i=i, fd=fd, pos=pos):
+            if f <= fd:
+                return dict(loc=tuple(pos(f)), rot=(14 * math.sin(f * 0.08 + i), 10 * math.cos(f * 0.07 + 2 * i), 3.3 * (f - gold) + 72 * i))
+            q, v = (f - fd) / 30, (pos(fd) - pos(fd - 1)) * 30
+            return dict(loc=(pos(fd).x + v.x * 0.5 * q, pos(fd).y + v.y * 0.5 * q, max(0.02, pos(fd).z + 0.35 * q - 4.9 * q * q)), rot=(14 * math.sin(fd * 0.08 + i) + 260 * q * (-1) ** i, 10 * math.cos(fd * 0.07 + 2 * i) + 190 * q, 3.3 * (fd - gold) + 72 * i + 60 * q))
+        track(o, fall, rot=True)
+        popin(o, gold + 1.2 * i, 1.0, 8)
+        hide(o, gold - 1, red + 2)
     F0 = can - 6
     k6.vessels(1, False)
     P = [(2, 1.55, 0.35, -8), (1, 2.75, -0.05, 4), (4, 3.95, 0.35, 12)]
@@ -478,7 +505,7 @@ def b3(N):
         (can + 40, (1.35, -4.0, 1.60), (1.55, 0, 1.28), 33, 4.0, 7),
         (when, (1.95, -4.9, 1.50), (1.95, 0, 1.10), 31, 4.9, 8),
         (N, (2.5, -4.5, 1.45), (2.15, 0, 1.12), 31, 4.5, 8),
-    ], smooth=4.5, full=[(red - 5, red + 10)])
+    ], smooth=4.5, full=[(gold - 1, gold + 14), (drop, drop + 16), (red - 5, red + 10)])
 
 
 # ------------------------------------------------------------------ a terrible deal
@@ -517,12 +544,12 @@ def b4(N):
         b = bloodbag((0, 0, 0), 0.50, N, [(1, 2.0)], tag=f"g{i}")
         A, B = Vector((0, -0.45, 1.55)), Vector((x * 0.90, y - 0.55, 1.52))
         track(b, lambda q, A=A, B=B, f=f: dict(loc=tuple(Vector(arc(A, B, 1.1)(ease((q - f) / 24, "s")))), rot=(0, 0, 360 * ease((q - f) / 24, "s")), scale=0.5 * max(0.001, min(1, (q - f + 3) / 5))))
-        hide(b, f - 2, need + 8 + 3 * i)
+        hide(b, f - 2, need + 2 + 3 * i)
         t = k5.tickmark((x * 0.90 + 0.30, y - 0.72, 1.62), 0.17)
         popin(t, f + 25, 1.0)
         popout(t, need - 2 + 3 * i, 6)
         # theirs to him: no good
-        f = need + 12 + 9 * i
+        f = need + 4 + 6 * i
         b = bloodbag((0, 0, 0), 0.50, N, [(1, 2.0)], c1=(0.36, 0.05, 0.10), tag=f"n{i}")
         C = Vector((x * 0.26, -0.75, 1.66))
         D = Vector((x * 0.60, -2.6 - 0.3 * i, -0.3))
@@ -537,9 +564,9 @@ def b4(N):
         hide(b, f - 2, f + 36)
         cr = redcross((C.x, C.y - 0.15, C.z - 0.2), 0.22)
         popin(cr, f + 16, 1.0, 6)
-        popout(cr, f + 27, 5)
+        popout(cr, f + 24, 5)
     g = bloodbag((0, 0, 0), 0.62, N, [(1, -1.0)], tag="gold")
-    f = only + 4
+    f = only + 11
     track(g, lambda q: dict(loc=(0.62, -0.62, 1.78 + 2.2 * (1 - ease((q - f) / 14, "out")) + 0.02 * math.sin(q * 0.2)), rot=(0, 0, 220 * (1 - ease((q - f) / 24, "out")) + 12 * math.sin(q * 0.06))))
     hide(g, f)
     # ---- the planet
@@ -561,9 +588,9 @@ def b4(N):
         popin(pin, fewer - 10 + 0.8 * r.uniform(0, 42), 1.0, 7)
         if i not in keep:
             popout(pin, nine - 16 + r.uniform(0, 16), 7)
-    o = number("8,000,000,000", (X, 3.4, 0.28), 1.55, ink())
-    popin(o, T("eight billion") - 3)
-    popout(o, fewer - 8)
+    o = number("8,000,000,000", (X + 0.1, -3.1, 0.85), 1.28, goldm())
+    popin(o, T("planet") + 6)
+    popout(o, fewer - 4, 5)
     o = number("<50", (X + 4.9, 0.2, 1.6), 1.9, goldm())
     popin(o, fewer - 1)
     popout(o, nine - 14)
@@ -576,7 +603,7 @@ def b4(N):
         (need + 20, (0.4, -5.4, 1.9), (0, 0.2, 1.2), 30, 5.4, 9),
         (only, (0.5, -4.6, 1.85), (0.05, 0, 1.35), 32, 4.6, 7),
         (cut, (0.75, -3.1, 1.75), (0.16, -0.2, 1.45), 34, 3.0, 5),
-    ], smooth=4.5, full=[(give + 2, give + 50), (need + 8, need + 76), (only + 2, only + 20)])
+    ], smooth=4.5, full=[(give + 2, give + 50), (need + 2, need + 62), (only + 10, only + 28)])
     fly(cut, N + 1, [
         (cut, (X - 1.0, -15.5, 5.2), (X, 0, 2.9), 30, 15, 11),
         (fewer - 6, (X + 0.3, -12.5, 4.4), (X + 0.4, 0, 3.1), 30, 11, 10),
