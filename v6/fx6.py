@@ -181,7 +181,11 @@ def a(f, snd, g=0.0, p=1.0, pn=0.0, dur=None, seed=None, cut=None, to=None, fo=N
     """sound whose hit lies on the local frame f"""
     if seed is None:
         seed = int(RN.integers(1, 5))
-    x, sync = lib(snd, dur, seed) if isinstance(snd, str) else (snd, 0.0)
+    if dur and snd in sfx3.MADE and dur < sfx3.MADE[snd][1]:                     # made here: the whole sound, then faded out early
+        x, sync = lib(snd, None, seed)
+        x = fades(x[:, : ns(sync + dur)].astype(np.float64), 0.0, min(0.35, dur * 0.4))
+    else:
+        x, sync = lib(snd, dur, seed)
     x = np.asarray(x, np.float64)
     if p != 1.0:
         x = signal.resample_poly(x, 200, int(round(200 * p)), axis=1)
@@ -513,7 +517,7 @@ def _():
     for k in range(5):
         a(T("five-star") - 3 + 3.4 * k, "tone-ding-high", -6, 0.8 + 0.11 * k, 0.3 + 0.1 * k)
         a(T("five-star") - 3 + 3.4 * k, "pop-small-in", -6, 1 + 0.1 * k, 0.4)
-    a(T("restaurant.") + 3, "gulp" if "gulp" in sfx3.MADE else "pop-medium-bubble", -4, 0.8, -0.4)
+    a(T("restaurant.") + 3, "pop-medium-bubble", -4, 0.8, -0.4)
 
 
 @fx("b4")
@@ -923,7 +927,7 @@ def _():
     a(T("buys it.") - 2, "money-notes", 0)
     a(T("buys it.") + 10, "foley-wood-slide", -3)
     a(T("He takes") + 7, "foley-fabric-slide", 1)
-    a(T("cigar."), "lips" if "lips" in sfx3.MADE else "foley-paper-touch", -2)
+    a(T("cigar."), "foley-paper-touch", -2)
     a(286, "match", 2)                                                         # the candle, and the stamp burns
     a(300, "fire", 2, 1.3, dur=1.9)
     a(312, "sizzle", -6, 1.2)
@@ -944,3 +948,684 @@ def _():
     for k in range(7):
         a(487 + 2.2 * k, "gem", -1, RN.uniform(.6, .9), RN.uniform(-.6, 0))
     word(488, -3, 0.2)
+
+
+@fx("e4")
+def _():
+    auto({"popin:Box": None, "Box": None, "dust:": None, "popin:Sign": ("impact-light-firm", -3, 0.9), "popin:Sex": ("pop-medium-in", -4), "popout:Pair": None, "popout:Sex": None, "popout:Bow": None}, cams=False)
+    loop(1, 90, "wind", -14, 0.9)
+    a(19, "swish-soft", -7)
+    a(T("loneliest"), "tone-ding-low", -8, 0.8)
+    a(46, "foley-paper-touch", -6, 0.7)
+    a(91, "foley-paper-slide", -2)
+    loop(91, 250, "birds", -9, 0.95)
+    arr = T("and finds") + 12
+    for k, f in enumerate(np.arange(94, arr, 9.5)):                            # through the undergrowth
+        a(f, "crunch", -7 - 1.5 * (k % 2), RN.uniform(.9, 1.15), -0.3 + 0.03 * k)
+    a(T("and finds") - 4, "foley-paper-slide", -4, 0.8, -0.3)
+    a(arr + 1, "shimmer-medium-bright", -3)
+    a(T("strange") + 4, "pop-large-bubble", -5)
+    a(T("It looks like") + 16, "writing-marker-draw", -3, 1.0, dur=0.5)
+    a(T("It looks like") + 17, "pop-medium-in", -5)
+    q = T("It isn't.") - 1
+    a(q, "impact-heavy-hard", 0, 0.95)                                         # the stamp NO
+    a(q, "stamp", -2, 0.8)
+    a(317, "whoosh-slow-hard", -3, 0.9)
+    st_ = T("the dinosaurs.") + 2
+    for k, f in enumerate(np.arange(325, st_ + 4, 13)):
+        a(f, "stomp", -1, 0.85 + 0.04 * (k % 2), -0.5 + 0.12 * k)
+    a(st_ + 6, "growl", -6, 0.9, 0.1)
+    a(st_ + 20, "crunch", -4, 0.8, 0.1)
+    a(T("This one"), "swish-soft", -6)
+    a(452, "transform-deflate", -4, 1.1, 0.3)                                  # she goes up in smoke
+    a(456, "appear-poof", 0, 1.0, 0.3)
+    a(T("male.") + 14, "notification-failure-pluck", -6)
+    a(483, "pop-medium-bubble", -4)
+    a(484, "appear-poof", -3, 1.1)
+    for k in range(5):
+        walk(486 + 1.7 * k, 546, 7.5, -10, 1.0 + 0.05 * k, (-0.3 + 0.15 * k, -0.6 + 0.3 * k))
+    a(T("looking"), "whistle", -14, 1.1)
+
+
+@fx("e5")
+def _():
+    auto({"Tumble": None, "Date": None, "Ext": None, "Say": None, "popin:Brk": None, "popin:Cross": None, "popin:Cycad": None, "popin:Say": None, "popout:Say": None, "popin:Num": None, "popin:Ext": None, "dust:": None}, cams=False)
+    loop(1, 188, "birds", -12, 1.0)
+    for k, f in enumerate(np.arange(4, 86, 8.5)):                              # year after year on foot
+        a(f, "crunch", -8 - 1.5 * (k % 2), RN.uniform(.9, 1.15), 0.1 * (-1) ** k)
+    for k, f in enumerate((1, 27, 55)):
+        a(f + 1, "data-number-land", -5, 0.9 + 0.1 * k)
+        a(f + 1, "foley-wood-touch", -4, 0.9 + 0.1 * k)
+        a(f, "swish-medium", -7, 1.0, 0.3)
+    loop(80, 140, "fan", -5, 1.9)                                              # the drone
+    a(78, "whoosh-medium-hard", -5, 1.2, 0.5)
+    a(T("With drones."), "beep", -14, 1.6)
+    a(138, "riser-1s-soft", -8, 1.2, to=150)
+    a(139, "digital-scan-clear", -4, 1.0)
+    for k in range(20):
+        a(141 + 2.1 * k, "data-tick", -5, 1.0 + 0.03 * k, RN.uniform(-.7, .7))
+    for k in range(9):
+        a(149 + 4.3 * k, "notification-error-soft", -11, 1.0 - 0.02 * k, RN.uniform(-.7, .7))
+    a(T("Nothing.") - 1, "notification-failure-thud", -1)
+    loop(191, 228, "wind", -10, 1.0)
+    for k in range(4):
+        a(200 + 7 * k, "foley-paper-touch", -8, 0.7 + .1 * k, -0.4 + 0.2 * k)  # tumbleweed
+    a(229, "whoosh-slow-hard", -3, 1.0)
+    for k in range(20):                                                        # hundreds, all over the world
+        a(244 + 2.1 * k, "pop-small-in", -6, 0.85 + 0.035 * k, RN.uniform(-.6, .6))
+    a(T("gardens"), "shimmer-short-bright", -7)
+    loop(320, 400, "chug", -10, 1.5)                                           # the copying machine
+    for k in range(5):
+        a(328 + 15 * k, "digital-scan-clear", -7, 1.1)
+        a(337 + 15 * k, "foley-plastic-slide", 0, 1.0, 0.3)
+        a(340 + 15 * k, "pop-medium-bubble", -5, 1.0, 0.3)
+    a(T("a clone of him."), "tone-ding-high", -8)
+    loop(401, 494, "murmur", -24, 1.1)                                         # the date
+    a(404, "props-shop-bell", -9)
+    for k, f in enumerate((427, 439, 451)):
+        a(f, "pop-medium-bubble", -4, 1.1 + 0.12 * k)
+        a(f, "heart", -6, 1.2)
+    a(T("it's himself.") - 2, "foley-card-slide", 0)
+    a(466, "pop-small-out", -4)
+    for k in range(3):
+        a(467 + k, "foley-glass-touch", -3, 1.3 + 0.1 * k, 0.1)
+    a(T("himself."), "notification-failure-deflate", -4)
+    a(T("By the way,"), "foley-paper-slide", -4)
+    for f, g in ((552, 2), (574, -2), (589, -1)):                              # his name falls down in wooden letters
+        a(f - 1, "faller-1s-soft", -12, 1.6, to=f)
+        a(f, "woodtock", g + 1, 0.8)
+        a(f, "impact-heavy-firm", g - 3, 1.05)
+    a(553, "appear-poof", -5)
+    a(T("Wood.", k=1), "woodtock", 0, 0.9)
+    a(T("Remember"), "shimmer-short-sparkle", -5)
+
+
+@fx("e6")
+def _():
+    auto(E6)
+    f0 = T("the crystal.") - 6
+    a(f0 - 2, "swish-medium", -5, 1.1)
+    a(f0, "foley-glass-touch", 3, 0.9)
+    a(f0, "impact-light-firm", -4)
+    a(f0 + 3, "shimmer-medium-sparkle", -3)
+    a(56, "swish-soft", -6)
+    loop(60, 226, "murmur", -12, 1.0)                                          # the market
+    a(62, "props-shop-bell", -12, 1.0, 0.4)
+    walk(62, T("buys") + 16, 9.5, -7, 1.0, (-0.6, -0.1))
+    a(T("a little orange") + 2, "gem", 4, 1.0)
+    a(T("a little orange") + 4, "swish-soft", -7)
+    a(T("at a market.") + 2, "money-coin-drop", -3)
+    a(T("at a market.") + 10, "money-coin-stack", -6)
+    a(T("Nothing special."), "foley-card-slide", -1)
+    a(T("Nothing special.") + 4, "gem", 1, 0.9)
+    a(T("special."), "notification-failure-pluck", -7)
+    cut = T("and he can't") - 8
+    loop(230, cut, "drill", -15, 1.5)                                          # the grinding wheel
+    a(229, "whoosh-medium-medium", -4)
+    loop(232, cut, "flood", -18, 1.6)
+    a(cut, "swish-soft", -4)
+    a(cut + 4, "shimmer-medium-sparkle", -3)
+    a(T("what it is.") + 6, "crickets", -10, 1.0, dur=1.2)
+    a(299, "foley-card-slide", 1, 0.9)                                         # parcel, lorry, laboratory
+    a(304, "props-tape", -3)
+    a(310, "whoosh-medium-hard", -3, 1.1, -0.3)
+    a(T("lab.") - 3, "doorcreak", -11, 1.3, 0.4)
+    a(T("lab.") + 4, "foley-plastic-slide", -1, 0.9, 0.3)
+    loop(340, 434, "hum", -19, 1.4)
+    a(T("the lab"), "mechanical-ratchet-light", -3, 1.1)
+    f0, f1 = T("never", k=0) + 14, T("nature") + 2
+    for k in range(18):                                                        # crosses on every known mineral
+        u = (k / 18) ** 0.85
+        a(f0 + (f1 - f0) * u, "writing-marker-tick", -5, 0.95 + 0.02 * k, RN.uniform(-.5, .5))
+    a(f1 + 1, "pop-large-bubble", -3, 0.9)
+    a(434, "transform-grow", -3)
+    a(441, "foley-paper-slide", 0, 0.8)
+    a(T("brand") + 12, "celebration-confetti", 0)
+    a(T("brand") + 12, "celebration-popper", 0)
+    a(T("brand") + 10, "notification-success-chime", -4)
+    a(T("mineral."), "celebration-applause-small", -9, dur=1.6)
+    for k in range(7):                                                         # digging for the second one
+        a(488 + 9 * k, "shovel", -5, 0.95 + 0.05 * (k % 3), 0.25 * (-1) ** k)
+        a(493 + 9 * k, "rubble", -15, 1.5, 0.3 * (-1) ** k, dur=0.7)
+    a(T("second one."), "notification-failure-pluck", -5)
+    a(557, "whoosh-slow-medium", -3)
+    a(T("One stone.") + 1, "data-number-land", -1)
+    a(T("One stone."), "shimmer-short-bright", -5)
+    a(T("A third") - 6, "foley-glass-touch", 1, 1.0)
+    ticks(T("A third") - 4, T("A third") + 16, 9, 1.0, 1.5, -5)
+    a(T("A third") + 17, "beep", -11, 1.3)
+    a(T("It weighs") + 2, "gem", 3, 0.9, -0.2)
+    a(T("a paper clip.") - 3, "swish-soft", -5, 1.2)
+    a(T("a paper clip.") - 2, "metal", -8, 1.9, 0.2, dur=0.5)
+    a(T("a paper clip."), "click-clip-firm", -2, 1.0, 0.2)
+    a(T("a paper clip.") + 6, "groan", -18, 1.9, dur=0.6)
+
+
+E6 = {"dust:": None, "Say": None, "popin:Say": None, "popin:Num": None, "popout:Num": None, "popin:": None, "popout:": None, "land:": None}
+
+
+@fx("e7")
+def _():
+    auto({"land:": None, "popin:": None, "dust:": None}, cams=False)
+    loop(1, 270, "murmur", -30)
+    a(1, "props-page-turn", -4)
+    for k, w in enumerate(("bismuth,", "antimony,", "oxygen.")):               # the jars come down
+        f = T(w) - 1
+        a(f, "foley-glass-touch", 3, 0.85 + 0.12 * k, -0.3 + 0.3 * k)
+        a(f, "impact-light-firm", -3, 0.9 + 0.1 * k, -0.3 + 0.3 * k)
+        a(f - 1, "swish-medium", -7, 1.0 + 0.1 * k)
+    a(T("bismuth,") - 7, "gem", 1, 0.9, -0.3)
+    a(T("oxygen.") + 8, "pop-small-bubble", -5, 1.2)
+    fe = T("Earth") - 3
+    a(fe, "move-spring", -4)                                                   # the Earth is the cook
+    a(fe + 2, "swish-medium", -5)
+    a(fe + 4, "metal", -11, 1.2, dur=0.6)
+    fa = T("all the ingredients") - 2
+    for k in range(18):
+        a(fa + 1.6 * k, "foley-glass-touch", -4, RN.uniform(.8, 1.25), RN.uniform(-.7, .7))
+    a(fa + 30, "impact-medium-soft", -4)
+    loop(fe, 272, "bubbles_", -13, 1.0, 0.2)
+    lid = T("it just cooked") + 8
+    a(T("As far as") + 2, "foley-wood-touch", -3, 1.1, 0.2)
+    a(T("it just cooked") + 2, "zapp", -11, 0.9, 0.2, dur=0.5)
+    a(T("it just cooked") + 2, "appear-burst", -3)
+    a(lid, "metal", -4, 1.2, dur=0.9)
+    a(lid + 2, "steam", -4)
+    a(lid + 4, "shimmer-short-sparkle", -3)
+    a(T("once.") - 1, "props-doorbell", -6, 1.3)                               # the bell on the counter
+    a(T("once."), "data-number-land", -3)
+
+
+# ================================================================== the zeros
+@fx("z1")
+def _():
+    auto({"Hero": None, "dust:": None, "land:": None}, cams=False, first=False)
+    a(1, "whoosh-slow-medium", -4)
+    a(T("beat"), "swish-soft", -7)
+    jump = next((e["f"] for e in json.load(open(f"{R}/renders6/ev/z1.json"))["e"] if e["kind"] == "dust"), 52)
+    a(jump - 14, "move-spring", -4, 1.1)
+    a(jump - 11, "whoosh-fast-medium", -5, 1.1)
+    a(jump + 1, "impact-medium-firm", 1, 1.05)
+    a(jump + 1, "appear-poof", -6)
+    a(T("zero.") - 2, "riser-1s-strong", -5, 1.2, to=102)
+    a(T("zero."), "data-number-land", -2)
+    a(99, "whoosh-fast-hard", -1, 0.9)                                         # into the hole of the 0
+    a(97, "impact-deep-firm", -3)
+
+
+@fx("z2")
+def _():
+    auto({"land:": None, "dust:": None, "popin:Num": None, "popout:Num": None, "popin:": None}, cams=False)
+    a(1, "shimmer-long-soft", -5, 0.9)
+    loop(1, 57, "hum", -14, 1.8)
+    for k in range(7):                                                         # electrons go round
+        a(4 + 8 * k, "swish-soft", -11, 1.5, 0.6 * (-1) ** k)
+    word(T("oganesson.") - 1, -2)
+    el = T("Element")
+    a(el - 7, "whoosh-medium-medium", -4, 1.1)
+    ticks(el - 4, el + 28, 16, 0.9, 1.9, -6)
+    a(el + 30, "data-number-land", 0)
+    a(el + 30, "tone-ding-high", -6, 1.2)
+    a(T("You can't dig") - 4, "whoosh-fast-medium", -4)
+    for k in range(3):
+        a(T("You can't dig") + 3 + 9 * k, "shovel", -2, 1.0 + 0.06 * k, 0.1)
+    a(T("dig") + 6, "rubble", -13, 1.4, dur=0.8)
+    a(T("up."), "notification-error-soft", -6)
+    a(T("You can't buy"), "props-shop-bell", -8)
+    a(T("You can't buy") + 6, "foley-wood-touch", -2, 0.9)
+    a(T("You can't buy") + 14, "impact-light-firm", -2)
+    a(T("buy"), "money-register", -12, 0.8)
+    a(T("it.", k=1), "notification-error-clear", -7)
+    k3 = T("You have to build") - 4
+    loop(k3, T("In 2002,") - 6, "crane", -15, 1.1)                             # the crane puts atom on atom
+    f0, f1 = k3 + 4, T("In 2002,") - 27
+    for k in range(20):
+        u = k / 19
+        a(f0 + (f1 - f0) * u, "pop-small-in", -6, 0.9 + 0.03 * k, 0.25 * (-1) ** k)
+        if k % 2 == 0:
+            a(f0 + (f1 - f0) * u, "click-snap-firm", -6, 0.9 + 0.02 * k, 0.25 * (-1) ** k)
+    for k in range(10):
+        a(f0 + (f1 - f0) * (k + 1) / 10, "data-tick", -6, 1 + 0.06 * k)
+    a(f1 + 4, "data-number-land", -1, 1.1)
+    y02, tiny, fired, four, shots, they, maybe = T("In 2002,"), T("a tiny piece"), T("and fired"), T("For four"), T("Twenty-five"), T("And they got"), T("Maybe")
+    a(y02 - 4, "whoosh-medium-medium", -4)
+    loop(y02, they - 4, "hum", -15, 1.0)
+    word(y02 + 2, -2)
+    a(T("Russian"), "click-button-firm", -7)
+    a(tiny, "pop-small-in", -5)
+    a(tiny + 24, "foley-glass-touch", 0, 1.2)
+    a(tiny + 27, "mechanical-latch-light", -1)
+    a(fired - 14, "riser-1s-strong", -6, 1.2, to=fired + 4)
+    a(fired + 2, "mechanical-switch-heavy", 0, 0.9)
+    loop(fired + 4, they - 6, "fan", -14, 2.2)                                 # the cannon hums
+    for k, f in enumerate(np.arange(fired + 5, four - 2, 3.4)):
+        a(f, "zip-out-soft", -11 - (k > 8) * 2, 1.2 + 0.08 * (k % 4), 0.3)
+        if k % 2 == 0:
+            a(f + 2, "zapp", -22, 1.6, 0.4, dur=0.15)
+    for k in range(5):                                                         # the calendar flies
+        a(four + 2 + 7 * k, "props-page-turn", -3, 1.0 + 0.06 * k, 0.3 * (-1) ** k)
+    a(four + 4, "time-clock-fast", -8, dur=1.3)
+    for k, f in enumerate(np.arange(four, shots - 4, 5.0)):
+        a(f, "zip-out-soft", -14, 1.3 + 0.06 * (k % 4), 0.3)
+    a(shots - 4, "whoosh-slow-hard", -3)
+    for k in range(18):                                                        # the zeros fall down in a row
+        a(shots + 8 + 3.2 * k, "impact-light-firm", -5, 0.85 + 0.025 * k, -0.6 + 0.07 * k)
+        a(shots + 8 + 3.2 * k, "pop-small-in", -8, 0.9 + 0.03 * k, -0.6 + 0.07 * k)
+    a(shots + 68, "impact-deep-firm", -3)
+    loop(they - 30, they + 4, "drum_roll", -14, 1.0, fi=0.5, fo=0.05)
+    a(they - 4, "whoosh-medium-soft", -4)
+    a(they + 6, "pop-large-bubble", -1, 1.2)
+    a(they + 7, "notification-success-chime", -4)
+    a(they + 8, "squeak", -8, 1.5)
+    a(maybe, "pop-large-bubble", -2, 1.35, 0.3)
+    a(maybe + 4, "squeak", -9, 1.7, 0.3)
+
+
+@fx("z3")
+def _():
+    auto({"land:": None, "dust:": None, "popin:": None, "popin:Num": None}, cams=False)
+    g = T("gone.") - 1
+    a(4, "squeak", -10, 1.5)
+    a(g, "pop-large-out", -1, 1.2)
+    a(g + 1, "appear-poof", -1, 1.1)
+    a(g + 16, "crickets", -8, 1.0, dur=1.2)
+    a(54, "whoosh-medium-medium", -4)
+    pr_ = T("This atom lives") + 20
+    a(pr_ - 1, "click-button-firm", 0)                                         # the stopwatch
+    a(pr_, "pop-small-in", -5, 1.3)
+    a(pr_, "time-stopwatch", -4, dur=0.6)
+    a(pr_ + 14, "pop-small-out", -3, 1.3)
+    a(pr_ + 16, "click-button-firm", 0, 1.1)
+    word(T("a thousandth") - 1, -1)
+    ia, ad = T("In all of"), T("Add their")
+    a(ia - 4, "whoosh-slow-medium", -3)
+    loop(ia, ad - 4, "wind", -14, 0.8)
+    for i in range(5):                                                         # five little stones
+        f = ia + 16 + (ad - 30 - ia - 16) * i / 4
+        a(f, "impact-heavy-soft", -2, 1.05 - 0.05 * i, -0.5 + 0.25 * i)
+        a(f, "rubble", -15, 1.2, -0.5 + 0.25 * i, dur=0.6)
+        a(f + 1, f"tone-step-{5 - i}", -7)
+    a(T("five of them."), "crow", -17, 1.0, 0.5)
+    a(ad - 4, "whoosh-medium-medium", -4)
+    for i in range(5):
+        a(ad + 6 + 4 * i, "pop-small-bubble", -4, 1.1 + 0.08 * i, -0.3 + 0.15 * i)
+    a(ad + 14, "data-bar-grow", -3, 1.3)
+    b0, b1 = T("it's still") - 2, T("a blink.") + 12
+    a(b0 + 4, "transform-stretch", -4, 0.9)
+    ticks(b0, b1, 14, 0.9, 1.5, -8)
+    a(b1, "pop-medium-bubble", -3, 0.8)                                        # the eye shuts and opens
+    a(b1 + 8, "swish-soft", -4, 1.2)
+    so, num, z0 = T("So right now,"), T("the number"), T("zero.") - 1
+    a(so - 4, "whoosh-slow-medium", -3)
+    loop(so, 498, "hum", -20, 1.0)
+    for k in range(9):                                                         # the counter runs down
+        a(num + 6 + 3.2 * k, "data-tick", -4, 1.4 - 0.07 * k)
+    a(num + 36, "digital-power-down", -6)
+    a(z0 - 6, "faller-1s-strong", -5, 1.4, to=z0)
+    a(z0, "impact-deep-hard", 2, 0.95)
+    a(z0, "cinematic-slam-big", -4)
+    a(z0 + 1, "rubble", -10, 0.9, dur=1.2)
+
+
+@fx("z4")
+def _():
+    auto({"land:": None, "dust:": None}, cams=False)
+    loop(1, 110, "wind", -17, 0.9)
+    walk(4, 30, 10, -8)
+    a(T("Right?"), "pop-medium-bubble", -4)
+    a(T("Right?") + 2, "swish-soft", -7)
+    a(T("Then why"), "notification-alert-soft", -7)
+    a(T("one more step?") - 6, "whoosh-slow-hard", -4)
+    a(T("one more step?"), "impact-medium-soft", -3, 0.8)
+    a(T("cheating."), "notification-failure-deflate", -4)
+    only, now, every, br = T("We only"), T("So now,"), T("count everywhere."), T("And let's")
+    a(only - 2, "whoosh-slow-hard", 0, 0.8)                                    # the staircase gets smaller and smaller
+    a(only, "faller-2s-soft", -6, 0.9)
+    a(T("Earth."), "impact-medium-soft", -3)
+    a(T("Earth.") + 1, "shimmer-short-soft", -5)
+    a(now - 4, "digital-power-up", -5)
+    a(now + 4, "riser-2s-strong", -7, to=every + 6)
+    a(now + 10, "rocket", -4, 1.0, dur=3.6)
+    a(every, "whoosh-slow-hard", -2, 0.9)
+    a(every + 2, "shimmer-long-sparkle", -3)
+    loop(every + 20, 408, "rocket", -19, 0.8)
+    a(br + 8, "whoosh-fast-soft", -4, 1.1, 0.4)
+    a(T("diamond.") - 2, "gem", 4, 0.9)
+    a(T("diamond."), "shimmer-medium-sparkle", -3)
+
+
+# ================================================================== into space
+@fx("g1")
+def _():
+    auto({"land:": None, "dust:": None, "popin:": None, "popin:Num": None, "popout:": None}, cams=False)
+    rain, lit, ins = T("raining diamonds."), T("Literally"), T("There are")
+    k1, k2, k3, k4, k5 = rain - 14, ins - 4, CUR["cut"][3], CUR["cut"][4], CUR["cut"][5]
+    loop(1, k1, "rocket", -16, 0.85)
+    a(1, "whoosh-slow-hard", -3, 0.9)
+    a(T("Neptune,"), "bass-sub-drop-short", -7)
+    a(T("Neptune,") + 2, "shimmer-medium-soft", -7, 0.8)
+    a(k1, "whoosh-medium-hard", -2, 0.9)
+    loop(k1, k2, "wind", -11, 0.9)
+    a(k1 + 2, "rainofgems", 4, 1.0, dur=3.4)
+    a(k1 + 30, "jewels", -5, 1.1)
+    for k in range(9):                                                         # stones on the umbrella
+        a(rain + 4 + 7 * k, "foley-plastic-touch", 0, 0.8 + 0.08 * (k % 3), 0.15 * (-1) ** k)
+    a(rain + 8, "thunder", -9, 0.9, dur=2.5)
+    a(lit + 4, "move-bounce", -4, 1.2, dur=0.6)
+    a(lit + 4, "gem", 4, 0.8)
+    met = T("meteorites.")
+    loop(k2, k3, "rocket", -20, 0.7)
+    a(k2, "whoosh-slow-medium", -3)
+    a(met - 24, "fire", -4, 0.9, dur=1.2)
+    a(met - 15, "impact-heavy-hard", 0, 0.9)                                   # the meteorite breaks in two
+    a(met - 14, "rubble", -3, 1.0, dur=1.4)
+    a(met - 10, "jewels", -2, 1.0)
+    a(met - 8, "shimmer-medium-sparkle", -3)
+    a(k3, "whoosh-slow-hard", -2, 0.85)
+    dead, heart = T("a dead star"), T("a heart")
+    a(dead, "bass-sub-drop-long", -7, 0.8, dur=3.0)
+    op = heart - 12
+    a(op, "mechanical-slider-heavy", -1, 0.8)                                  # the shell opens like a shutter
+    a(op + 2, "celldoor", -10, 0.8, dur=1.4)
+    a(op + 14, "shimmer-long-sparkle", -2, 0.9)
+    for k in range(9):
+        if op + 27 * k < k4 - 4:
+            a(op + 27 * k, "heart", 0, 0.8)
+    ten, call, lucy = T("Ten billion"), T("Astronomers"), T("Lucy.")
+    a(ten - 4, "riser-1s-soft", -8, to=ten + 24)
+    for k in range(22):                                                        # the long row of zeros
+        a(ten - 2 + 2.4 * k, "data-tick", -5, 0.9 + 0.035 * k, -0.6 + 0.055 * k)
+    a(T("carats.") - 1, "data-number-land", 0)
+    a(T("carats."), "impact-deep-firm", -4)
+    a(call - 6, "swish-medium", -5)
+    a(call + 3, "foley-paper-slide", 2)
+    a(call + 5, "pop-medium-in", -5)
+    word(lucy - 1, -1)
+    a(lucy + 2, "notification-success-chime", -6)
+    a(k4, "whoosh-medium-medium", -3)
+    loop(k4, k5, "crickets", -16, 1.1)
+    for k in range(4):                                                         # beetles play on a stage
+        walk(k4 + 4 + k, k5 - 4, 5.5, -17, 1.8 + 0.1 * k, (-0.5 + 0.3 * k, -0.5 + 0.3 * k))
+    a(k4 + 10, "celebration-applause-small", -14, 1.5, dur=1.6)
+    store = T("store.") if CUR["has"]("store.") else k5 + 4
+    a(k5, "whoosh-medium-medium", -3)
+    a(k5 + 2, "props-shop-bell", -4)
+    for i in range(5):
+        f = store - 2 + 7 * i
+        if f < CUR["n"]:
+            a(f, "impact-light-firm", -2, 0.95 + 0.06 * i, -0.4 + 0.2 * i)
+            a(f, "gem", 1, 0.8 + 0.1 * i, -0.4 + 0.2 * i)
+
+
+@fx("g2")
+def _():
+    auto({"land:": None, "dust:": None, "popin:": None, "popin:Num": None}, cams=False)
+    C = CUR["cut"]
+    moon, mars, six, disc, bec, this = T("Not on the"), T("Not on", k=1), T("six thousand"), T("we've discovered."), T("Because to"), C[4] + 2
+    a(1, "swish-medium", -4)
+    walk(4, moon - 4, 10, -8, 1.0, (-0.3, 0))
+    a(moon - 8, "pop-large-bubble", -5)
+    loop(moon - 6, disc, "rocket", -21, 0.7)
+    a(moon + 4, "crunch", -5, 0.8)
+    a(moon + 13, "stamp", -1, 0.9)
+    a(moon + 14, "notification-error-soft", -6)
+    a(mars - 2, "whoosh-medium-hard", -3, 1.1)
+    a(mars + 2, "wind", -9, 1.2, dur=1.4)
+    a(C[2] - 15, "stamp", -1, 0.95)
+    a(C[2] - 14, "notification-error-soft", -6, 0.93)
+    a(C[2], "whoosh-slow-hard", -2, 0.95)
+    f0, f1 = C[2] + 24, disc + 2
+    for k in range(26):                                                        # a wave of crosses over all planets
+        a(f0 + (f1 - f0) * k / 26, ("pop-small-in", "writing-marker-tick")[k % 2], -6, 0.85 + 0.025 * k, RN.uniform(-.7, .7))
+    a(six - 1, "data-number-land", 0)
+    a(f1, "notification-failure-thud", -4)
+    a(C[3], "swish-medium", -4)
+    b = bec - 4
+    a(b, "whoosh-medium-medium", -3)
+    w0, a0, s0 = T("you need water,") + 8, T("air,") - 1, T("sunlight,") - 1
+    a(w0 - 20, "faller-1s-soft", -6, 1.4, to=w0)
+    a(w0, "props-splash", 1, 0.9)
+    a(w0 + 2, "flood", -8, 1.1, dur=1.6)
+    a(a0, "whoosh-slow-soft", -1, 1.1)
+    a(a0 + 4, "wind", -7, 1.2, dur=1.2)
+    a(s0 + 2, "whoosh-medium-medium", -4)
+    a(s0 + 12, "shimmer-medium-bright", -2)
+    y0, y1 = T("and a few"), T("of life.") + 2
+    ticks(y0, y1, 24, 0.9, 1.8, -6)
+    a(y0 - 1, "time-clock-fast", -6, dur=(y1 - y0) / 30)
+    for k in range(16):                                                        # plants everywhere
+        a(y0 + 8 + (y1 - y0) * 0.95 * k / 16, "pop-small-in", -8, 1.0 + 0.03 * k, RN.uniform(-.5, .5))
+    a(y1, "data-number-land", -1)
+    wh = T("whole") if CUR["has"]("whole") else C[4]
+    a(wh - 4, "whoosh-slow-hard", 0, 0.8)                                      # out of the galaxy, down to the blue dot
+    a(wh, "riser-4s-soft" if CUR["n"] - wh > 100 else "riser-2s-soft", -8, to=CUR["n"])
+    a(wh + 10, "shimmer-long-soft", -4, 0.9)
+    try:
+        pin = T("this one.") - 1
+    except SystemExit:
+        pin = CUR["n"] - 24
+    a(pin - 8, "swish-medium", -4)
+    a(pin, "impact-medium-firm", 0, 1.0)
+    a(pin + 1, "pop-large-in", -2)
+
+
+# ================================================================== the piece of wood
+@fx("h1")
+def _():
+    auto({"land:": None, "dust:": None}, cams=False, first=False)
+    a(1, "shimmer-short-soft", -6)
+    r_, e_ = T("The rarest"), T("Earth.")
+    off = r_ - 12
+    a(off, "mechanical-switch-heavy", 1, 0.8)                                  # lights off
+    a(off + 1, "bass-sub-drop-short", -5)
+    for k, f in enumerate((r_ - 6, r_ + 2, r_ + 10)):                          # three stage lights
+        a(f, "lamp", -1, 0.85 + 0.08 * k, (-0.5, 0.5, 0)[k])
+        a(f, "impact-light-hard", -5, 0.7, (-0.5, 0.5, 0)[k])
+    loop(off + 6, e_ + 2, "drum_roll", -9, 1.0, fi=0.8, fo=0.05)
+    f0, f1 = e_ + 4, e_ + 26
+    a(f0 - 1, "cinematic-drum-big", -4)
+    a(f0 + 2, "foley-fabric-slide", 4, 0.8)                                    # the cloth is pulled away
+    a(f0 + 6, "swipe-slow-firm", -2, 0.9)
+    a(f0 + 14, "shimmer-medium-sparkle", -4)
+    a(f1 + 14, "mechanical-switch-heavy", -1, 1.1)
+    a(f1 + 14, "vscratch", -8)
+    a(T("It's a piece"), "woodtock", 0, 1.0)
+    a(T("wood."), "woodtock", 2, 0.8)
+    a(T("wood.") + 10, "crickets", -7, 1.0, dur=1.6)
+
+
+@fx("h2")
+def _():
+    auto({"land:": None, "dust:": None, "popin:": None, "popin:Num": None}, cams=False)
+    C = CUR["cut"]
+    wd = T("Wood.")
+    for k in range(3):                                                         # he knocks on it
+        a(wd - 1 + 6 * k, "woodtock", 1 - k, 1.0 + 0.04 * k)
+    a(C[1], "whoosh-slow-hard", -2, 0.95)
+    loop(C[1], C[3] - 2, "birds", -9)
+    for k in range(18):                                                        # three trillion trees
+        a(C[1] + 4 + 2.4 * k, "pop-small-in", -7, 0.8 + 0.035 * k, RN.uniform(-.7, .7))
+    a(T("trillion") + 6, "data-number-land", 0)
+    a(T("trillion") + 6, "impact-deep-firm", -4)
+    so, cares = T("so nobody"), T("cares.")
+    walk(so - 2, cares + 1, 9.5, -7, 1.0, (-0.5, 0.1))
+    a(so, "keyboard-typing-quick-short", -12, 1.1, -0.2, dur=0.9)
+    a(cares + 3, "woodtock", 2, 0.75, 0.1)                                     # walks into the tree
+    a(cares + 3, "impact-medium-hard", 0)
+    a(cares + 6, "droll", -10, 1.0, dur=1.2)
+    for k in range(4):
+        a(cares + 10 + 4 * k, "foley-paper-touch", -7, 1.1, RN.uniform(-.3, .3))
+    a(C[3], "fire", 1, 0.9, dur=(C[4] - C[3]) / 30)
+    a(C[3], "whoosh-fast-medium", -4)
+    for k in range(3):
+        a(C[3] + 6 + 9 * k, "click-snap-firm", -6, 0.7, 0.2)
+    po = T("toothpicks") - 2
+    a(C[4], "drill", -12, 0.9, dur=0.9)
+    a(po, "appear-poof", 2, 0.9)
+    for k in range(16):
+        a(po + 2 + 1.4 * k, "woodtock", -9, RN.uniform(1.7, 2.4), RN.uniform(-.5, .5))
+    ice, th = C[5] + 4, T("and throw") + 10
+    for i in range(4):
+        a(ice + 9 + 8 * i, "foley-plastic-touch", 0, 1.1 + 0.05 * i, 0.1)
+        a(ice + 10 + 8 * i, "pop-small-bubble", -5, 0.8, 0.1)
+    a(th, "swish-medium", -3, 1.1, 0.2)
+    a(T("stick.") + 4, "foley-plastic-touch", 2, 0.8, 0.5)
+    a(T("stick.") + 5, "metal", -12, 1.5, 0.5, dur=0.4)
+    but = T("But as far")
+    a(but - 4, "whoosh-slow-hard", -2, 0.85)
+    loop(but, CUR["n"], "rocket", -18, 0.7)
+    a(but + 4, "bass-sub-drop-long", -7, 0.8, dur=3.0)
+    a(T("one single"), "shimmer-medium-sparkle", -3, 0.9)
+    a(CUR["n"] - 40, "whoosh-slow-medium", -3, 0.9)
+
+
+@fx("h3")
+def _():
+    a(1, "props-page-turn", -5)
+    a(4, "writing-marker-draw", -7, 1.0, dur=0.5)
+    ch = T("cheese.")
+    a(T("rarer?") if CUR["has"]("rarer?") else 30, "notification-failure-deflate", -6)
+    a(ch - 8, "swish-medium", -5)
+    a(ch - 2, "pop-large-bubble", -2, 0.9)
+    a(ch + 2, "celebration-popper", -9, 1.1)
+    for k in range(5):                                                         # crossed out on every planet
+        a(ch + 14 + 3 * k, "writing-marker-tick", -4, 1.0 + 0.06 * k, -0.4 + 0.2 * k)
+    hs = T("house")
+    a(hs - 8, "whoosh-fast-medium", -4)
+    a(hs - 2, "impact-medium-soft", -1, 1.0)
+    a(hs + 2, "pop-large-in", -4)
+    n = CUR["n"]
+    a(hs + 10, "transform-deflate", -2, 0.8)                                   # it melts
+    a(hs + 14, "bubbles_", -11, 0.8, dur=1.3)
+    a(n - 30, "foley-fabric-touch", 2, 0.7)                                    # the roof is a hat now
+    a(n - 30, "impact-light-firm", -3, 0.8)
+    a(n - 16, "squeak", -4, 1.3, 0.5)
+    a(n - 12, "knife", -10, 1.3, 0.5)
+
+
+@fx("h4")
+def _():
+    auto({"land:": None, "dust:": None, "popin:": None, "popin:Num": None}, cams=False)
+    C = CUR["cut"]
+    tb = T("Your table.")
+    a(tb, "woodtock", 2, 0.75)
+    for i in range(4):
+        a(tb + 2 + 5 * i, "gem", -2, 1.0 + 0.1 * i, (-.5, .5, .1, -.1)[i])
+    a(C[1], "swish-medium", -4)
+    a(C[1] + 4, "writing-pencil-write", 0, 1.0)
+    a(C[2], "swish-medium", -4)
+    a(T("squeaky"), "doorcreak", 2, 1.2)
+    a(T("squeaky") + 14, "doorcreak", -3, 1.4)
+    al, rg, gr = T("To an alien,"), T("ring"), T("gravel.")
+    a(C[3], "whoosh-medium-hard", -2, 0.95)
+    a(C[3], "ufo", -3, 1.0, 0.4)
+    a(al + 4, "alien", -4, 1.0, 0.2)
+    a(rg - 10, "swipe-fast-firm", -3)
+    a(rg - 6, "gem", 3, 1.0)
+    a(rg + 2, "alien", -4, 0.9, 0.2, dur=0.5)
+    a(gr - 8, "swish-hard", -3, 1.0, 0.3)                                      # away with it
+    a(gr + 2, "crunch", 2, 1.0, 0.4)
+    a(gr + 3, "rubble", -6, 1.4, 0.4, dur=0.9)
+    p2 = T("pencil?")
+    a(C[4], "swish-medium", -4)
+    a(p2 - 2, "alien", -1, 1.25, 0.1, dur=1.1)
+    a(p2, "shimmer-long-sparkle", -2)
+    for k in range(3):
+        a(p2 + 2 + 5 * k, "alien", -8, 1.3 + 0.1 * k, (-0.5, 0.5, 0.2)[k], dur=0.5)
+    c5 = C[5]
+    a(c5, "whoosh-slow-hard", -2, 0.95)
+    for i in range(4):
+        a(c5 + 12 + 7 * i, "lamp", -5, 0.9 + 0.05 * i, -0.4 + 0.25 * i)
+    loop(c5 + 4, CUR["n"], "murmur", -22, 1.5)
+    bm = T("bodyguards.") - 2
+    for f in (bm, bm + 5):                                                     # two guards drop in
+        a(f, "stomp", 1, 1.0, -0.4 if f == bm else 0.4)
+        a(f, "impact-medium-firm", -2, 0.9, -0.4 if f == bm else 0.4)
+    for k in range(5):
+        if bm + 12 + 5 * k < CUR["n"]:
+            a(bm + 12 + 5 * k, "mechanical-shutter-heavy", -4, 1.1 + 0.05 * k, RN.uniform(-.6, .6))
+
+
+@fx("h5")
+def _():
+    auto({"land:": None, "dust:": None, "popin:": None, "popin:Num": None}, cams=False)
+    d, g, o_, c = T("don't offer"), T("gold."), T("Offer him", k=1), T("chair.")
+    a(1, "ufo", -9, 1.1)
+    a(d - 10, "pop-medium-in", -5)
+    a(g - 4, "metal", -6, 1.0, dur=0.6)
+    a(g + 2, "notification-error-clear", -6)
+    a(g + 4, "alien", -5, 0.8, 0.3, dur=0.5)
+    a(g + 9, "swish-medium", -6)
+    a(g + 15, "impact-heavy-firm", -2, 1.05)
+    a(o_, "swish-medium", -4)
+    a(c - 8, "swish-hard", -5, 1.1)
+    a(c, "woodtock", 2, 0.85)
+    a(c, "impact-medium-firm", -1)
+    a(c + 1, "groan", -13, 1.8, dur=0.6)
+    a(c + 2, "shimmer-medium-sparkle", -3)
+    a(c + 3, "alien", -1, 1.35, 0.3, dur=1.0)
+    for k in range(3):
+        if c + 12 + 9 * k < CUR["n"]:
+            a(c + 12 + 9 * k, "move-bounce", -6, 1.2 + 0.1 * k, dur=0.4)
+
+
+@fx("h6")
+def _():
+    auto({"land:": None, "dust:": None, "popin:": None, "popin:Num": None}, cams=False)
+    C = CUR["cut"]
+    oh, even, last, sub_, come, be, sb = T("Oh,"), T("even rarer."), T("last"), T("and then"), T("Come on."), T("Be wood."), T("subscribes.")
+    a(oh, "pop-medium-bubble", -5)
+    rise = even - 20
+    a(rise, "rubble", -4, 0.8, dur=1.4)  # one more step rises
+    a(rise + 2, "riser-1s-strong", -6, to=rise + 26)
+    a(rise + 22, "impact-deep-hard", 0)
+    a(rise + 23, "shimmer-short-bright", -4)
+    a(C[1], "swish-medium", -4)
+    for k in range(5):                                                         # somebody eats popcorn in front of the television
+        a(C[1] + 8 + 11 * k, "crunch", -10, 1.5 + 0.1 * (k % 2), -0.1)
+    loop(C[1], C[2], "murmur", -26, 1.2)
+    a(last + 12, "digital-power-down", -4)
+    a(last + 12, "click-toggle-off-firm", -3)
+    a(C[2], "whoosh-fast-medium", -3)
+    pr_ = sb + 5
+    a(pr_ - 8, "swish-soft", -5)
+    a(pr_, "click-button-firm", 3)                                             # the button
+    a(pr_ + 1, "pop-large-in", -2)
+    a(pr_ + 3, "props-doorbell", -5, 1.2)
+    a(pr_ + 3, "celebration-confetti", -3)
+    a(C[3], "whoosh-medium-medium", -3)
+    a(come + 4, "squeak", -9, 1.2)
+    b1 = be - 1
+    for k in range(6):                                                         # BE WOOD falls down in wooden letters
+        a(b1 + 3 * k, "woodtock", 1, 0.8 + 0.05 * k, -0.4 + 0.16 * k)
+        a(b1 + 3 * k, "impact-light-firm", -3, 0.9, -0.4 + 0.16 * k)
+    a(b1 + 24, "pop-small-bubble", -3, 1.3)                                    # and it winks
+    a(b1 + 25, "tone-ding-high", -5, 1.3)
+
+
+if __name__ == "__main__":
+    only = sys.argv[1:]
+    for sid, s in TL.items():
+        if sid in ("s1", "s2", "s3") or sid.startswith("hook") or (only and sid not in only):
+            continue
+        if sid not in SC:
+            print("no sounds for", sid)
+            continue
+        W = s["words"]                                                         # (word, first frame, last frame)
+        CUR.clear()
+        p = f"{R}/renders6/ev/{sid}.json"
+        cuts = [e["f"] for e in json.load(open(p))["e"] if e["kind"] == "cut"] if os.path.exists(p) else []
+        CUR.update(id=sid, f0=s["f0"], n=s["f1"] - s["f0"], words=W, cut=cuts, has=lambda t, W=W: any(norm(w[0]) == norm(t) for w in W))
+        try:
+            SC[sid]()
+        except IndexError:
+            if os.path.exists(p):
+                raise
+            print(f"{sid}: its events are not written yet (v6/ev7.py), only a part of its sounds is in")
+        i, j = int(s["f0"] / 30 * SR), int(s["f1"] / 30 * SR)
+        q = BUF[:, i:j]
+        print(f"{sid}: peak {np.abs(q).max():.2f}  rms {20 * np.log10(np.sqrt((q ** 2).mean()) + 1e-9):.1f} dB", flush=True)
+    os.makedirs(f"{R}/renders6/audio/full", exist_ok=True)
+    out = f"{R}/renders6/audio/full/sfx{'_' + '_'.join(only) if only else ''}.wav"
+    sf.write(out, BUF.T, SR, "FLOAT")
+    print(out)
