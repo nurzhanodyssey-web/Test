@@ -29,6 +29,8 @@ MANUAL = {  # pronunciations for names missing from CMUdict
     "piltdown": "P IH L T D AW N", "mincemeat": "M IH N S M IY T", "glyndwr": "G L IH N D UH R", "constantine": "K AA N S T AH N T IY N", "valla": "V AE L AH", "lorenzo": "L AO R EH N Z OW",
     "cyr": "S IH R", "rascality": "R AE S K AE L AH T IY", "wolfgang": "W UH L F G AE NG", "kempelen": "K EH M P AH L AH N", "sauerkraut": "S AW ER K R AW T",
     "septillion": "S EH P T IH L Y AH N", "petrov": "P EH T R AO F", "vesna": "V EH Z N AH", "tsutomu": "T S UW T OW M UW", "yamaguchi": "Y AA M AH G UW CH IY",
+    # video 6
+    "meteorites": "M IY T IY ER AY T S", "loneliest": "L OW N L IY AH S T", "antimony": "AE N T AH M OW N IY", "najin": "N AA JH IH N", "rh": "AA R EY CH", "oganesson": "OW G AH N EH S AA N", "fatu": "F AA T UW",
 }
 
 def spoken(tok):
