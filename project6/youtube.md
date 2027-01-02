@@ -34,7 +34,7 @@ About the stories
 • Diamonds: about 108 million carats were mined in 2024 and 99 million in 2025 (Kimberley Process).
 • Golden blood (Rh null): "fewer than fifty" and "about nine active donors" are the numbers usually reported, nobody has an exact count. Thomas's story was told by the journalist Penny Bailey in 2014, and his name was changed there.
 • The 1933 double eagle: 445,500 were struck. One can be owned legally, it was sold for $18.9 million in June 2021. The US government holds the others that have been found.
-• Najin and Fatu live at Ol Pejeta Conservancy in Kenya. Sudan's dating profile (2017) was a real fundraising campaign.
+• Najin and Fatu live at Ol Pejeta Conservancy in Kenya. 39 embryos is the number the conservancy gave in April 2026. Sudan's dating profile (2017) was a real fundraising campaign.
 • British Guiana 1c Magenta: sold for $9.48 million in 2014 and for $8.3 million in 2021. The cigar story is a legend, nobody ever proved it.
 • Encephalartos woodii: one wild plant, found in 1895. All the plants in gardens come from it.
 • Kyawthuite: one stone, 1.61 carats, about a third of a gram. It is kept in the Natural History Museum of Los Angeles County.

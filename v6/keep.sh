@@ -18,8 +18,8 @@ os.rmdir(f"renders6/tmp_{s}")
 P
   exit
 fi
-for k in renders6/log/*.1.done; do
-  s=$(basename "$k" .1.done)
+for k in renders6/log/*.done; do
+  s=$(basename "$k" .done); s=${s%%.*}
   [ -e "footage6/$s.mkv" ] && [ "footage6/$s.mkv" -nt "$k" ] && continue
   python3 - "$s" <<'P' || continue
 import json, os, sys
