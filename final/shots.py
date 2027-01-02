@@ -295,12 +295,12 @@ def s_stand():   # поднимаются все разом
     return u
 @shot
 def s_clap():   # хлопают в такт, медленно
-    H=casino(.62); table(); P=villains(('ho','ax','jr','em')); c=Cam(30); A_(46,0,-2.3,2.6,.7,'#ffe0b8',(0,.2,1.4)); [light('AREA',(sx*1.9,1.0,2.3),70,'#ff2412',.8,(sx*.6,.2,1.4)) for sx in(-1,1)]; XY=dict(ho=(-.42,.10,.10),ax=(-.78,.85,.15),jr=(.40,.05,-.10),em=(.80,.80,-.15))
-    for n,p in P.items(): put(p,XY[n][0],XY[n][1]+2.2-1.2,XY[n][2])
+    H=casino(.62); table(); P=villains(('ho','ax','jr','em')); c=Cam(30); A_(46,0,-1.0,2.6,.7,'#ffe0b8',(0,2.2,1.4)); [light('AREA',(sx*1.9,3.0,2.3),70,'#ff2412',.8,(sx*.6,2.2,1.4)) for sx in(-1,1)]; XY=dict(ho=(-.42,.10,.10),ax=(-.78,.85,.15),jr=(.40,.05,-.10),em=(.80,.80,-.15))
+    for n,p in P.items(): put(p,XY[n][0],XY[n][1]+2.15,XY[n][2])
     def u(t,k):
         s=abs(math.sin((t-.02)*pi/.40)) if t>.02 else 0
-        for n,p in P.items(): p.stand(); p.live(t,(0,0),.08,blink=False,k=.2,pitch=.02+.03*(1-s)); g=.045+.15*s; p.L=V((-g,-.36,1.13)); p.R=V((g,-.36,1.15)); p.eh=[V((-1,.2,-.6)),V((1,.2,-.6))]; n=='ho' and smirk_(p,1.1); n=='em' and p.sw(t); p.solve()
-        up(c,mix((0,-1.55,1.50),(0,-1.15,1.55),glide(k)),(0,1.1,1.56),t,.005,.03-.05*k)
+        for n,p in P.items(): p.stand(); p.live(t,(0,0),.08,blink=False,k=.2,pitch=.02+.03*(1-s)); g=.045+.29*s; p.L=V((-g,-.38,1.15+.05*s)); p.R=V((g,-.38,1.17+.05*s)); p.eh=[V((-1,.2,-.6)),V((1,.2,-.6))]; n=='ho' and smirk_(p,1.1); n=='em' and p.sw(t); p.solve()
+        up(c,mix((0,-.40,1.62),(0,.0,1.66),glide(k)),(0,2.25,1.52),t,.005,.03-.05*k)
     return u
 @shot
 def s_hatoff():   # шляпа поднимается вместе с тенью
