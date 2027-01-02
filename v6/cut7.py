@@ -13,7 +13,9 @@ import numpy as np
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [f"{R}/v6"]
+_a, sys.argv = sys.argv, sys.argv[:1]                                          # cut6 reads the command line for itself
 import cut6  # noqa: E402
+sys.argv = _a
 from cut6 import H, VIG, W  # noqa: E402
 
 G, C = f"{R}/renders6/g", f"{R}/renders6/c"
