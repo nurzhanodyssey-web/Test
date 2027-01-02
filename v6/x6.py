@@ -304,6 +304,20 @@ class Stage:
             key(o, "hide_render", [(t, v, "CONSTANT") for t, v in new])
 
 
+FRAMES = None                                                                    # test pictures only: the frames asked for
+
+
+def part(f0=None, f1=None):
+    """a set of its own, built at once by the decorated function and seen only in [f0, f1); left out when a test picture does not need it"""
+    def d(fn):
+        if FRAMES is None or any((f0 or 0) <= f + 1 and f - 1 < (f1 or 10 ** 6) for f in FRAMES):
+            st = Stage(f0, f1)
+            fn()
+            st.end()
+        return fn
+    return d
+
+
 def _rmfc(o, fc):
     for la in o.animation_data.action.layers:
         for st in la.strips:

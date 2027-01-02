@@ -40,6 +40,8 @@ def plan(N):
 def main():
     sid, mode = sys.argv[1:3]
     t = time.time()
+    if mode == "still":
+        x6.FRAMES = [int(a) for a in sys.argv[4:]]
     N = x6.start(sid)
     x6.SCN[sid](N)
     sc = bpy.context.scene

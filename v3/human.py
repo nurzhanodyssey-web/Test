@@ -224,6 +224,11 @@ def wd_(a, b):
     return c / (np.linalg.norm(c, axis=1, keepdims=True) + 1e-9)
 
 
+def _kit_fcurves(o):
+    import kit3
+    return kit3.fcurves(o) if o.animation_data and o.animation_data.action else []
+
+
 class Person:
     def __init__(self, name="Man", outfit="tshirt", skin="light", hair="brown", hair_style="short", beard=None,
                  belly=0.0, glasses=False, scale=1.0, sub=1, fingers=0.35, seed=1, chest=1.0, **over):
@@ -1405,6 +1410,11 @@ class Person:
             pad = np.pad(low, g, mode="edge")
             ker = np.hanning(2 * g + 3)[1:-1]
             low_s = np.convolve(pad, ker / ker.sum(), "valid")
+        # dense keys are written at once (much quicker than keyframe_insert) when these curves hold no keys yet
+        quick, QK, LK = step == 1 and len(fr) > 2, {b: [] for b in order}, []
+        if quick:
+            want = {f'pose.bones["{b}"].rotation_quaternion' for b in order} | {'pose.bones["root"].location'}
+            quick = not any(c.data_path in want and len(c.keyframe_points) for c in _kit_fcurves(self.ob))
         for k in range(len(fr)):
             f = f0 + k * step
             Rk = arr[k]
@@ -1430,13 +1440,42 @@ class Person:
                 L = rest[b].T @ (Rp.T @ Rw[b]) @ rest[b]
                 pb = pbs[b]
                 q = Matrix(L.tolist()).to_quaternion()
+                if quick:
+                    if k and QK[b][-1].dot(q) < 0:
+                        q.negate()
+                    QK[b].append(q)
+                    continue
                 if k and pb.rotation_quaternion.dot(q) < 0:
                     q.negate()
                 pb.rotation_quaternion = q
                 pb.keyframe_insert("rotation_quaternion", frame=f)
             loc = rest["root"].T @ tr
+            if quick:
+                LK.append(tuple(loc))
+                continue
             pbs["root"].location = Vector(loc)
             pbs["root"].keyframe_insert("location", frame=f)
+        if quick:
+            VAL = {}
+            for b in order:
+                pbs[b].rotation_quaternion = QK[b][0]
+                pbs[b].keyframe_insert("rotation_quaternion", frame=f0)
+                VAL[f'pose.bones["{b}"].rotation_quaternion'] = np.array([tuple(q) for q in QK[b]])
+            pbs["root"].location = LK[0]
+            pbs["root"].keyframe_insert("location", frame=f0)
+            VAL['pose.bones["root"].location'] = np.array(LK)
+            fx = np.arange(f0, f0 + len(fr))
+            for c in _kit_fcurves(self.ob):
+                v = VAL.get(c.data_path)
+                if v is None:
+                    continue
+                kp = c.keyframe_points
+                kp.add(len(fx) - len(kp))
+                co = np.empty(2 * len(fx), np.float32)
+                co[::2], co[1::2] = fx, v[:, c.array_index]
+                kp.foreach_set("co", co)
+                kp.foreach_set("interpolation", np.ones(len(fx), np.int32))
+                c.update()
         self.ob.location = tuple(base_loc)
         return self
 

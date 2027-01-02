@@ -42,16 +42,20 @@ def fire(at, s=1.0, glossy=True):
         q.visible_glossy = glossy
 
 
-def cone(src, at, rb, h, n, r, seed=1, pw=1.15, name="Cone"):
-    """a heap: copies of src on (and just under) a cone that stands at `at`; scale.z of the object lets it grow"""
+def cone(src, at, rb, h, n, r, seed=1, pw=1.15, name="Cone", flat=None):
+    """a heap: copies of src on (and just under) a cone that stands at `at`; scale.z of the object lets it grow; flat = discs lie more or less level (spread in radians)"""
     g = np.random.default_rng(seed)
     rho = rb * np.sqrt(g.uniform(0, 1, n))
     a = g.uniform(0, 2 * math.pi, n)
     wob = 1 + 0.10 * np.sin(a * 3 + seed) + 0.06 * np.sin(a * 7 + 2 * seed)
     z = h * np.clip(1 - rho / (rb * wob), 0, 1) ** pw - g.uniform(0, r * 1.2, n)
-    o = x6.scatter(src, np.stack([rho * np.cos(a), rho * np.sin(a), np.maximum(z, r * 0.4)], 1), g.uniform(0.8, 1.2, n), g.uniform(0, 6.28, n), name, seed)
+    o = x6.scatter(src, np.stack([rho * np.cos(a), rho * np.sin(a), np.maximum(z, r * 0.4)], 1), g.uniform(0.8, 1.2, n) if flat is None else g.uniform(0.97, 1.03, n), g.uniform(0, 6.28, n) if flat is None else g.normal(0, flat, n), name, seed)
     ax = g.normal(size=(n, 3))
+    if flat is not None:
+        ax[:, 2] = 0
     o.data.attributes["ax"].data.foreach_set("vector", (ax / np.linalg.norm(ax, axis=1)[:, None]).astype(np.float32).ravel())
+    if flat is not None:
+        o.data.attributes["s"].data.foreach_set("value", (r * g.uniform(0.97, 1.03, n)).astype(np.float32))
     o.location = at
     return o
 
@@ -757,3 +761,277 @@ def pillow(loc, w, d, h, mat, rot=(0, 0, 0), parent=None):
     o = mesh("Pillow", V, F, mat, loc, True, parent, sub=1)
     o.rotation_euler = tuple(math.radians(a) for a in rot)
     return o
+
+
+def arc6(P, Q, h):
+    """flight from P to Q, h high in the middle: fn(u), u = 0..1"""
+    return lambda u: Vector((P[0] + (Q[0] - P[0]) * u, P[1] + (Q[1] - P[1]) * u, P[2] + (Q[2] - P[2]) * u + 4 * h * u * (1 - u)))
+
+
+# ------------------------------------------------------------------ the gold piece of 1933
+def coinmat(side, name=None):
+    """gold face with our own relief (assets/tex6, made by mkcoin.py): bump, and darker in the hollows"""
+    n_ = name or f"Coin{side}"
+    m = bpy.data.materials.get(n_)
+    if m:
+        return m
+    m = bpy.data.materials.new(n_)
+    m.use_nodes = True
+    nt = m.node_tree
+    N_, L_ = nt.nodes.new, nt.links.new
+    b = nt.nodes["Principled BSDF"]
+    im = N_("ShaderNodeTexImage")
+    im.image = bpy.data.images.load(f"{x6.R}/assets/tex6/coin_{side}.png", check_existing=True)
+    im.image.colorspace_settings.name = "Non-Color"
+    im.interpolation, im.extension = "Cubic", "EXTEND"
+    bu = N_("ShaderNodeBump")
+    bu.inputs["Strength"].default_value, bu.inputs["Distance"].default_value = 0.9, 0.055
+    L_(im.outputs["Color"], bu.inputs["Height"])
+    L_(bu.outputs[0], b.inputs["Normal"])
+    cr = N_("ShaderNodeValToRGB")
+    e = cr.color_ramp.elements
+    e[0].position, e[0].color = 0.16, (*srgb((0.80, 0.50, 0.08)), 1)
+    e[1].position, e[1].color = 0.52, (*srgb((1.0, 0.80, 0.30)), 1)
+    L_(im.outputs["Color"], cr.inputs[0])
+    L_(cr.outputs[0], b.inputs["Base Color"])
+    L_(cr.outputs[0], b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 0.10
+    b.inputs["Metallic"].default_value, b.inputs["Roughness"].default_value = 0.62, 0.27
+    return m
+
+
+def eagle(r=1.0, loc=(0, 0, 0), parent=None, t=0.13, n=180, rings=60, name="Eagle", disp=True):
+    """twenty-dollar gold piece; its front looks towards -y, its axis is y. Returns the object (rolls around its local y)"""
+    H = {}
+    for s_ in "ab":
+        import cv2
+        H[s_] = cv2.GaussianBlur(cv2.imread(f"{x6.R}/assets/tex6/coin_{s_}.png", -1).astype(np.float32) / 65535, (0, 0), 2.5)
+    V, F, uv, mi = [], [], [], []
+    rad = np.r_[0.0, np.linspace(0.02, 0.93, rings), 0.945, 0.955, 0.985, 0.997] if disp else np.r_[0.0, 0.5, 0.93, 0.955, 0.985, 0.997]
+    for s_, sg in (("a", -1), ("b", 1)):
+        k0 = len(V)
+        for q in rad:
+            for j in range(n):
+                a = 2 * math.pi * j / n
+                x, z = q * math.cos(a), q * math.sin(a)
+                u, v = (0.5 + 0.5 * x * (1 if sg < 0 else -1)), 0.5 + 0.5 * z
+                h = H[s_][min(1023, int((1 - v) * 1023)), min(1023, max(0, int(u * 1023)))] if disp else (0.2 if q < 0.94 else 0.8)
+                h = h if q < 0.96 else (0.80 if q < 0.99 else 0.70)
+                V.append((x, sg * (t * 0.5 - 0.055 + 0.060 * h), z))
+                uv.append((u, v))
+        for i in range(len(rad) - 1):
+            for j in range(n):
+                f = (k0 + i * n + j, k0 + i * n + (j + 1) % n, k0 + (i + 1) * n + (j + 1) % n, k0 + (i + 1) * n + j)
+                F.append(f if sg > 0 else f[::-1])
+                mi.append(0 if s_ == "a" else 1)
+    k0 = len(V)                                                                  # reeded edge
+    e = 2 * n if disp else n
+    for y in (-1, 1):
+        for j in range(e):
+            a = 2 * math.pi * j / e
+            q = 1.0 if j % 2 else 0.985
+            V.append((q * math.cos(a), y * (t * 0.5 - 0.014), q * math.sin(a)))
+            uv.append((0.5 + 0.47 * math.cos(a), 0.02))
+    for j in range(e):
+        F.append((k0 + j, k0 + (j + 1) % e, k0 + e + (j + 1) % e, k0 + e + j))
+        mi.append(2)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(r * c for c in v) for v in V], [], F)
+    for m in (coinmat("a"), coinmat("b"), goldm("GoldE", 0.3, 0.06)):
+        me.materials.append(m)
+    me.polygons.foreach_set("material_index", np.array(mi, np.int32))
+    me.polygons.foreach_set("use_smooth", np.array([m < 2 for m in mi], bool))
+    ul = me.uv_layers.new(name="UVMap")
+    ul.data.foreach_set("uv", np.array([uv[v] for f in F for v in f], np.float32).ravel())
+    me.update()
+    o = bpy.data.objects.new(name, me)
+    link(o)
+    o.location = loc
+    o.parent = parent
+    return o
+
+
+def usflag(loc, h, w, N, parent=None):
+    """stars and stripes; the stars are little white cells"""
+    def idx(u, v):
+        if u < 0.40 and v < 7 / 13:
+            return 2 if (int(u / 0.40 * 11) % 2 == 1 and int(v * 13 / 7 * 9) % 2 == 1) else 1
+        return 0 if int(v * 13) % 2 == 0 else 2
+    return flag6(loc, h, w, w / 1.9, idx, [mat6("UsR", (0.70, 0.06, 0.12), 0.8), mat6("UsB", (0.06, 0.10, 0.32), 0.8), mat6("SwW", (0.97, 0.97, 0.97), 0.8)], N, parent, n=65)
+
+
+def belt6(x0, x1, y, z, w, N, v=0.02, parent=None, col=(0.16, 0.17, 0.19)):
+    """conveyor along x; the slats move by v per frame"""
+    e = empty((0, 0, 0), "Belt", parent)
+    L_ = x1 - x0
+    dk, st = mat6("BeltK", col, 0.75, 0.2), mat6("BeltS", (0.62, 0.66, 0.72), 0.35, 0.5, coat=0.3)
+    box((L_, w, 0.05), ((x0 + x1) / 2, y, z - 0.03), dk, 0.02, parent=e)
+    for s_ in (-1, 1):
+        box((L_ + 0.1, 0.05, 0.14), ((x0 + x1) / 2, y + s_ * (w / 2 + 0.03), z - 0.04), st, 0.015, parent=e)
+        for x in np.arange(x0 + 0.4, x1, 1.5):
+            box((0.06, 0.06, z - 0.08), (x, y + s_ * (w / 2), (z - 0.08) / 2), st, 0.01, parent=e)
+    d = 0.24
+    sl = empty((0, 0, 0), "Slats", e)
+    m = mat6("BeltL", (0.26, 0.27, 0.30), 0.7, 0.2)
+    V, F = [], []
+    for x in np.arange(x0 + 0.02, x1 - d, d):
+        i = len(V)
+        V += [(x, y - w / 2, z - 0.003), (x + 0.03, y - w / 2, z - 0.003), (x + 0.03, y + w / 2, z - 0.003), (x, y + w / 2, z - 0.003)]
+        F.append((i, i + 1, i + 2, i + 3))
+    mesh("Slat", V, F, m, parent=sl, smooth=False)
+    x6.curves(sl, "location", list(range(0, N + 3)), [((v * f) % d, 0, 0) for f in range(0, N + 3)])
+    return e
+
+
+def scroll6(loc, w, h, title, lines=6, parent=None, sub=None):
+    """official sheet hanging between two rods, its top at loc"""
+    e = empty(loc, "Scroll", parent)
+    pa = mat6("ScrP", (0.97, 0.94, 0.85), 0.8, 0.2)
+    wd, n = mat6("ScrW", (0.42, 0.25, 0.13), 0.4, 0.5, coat=0.4), 24
+    V = [(-w / 2 + w * i, -0.05 * math.sin(math.pi * j / n), -h * j / n) for j in range(n + 1) for i in (0, 1)]
+    mesh("Sheet", V, [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(n)], pa, parent=e)
+    for z in (0, -h):
+        cyl(0.05, w + 0.24, (0, 0, z), wd, (0, 90, 0), e, 24)
+        for s_ in (-1, 1):
+            sphere(0.075, (s_ * (w / 2 + 0.14), 0, z), goldm(), e, 18)
+    y = lambda z: -0.05 * math.sin(math.pi * min(1, max(0, -z / h))) - 0.012   # noqa: E731
+    k = w * 0.17
+    say(title, (0, y(-h * 0.16), -h * 0.10 - k), k, ink(), depth=0.012, parent=e)
+    r = random.Random(5)
+    z = -h * 0.10 - k * 1.75
+    if sub:
+        say(sub, (0, y(z), z - k * 0.34), k * 0.48, mat6("ScrR", (0.80, 0.08, 0.08), 0.6), depth=0.012, parent=e)
+        z -= k * 0.95
+    for i in range(lines):
+        q = w * (0.74 if i < lines - 1 else 0.40) * r.uniform(0.92, 1.0)
+        box((q, 0.006, k * 0.10), (-w * 0.37 + q / 2, y(z), z), mat6("ScrL", (0.35, 0.34, 0.36), 0.8), 0, parent=e)
+        z -= k * 0.30
+    return e
+
+
+def trench(p, col=(0.46, 0.37, 0.25)):
+    """closed overcoat with a belt and a turned-up collar"""
+    coat(p, col, 1.00, 0.42, 0.178, 0.245)
+    return p
+
+
+# ------------------------------------------------------------------ dressing people up
+def onhead(p, V, F, mat, name):
+    """extra piece that moves with the head; V in the coordinates of the resting person"""
+    return p._mesh(name, np.array(V, float), F, bone="head", mats=[mat])
+
+
+def texthead(p, s, c, h, mat, name="HTxt"):
+    """letters fixed to the head in front of the point c"""
+    o = say(s, (0, 0, 0), h, mat, depth=0.006)
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+    V = [(v.co.x + c[0], -v.co.z + c[1], v.co.y + c[2] - h / 2) for v in me.vertices]
+    F = [tuple(q.vertices) for q in me.polygons]
+    bpy.data.objects.remove(o)
+    return onhead(p, V, F, mat, name)
+
+
+def paperbag(p, s="?"):
+    """shopping bag over the head, two eye holes, a question mark"""
+    c, eL = p.hc()
+    m = kit3.noise_mat("BagPap", (0.66, 0.50, 0.33), (0.76, 0.60, 0.42), 9, 0.9, 0.1, 0.5, 8, dist=0.01)
+    V, F, n, k = [], [], 40, 12
+    g = random.Random(4)
+    for i in range(k + 1):
+        t = i / k
+        for j in range(n):
+            a = 2 * math.pi * j / n
+            ca, sa = math.cos(a), math.sin(a)
+            x, y = math.copysign(abs(ca) ** 0.35, ca), math.copysign(abs(sa) ** 0.35, sa)
+            f = 1 + 0.02 * math.sin(a * 4 + t * 9) + 0.03 * t * math.sin(a * 2 + 1)
+            V.append((c[0] + 0.125 * x * f, c[1] - 0.005 + 0.135 * y * f, c[2] + 0.215 - 0.37 * t + 0.008 * (i == k) * math.sin(9 * a)))
+    for i in range(k):
+        for j in range(n):
+            F.append((i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n))
+    F.append(tuple(range(n)))
+    onhead(p, V, F, m, "pbag")
+    for o in p.parts:
+        if "glass" in o.name.lower() or "hair" in o.name.lower() or "strand" in o.name.lower():
+            o.hide_render = True
+    dk = mat6("HoleB", (0.02, 0.02, 0.025), 0.8)
+    for sx in (-1, 1):
+        p.blobs([((c[0] + sx * 0.042, c[1] - 0.142, eL[2] + 0.005), (0.021, 0.004, 0.017), 0)], "head", dk, "hole", 14)
+    texthead(p, s, (c[0], c[1] - 0.146, c[2] + 0.140), 0.085, ink(), "bagq")
+    return p
+
+
+def fez(p, col=(0.62, 0.05, 0.07)):
+    c, eL = p.hc()
+    m = mat6("Fez", col, 0.9, 0.2)
+    p.spin([(0.092, 0.060), (0.089, 0.085), (0.074, 0.190), (0.070, 0.196), (0.002, 0.197)], "head", [m], c + np.array([0, 0.012, 0.0]), 56, 1.0, 1.10, name="fez", cap=True)
+    b = mat6("FezT", (0.03, 0.03, 0.035), 0.8)
+    for i in range(8):
+        t = i / 7
+        p.blobs([((c[0] + 0.02 + 0.075 * min(1, t * 1.6), c[1] + 0.03, c[2] + 0.200 - 0.11 * max(0, t - 0.55) / 0.45), (0.007 + 0.006 * (i == 7), 0.007 + 0.006 * (i == 7), 0.010 + 0.016 * (i == 7)), 0)], "head", b, "tass", 8)
+    return p
+
+
+def moustache(p, col=(0.05, 0.035, 0.025), s=1.0, name="fakem"):
+    """big curled moustache on the head; returns its objects, so that it can come off"""
+    c, eL = p.hc()
+    m = mat6(f"Mou{col}", col, 0.7, 0.3)
+    n0 = len(p.parts)
+    z, y = eL[2] - 0.045, c[1] - 0.116
+    for sx in (-1, 1):
+        for i in range(9):
+            t = i / 8
+            p.blobs([((c[0] + sx * s * (0.006 + 0.062 * t), y + 0.030 * t ** 1.6, z - 0.010 * math.sin(t * 3.0) + 0.030 * max(0, t - 0.55) ** 1.2 * 2), (0.012 * s, 0.009 * s, (0.0125 - 0.009 * t) * s), 0)], "head", m, name, 10)
+    return p.parts[n0:]
+
+
+def runner(p, N, at, face=90, off=0.0, look=None, **k):
+    """runs as long as needed (a looped stride)"""
+    F = [22 * i - 22 * off for i in range(int(N / 22) + 3)]
+    perform(p, N, [(f, "09_01", 0.235, 1.0, face) for f in F if f > -14 and f < N - 2], at, look, bl=6, **k)
+
+
+def pizza(loc=(0, 0, 0), s=1.0, parent=None, seed=3):
+    """whole pizza, radius 1 at s = 1, lies on its back"""
+    e = empty(loc, "Pizza", parent)
+    e.scale = (s,) * 3
+    g = random.Random(seed)
+    cr = kit3.noise_mat("PizC", (0.66, 0.38, 0.14), (0.90, 0.66, 0.34), 6, 0.7, 0.3, 0.6, 7, dist=0.02)
+    ch = kit3.noise_mat("PizK", (0.95, 0.52, 0.14), (1.0, 0.83, 0.42), 5, 0.35, 0.5, 0.5, 6, coat=0.4, dist=0.02)
+    kit3.lathe([(0.0, 0.0), (0.90, 0.0), (0.99, 0.045), (1.0, 0.09), (0.95, 0.14), (0.87, 0.125), (0.83, 0.075), (0.0, 0.075)], (0, 0, 0), cr, (0, 0, 0), e, 72, "Crust", True)
+    V, F, n, m = [(0, 0, 0.10)], [], 72, 9
+    for i in range(1, m + 1):
+        for j in range(n):
+            a = 2 * math.pi * j / n
+            r = 0.875 * i / m * (1 + 0.02 * math.sin(7 * a) + 0.015 * math.sin(13 * a + 1))
+            V.append((r * math.cos(a), r * math.sin(a), 0.10 + 0.010 * math.sin(r * 11 + 2 * a) * math.cos(3 * a) - 0.02 * (i == m)))
+    F += [(0, 1 + j, 1 + (j + 1) % n) for j in range(n)]
+    F += [(1 + (i - 1) * n + j, 1 + i * n + j, 1 + i * n + (j + 1) % n, 1 + (i - 1) * n + (j + 1) % n) for i in range(1, m) for j in range(n)]
+    mesh("Cheese", V, F, ch, parent=e, sub=1)
+    pp, ba = mat6("Pepp", (0.72, 0.12, 0.07), 0.35, 0.5, coat=0.4), mat6("Basil", (0.10, 0.40, 0.10), 0.5)
+    P = [(0, 0)] + [(0.38 * math.cos(a), 0.38 * math.sin(a)) for a in np.linspace(0.3, 6.58, 6)[:-1]] + [(0.68 * math.cos(a), 0.68 * math.sin(a)) for a in np.linspace(0, 6.28, 10)[:-1]]
+    for x, y in P:
+        x, y = x + g.uniform(-0.04, 0.04), y + g.uniform(-0.04, 0.04)
+        kit3.lathe([(0, 0.0), (0.118, 0.0), (0.125, 0.018), (0.110, 0.022), (0.0, 0.014)], (x, y, 0.108), pp, (g.uniform(-4, 4), g.uniform(-4, 4), 0), e, 28, "Pep", True)
+    for i in range(7):
+        a, r = g.uniform(0, 6.28), g.uniform(0.15, 0.75)
+        o = sphere(0.07, (r * math.cos(a), r * math.sin(a), 0.125), ba, e, 12)
+        o.scale = (1.0, 0.55, 0.16)
+        o.rotation_euler.z = g.uniform(0, 6)
+    return e
+
+
+def pizzabox(loc=(0, 0, 0), s=1.0, parent=None):
+    """flat box with a pizza; returns (root, lid): the lid turns round its back edge (rotation x, 0 = closed, -110 = open)"""
+    e = empty(loc, "PBox", parent)
+    e.scale = (s,) * 3
+    cb, rd = mat6("PBoxW", (0.93, 0.90, 0.83), 0.8, 0.2), mat6("PBoxR", (0.80, 0.10, 0.08), 0.6)
+    box((2.2, 2.2, 0.03), (0, 0, 0.015), cb, 0.006, parent=e)
+    for a, b, w, d in ((0, -1.09, 2.2, 0.03), (0, 1.09, 2.2, 0.03), (-1.09, 0, 0.03, 2.2), (1.09, 0, 0.03, 2.2)):
+        box((w, d, 0.28), (a, b, 0.15), cb, 0.006, parent=e)
+    l = empty((0, 1.10, 0.30), "Lid", e)
+    box((2.22, 2.22, 0.03), (0, -1.10, 0), cb, 0.006, parent=l)
+    cyl(0.62, 0.008, (0, -1.10, 0.018), rd, parent=l, n=56)
+    say("PIZZA", (0, -1.22, 0.022), 0.26, cb, rot=(0, 0, 0), depth=0.006, parent=l)
+    pizza((0, 0, 0.03), 1.0, e)
+    return e, l
