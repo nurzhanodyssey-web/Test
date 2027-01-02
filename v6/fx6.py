@@ -925,8 +925,15 @@ def _():
         a(f, "clink", -6, 0.6, 0.2)
     for f in (681, 686, 691, 696):
         a(f, "gem", 2, RN.uniform(.9, 1.15), 0.2)
-    a(706, "groan", -13, 1.2, dur=0.9)
-    a(T("ever sold.") - 2, "impact-medium-firm", -3)
+    a(636, "groan", -13, 1.3, 0.2, dur=1.6)                                     # the pan with the gold slowly wins ground
+    k = T("ever sold.") + 7                                                    # the stamp slams down, the gold flies off
+    a(k - 3, "whoosh-fast-firm", -2, 1.0, -0.2)
+    a(k + 4, "impact-heavy-firm", 1, 1.0, -0.2)
+    a(k + 5, "groan", -10, 1.5, 0.0, dur=0.7)
+    for i in range(7):
+        a(k + 4 + 2.6 * i, "clink", -4, RN.uniform(.7, 1.2), 0.1 + 0.05 * i)
+    for i in range(3):
+        a(k + 7 + 5 * i, "gem", 0, RN.uniform(.9, 1.2), 0.3)
 
 
 @fx("e3")

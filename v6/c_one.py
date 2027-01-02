@@ -125,6 +125,7 @@ def e2(N):
         box((26, 15, 0.10), (4.0, 9.4, 0.05), mat6("SeaP", (0.48, 0.71, 0.88), 0.18, 0.6, coat=0.4), 0.03)
         y = say("1856", (-4.0, 2.2, 0.30), 1.5, ink(), rot=(74, 0, 0), depth=0.16)
         popin(y, y56 + 10)
+        popout(y, bri + 30)
         o = say("BRITISH GUIANA", (0.3, -3.95, 0.34), 0.66, ink(), rot=(70, 0, 0), depth=0.10)
         popin(o, bri + 4)
         # the post office on the coast: an empty box and people with letters
@@ -226,7 +227,7 @@ def e2(N):
         fly(k2, k3, [
             (k2, (2.3, -5.2, 2.7), (0.35, 0, 1.50), 30, 5.3, 6),
             (pap + 24, (0.9, -4.9, 2.3), (0.0, 0, 1.52), 30, 4.9, 6),
-            (k3, (-1.0, -3.7, 1.85), (-0.55, -0.4, 1.42), 32, 3.1, 5),
+            (k3, (-0.9, -4.25, 2.05), (-0.45, -0.3, 1.58), 32, 3.7, 5),
         ], smooth=5, seed=3)
 
     @x6.part(k3, k4)
@@ -312,7 +313,10 @@ def e2(N):
     @x6.part(k4, None)
     def _():                                                                    # noqa: F811
         ld = round(y14 + 14)
-        b, pl, pr_ = balance6((0, 0, 0), [(0, 0), (ld, -11)], N, 1.0)
+        t0 = round(wei + 2)
+        so = round(T("ever sold.") + 7)
+        # the pan with the gold slowly wins ground, then the stamp slams down and throws everything off
+        b, pl, pr_ = balance6((0, 0, 0), [(0, 0), (ld, -11)] + [(t0 + 4 * i, -11 + 0.42 * (i + 1)) for i in range(11)] + [(t0 + 46 + 5 * i, -5.2 + 1.5 * i) for i in range(4)] + [(so, -19)], N, 1.0)
         st = stamp6((0, 0, 0), 0.92, glow=0.16)
         fs = list(range(0, N + 3))
         bpy.context.view_layer.update()
@@ -329,33 +333,42 @@ def e2(N):
         s = tuple(o.scale)
         key(o, "scale", [(mil, tuple(x * 1.35 for x in s), "BACK_OUT"), (mil + 9, s)])
         hide(o, mil)
+        popout(o, wei - 4)
         # gold and diamonds on the other side change nothing
         import pr
         from p6 import brilliant
-        t0 = round(wei + 2)
+        rg = np.random.default_rng(11)
+
+        def thrown(o, f, x, y, z, big):                                        # falls onto the pan, flies off when the stamp slams down
+            v = (x * 3.0 + rg.uniform(-0.3, 0.45), y * 2.6 + rg.uniform(-0.5, 0.1), rg.uniform(4.3, 5.6) + 0.5 * z + 0.4 * (not big))
+            w = [rg.uniform(-420, 420) for _ in range(3)]
+
+            def m(q):
+                u = min(1.0, max(0.0, (q - f + 8) / 8))
+                t = max(0.0, (q - so - 1) / 30)
+                return dict(loc=(x + v[0] * t, y + v[1] * t, z + (4.2 - z) * (1 - u * u) + v[2] * t - 4.6 * t * t), rot=tuple(a * t for a in w))
+            track(o, m)
+            hide(o, f - 8)
         P = [(-0.27, -0.20, 0), (0.27, -0.20, 0), (-0.27, 0.0, 0), (0.27, 0.0, 0), (-0.27, 0.20, 0), (0.27, 0.20, 0), (-0.13, -0.10, 1), (0.13, -0.10, 1), (-0.13, 0.12, 1), (0.13, 0.12, 1), (0.0, 0.0, 2)]
         for i, (x, y, l) in enumerate(P[:11]):
             h = empty((0, 0, 0), "Bar", pr_)
             r_ = pr.gold_bar((0, 0, 0), 0, 2.1, h)
             del r_
-            f = t0 + 4 * i
-            key(h, "location", [(f - 8, (x, y, 4.2), "QUAD_IN"), (f, (x, y, 0.01 + 0.097 * l))])
-            hide(h, f - 8)
+            thrown(h, t0 + 4 * i, x, y, 0.01 + 0.097 * l, True)
         for i, (x, y) in enumerate(((-0.34, -0.28), (0.36, -0.26), (0.02, -0.38), (0.0, 0.0))):
             g = brilliant(0.13 if i < 3 else 0.22)
             g.parent = pr_
-            f = t0 + 46 + 5 * i
-            zz = (0.20, 0.20, 0.11)[i] if i < 3 else 0.43
-            key(g, "location", [(f - 8, (x, y, 4.2), "QUAD_IN"), (f, (x, y, zz))])
-            hide(g, f - 8)
+            thrown(g, t0 + 46 + 5 * i, x, y, (0.20, 0.20, 0.11)[i] if i < 3 else 0.43, False)
         fly(k4, N + 1, [
             (k4, (-3.4, -4.6, 3.0), (-1.1, 0, 2.2), 30, 5.0, 6),
             (ld + 8, (-2.1, -5.2, 2.3), (-0.8, 0, 1.75), 30, 5.3, 7),
             (mil, (0.5, -6.9, 2.5), (0, 0, 2.35), 29, 6.9, 8),
-            (wei + 6, (1.5, -6.4, 2.4), (0.35, 0, 2.15), 30, 6.4, 8),
-            (exp + 6, (1.9, -5.6, 2.2), (0.35, 0, 1.95), 31, 5.7, 7),
-            (N, (0.6, -6.0, 2.1), (0.0, 0, 2.0), 31, 5.9, 7),
-        ], smooth=5, seed=5)
+            (wei + 14, (2.0, -4.7, 2.25), (0.75, 0, 1.78), 30, 4.9, 6),
+            (exp + 8, (1.5, -4.4, 1.95), (0.45, 0, 1.72), 31, 4.6, 6),
+            (so - 4, (1.0, -5.0, 1.9), (0.15, 0, 1.75), 31, 5.0, 7),
+            (so + 12, (0.5, -5.9, 2.0), (0.1, 0, 2.05), 31, 5.9, 7),
+            (N, (0.3, -6.2, 2.05), (0.1, 0, 2.15), 31, 6.1, 7),
+        ], smooth=5, seed=5, shakes=((so + 5, 0.022, 9),), full=[(so, N)])
 
 
 def pr4_apron(p, col=(0.28, 0.24, 0.20)):

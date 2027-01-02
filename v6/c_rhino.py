@@ -382,9 +382,9 @@ def r4(N):
     popin(n, two - 2)
     dust((0, 0.3, 0.02), two, 14, 0.9, 0.2, 6)
     for x, y, i in ((-3.05, 0.15, 0), (3.05, 0.35, 1)):
-        e = sexsign("f", (x, y, 2.02), 0.62)
-        track(e, lambda f, x=x, y=y, i=i: dict(loc=(x, y, 2.02 + 0.05 * math.sin(f * 0.16 + i)), rot=(0, 0, 16 * math.sin(f * 0.09 + i))))
-        popin(e, fem - 4 + 5 * i, 0.62)
+        e = sexsign("f", (x, y - 0.55, 1.72), 0.7)
+        track(e, lambda f, x=x, y=y, i=i: dict(loc=(x, y - 0.55, 1.72 + 0.05 * math.sin(f * 0.16 + i)), rot=(0, 0, 16 * math.sin(f * 0.09 + i))))
+        popin(e, fem - 4 + 5 * i, 0.7)
     fly(1, N + 1, [
         (1, (-0.9, -8.2, 1.05), (0, 0, 1.15), 31, 8.4, 8),
         (f0 + 10, (-0.35, -7.2, 1.10), (0, 0, 1.30), 31, 7.6, 8),
