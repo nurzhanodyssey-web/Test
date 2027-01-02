@@ -883,7 +883,7 @@ def belt6(x0, x1, y, z, w, N, v=0.02, parent=None, col=(0.16, 0.17, 0.19)):
     return e
 
 
-def scroll6(loc, w, h, title, lines=6, parent=None, sub=None):
+def scroll6(loc, w, h, title, lines=6, parent=None, sub=None, k=None):
     """official sheet hanging between two rods, its top at loc"""
     e = empty(loc, "Scroll", parent)
     pa = mat6("ScrP", (0.97, 0.94, 0.85), 0.8, 0.2)
@@ -895,7 +895,7 @@ def scroll6(loc, w, h, title, lines=6, parent=None, sub=None):
         for s_ in (-1, 1):
             sphere(0.075, (s_ * (w / 2 + 0.14), 0, z), goldm(), e, 18)
     y = lambda z: -0.05 * math.sin(math.pi * min(1, max(0, -z / h))) - 0.012   # noqa: E731
-    k = w * 0.17
+    k = k or w * 0.17
     say(title, (0, y(-h * 0.16), -h * 0.10 - k), k, ink(), depth=0.012, parent=e)
     r = random.Random(5)
     z = -h * 0.10 - k * 1.75
