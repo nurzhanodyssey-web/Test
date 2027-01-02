@@ -1,7 +1,7 @@
 # Ролик 6: What's The Rarest Thing On Earth? Сценарий (версия 1)
 
 Около 1450 слов, 8,5–9,5 минут. Чем меньше такого на Земле, тем выше ступенька: алмаз на полу → <50 → 2 → 1 → 0 → «?».
-Текст для озвучки, весь целиком: `voiceover-EN.txt`. Голос: ElevenLabs, Todd - Clear, Engaging and Educational.
+Текст для озвучки, весь целиком: `voiceover-EN.txt`. Голос: ElevenLabs, Elton - Story & News Narrator (`JVQ3T1TW81XLFjpD3fkU`), ближе всех к рассказчику референса по замерам тембра, высоты и темпа.
 
 ## Сценарий
 
