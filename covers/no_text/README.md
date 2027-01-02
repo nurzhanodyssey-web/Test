@@ -46,3 +46,11 @@
 
 [![v5_c](v5_c.jpg)](https://raw.githubusercontent.com/nurzhanodyssey-web/test/claude/new-session-t1g1py/covers/no_text/v5_c.jpg)
 
+
+## 6. What's The Rarest Thing On Earth?
+
+[![v6_a](v6_a.jpg)](https://raw.githubusercontent.com/nurzhanodyssey-web/test/claude/new-session-t1g1py/covers/no_text/v6_a.jpg)
+
+[![v6_b](v6_b.jpg)](https://raw.githubusercontent.com/nurzhanodyssey-web/test/claude/new-session-t1g1py/covers/no_text/v6_b.jpg)
+
+[![v6_c](v6_c.jpg)](https://raw.githubusercontent.com/nurzhanodyssey-web/test/claude/new-session-t1g1py/covers/no_text/v6_c.jpg)

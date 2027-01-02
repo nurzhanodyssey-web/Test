@@ -44,6 +44,8 @@ About the stories
 
 Sources: Kimberley Process Statistics, Cleveland Clinic, Mosaic / The Philadelphia Inquirer, PCGS, BioRescue, Ol Pejeta Conservancy, phys.org, The Standard (Kenya), David Feldman, The Conversation, Mindat, NASA JPL, Yale News, BBC Sky at Night Magazine, Wikipedia.
 
+Cover photos, edited (CC BY 2.0): "White Rhino portrait" by naeem mayet, "2.65 ct Princess Cut Solitaire" by TVZ Design, "Cross Section of Tree" by Sam Howzit. They show other rhinos, stones and trees, not the ones from the stories.
+
 The people and places in this video are 3D and drawn cartoon pictures: artistic impressions, not real footage. Speech bubbles and words on screen are jokes or reconstructions.
 
 #rarest #science #facts
