@@ -74,18 +74,26 @@ def _(r, d):
     return room(fades(y, 0.0003, 0.1), 0.3, 1.1)
 
 
-@made("rainofgems", 3.0, -24)
+@made("rainofgems", 3.0, -25)
 def _(r, d):
-    y = np.zeros((2, ns(d)))
-    for _i in range(int(70 * d)):
-        k = r.uniform(0, d - 0.1)
-        q, _s = lib("gem" if r.random() < .6 else "clink", None, int(r.integers(1, 9)))
-        q = pan(q.mean(0), r.uniform(-.9, .9)) * r.uniform(.15, 1) ** 2
-        i = ns(k)
-        m = min(q.shape[1], y.shape[1] - i)
-        y[:, i:i + m] += q[:, :m]
-    e = np.interp(np.linspace(0, 1, ns(d)), [0, .08, .85, 1], [0, 1, .9, 0])
-    return y * e
+    """thousands of little stones pour out: every grain has its own pitch and dies at once, a few ring longer"""
+    n = ns(d)
+    y = np.zeros((2, n + ns(0.3)))
+    e = lambda u: np.interp(u, [0, .08, .8, 1], [0.1, 1, .8, 0.1])             # noqa: E731
+    for _i in range(int(230 * d)):
+        k = r.uniform(0, d - 0.02)
+        if r.random() > e(k / d):
+            continue
+        long_ = r.random() < 0.06
+        m = ns(0.22 if long_ else 0.07)
+        t = np.arange(m) / SR
+        f0 = np.exp(r.uniform(np.log(2300), np.log(9500)))
+        q = np.sin(2 * np.pi * f0 * t) + 0.5 * np.sin(2 * np.pi * f0 * r.uniform(1.4, 1.9) * t)
+        q *= np.exp(-t / (r.uniform(.03, .06) if long_ else r.uniform(.004, .016))) * r.uniform(.08, 1) ** 2
+        b, i = r.uniform(-.9, .9), ns(k)
+        y[:, i:i + m] += q * np.array([[min(1, 1 - b)], [min(1, 1 + b)]])
+    w = bp(r.standard_normal(y.shape[1]), 2500, 9000, 1) * np.interp(np.arange(y.shape[1]) / n, [0, .08, .8, 1], [0, 1, .7, 0], right=0) * 0.05
+    return room(y + w, 0.12, 0.7)[:, :n + ns(0.3)]
 
 
 @made("step", 0.25, -27)

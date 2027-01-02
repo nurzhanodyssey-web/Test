@@ -1,7 +1,7 @@
 #!/bin/bash
 # renders the scenes listed in renders6/queue.txt ("<scene> <pass>", one per line), frame by frame; several workers may run side by side
 cd "$(dirname "$0")/.." || exit 1
-export PCT=100 W=1280 SPP=${SPP:-4} DNP=FAST THR=2
+export PCT=100 W=1280 SPP=${SPP:-4} THR=2
 mkdir -p renders6/log; w=$1
 while true; do
   did=0

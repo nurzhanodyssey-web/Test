@@ -17,6 +17,8 @@ for p in sorted(glob.glob(f"{R}/v6/c_*.py")):
     if f'scene("{sys.argv[1]}")' in open(p).read():
         importlib.import_module(os.path.basename(p)[:-3])
 
+SINCE = 1798913426                                                              # older frames are made again: since then with the better noise filter
+
 
 def cam(f):
     for a, b, c in x6.S["cams"]:
@@ -88,7 +90,7 @@ def main():
         fs = [f for f in fs if int(sys.argv[4]) <= f <= int(sys.argv[5])]
     for f in fs:
         p = f"{d}/{f:04d}.png"
-        if os.path.exists(p):
+        if os.path.exists(p) and os.path.getmtime(p) > SINCE:
             continue
         open(p, "w").close()                                                   # claims the frame (several programs may work on one scene)
         t = time.time()

@@ -23,7 +23,7 @@ def setup(N, spp=None, blur=0.5, bounces=(6, 2, 4, 8, 24)):
     c = sc.cycles
     c.use_adaptive_sampling = True
     c.adaptive_threshold, c.adaptive_min_samples = 0.035, 6
-    c.denoising_quality, c.denoising_prefilter = os.environ.get("DNQ", "BALANCED"), os.environ.get("DNP", "FAST")
+    c.denoising_quality, c.denoising_prefilter = os.environ.get("DNQ", "BALANCED"), os.environ.get("PREF", "ACCURATE")   # FAST left grit in fast things and ragged edges
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = bounces
     c.sample_clamp_indirect = 4.0
     sc.render.fps = FPS
