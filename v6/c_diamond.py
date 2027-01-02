@@ -74,7 +74,7 @@ def d1(N):
     for i, x in enumerate((-15.0, -7.5, 0.0, 7.5, 15.0)):
         o = say(str(2022 + i), (x, -3.4, 0), 0.95, goldm() if i == 4 else ink())
         popin(o, every - 6 + 3 * abs(i - 2) if i != 2 else every - 8)
-    o = number("100,000,000", (0, -3.3, 0), 0.92)
+    o = number("100,000,000", (0, -3.3, 0.17), 0.92)
     popin(o, hund - 3, dur=11)
     c = say("CARATS", (2.3, -3.9, 0), 0.42, goldm())
     popin(c, T("carats") - 4)

@@ -162,7 +162,7 @@ def c1(N):
         h = cone(src, (10.6, Y + 3.2, 0), 2.5, 2.0, 2600, 0.29, 3, flat=0.42)
         key(h, "scale", [(k1, (0.86, 0.94, 0.62), "LINEAR"), (k2, (1, 1, 1.05))])
         F = list(range(round(half) - 14, round(half) + 22, 2))
-        at = (4.6, Y - 1.75, 0)
+        at = (4.6, Y - 1.75, 0.17)
         for i, f in enumerate(F):
             vv = int(445500 * ease((i + 0.5) / len(F), "out"))
             o = number(f"{vv:,}", at, 0.92, ink())
@@ -643,7 +643,7 @@ def c2(N):
         popin(o, exact + 4)
         tk = k5.tickmark((-1.25, Y - 0.55, 1.15), 0.42)
         popin(tk, T("legal") - 2, 1.0)
-        o = number("445,500", (0, Y - 3.4, 0.10), 1.0, ink())
+        o = number("445,500", (0, Y - 3.4, 0.18), 1.0, ink())
         popin(o, T("half") - 6)
         popout(o, exact - 16)
         fly(k3, k4, [

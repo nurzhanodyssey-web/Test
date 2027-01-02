@@ -561,7 +561,7 @@ def b4(N):
         popin(pin, fewer - 10 + 0.8 * r.uniform(0, 42), 1.0, 7)
         if i not in keep:
             popout(pin, nine - 16 + r.uniform(0, 16), 7)
-    o = number("8,000,000,000", (X, 3.4, 0.0), 1.55, ink())
+    o = number("8,000,000,000", (X, 3.4, 0.28), 1.55, ink())
     popin(o, T("eight billion") - 3)
     popout(o, fewer - 8)
     o = number("<50", (X + 4.9, 0.2, 1.6), 1.9, goldm())
