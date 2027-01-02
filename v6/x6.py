@@ -282,6 +282,37 @@ def hide(o, f0=None, f1=None):
             vis(x, None if f0 is None else round(f0), None if f1 is None else round(f1))
 
 
+class Stage:
+    """everything built between Stage(f0, f1) and .end() is rendered only in [f0, f1): sets of one scene do not show up behind each other"""
+    def __init__(s, f0=None, f1=None):
+        s.f0, s.f1, s.had = f0 and round(f0), f1 and round(f1), {o.name for o in bpy.data.objects}
+
+    def end(s):
+        for o in list(bpy.data.objects):
+            if o.name in s.had or o.type == "CAMERA" or o.users == 0:
+                continue
+            fc = next((c for c in kit3.fcurves(o) if c.data_path == "hide_render"), None) if o.animation_data and o.animation_data.action else None
+            if fc is None:
+                if not o.hide_render:
+                    vis(o, s.f0, s.f1)
+                continue
+            K = sorted((k.co[0], k.co[1] > 0.5) for k in fc.keyframe_points)
+            at = lambda f: [v for t, v in K if t <= f][-1] if f >= K[0][0] else K[0][1]   # noqa: E731, B023
+            a, b = s.f0 if s.f0 is not None else -20, s.f1 if s.f1 is not None else 10 ** 6
+            new = ([(-20, True)] if s.f0 is not None else []) + [(a, at(a))] + [(t, v) for t, v in K if a < t < b] + ([(b, True)] if s.f1 is not None else [])
+            o.animation_data.action.fcurves.remove(fc) if hasattr(o.animation_data.action, "fcurves") else _rmfc(o, fc)
+            key(o, "hide_render", [(t, v, "CONSTANT") for t, v in new])
+
+
+def _rmfc(o, fc):
+    for la in o.animation_data.action.layers:
+        for st in la.strips:
+            for cb in st.channelbags:
+                if any(c == fc for c in cb.fcurves):
+                    cb.fcurves.remove(fc)
+                    return
+
+
 def hideP(P, f0=None, f1=None):
     for x in P.parts:
         if not x.hide_render:

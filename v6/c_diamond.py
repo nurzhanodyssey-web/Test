@@ -136,3 +136,116 @@ def board(X, f0, N):
         box((0.5, 0.22, 0.16), (X + x, -1.15, 8.14), dk, 0.04, (-30, 0, 0))
         q = light("SPOT", (X + x, -1.15, 8.05), 260, 0.1, (1.0, 0.93, 0.80), (X + x, 0, 4.6), 80, 0.8)
         del tube_, q
+
+
+@scene("d2")
+def d2(N):
+    import s3
+    from p6 import dust, hopseg, path, pebble, perform, stairs
+    setup(N)
+    bright(sun=(48, 0, -30), energy=2.6)
+    very, next_, rules, fewer, first, than = T("Because"), T("And next"), T("The rules"), T("The fewer"), T("First step"), T("Fewer than")
+    gravel = T("gravel")
+    cut = round(rules - 5)
+    X0, H0, X4, H4 = s3.X(0), s3.H[0], s3.X(4), s3.H[4]
+    L = [fewer + 9 * i for i in range(5)]
+    stairs(N, lit={i: L[i] for i in range(1, 4)} | {0: than - 2})
+    # ---- the hero and the stone that stays on the floor
+    jump = round(first + 2)
+    A, B = (-0.95, -2.35, 0.0), (X0 - 0.35, -1.35, H0)
+    P = pr4.hero()
+    D = (-0.55, -3.45, 0.0)
+    way = path([(0, A), (jump, A), (jump + 15, B, "hop", 1.15)])
+
+    def lk(f):
+        if f < very - 8:
+            return ((D[0], D[1], 0.1), 0.9) if f < 78 else ((-1.7, -6.5, 1.5), 0.8)
+        if f < cut:
+            return (X4, 0, H4 + 1), 0.9
+        if f < L[4] + 14:
+            k = min(4, max(0, (f - L[0] + 6) / 9))
+            i = int(k)
+            a, b = s3.X(i), s3.X(min(4, i + 1))
+            return (a + (b - a) * (k - i), -2, 1.3 + s3.H[i] * 0.8), 0.9
+        if f < jump + 17:
+            return (X0, -2, 2.6), 0.8
+        return (X0 + 0.2, -7.5, 3.0), 0.8
+    perform(P, N, [(0, "77_02", 3.0, 1, 6), (cut, "77_02", 6.0, 1, 62), hopseg(jump, 74), (jump + 27, "77_02", 2.0, 1, 4)], way, lk,
+            R=[(1, "down"), (18, "low"), (70, "down"), (jump + 34, "down"), (jump + 50, "hips")], L=[(1, "down"), (82, "down"), (96, "hips"), (cut - 20, "hips"), (cut + 1, "down"), (jump + 34, "down"), (jump + 50, "hips")])
+    R_ = 0.24
+    g = brilliant(R_)
+    fire((D[0], D[1], R_), 2.4, False)
+    lie = Quaternion((1, 0, 0), math.radians(118))                             # lies on its crown edge like a real loose stone
+    q0 = Quaternion((0.3, 0.9, 0.2), 1.9)
+    b1, b2, b3, b4 = 11, 25, 34, 40
+
+    def stone(f):
+        z0 = R_ * 0.60
+        if f < b1:
+            u = f / b1
+            z = z0 + 2.9 * (1 - u * u)
+        elif f < b2:
+            u = (f - b1) / (b2 - b1)
+            z = z0 + 4 * 0.62 * u * (1 - u)
+        elif f < b3:
+            u = (f - b2) / (b3 - b2)
+            z = z0 + 4 * 0.22 * u * (1 - u)
+        elif f < b4:
+            u = (f - b3) / (b4 - b3)
+            z = z0 + 4 * 0.06 * u * (1 - u)
+        else:
+            z = z0
+        k = ease(min(1, f / b4), "out")                                       # noqa: F405
+        return (D[0] - 0.55 * (1 - k), D[1] + 0.5 * (1 - k), z), (Quaternion((0, 0, 1), 0.35 * (1 - k) * 9) @ q0.slerp(lie, k))
+    g.rotation_mode = "QUATERNION"
+    fs = list(range(0, N + 3))
+    x6.curves(g, "location", fs, [stone(f)[0] for f in fs])
+    x6.curves(g, "rotation_quaternion", fs, [tuple(stone(f)[1]) for f in fs])
+    dust((D[0] - 0.2, D[1] + 0.2, 0), b1, 14, 0.45, 0.16, 3)
+    # ---- the same stone next to the secret
+    G = Vector((X4 - 1.25, -1.05, H4))
+    top = brilliant(0.42, (0, 0, 0))
+    fire((G.x, G.y, G.z + 0.3), 4.2, False)
+    l0 = round(next_ + 20)
+    gr = round(gravel + 3)
+
+    def fall(f):
+        u = min(1, max(0, (f - l0 + 11) / 11))
+        z = 0.26 + 4.0 * (1 - u * u)
+        for a, b, h in ((l0, l0 + 11, 0.30), (l0 + 11, l0 + 17, 0.07)):
+            if a <= f < b:
+                v = (f - a) / (b - a)
+                z = 0.26 + 4 * h * v * (1 - v)
+        return dict(loc=(G.x, G.y, G.z + z), rot=(62 + 30 * (1 - u), 8, 20 + 60 * (1 - min(1, max(0, (f - l0 + 11) / 28)))))
+    track(top, fall)
+    hide(top, l0 - 11, gr)
+    for i, (dx, dy, r) in enumerate(((0, 0, 0.26), (0.36, -0.10, 0.11), (-0.30, -0.16, 0.13), (0.10, -0.38, 0.09), (-0.12, 0.30, 0.10), (0.42, 0.22, 0.07), (-0.45, 0.12, 0.06), (0.22, -0.28, 0.05), (-0.18, -0.36, 0.06))):
+        o = pebble((G.x, G.y, G.z + r * 0.62), r, 5 + i)
+        o.rotation_euler = (0.1 * i, 0.07 * i, i * 2.1)
+        if i:
+            key(o, "location", [(gr - 1, (G.x, G.y, G.z + 0.2), "QUAD_OUT"), (gr + 4, (G.x + dx * 0.6, G.y + dy * 0.6, G.z + 0.35), "QUAD_IN"), (gr + 9, (G.x + dx, G.y + dy, G.z + r * 0.6))])
+        hide(o, gr)
+    dust(tuple(G), gr - 1, 20, 0.6, 0.30, 7)
+    fly(1, cut, [
+        (1, (-1.50, -4.55, 0.22), (-0.70, -3.3, 0.55), 30, 1.35, 5),
+        (26, (-1.55, -4.95, 0.30), (-0.62, -3.3, 0.40), 32, 1.75, 5),
+        (62, (-2.3, -6.6, 1.05), (-0.60, -2.6, 0.85), 31, 4.0, 5),
+        (94, (-2.6, -7.2, 1.5), (-0.35, -2.4, 1.15), 30, 4.9, 6),
+        (very + 4, (-2.2, -7.6, 2.2), (1.8, -1.0, 2.6), 28, 7, 8),
+        (very + 34, (5.6, -10.5, 7.6), (10.5, 0, 6.6), 27, 12, 9),
+        (very + 62, (X4 - 4.2, -10.2, H4 + 1.6), (X4 - 0.8, 0, H4 - 0.4), 29, 10.5, 8),
+        (very + 92, (X4 - 2.2, -6.4, H4 + 1.5), (X4, -0.2, H4 + 0.72), 33, 6.4, 6),
+        (next_ + 6, (X4 + 0.1, -6.0, H4 + 1.25), (X4 - 0.35, -0.3, H4 + 0.72), 33, 5.8, 6),
+        (gravel - 8, (X4 - 0.55, -4.9, H4 + 1.05), (X4 - 0.62, -0.5, H4 + 0.60), 34, 4.2, 5),
+        (cut, (X4 - 1.0, -3.7, H4 + 0.75), (X4 - 0.95, -0.8, H4 + 0.40), 36, 2.7, 4.5),
+    ], smooth=4.5, shakes=((l0, 0.03, 12),), full=[(1, 16), (very + 2, very + 70), (l0 - 11, l0 + 8), (gr - 2, gr + 8)])
+    fly(cut, N + 1, [
+        (cut, (4.5, -27.0, 6.2), (9.8, 0, 6.4), 27, 27, 11),
+        (L[0], (5.8, -25.6, 6.6), (10.0, 0, 6.7), 27, 26, 11),
+        (L[4] + 4, (8.0, -24.0, 7.4), (10.6, 0, 7.3), 27, 25, 11),
+        (first - 8, (1.9, -14.0, 3.9), (2.0, -1, 2.5), 28, 12.6, 9),
+        (first + 18, (0.3, -8.9, 2.9), (1.95, -1, 2.0), 29, 7.8, 7),
+        (than + 6, (0.9, -7.7, 2.45), (2.0, -1.4, 1.92), 30, 6.1, 6),
+        (N, (1.4, -7.3, 2.40), (2.0, -1.4, 1.80), 30, 5.7, 6),
+    ], smooth=5, seed=2, shakes=((jump + 15, 0.05, 12),), full=[(L[4] + 8, jump + 18)])
+    dust((B[0], B[1], B[2]), jump + 14, 18, 0.7, 0.20, 4)
