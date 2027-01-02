@@ -66,7 +66,7 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     wav = f"{R}/renders6/audio/mix.wav"
     p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", "30", "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "medium", "-crf", "17",
-                          "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:a", "aac", "-b:a", "256k",
+                          "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-af", "volume=2.6dB,alimiter=limit=0.86:attack=2:release=60:level=false", "-ar", "48000", "-c:a", "aac", "-b:a", "256k",
                           "-movflags", "+faststart", "-shortest", OUT], stdin=subprocess.PIPE)
     rnd = np.random.default_rng(1)
     noise = [rnd.normal(0, 1, (H, W, 1)).astype(np.float32) * 0.006 for _ in range(5)]
